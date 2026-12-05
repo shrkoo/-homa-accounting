@@ -2,8 +2,9 @@
   "_meta": {
     "locale": "ckb",
     "direction": "rtl",
-    "status": "complete",
-    "needsReview": false
+    "status": "needs-review",
+    "needsReview": true,
+    "reviewNote": "Human review required before production."
   },
   "brand": {
     "tagline": "بڕیارە داراییە ڕوونترەکان"
