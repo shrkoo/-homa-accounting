@@ -120,11 +120,6 @@
     "passwordMismatch": "パスワードが一致しません。",
     "invalidCode": "6桁のコードを入力してください。",
     "countryRequired": "有効な国を選択してください。",
-    "turnstileMissing": "セキュリティ確認を利用できません。接続を確認して再試行してください。",
-    "turnstileNoToken": "人間であることを確認してください。",
-    "turnstileRejected": "セキュリティ確認に失敗しました。もう一度お試しください。",
-    "turnstileLoad": "セキュリティ確認を読み込めませんでした。",
-    "turnstileConfig": "サーバーでセキュリティ確認が設定されていません。",
     "emailConfig": "メール送信がまだ設定されていません。",
     "emailFailed": "メールを送信できませんでした。後でもう一度お試しください。",
     "generic": "リクエストを完了できませんでした。もう一度お試しください。"
