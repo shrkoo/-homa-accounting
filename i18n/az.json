@@ -139,5 +139,9 @@
     "retry": "Yenidən cəhd et",
     "privacy": "Məxfiliyinizə hörmət edirik.",
     "loading": "İcra olunur…"
+  },
+  "regional": {
+    "dateFormat": "Tarix formatı",
+    "numberFormat": "Rəqəm formatı"
   }
 }
