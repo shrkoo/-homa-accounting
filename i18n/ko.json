@@ -56,7 +56,8 @@
     "numbering": "숫자 체계",
     "back": "뒤로",
     "create": "계정 만들기",
-    "close": "닫기"
+    "close": "닫기",
+    "initialPrompt": "시작하려면 국가를 선택하세요."
   },
   "forgot": {
     "kicker": "계정 복구",
@@ -95,7 +96,9 @@
     "confirmCountry": "국가를 확인하고 기본 지역 설정 적용",
     "logout": "로그아웃",
     "welcome": "환영합니다",
-    "ready": "계정이 준비되었습니다."
+    "ready": "계정이 준비되었습니다.",
+    "kicker": "계정 설정",
+    "setupNotice": "지역 기본 설정을 저장하려면 국가를 확인하세요."
   },
   "general": {
     "secure": "안전한 계정 환경",
@@ -106,7 +109,10 @@
     "ummalqura": "이슬람력(움알쿠라)",
     "toman": "토만",
     "rial": "리알(IRR)",
-    "privacyNote": "정보는 계정 서비스를 제공하는 데에만 사용됩니다."
+    "privacyNote": "정보는 계정 서비스를 제공하는 데에만 사용됩니다.",
+    "showPassword": "비밀번호 표시",
+    "hidePassword": "비밀번호 숨기기",
+    "currencyUnit": "통화 표시 단위"
   },
   "errors": {
     "required": "필수 입력 항목입니다.",
