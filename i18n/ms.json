@@ -56,7 +56,8 @@
     "numbering": "Sistem nombor",
     "back": "Kembali",
     "create": "Cipta akaun",
-    "close": "Tutup"
+    "close": "Tutup",
+    "initialPrompt": "Pilih negara untuk bermula."
   },
   "forgot": {
     "kicker": "PEMULIHAN AKAUN",
@@ -95,7 +96,9 @@
     "confirmCountry": "Sahkan negara dan gunakan tetapan lalai",
     "logout": "Log keluar",
     "welcome": "Selamat datang",
-    "ready": "Akaun anda sedia."
+    "ready": "Akaun anda sedia.",
+    "kicker": "TETAPAN AKAUN",
+    "setupNotice": "Sahkan negara anda untuk menyimpan tetapan wilayah lalai."
   },
   "general": {
     "secure": "Persekitaran akaun yang selamat",
@@ -106,7 +109,10 @@
     "ummalqura": "Islam (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Maklumat anda hanya digunakan untuk menyediakan perkhidmatan akaun."
+    "privacyNote": "Maklumat anda hanya digunakan untuk menyediakan perkhidmatan akaun.",
+    "showPassword": "Tunjukkan kata laluan",
+    "hidePassword": "Sembunyikan kata laluan",
+    "currencyUnit": "Unit paparan mata wang"
   },
   "errors": {
     "required": "Medan ini wajib diisi.",
