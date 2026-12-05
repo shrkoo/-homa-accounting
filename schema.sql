@@ -1,1 +1,12 @@
-CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,country TEXT,language TEXT,currency TEXT,calendar TEXT,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));CREATE INDEX IF NOT EXISTS auth_codes_lookup ON auth_codes(user_id,purpose,expires_at);CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));CREATE INDEX IF NOT EXISTS sessions_lookup ON sessions(token_hash,expires_at);
+CREATE TABLE IF NOT EXISTS users(
+ id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,
+ country TEXT,language TEXT,currency TEXT,currency_unit TEXT NOT NULL DEFAULT 'standard',calendar TEXT,
+ timezone TEXT NOT NULL DEFAULT 'UTC',week_start INTEGER NOT NULL DEFAULT 1,date_locale TEXT NOT NULL DEFAULT 'en',
+ number_locale TEXT NOT NULL DEFAULT 'en',settings_updated_at INTEGER,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE INDEX IF NOT EXISTS auth_codes_lookup ON auth_codes(user_id,purpose,expires_at);
+CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE INDEX IF NOT EXISTS sessions_lookup ON sessions(token_hash,expires_at);
+CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS users_country_idx ON users(country);
