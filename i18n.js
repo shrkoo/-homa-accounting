@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const supported=["fa","en","ar","ckb","kmr"],dicts={};
+const supported=["fa","prs","en","ar","ckb","kmr"],dicts={};
 const selectors={
  "brand.tagline":[".visual-brand small",".mobile-brand small"],
  "login.kicker":["#login .form-kicker"],"login.title":["#login h1"],"login.description":["#login .form-heading p"],
@@ -39,6 +39,6 @@ document.querySelectorAll("[data-i18n-option]").forEach(el=>{const value=get(d,e
 return d}
 function t(path,locale=document.documentElement.lang||"en"){const d=dicts[locale]||dicts.en||{};return get(d,path)||get(dicts.en||{},path)||path}
 function errorText(message,field,locale=document.documentElement.lang||"en"){const d=dicts[locale]||dicts.en||{};const s=String(message||"");if(/ربات نیستید|تأیید کنید/.test(s))return t("errors.turnstileNoToken",locale);if(/تأیید امنیتی|پشتڕاستکردنەوەی پاراستن/.test(s))return t("errors.turnstileRejected",locale);if(/ایمیل معتبر|آدرس ایمیل/.test(s))return t("errors.invalidEmail",locale);if(/رمز عبور باید|رمز جدید باید/.test(s))return t("errors.passwordPolicy",locale);if(/تکرار رمز/.test(s))return t("errors.passwordMismatch",locale);if(/کشور معتبر|کشور را/.test(s))return t("errors.countryRequired",locale);if(/ارسال ایمیل|ارسال ایمیل انجام نشد/.test(s))return t("errors.emailFailed",locale);if(/پیکربندی نشده/.test(s))return t("errors.emailConfig",locale);if(/تعداد تلاش/.test(s))return locale==="fa"?s:t("errors.generic",locale);return s||t("errors.generic",locale)}
-function languageName(code,uiLocale){if(code==="ckb")return "کوردیی ناوەندی (سورانی)";if(code==="kmr")return "Kurdî (کرمانجی)";try{return new Intl.DisplayNames([code],{type:"language"}).of(code)||new Intl.DisplayNames([uiLocale||"en"],{type:"language"}).of(code)||code}catch{return code}}
-window.HomaI18n={supported,ready:Promise.all(["fa","en","ar","ckb","kmr"].map(load)),apply,t,errorText,languageName,dirOf};
+function languageName(code,uiLocale){if(code==="prs")return "دری";if(code==="ckb")return "کوردیی ناوەندی (سورانی)";if(code==="kmr")return "Kurdî (کرمانجی)";try{return new Intl.DisplayNames([code],{type:"language"}).of(code)||new Intl.DisplayNames([uiLocale||"en"],{type:"language"}).of(code)||code}catch{return code}}
+window.HomaI18n={supported,ready:Promise.all(["fa","prs","en","ar","ckb","kmr"].map(load)),apply,t,errorText,languageName,dirOf};
 })();
