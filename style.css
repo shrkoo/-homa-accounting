@@ -117,3 +117,5 @@ html:lang(he) body,html:lang(en) body,html:lang(tr) body,html:lang(az) body,html
 .visual-copy p{text-wrap:balance}
 
 @media(max-width:720px){.card-stage{top:14px!important}}
+
+@media(max-width:720px){.geo-cube{top:auto!important;right:auto!important;left:8%!important;bottom:8px!important;opacity:.1!important}}
