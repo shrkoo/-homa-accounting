@@ -139,5 +139,9 @@
     "retry": "Cuba lagi",
     "privacy": "Kami menghormati privasi anda.",
     "loading": "Sedang diproses…"
+  },
+  "regional": {
+    "dateFormat": "Format tarikh",
+    "numberFormat": "Format nombor"
   }
 }
