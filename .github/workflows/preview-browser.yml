@@ -26,7 +26,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Run real-browser Preview tests
-        run: node tests/preview-browser.mjs
+        run: xvfb-run -a node tests/preview-browser.mjs
         env:
           BASE_URL: https://9e7de58b.homa-accounting.pages.dev
       - name: Upload browser results
@@ -38,3 +38,5 @@ jobs:
           if-no-files-found: ignore
 
 # CSP header diagnostics enabled for Turnstile worker support.
+
+# Use a visible browser session so managed Turnstile can run its normal challenge flow.
