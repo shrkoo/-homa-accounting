@@ -12,7 +12,7 @@ async function waitForNewPreview() {
     try {
       const response = await fetch(base, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v4-20261205')) return;
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v5-20261205')) return;
     } catch {}
     await sleep(5000);
   }
@@ -112,10 +112,21 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#go-forgot").click();
-  await page.waitForFunction(() => !!document.querySelector("#turnstile-forgot iframe"), null, { timeout: 20000 });
-  results.push({ test: "Turnstile forgot-password widget", rendered: true });
+  await page.waitForTimeout(1000);
+  const forgotWidgetState = await page.evaluate(() => ({
+    viewClass: document.querySelector("#forgot")?.className,
+    slotRectCount: document.querySelector("#turnstile-forgot")?.getClientRects().length || 0,
+    apiLoaded: !!window.turnstile,
+    ready: typeof turnstileReady === "undefined" ? null : turnstileReady,
+    state: typeof turnstileState === "undefined" ? null : turnstileState,
+    widgetKeys: typeof turnstileWidgets === "undefined" ? [] : Object.keys(turnstileWidgets),
+    iframe: !!document.querySelector("#turnstile-forgot iframe"),
+    slotHTML: document.querySelector("#turnstile-forgot")?.innerHTML.slice(0,600) || ""
+  }));
+  results.push({ test: "Turnstile forgot-password widget diagnostics", ...forgotWidgetState });
+  if (!forgotWidgetState.iframe) fail("Forgot-password Turnstile widget did not render.");
   await page.locator("#forgot-back").click();
-  await page.waitForFunction(() => !!document.querySelector("#turnstile-login iframe"), null, { timeout: 20000 });
+  await page.waitForTimeout(400);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Homa Browser QA");
   await page.locator("#reg-email").fill("browser-qa@example.com");
@@ -123,8 +134,19 @@ try {
   await page.locator("#regconfirm").fill("HomaTest12345");
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#register-step2").waitFor({ state: "visible" });
-  await page.waitForFunction(() => !!document.querySelector("#turnstile-register-country iframe"), null, { timeout: 20000 });
-  results.push({ test: "Turnstile registration widget", rendered: true });
+  await page.waitForTimeout(1000);
+  const registerWidgetState = await page.evaluate(() => ({
+    viewClass: document.querySelector("#register-step2")?.className,
+    slotRectCount: document.querySelector("#turnstile-register-country")?.getClientRects().length || 0,
+    apiLoaded: !!window.turnstile,
+    ready: typeof turnstileReady === "undefined" ? null : turnstileReady,
+    state: typeof turnstileState === "undefined" ? null : turnstileState,
+    widgetKeys: typeof turnstileWidgets === "undefined" ? [] : Object.keys(turnstileWidgets),
+    iframe: !!document.querySelector("#turnstile-register-country iframe"),
+    slotHTML: document.querySelector("#turnstile-register-country")?.innerHTML.slice(0,600) || ""
+  }));
+  results.push({ test: "Turnstile registration widget diagnostics", ...registerWidgetState });
+  if (!registerWidgetState.iframe) fail("Registration Turnstile widget did not render.");
 
   await page.locator("#country-open").click();
   await page.locator("#country-all-title").waitFor({ state: "visible" });
