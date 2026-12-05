@@ -1,0 +1,13 @@
+{
+  "completeLocales": [
+    "fa",
+    "en",
+    "ar",
+    "ckb",
+    "kmr"
+  ],
+  "fallbackLocale": "en",
+  "direction": "derived from locale script",
+  "source": "CLDR 49",
+  "needsReviewCount": 224
+}
