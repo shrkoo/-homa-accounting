@@ -139,5 +139,9 @@
     "retry": "再試行",
     "privacy": "お客様のプライバシーを尊重します。",
     "loading": "処理中…"
+  },
+  "regional": {
+    "dateFormat": "日付形式",
+    "numberFormat": "数値形式"
   }
 }
