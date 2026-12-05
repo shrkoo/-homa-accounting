@@ -4,7 +4,7 @@
     "direction": "rtl",
     "status": "needs-review",
     "needsReview": true,
-    "fallbackLocale": "en"
+    "reviewNote": "Human review required before production."
   },
   "brand": {
     "tagline": "هوشمندی در تصمیم مالی"
