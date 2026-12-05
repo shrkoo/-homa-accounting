@@ -56,7 +56,8 @@
     "numbering": "Nummersystem",
     "back": "Tillbaka",
     "create": "Skapa konto",
-    "close": "Stäng"
+    "close": "Stäng",
+    "initialPrompt": "Välj ett land för att börja."
   },
   "forgot": {
     "kicker": "KONTOÅTERSTÄLLNING",
@@ -95,7 +96,9 @@
     "confirmCountry": "Bekräfta land och använd standardinställningarna",
     "logout": "Logga ut",
     "welcome": "Välkommen",
-    "ready": "Ditt konto är klart."
+    "ready": "Ditt konto är klart.",
+    "kicker": "KONTOINSTÄLLNINGAR",
+    "setupNotice": "Bekräfta ditt land för att spara dess regionala standardinställningar."
   },
   "general": {
     "secure": "Säker kontomiljö",
@@ -106,7 +109,10 @@
     "ummalqura": "Islamisk (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Dina uppgifter används endast för att tillhandahålla kontotjänster."
+    "privacyNote": "Dina uppgifter används endast för att tillhandahålla kontotjänster.",
+    "showPassword": "Visa lösenord",
+    "hidePassword": "Dölj lösenord",
+    "currencyUnit": "Valutans visningsenhet"
   },
   "errors": {
     "required": "Det här fältet måste fyllas i.",
