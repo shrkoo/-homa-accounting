@@ -131,6 +131,7 @@
     "saved": "Your settings have been saved.",
     "countryDefaults": "Changing country resets regional preferences to that country's defaults. Continue?",
     "retry": "Try again",
-    "privacy": "Your privacy is respected."
+    "privacy": "Your privacy is respected.",
+    "loading": "Working…"
   }
 }
