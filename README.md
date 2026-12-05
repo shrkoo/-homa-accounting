@@ -20,11 +20,11 @@ A Persian-first, multilingual authentication and regional-preferences app for Cl
 - Dates are formatted for display through `Intl.DateTimeFormat`; date-only values are represented as Gregorian ISO `YYYY-MM-DD` through the regional helper.
 
 ## i18n
-- JSON locale files use identical keys and English fallback.
-- Complete interface translations: Persian (`fa`), English (`en`), Arabic (`ar`), Sorani Kurdish (`ckb`, RTL), Kurmanji Kurdish (`kmr`, LTR).
-- 224 additional CLDR official-language locale files currently contain English fallback text and are explicitly marked `needsReview: true`; they are not represented as verified translations. See `i18n/needs-review.json`.
-- HTML `lang` and `dir` are updated per locale/script.
-- Unsupported or unreviewed locales retain regional formatting while using English UI fallback.
+- The interface selector exposes exactly 30 translated locales: `fa`, `prs`, `en`, `ckb`, `kmr`, `ar`, `tr`, `az`, `ur`, `ps`, `he`, `ru`, `de`, `fr`, `es`, `pt`, `it`, `zh`, `ja`, `ko`, `hi`, `bn`, `id`, `ms`, `nl`, `pl`, `uk`, `sv`, `th` and `vi`.
+- Persian (`fa`), English (`en`) and Arabic (`ar`) are marked final. The other 27 files are marked `needsReview: true` and require native-speaker review before production.
+- Legacy locale files remain in the repository but are not exposed in the language selector.
+- To add a language, create `i18n/<locale>.json` with the same keys as `i18n/en.json`, set `_meta.locale` and `_meta.direction`, then add its code to `supported` in `i18n.js` and `supportedLocales` in `i18n/manifest.json`.
+- Language names use `Intl.DisplayNames`; direction follows the locale script, with explicit overrides for Kurdish Sorani and Kurmanji.
 
 ## Environment
 Pages Functions bindings:
