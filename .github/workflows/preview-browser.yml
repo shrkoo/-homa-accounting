@@ -6,7 +6,6 @@ on:
       - work/global-auth-redesign
     paths:
       - '.github/**'
-      - 'tests/**'
 
 permissions:
   contents: read
