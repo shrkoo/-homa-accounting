@@ -3,8 +3,7 @@
     "locale": "ko",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "더 명확한 금융 의사결정"
