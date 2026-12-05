@@ -110,3 +110,6 @@ html:lang(he),html:lang(en),html:lang(tr),html:lang(az),html:lang(ru),html:lang(
 @media(max-width:410px){.card-stage{right:30px!important}}
 @media(max-width:390px){.card-stage{right:30px!important}}
 @media(max-width:360px){.card-stage{right:30px!important}}
+
+html:lang(ckb) body,html:lang(fa) body,html:lang(prs) body,html:lang(ar) body,html:lang(ur) body,html:lang(ps) body{font-family:"Noto Sans Arabic",Vazirmatn,"Noto Sans",Tahoma,sans-serif}
+html:lang(he) body,html:lang(en) body,html:lang(tr) body,html:lang(az) body,html:lang(ru) body,html:lang(de) body,html:lang(fr) body,html:lang(es) body,html:lang(pt) body,html:lang(it) body,html:lang(zh) body,html:lang(ja) body,html:lang(ko) body,html:lang(hi) body,html:lang(bn) body,html:lang(id) body,html:lang(ms) body,html:lang(nl) body,html:lang(pl) body,html:lang(uk) body,html:lang(sv) body,html:lang(th) body,html:lang(vi) body,html:lang(kmr) body{font-family:"Noto Sans",Vazirmatn,Tahoma,sans-serif}
