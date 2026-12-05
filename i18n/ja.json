@@ -3,8 +3,7 @@
     "locale": "ja",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "より明確な財務判断を"
