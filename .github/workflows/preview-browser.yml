@@ -36,3 +36,5 @@ jobs:
           name: homa-preview-browser-results
           path: test-results/
           if-no-files-found: ignore
+
+# CSP header diagnostics enabled for Turnstile worker support.
