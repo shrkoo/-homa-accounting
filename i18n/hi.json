@@ -3,8 +3,7 @@
     "locale": "hi",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "अधिक स्पष्ट वित्तीय निर्णय"
