@@ -56,7 +56,8 @@
     "numbering": "Sistem angka",
     "back": "Kembali",
     "create": "Buat akun",
-    "close": "Tutup"
+    "close": "Tutup",
+    "initialPrompt": "Pilih negara untuk memulai."
   },
   "forgot": {
     "kicker": "PEMULIHAN AKUN",
@@ -95,7 +96,9 @@
     "confirmCountry": "Konfirmasi negara dan terapkan pengaturan bawaan",
     "logout": "Keluar",
     "welcome": "Selamat datang",
-    "ready": "Akun Anda siap."
+    "ready": "Akun Anda siap.",
+    "kicker": "PENGATURAN AKUN",
+    "setupNotice": "Konfirmasikan negara Anda untuk menyimpan pengaturan wilayah bawaan."
   },
   "general": {
     "secure": "Lingkungan akun yang aman",
@@ -106,7 +109,10 @@
     "ummalqura": "Islam (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Informasi Anda hanya digunakan untuk menyediakan layanan akun."
+    "privacyNote": "Informasi Anda hanya digunakan untuk menyediakan layanan akun.",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "currencyUnit": "Satuan tampilan mata uang"
   },
   "errors": {
     "required": "Kolom ini wajib diisi.",
