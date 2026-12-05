@@ -1,0 +1,182 @@
+import { chromium } from "playwright";
+import fs from "node:fs/promises";
+
+const base = process.env.BASE_URL || "https://work-global-auth-redesign.homa-accounting.pages.dev";
+const results = [];
+const failures = [];
+const fail = (message) => failures.push(message);
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitForNewPreview() {
+  for (let i = 0; i < 36; i++) {
+    try {
+      const response = await fetch(base, { cache: "no-store" });
+      const html = await response.text();
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"')) return;
+    } catch {}
+    await sleep(5000);
+  }
+  throw new Error("Preview alias did not serve the current regional-format build within 180 seconds.");
+}
+
+await fs.mkdir("test-results", { recursive: true });
+await waitForNewPreview();
+
+const browser = await chromium.launch({ headless: true });
+try {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fa-IR", timezoneId: "Asia/Tehran" });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(String(error)));
+  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForFunction(() => {
+    const submit = document.querySelector("#register-step2 button[type=submit]");
+    return submit && !submit.disabled && document.querySelectorAll("#uiLang option").length === 30;
+  }, null, { timeout: 90000 });
+
+  const initial = await page.evaluate(async () => {
+    const config = await fetch("/api/auth/config").then((r) => r.json());
+    return {
+      title: document.title,
+      languageCount: document.querySelectorAll("#uiLang option").length,
+      countryCountText: document.querySelector("#country-all-title")?.textContent || "",
+      bankCards: document.querySelectorAll(".bank-card").length,
+      turnstileEnabled: config.turnstileEnabled === true,
+      turnstileSiteKeyPresent: typeof config.turnstileSiteKey === "string" && config.turnstileSiteKey.length > 0
+    };
+  });
+  if (initial.languageCount !== 30) fail("Expected exactly 30 interface languages.");
+  if (initial.bankCards !== 2) fail("Expected exactly two bank cards in the header.");
+  if (!initial.turnstileEnabled || !initial.turnstileSiteKeyPresent) fail("Turnstile configuration is not active in Preview.");
+  results.push({ test: "initialization and configuration", ...initial });
+
+  for (const width of [360, 390, 410, 1440]) {
+    await page.setViewportSize({ width, height: width > 720 ? 1000 : 844 });
+    await page.waitForTimeout(200);
+    const metrics = await page.evaluate(() => {
+      const panel = document.querySelector(".visual-panel")?.getBoundingClientRect();
+      const text = document.querySelector(".visual-copy")?.getBoundingClientRect();
+      const cards = [...document.querySelectorAll(".bank-card")].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+      });
+      const intersects = (a, b) => a && b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+      return {
+        viewport: innerWidth,
+        documentWidth: document.documentElement.scrollWidth,
+        panel: panel && { left: panel.left, right: panel.right, top: panel.top, bottom: panel.bottom },
+        cards,
+        cardsWithinPanel: !!panel && cards.every((r) => r.left >= panel.left - 1 && r.right <= panel.right + 1 && r.top >= panel.top - 1 && r.bottom <= panel.bottom + 1),
+        cardTextOverlap: !!text && cards.some((r) => intersects(r, text)),
+        subtitleWrap: getComputedStyle(document.querySelector(".visual-copy p")).textWrap
+      };
+    });
+    if (metrics.documentWidth > width + 1) fail("Horizontal overflow at viewport " + width + "px.");
+    if (!metrics.cardsWithinPanel) fail("A bank card is clipped/outside the header at viewport " + width + "px.");
+    if (metrics.cardTextOverlap) fail("A bank card overlaps header text at viewport " + width + "px.");
+    if (metrics.subtitleWrap !== "balance") fail("Header subtitle is not using balanced text wrapping.");
+    await page.screenshot({ path: `test-results/viewport-${width}.png`, fullPage: true });
+    results.push({ test: "responsive viewport", ...metrics });
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Homa Browser QA");
+  await page.locator("#reg-email").fill("browser-qa@example.com");
+  await page.locator("#regpass").fill("HomaTest12345");
+  await page.locator("#regconfirm").fill("HomaTest12345");
+  await page.locator("#register-step1 button[type=submit]").click();
+  await page.locator("#register-step2").waitFor({ state: "visible" });
+
+  await page.locator("#country-open").click();
+  await page.locator("#country-all-title").waitFor({ state: "visible" });
+  const allCount = await page.locator("#country-all-title").innerText();
+  if (!allCount.includes("249")) fail("Country picker did not report 249 entries: " + allCount);
+  results.push({ test: "country catalog", reportedCount: allCount });
+
+  const cases = [
+    { code: "IR", language: "fa", currency: "IRR", calendar: "persian", timezone: "Asia/Tehran" },
+    { code: "AF", language: "prs", currency: "AFN", calendar: "persian", timezone: "Asia/Kabul" },
+    { code: "IQ", language: "ar", currency: "IQD", timezone: "Asia/Baghdad" },
+    { code: "TR", language: "tr", currency: "TRY", timezone: "Europe/Istanbul" },
+    { code: "SA", language: "ar", currency: "SAR", calendar: "islamic-umalqura", timezone: "Asia/Riyadh" },
+    { code: "IN", language: "hi", currency: "INR", timezone: "Asia/Kolkata" },
+    { code: "JP", language: "ja", currency: "JPY", timezone: "Asia/Tokyo" },
+    { code: "DE", language: "de", currency: "EUR", timezone: "Europe/Berlin" }
+  ];
+  for (const item of cases) {
+    await page.locator("#country-filter").fill(item.code);
+    await page.locator(`[data-country="${item.code}"]`).click();
+    const actual = await page.evaluate(() => ({
+      country: document.querySelector("#country").value,
+      language: document.querySelector("#language").value,
+      currency: document.querySelector("#currency").value,
+      calendar: document.querySelector("#calendar").value,
+      timezone: document.querySelector("#timezone").value,
+      dateLocale: document.querySelector("#date-locale").value,
+      numberLocale: document.querySelector("#number-locale").value,
+      flag: document.querySelector("#country-selected-flag use")?.getAttribute("href") || ""
+    }));
+    if (actual.country !== item.code) fail("Country selection failed for " + item.code);
+    if (actual.language !== item.language) fail(item.code + " language default: expected " + item.language + ", got " + actual.language);
+    if (actual.currency !== item.currency) fail(item.code + " currency default: expected " + item.currency + ", got " + actual.currency);
+    if (item.calendar && actual.calendar !== item.calendar) fail(item.code + " calendar default: expected " + item.calendar + ", got " + actual.calendar);
+    if (actual.timezone !== item.timezone) fail(item.code + " time zone default: expected " + item.timezone + ", got " + actual.timezone);
+    if (!actual.dateLocale || !actual.numberLocale || !actual.flag) fail(item.code + " is missing a format locale or SVG flag.");
+    results.push({ test: "country defaults", expected: item, actual });
+    if (item.code !== "DE") await page.locator("#country-open").click();
+  }
+
+  const directions = { fa: "rtl", en: "ltr", ar: "rtl", ckb: "rtl", kmr: "ltr" };
+  for (const [locale, direction] of Object.entries(directions)) {
+    await page.locator("#uiLang").selectOption(locale);
+    await page.waitForFunction((expected) => document.documentElement.dir === expected, direction);
+    results.push({ test: "language direction", locale, direction });
+  }
+
+  const negativeChecks = await page.evaluate(async () => {
+    const body = {
+      email: "no-token-test@example.com",
+      password: "HomaTest12345",
+      name: "No Token Test",
+      confirm: "HomaTest12345",
+      country: "DE",
+      language: "de",
+      currency: "EUR",
+      currency_unit: "standard",
+      calendar: "gregory",
+      timezone: "Europe/Berlin",
+      week_start: 1,
+      date_locale: "de-DE",
+      number_locale: "de-DE",
+      numbering_system: "latn",
+      turnstileToken: ""
+    };
+    const send = async (path, data) => {
+      const r = await fetch("/api/auth/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data) });
+      return { status: r.status, body: await r.json() };
+    };
+    const [login, forgot, register] = await Promise.all([
+      send("login", body),
+      send("forgot", body),
+      send("register", body)
+    ]);
+    return { login, forgot, register };
+  });
+  for (const [name, result] of Object.entries(negativeChecks)) {
+    if (result.status !== 403 || result.body.errorCode !== "turnstileNoToken") fail(name + " did not fail closed without a Turnstile token.");
+  }
+  results.push({ test: "server-side Turnstile fail-closed checks", negativeChecks });
+
+  await page.emulateMedia({ colorScheme: "dark" });
+  const dark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  if (!dark || dark === "rgba(0, 0, 0, 0)" || dark === "rgb(255, 255, 255)") fail("Dark mode did not apply a dark page background.");
+  results.push({ test: "dark mode", background: dark });
+
+  if (pageErrors.length) fail("Browser runtime errors: " + pageErrors.join(" | "));
+  await fs.writeFile("test-results/report.json", JSON.stringify({ base, results, failures }, null, 2));
+  console.log(JSON.stringify({ base, passed: failures.length === 0, failures, results }, null, 2));
+  if (failures.length) process.exitCode = 1;
+} finally {
+  await browser.close();
+}
