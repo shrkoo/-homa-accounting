@@ -12,7 +12,7 @@ async function waitForNewPreview() {
     try {
       const response = await fetch(base, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v6-20261205')) return;
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v7-20261205')) return;
     } catch {}
     await sleep(5000);
   }
@@ -48,12 +48,14 @@ try {
       countryCountText: document.querySelector("#country-all-title")?.textContent || "",
       bankCards: document.querySelectorAll(".bank-card").length,
       turnstileEnabled: config.turnstileEnabled === true,
-      turnstileSiteKeyPresent: typeof config.turnstileSiteKey === "string" && config.turnstileSiteKey.length > 0
+      turnstileSiteKeyPresent: typeof config.turnstileSiteKey === "string" && config.turnstileSiteKey.length > 0,
+      emailEnabled: config.emailEnabled === true
     };
   });
   if (initial.languageCount !== 30) fail("Expected exactly 30 interface languages.");
   if (initial.bankCards !== 2) fail("Expected exactly two bank cards in the header.");
   if (!initial.turnstileEnabled || !initial.turnstileSiteKeyPresent) fail("Turnstile configuration is not active in Preview.");
+  if (!initial.emailEnabled) fail("Preview email bridge is missing EMAIL_BRIDGE_SECRET.");
   await page.waitForFunction(() => window.turnstile && document.querySelector("#turnstile-login iframe"), null, { timeout: 30000 }).catch(() => {});
   const widgetState = await page.evaluate(() => ({
     apiLoaded: !!window.turnstile,
