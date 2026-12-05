@@ -44,3 +44,5 @@ jobs:
 # Turnstile widget now explicitly allows the branch and deployment hostnames.
 
 # Include country normalization, locale controls, and header decoration checks.
+
+# Verify CLDR week, numbering, currency symbols, and Intl format output.
