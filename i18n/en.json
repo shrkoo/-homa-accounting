@@ -120,11 +120,6 @@
     "passwordMismatch": "The passwords do not match.",
     "invalidCode": "Enter the six-digit code.",
     "countryRequired": "Choose a valid country.",
-    "turnstileMissing": "Security verification is not ready. Check your connection and retry.",
-    "turnstileNoToken": "Please complete the human verification.",
-    "turnstileRejected": "Security verification failed. Please try again.",
-    "turnstileLoad": "Could not load security verification.",
-    "turnstileConfig": "Security verification is not configured on the server.",
     "emailConfig": "Email delivery is not configured yet.",
     "emailFailed": "Email delivery failed. Please try again later.",
     "generic": "The request could not be completed. Please try again."
