@@ -120,11 +120,6 @@
     "passwordMismatch": "两次输入的密码不一致。",
     "invalidCode": "请输入六位验证码。",
     "countryRequired": "请选择有效的国家或地区。",
-    "turnstileMissing": "安全验证尚未就绪。请检查网络连接后重试。",
-    "turnstileNoToken": "请完成真人验证。",
-    "turnstileRejected": "安全验证失败，请重试。",
-    "turnstileLoad": "无法加载安全验证。",
-    "turnstileConfig": "服务器尚未配置安全验证。",
     "emailConfig": "电子邮件发送功能尚未配置。",
     "emailFailed": "邮件发送失败，请稍后重试。",
     "generic": "无法完成请求，请重试。"
