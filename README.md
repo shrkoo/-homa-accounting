@@ -15,8 +15,8 @@ A Persian-first, multilingual authentication and regional-preferences app for Cl
 - Country display names use `Intl.DisplayNames`; search normalizes Arabic/Persian variants, half-spaces, Kurdish characters and Latin diacritics.
 - Country language, currency, calendar, first weekday and time-zone defaults are derived from CLDR 49 supplemental data and IANA time-zone data. Device language and device time zone are preferred when applicable.
 - Iran and Afghanistan default to the Persian calendar; Saudi Arabia defaults to Umm al-Qura. Iran uses IRR with Toman as the default display unit.
-- Numbering system is stored separately and used by `Intl.NumberFormat`.
-- User can later change language, currency, calendar, time zone and numbering system independently.
+- Numbering system is stored separately and used by `Intl.NumberFormat`; date and number locale selectors are independent from the interface language.
+- User can later change language, currency, calendar, time zone, first weekday, date-format locale, number-format locale and numbering system independently. The time-zone selector includes the full IANA list, with the country's zones prioritized.
 - Dates are formatted for display through `Intl.DateTimeFormat`; date-only values are represented as Gregorian ISO `YYYY-MM-DD` through the regional helper.
 
 ## i18n
