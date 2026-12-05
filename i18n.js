@@ -24,7 +24,7 @@ const selectors={
  "settings.language":["label[for=settings-language]"],"settings.currency":["label[for=settings-currency]"],"settings.calendar":["label[for=settings-calendar]"],
  "settings.timezone":["label[for=settings-timezone]"],"settings.numbering":["label[for=settings-numbering]"],"settings.save":["#save-settings span"],
  "settings.confirmCountry":["#confirm-country-defaults"],"settings.logout":["#logout"],"settings.welcome":["#welcome h1"],
- "general.privacy":[".form-footer span:last-child"],"general.currencyUnit":["label[for=currency-unit]","label[for=settings-currency-unit]"],"general.languageSelector":[["#uiLang","ariaLabel"]],"country.close":[[".sheet-close","ariaLabel"],[".sheet-backdrop","ariaLabel"]]
+ "general.privacy":[".form-footer span:last-child"],"general.currencyUnit":["label[for=currency-unit]","label[for=settings-currency-unit]"],"general.showPassword":[[".toggle-pass","ariaLabel"]],"general.languageSelector":[["#uiLang","ariaLabel"]],"country.close":[[".sheet-close","ariaLabel"],[".sheet-backdrop","ariaLabel"]]
 };
 function get(obj,path){return path.split(".").reduce((v,k)=>v&&v[k],obj)}
 function dirOf(locale,meta){if(meta?.direction)return meta.direction;try{const s=new Intl.Locale(locale).maximize().script;return ["Arab","Hebr","Thaa","Nkoo","Adlm","Syrc","Mand","Rohg"].includes(s)?"rtl":"ltr"}catch{return "ltr"}}
