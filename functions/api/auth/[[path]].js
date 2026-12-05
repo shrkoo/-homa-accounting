@@ -80,7 +80,7 @@ async function route(req,env,path){
   const country=String(b.country||u.country||"US"),currencyUnit=String(b.currency_unit||u.currency_unit||"standard");
   const timezone=String(b.timezone||u.timezone||"UTC"),week=Number.isInteger(Number(b.week_start))?Number(b.week_start):Number(u.week_start??1);
   const dateLocale=String(b.date_locale||u.date_locale||language),numberLocale=String(b.number_locale||u.number_locale||language);
-  if(!/^[A-Z]{2}$/.test(country)||!/^[A-Z]{3}$/.test(currency)||!["fa","en","ar","tr","ku"].includes(language)||!["gregory","persian","islamic-umalqura","islamic"].includes(calendar)||week<0||week>6)return fail("یکی از تنظیمات انتخاب‌شده معتبر نیست.");
+  if(!/^[A-Z]{2}$/.test(country)||!/^[A-Z]{3}$/.test(currency)||!["fa","en"].includes(language)||!["gregory","persian","islamic-umalqura","islamic"].includes(calendar)||week<0||week>6)return fail("یکی از تنظیمات انتخاب‌شده معتبر نیست.");
   if(currencyUnit==="IRT"&&country!=="IR")return fail("تومان فقط برای کشور ایران قابل انتخاب است.");
   await env.DB.prepare("UPDATE users SET country=?,language=?,currency=?,currency_unit=?,calendar=?,timezone=?,week_start=?,date_locale=?,number_locale=?,settings_updated_at=? WHERE id=?").bind(country,language,currency,currencyUnit,calendar,timezone,week,dateLocale,numberLocale,Date.now(),u.id).run();
   const updated=await env.DB.prepare("SELECT id,name,email,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale FROM users WHERE id=?").bind(u.id).first();return json({user:safe(updated)});
