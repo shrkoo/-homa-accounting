@@ -56,7 +56,8 @@
     "numbering": "Pergala hejmaran",
     "back": "Vegere",
     "create": "Hesabê çêke",
-    "close": "Bigire"
+    "close": "Bigire",
+    "initialPrompt": "Ji bo destpêkirinê welatekî hilbijêre."
   },
   "forgot": {
     "kicker": "Vegerrandina gihîştinê",
@@ -95,7 +96,9 @@
     "confirmCountry": "Welatê piştrast bike û mîhengên bingehîn sepîne",
     "logout": "Derkeve",
     "welcome": "Bi xêr hatî",
-    "ready": "Hesabê te amade ye."
+    "ready": "Hesabê te amade ye.",
+    "kicker": "MÎHENGÊN HESABÊ",
+    "setupNotice": "Ji bo tomarkirina mîhengên herêmî yên bingehîn welatê xwe piştrast bike."
   },
   "general": {
     "secure": "Jîngeheke ewle ya hesabê",
@@ -106,7 +109,10 @@
     "ummalqura": "Îslamî (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Riyal",
-    "privacyNote": "Agahiyên te tenê ji bo karûbarên hesabê tên bikaranîn."
+    "privacyNote": "Agahiyên te tenê ji bo karûbarên hesabê tên bikaranîn.",
+    "showPassword": "Nîşandana şîfreyê",
+    "hidePassword": "Veşartina şîfreyê",
+    "currencyUnit": "Yekeya nîşandana pereyê"
   },
   "errors": {
     "required": "Ev qad pêwîst e.",
