@@ -6,7 +6,7 @@ const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc(s)));
 async function hash(p,salt){const key=await crypto.subtle.importKey("raw",enc(p),"PBKDF2",false,["deriveBits"]);return hex(await crypto.subtle.deriveBits({name:"PBKDF2",salt:enc(salt),iterations:210000,hash:"SHA-256"},key,256))}
 const cookie=(v,max=86400)=>"homa_session="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(n+"="))||"").split("=").slice(1).join("=");
-const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en"});
+const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",settings_updated_at:u.settings_updated_at||null});
 const code=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD=/^(?=.*[A-Za-z])(?=.*\d).{10,}$/;
@@ -15,7 +15,7 @@ async function verifyHuman(req,env,b){if(!env.TURNSTILE_SECRET_KEY||!env.TURNSTI
 async function mail(env,to,subject,html){if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
 async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,purpose).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)").bind(id,u.id,await sha(c),purpose,now+600000,now).run();const subject=purpose==="verify"?"تأیید ایمیل حساب هما":"بازیابی رمز عبور هما";const html='<div dir="rtl" style="font-family:Tahoma,Arial;padding:24px;color:#18213b"><h2>هما | هوشمندی در تصمیم مالی</h2><p>کد یک‌بارمصرف شما:</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>این کد تا ۱۰ دقیقه معتبر است.</p><p>اگر این درخواست از طرف شما نبوده، این پیام را نادیده بگیرید.</p></div>';try{await mail(env,u.email,subject,html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
-async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
+async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field)=>json({error,field},status);
 async function route(req,env,path){
  if(req.method==="GET"&&path==="config")return json({turnstileSiteKey:env.TURNSTILE_SITE_KEY||""});
@@ -83,7 +83,7 @@ async function route(req,env,path){
   if(!/^[A-Z]{2}$/.test(country)||!/^[A-Z]{3}$/.test(currency)||!["fa","en"].includes(language)||!["gregory","persian","islamic-umalqura","islamic"].includes(calendar)||week<0||week>6)return fail("یکی از تنظیمات انتخاب‌شده معتبر نیست.");
   if(currencyUnit==="IRT"&&country!=="IR")return fail("تومان فقط برای کشور ایران قابل انتخاب است.");
   await env.DB.prepare("UPDATE users SET country=?,language=?,currency=?,currency_unit=?,calendar=?,timezone=?,week_start=?,date_locale=?,number_locale=?,settings_updated_at=? WHERE id=?").bind(country,language,currency,currencyUnit,calendar,timezone,week,dateLocale,numberLocale,Date.now(),u.id).run();
-  const updated=await env.DB.prepare("SELECT id,name,email,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale FROM users WHERE id=?").bind(u.id).first();return json({user:safe(updated)});
+  const updated=await env.DB.prepare("SELECT id,name,email,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,settings_updated_at FROM users WHERE id=?").bind(u.id).first();return json({user:safe(updated)});
  }
  return fail("این مسیر در سامانه وجود ندارد.",404);
 }
