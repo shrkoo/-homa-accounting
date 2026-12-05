@@ -42,3 +42,5 @@ jobs:
 # Use a visible browser session so managed Turnstile can run its normal challenge flow.
 
 # Turnstile widget now explicitly allows the branch and deployment hostnames.
+
+# Include country normalization, locale controls, and header decoration checks.
