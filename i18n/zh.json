@@ -139,5 +139,9 @@
     "retry": "重试",
     "privacy": "我们尊重你的隐私。",
     "loading": "处理中…"
+  },
+  "regional": {
+    "dateFormat": "日期格式",
+    "numberFormat": "数字格式"
   }
 }
