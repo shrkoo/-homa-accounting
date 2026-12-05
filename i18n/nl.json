@@ -139,5 +139,9 @@
     "retry": "Opnieuw proberen",
     "privacy": "We respecteren je privacy.",
     "loading": "Bezig…"
+  },
+  "regional": {
+    "dateFormat": "Datumnotatie",
+    "numberFormat": "Getalnotatie"
   }
 }
