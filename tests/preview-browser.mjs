@@ -22,7 +22,7 @@ async function waitForNewPreview() {
 await fs.mkdir("test-results", { recursive: true });
 await waitForNewPreview();
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({ headless: false });
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fa-IR", timezoneId: "Asia/Tehran" });
   const page = await context.newPage();
