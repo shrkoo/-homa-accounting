@@ -11,7 +11,7 @@ const selectors={
  "register.confirmPlaceholder":[["#regconfirm","placeholder"]],"register.continue":["#register-step1 .primary span"],
  "register.signIn":["#register-login-link"],"register.step1":["#register-step-label"],"register.step2":["#register-step-label-2"],
  "country.kicker":["#register-step2 .form-kicker"],"country.title":["#register-step2 h1"],"country.description":["#register-step2 .form-heading p"],
- "country.label":["label[for=country-open]"],"country.placeholder":[["#country-search","placeholder"]],"country.search":[["#country-filter","placeholder"]],"country.choose":["#country-sheet-title"],"country.language":["label[for=language]"],"country.initialPrompt":["#regional-summary"],
+ "country.label":["label[for=country-open]"],"country.placeholder":[["#country-search","placeholder"]],"country.search":[["#country-filter","placeholder"]],"country.choose":["#country-sheet-title"],"country.language":["label[for=language]"],"country.weekStart":["label[for=week-start]","label[for=settings-week-start]"],"country.initialPrompt":["#regional-summary"],
  "country.currency":["label[for=currency]"],"country.calendar":["label[for=calendar]"],"country.timezone":["label[for=timezone]"],
  "country.numbering":["label[for=numbering-system]"],"country.back":["#register-back-step1"],"country.create":["#register-step2 .primary span"],"country.suggested":["#country-suggested-title"],"country.all":["#country-all-title"],
  "forgot.kicker":["#forgot .form-kicker"],"forgot.title":["#forgot h1"],"forgot.description":["#forgot .form-heading p"],"forgot.email":["label[for=forgot-email]"],
