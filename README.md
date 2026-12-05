@@ -23,7 +23,7 @@ A Persian-first, multilingual authentication and regional-preferences app for Cl
 - The interface selector exposes exactly 30 translated locales: `fa`, `prs`, `en`, `ckb`, `kmr`, `ar`, `tr`, `az`, `ur`, `ps`, `he`, `ru`, `de`, `fr`, `es`, `pt`, `it`, `zh`, `ja`, `ko`, `hi`, `bn`, `id`, `ms`, `nl`, `pl`, `uk`, `sv`, `th` and `vi`.
 - Persian (`fa`), English (`en`) and Arabic (`ar`) are marked final. The other 27 files are marked `needsReview: true` and require native-speaker review before production.
 - Legacy locale files remain in the repository but are not exposed in the language selector.
-- To add a language, create `i18n/<locale>.json` with the same keys as `i18n/en.json`, set `_meta.locale` and `_meta.direction`, then add its code to `supported` in `i18n.js` and `supportedLocales` in `i18n/manifest.json`.
+- To add a language, create `i18n/<locale>.json` with the same keys as `i18n/en.json`, set `_meta.locale` and `_meta.direction`, then add its code to `supported` in `i18n.js`, `supportedLocales` in `i18n/manifest.json`, and `SUPPORTED_LOCALES` in `functions/api/auth/[[path]].js` so server-side regional validation accepts it.
 - Language names use `Intl.DisplayNames`; direction follows the locale script, with explicit overrides for Kurdish Sorani and Kurmanji.
 
 ## Environment
