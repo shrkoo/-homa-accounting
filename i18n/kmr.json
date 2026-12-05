@@ -2,8 +2,9 @@
   "_meta": {
     "locale": "kmr",
     "direction": "ltr",
-    "status": "complete",
-    "needsReview": false
+    "status": "needs-review",
+    "needsReview": true,
+    "reviewNote": "Human review required before production."
   },
   "brand": {
     "tagline": "Biryarên darayî yên zelaltir"
