@@ -18,7 +18,7 @@ Pages Functions bindings:
 - `EMAIL_BRIDGE_SECRET`: encrypted secret shared with the email bridge.
 - Optional `TURNSTILE_SITE_KEY` (plain text) and `TURNSTILE_SECRET_KEY` (encrypted secret).
 
-No Google or Facebook authentication is included. Do not configure social sign-in credentials.
+Authentication is email/password only.
 
 ## Database
 For a new database, apply `schema.sql`.
