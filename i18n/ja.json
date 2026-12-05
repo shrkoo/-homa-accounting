@@ -56,7 +56,8 @@
     "numbering": "数字の形式",
     "back": "戻る",
     "create": "アカウントを作成",
-    "close": "閉じる"
+    "close": "閉じる",
+    "initialPrompt": "開始するには国を選択してください。"
   },
   "forgot": {
     "kicker": "アカウントの復元",
@@ -95,7 +96,9 @@
     "confirmCountry": "国を確認して既定の地域設定を適用",
     "logout": "ログアウト",
     "welcome": "ようこそ",
-    "ready": "アカウントの準備ができました。"
+    "ready": "アカウントの準備ができました。",
+    "kicker": "アカウント設定",
+    "setupNotice": "地域の既定設定を保存するには、国を確認してください。"
   },
   "general": {
     "secure": "安全なアカウント環境",
@@ -106,7 +109,10 @@
     "ummalqura": "イスラム暦（ウンム・アルクラー）",
     "toman": "トマン",
     "rial": "リアル（IRR）",
-    "privacyNote": "情報はアカウントサービスの提供にのみ使用します。"
+    "privacyNote": "情報はアカウントサービスの提供にのみ使用します。",
+    "showPassword": "パスワードを表示",
+    "hidePassword": "パスワードを非表示",
+    "currencyUnit": "通貨の表示単位"
   },
   "errors": {
     "required": "この項目は必須です。",
