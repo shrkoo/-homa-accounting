@@ -202,6 +202,48 @@ try {
     if (item.code !== "DE") await page.locator("#country-open").click();
   }
 
+  const normalization = await page.evaluate(() => ({
+    persianArabicYeh: normalizeSearch("ایران") === normalizeSearch("ايران"),
+    zwnj: normalizeSearch("ایران") === normalizeSearch("ای‌ران"),
+    arabicKaf: normalizeSearch("کورد") === normalizeSearch("كورد"),
+    kurdishLetters: normalizeSearch("ڵڕێۆە") === normalizeSearch("لریوه"),
+    latinDiacritics: normalizeSearch("Côte") === normalizeSearch("cote")
+  }));
+  if (Object.values(normalization).some((value) => !value)) fail("Country search normalization failed.");
+  results.push({ test: "normalized country search", ...normalization });
+
+  const formatCounts = await page.evaluate(() => ({
+    dateOptions: document.querySelector("#date-locale").options.length,
+    numberOptions: document.querySelector("#number-locale").options.length,
+    timezoneOptions: document.querySelector("#timezone").options.length,
+    currencyHint: document.querySelector("#currency-hint").textContent.trim(),
+    numberingSystem: document.querySelector("#numbering-system").value,
+    weekStart: document.querySelector("#week-start").value
+  }));
+  if (formatCounts.dateOptions !== 30 || formatCounts.numberOptions !== 30) fail("Date/number locale selectors do not include all 30 supported locales.");
+  if (formatCounts.timezoneOptions < 100 || !formatCounts.currencyHint || !formatCounts.numberingSystem || formatCounts.weekStart === "") fail("Regional CLDR defaults are incomplete.");
+  await page.locator("#date-locale").selectOption("fa-DE");
+  await page.locator("#number-locale").selectOption("en-DE");
+  const independentFormats = await page.evaluate(() => ({
+    dateLocale: document.querySelector("#date-locale").value,
+    numberLocale: document.querySelector("#number-locale").value
+  }));
+  if (independentFormats.dateLocale === independentFormats.numberLocale || independentFormats.dateLocale !== "fa-DE" || independentFormats.numberLocale !== "en-DE") fail("Date and number formatting locales are not independently selectable.");
+  results.push({ test: "independent date and number formats", formatCounts, independentFormats });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const diamond = await page.evaluate(() => {
+    const cube = document.querySelector(".geo-cube");
+    const eyebrow = [...document.querySelectorAll("*")].find((el) => el.children.length === 0 && el.textContent.trim() === "SMART FINANCE");
+    const a = cube?.getBoundingClientRect(), b = eyebrow?.getBoundingClientRect();
+    return {
+      opacity: cube ? Number(getComputedStyle(cube).opacity) : 1,
+      overlap: !!a && !!b && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top
+    };
+  });
+  if (diamond.opacity > 0.2 || diamond.overlap) fail("Decorative diamond is not faded/moved away from SMART FINANCE.");
+  results.push({ test: "header decorative diamond", ...diamond });
+
   const directions = { fa: "rtl", en: "ltr", ar: "rtl", ckb: "rtl", kmr: "ltr" };
   for (const [locale, direction] of Object.entries(directions)) {
     await page.locator("#uiLang").selectOption(locale);
