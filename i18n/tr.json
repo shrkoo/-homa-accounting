@@ -56,7 +56,8 @@
     "numbering": "Rakam sistemi",
     "back": "Geri",
     "create": "Hesap oluştur",
-    "close": "Kapat"
+    "close": "Kapat",
+    "initialPrompt": "Başlamak için bir ülke seçin."
   },
   "forgot": {
     "kicker": "HESAP KURTARMA",
@@ -95,7 +96,9 @@
     "confirmCountry": "Ülkeyi onayla ve varsayılan ayarları uygula",
     "logout": "Çıkış yap",
     "welcome": "Hoş geldiniz",
-    "ready": "Hesabınız hazır."
+    "ready": "Hesabınız hazır.",
+    "kicker": "HESAP AYARLARI",
+    "setupNotice": "Bölgesel varsayılanları kaydetmek için ülkenizi onaylayın."
   },
   "general": {
     "secure": "Güvenli hesap alanı",
@@ -106,7 +109,10 @@
     "ummalqura": "Hicri (Ümmü'l-Kura)",
     "toman": "Tümen",
     "rial": "Riyal (IRR)",
-    "privacyNote": "Bilgileriniz yalnızca hesap hizmetlerini sunmak için kullanılır."
+    "privacyNote": "Bilgileriniz yalnızca hesap hizmetlerini sunmak için kullanılır.",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle",
+    "currencyUnit": "Para birimi gösterim birimi"
   },
   "errors": {
     "required": "Bu alan zorunludur.",
