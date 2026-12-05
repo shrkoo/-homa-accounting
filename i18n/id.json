@@ -139,5 +139,9 @@
     "retry": "Coba lagi",
     "privacy": "Kami menghormati privasi Anda.",
     "loading": "Memproses…"
+  },
+  "regional": {
+    "dateFormat": "Format tanggal",
+    "numberFormat": "Format angka"
   }
 }
