@@ -139,5 +139,9 @@
     "retry": "Volver a intentar",
     "privacy": "Respetamos tu privacidad.",
     "loading": "Procesando…"
+  },
+  "regional": {
+    "dateFormat": "Formato de fecha",
+    "numberFormat": "Formato numérico"
   }
 }
