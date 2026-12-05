@@ -12,7 +12,7 @@ async function waitForNewPreview() {
     try {
       const response = await fetch(base, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v2-20261205')) return;
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v3-20261205')) return;
     } catch {}
     await sleep(5000);
   }
@@ -48,6 +48,28 @@ try {
   if (initial.languageCount !== 30) fail("Expected exactly 30 interface languages.");
   if (initial.bankCards !== 2) fail("Expected exactly two bank cards in the header.");
   if (!initial.turnstileEnabled || !initial.turnstileSiteKeyPresent) fail("Turnstile configuration is not active in Preview.");
+  await page.waitForFunction(() => window.turnstile && document.querySelector("#turnstile-login iframe"), null, { timeout: 30000 }).catch(() => {});
+  const widgetState = await page.evaluate(() => ({
+    apiLoaded: !!window.turnstile,
+    loginIframe: !!document.querySelector("#turnstile-login iframe"),
+    registerIframe: !!document.querySelector("#turnstile-register-country iframe"),
+    forgotIframe: !!document.querySelector("#turnstile-forgot iframe"),
+    tokenLength: document.querySelector('#turnstile-login input[name="cf-turnstile-response"]')?.value?.length || 0
+  }));
+  if (!widgetState.apiLoaded || !widgetState.loginIframe || !widgetState.registerIframe || !widgetState.forgotIframe) fail("Turnstile did not render all three authentication widgets.");
+  if (!widgetState.tokenLength) fail("The managed Turnstile widget did not issue a browser token; a human challenge may be required.");
+  else {
+    const validTokenCheck = await page.evaluate(async (token) => {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: "turnstile-valid-token@example.com", password: "HomaTest12345", turnstileToken: token })
+      });
+      return { status: response.status, body: await response.json() };
+    }, await page.locator('#turnstile-login input[name="cf-turnstile-response"]').inputValue());
+    if (validTokenCheck.status !== 401) fail("Valid Turnstile token did not pass siteverify before the expected unknown-user response.");
+    results.push({ test: "Turnstile browser token and siteverify", widgetState, validTokenStatus: validTokenCheck.status });
+  }
   results.push({ test: "initialization and configuration", ...initial });
 
   for (const width of [360, 390, 410, 1440]) {
