@@ -40,3 +40,5 @@ jobs:
 # CSP header diagnostics enabled for Turnstile worker support.
 
 # Use a visible browser session so managed Turnstile can run its normal challenge flow.
+
+# Turnstile widget now explicitly allows the branch and deployment hostnames.
