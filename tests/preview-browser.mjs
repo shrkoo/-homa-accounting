@@ -27,7 +27,11 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: "fa-IR", timezoneId: "Asia/Tehran" });
   const page = await context.newPage();
   const pageErrors = [];
+  const consoleErrors = [];
+  const failedRequests = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
+  page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "failed" }));
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => {
     const submit = document.querySelector("#register-step2 button[type=submit]");
@@ -56,6 +60,13 @@ try {
     forgotIframe: !!document.querySelector("#turnstile-forgot iframe"),
     tokenLength: document.querySelector('#turnstile-login input[name="cf-turnstile-response"]')?.value?.length || 0
   }));
+  widgetState.loginText = await page.locator("#turnstile-login").innerText().catch(() => "");
+  widgetState.registerText = await page.locator("#turnstile-register-country").innerText().catch(() => "");
+  widgetState.forgotText = await page.locator("#turnstile-forgot").innerText().catch(() => "");
+  widgetState.scriptSrc = await page.locator('script[data-turnstile-script]').getAttribute("src").catch(() => "");
+  widgetState.consoleErrors = consoleErrors;
+  widgetState.failedRequests = failedRequests.filter((r) => r.url.includes("turnstile") || r.url.includes("challenges.cloudflare.com"));
+  results.push({ test: "Turnstile widget diagnostics", widgetState });
   if (!widgetState.apiLoaded || !widgetState.loginIframe || !widgetState.registerIframe || !widgetState.forgotIframe) fail("Turnstile did not render all three authentication widgets.");
   if (!widgetState.tokenLength) fail("The managed Turnstile widget did not issue a browser token; a human challenge may be required.");
   else {
