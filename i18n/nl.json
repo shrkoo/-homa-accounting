@@ -56,7 +56,8 @@
     "numbering": "Cijfersysteem",
     "back": "Terug",
     "create": "Account aanmaken",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "initialPrompt": "Kies een land om te beginnen."
   },
   "forgot": {
     "kicker": "ACCOUNT HERSTELLEN",
@@ -95,7 +96,9 @@
     "confirmCountry": "Land bevestigen en standaardinstellingen toepassen",
     "logout": "Uitloggen",
     "welcome": "Welkom",
-    "ready": "Je account is klaar."
+    "ready": "Je account is klaar.",
+    "kicker": "ACCOUNTINSTELLINGEN",
+    "setupNotice": "Bevestig je land om de regionale standaardinstellingen op te slaan."
   },
   "general": {
     "secure": "Beveiligde accountomgeving",
@@ -106,7 +109,10 @@
     "ummalqura": "Islamitisch (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Je gegevens worden alleen gebruikt om accountdiensten te leveren."
+    "privacyNote": "Je gegevens worden alleen gebruikt om accountdiensten te leveren.",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
+    "currencyUnit": "Weergave-eenheid van valuta"
   },
   "errors": {
     "required": "Dit veld is verplicht.",
