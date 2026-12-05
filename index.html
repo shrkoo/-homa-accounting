@@ -57,6 +57,7 @@
         <div class="regional-preview" id="regional-preview"><span>تنظیمات پیشنهادی کشور انتخابی</span><b id="regional-summary">ابتدا کشور را انتخاب کنید</b></div>
         <div class="field"><label for="language">زبان برنامه</label><div class="input-wrap"><span class="field-icon">文</span><select name="language" id="language"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="ku">کوردی</option></select></div></div>
         <div class="field"><label for="currency">واحد پول</label><div class="input-wrap"><span class="field-icon">¤</span><select name="currency" id="currency"></select></div><small class="field-hint" id="currency-hint"></small></div>
+        <div class="field hidden" id="currency-unit-wrap"><label for="currency-unit">نحوه نمایش پول ایران</label><div class="input-wrap"><select id="currency-unit"><option value="IRT">تومان</option><option value="standard">ریال (IRR)</option></select></div></div>
         <div class="field"><label for="calendar">تقویم</label><div class="input-wrap"><span class="field-icon">▦</span><select name="calendar" id="calendar"><option value="gregory">میلادی</option><option value="persian">هجری شمسی</option><option value="islamic-umalqura">هجری قمری (ام‌القری)</option></select></div></div>
         <div class="turnstile-slot" id="turnstile-register-country"></div>
         <div class="button-row"><button class="secondary" type="button" id="register-back-step1">بازگشت</button><button class="primary" type="submit"><span>ساخت حساب</span><b>←</b></button></div>
@@ -90,6 +91,7 @@
       <div class="settings-box"><h3>تنظیمات منطقه‌ای</h3><p>زبان، واحد پول و تقویم را جداگانه تغییر دهید.</p><div class="field"><label for="settings-country">کشور</label><div class="input-wrap"><select id="settings-country"></select></div></div>
         <div class="field"><label for="settings-language">زبان</label><div class="input-wrap"><select id="settings-language"><option value="fa">فارسی</option><option value="en">English</option><option value="ar">العربية</option><option value="tr">Türkçe</option><option value="ku">کوردی</option></select></div></div>
         <div class="field"><label for="settings-currency">واحد پول</label><div class="input-wrap"><select id="settings-currency"></select></div></div>
+        <div class="field" id="settings-currency-unit-wrap"><label for="settings-currency-unit">نحوه نمایش پول ایران</label><div class="input-wrap"><select id="settings-currency-unit"><option value="IRT">تومان</option><option value="standard">ریال (IRR)</option></select></div></div>
         <div class="field"><label for="settings-calendar">تقویم</label><div class="input-wrap"><select id="settings-calendar"><option value="gregory">میلادی</option><option value="persian">هجری شمسی</option><option value="islamic-umalqura">هجری قمری (ام‌القری)</option></select></div></div>
         <button id="save-settings" class="primary" type="button"><span>ذخیره تنظیمات</span><b>←</b></button>
       </div>
