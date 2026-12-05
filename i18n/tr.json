@@ -139,5 +139,9 @@
     "retry": "Yeniden dene",
     "privacy": "Gizliliğinize saygı duyuyoruz.",
     "loading": "İşleniyor…"
+  },
+  "regional": {
+    "dateFormat": "Tarih biçimi",
+    "numberFormat": "Sayı biçimi"
   }
 }
