@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const supported=["fa","prs","en","ckb","kmr","ar","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"],dicts={};
 const selectors={
- "brand.tagline":[".visual-brand small",".mobile-brand small"],"brand.heroTitle":[".visual-copy h2"],"brand.heroDescription":[".visual-copy p"],
+ "brand.tagline":[".visual-brand small",".mobile-brand small"],"brand.heroTitle":[".visual-copy h2"],"brand.heroDescription":[".visual-copy p"],"settings.kicker":["#welcome .form-kicker"],"settings.ready":["#welcome .form-heading p"],
  "login.kicker":["#login .form-kicker"],"login.title":["#login h1"],"login.description":["#login .form-heading p"],
  "login.email":["label[for=login-email]"],"login.password":["label[for=loginpass]"],"login.passwordPlaceholder":[["#loginpass","placeholder"]],
  "login.remember":[".remember span"],"login.forgot":["#go-forgot"],"login.submit":["#login .primary span"],"login.create":["#go-register"],
@@ -11,7 +11,7 @@ const selectors={
  "register.confirmPlaceholder":[["#regconfirm","placeholder"]],"register.continue":["#register-step1 .primary span"],
  "register.signIn":["#register-login-link"],"register.step1":["#register-step-label"],"register.step2":["#register-step-label-2"],
  "country.kicker":["#register-step2 .form-kicker"],"country.title":["#register-step2 h1"],"country.description":["#register-step2 .form-heading p"],
- "country.label":["label[for=country-open]"],"country.placeholder":[["#country-search","placeholder"]],"country.search":[["#country-filter","placeholder"]],"country.choose":["#country-sheet-title"],"country.language":["label[for=language]"],
+ "country.label":["label[for=country-open]"],"country.placeholder":[["#country-search","placeholder"]],"country.search":[["#country-filter","placeholder"]],"country.choose":["#country-sheet-title"],"country.language":["label[for=language]"],"country.initialPrompt":["#regional-summary"],
  "country.currency":["label[for=currency]"],"country.calendar":["label[for=calendar]"],"country.timezone":["label[for=timezone]"],
  "country.numbering":["label[for=numbering-system]"],"country.back":["#register-back-step1"],"country.create":["#register-step2 .primary span"],"country.suggested":["#country-suggested-title"],"country.all":["#country-all-title"],
  "forgot.kicker":["#forgot .form-kicker"],"forgot.title":["#forgot h1"],"forgot.description":["#forgot .form-heading p"],"forgot.email":["label[for=forgot-email]"],
@@ -20,11 +20,11 @@ const selectors={
  "verify.submit":["#verify .primary span"],"verify.resend":["#resend"],
  "reset.kicker":["#reset .form-kicker"],"reset.title":["#reset h1"],"reset.description":["#reset .form-heading p"],"reset.code":["label[for=reset-code]"],
  "reset.password":["label[for=reset-password]"],"reset.submit":["#reset .primary span"],
- "settings.title":[".settings-box h3"],"settings.description":[".settings-box>p"],"settings.ready":["#welcome .form-heading p"],"settings.country":["label[for=settings-country]"],
+ "settings.title":[".settings-box h3"],"settings.description":[".settings-box>p"],"settings.country":["label[for=settings-country]"],
  "settings.language":["label[for=settings-language]"],"settings.currency":["label[for=settings-currency]"],"settings.calendar":["label[for=settings-calendar]"],
  "settings.timezone":["label[for=settings-timezone]"],"settings.numbering":["label[for=settings-numbering]"],"settings.save":["#save-settings span"],
  "settings.confirmCountry":["#confirm-country-defaults"],"settings.logout":["#logout"],"settings.welcome":["#welcome h1"],
- "general.privacy":[".form-footer span:last-child"],"country.close":[[".sheet-close","ariaLabel"],[".sheet-backdrop","ariaLabel"]]
+ "general.privacy":[".form-footer span:last-child"],"general.currencyUnit":["label[for=currency-unit]","label[for=settings-currency-unit]"],"general.languageSelector":[["#uiLang","ariaLabel"]],"country.close":[[".sheet-close","ariaLabel"],[".sheet-backdrop","ariaLabel"]]
 };
 function get(obj,path){return path.split(".").reduce((v,k)=>v&&v[k],obj)}
 function dirOf(locale,meta){if(meta?.direction)return meta.direction;try{const s=new Intl.Locale(locale).maximize().script;return ["Arab","Hebr","Thaa","Nkoo","Adlm","Syrc","Mand","Rohg"].includes(s)?"rtl":"ltr"}catch{return "ltr"}}
