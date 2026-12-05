@@ -190,6 +190,9 @@ try {
       timezone: document.querySelector("#timezone").value,
       dateLocale: document.querySelector("#date-locale").value,
       numberLocale: document.querySelector("#number-locale").value,
+      weekStart: document.querySelector("#week-start").value,
+      numberingSystem: document.querySelector("#numbering-system").value,
+      currencyHint: document.querySelector("#currency-hint").textContent.trim(),
       flag: document.querySelector("#country-selected-flag use")?.getAttribute("href") || ""
     }));
     if (actual.country !== item.code) fail("Country selection failed for " + item.code);
@@ -198,6 +201,7 @@ try {
     if (item.calendar && actual.calendar !== item.calendar) fail(item.code + " calendar default: expected " + item.calendar + ", got " + actual.calendar);
     if (actual.timezone !== item.timezone) fail(item.code + " time zone default: expected " + item.timezone + ", got " + actual.timezone);
     if (!actual.dateLocale || !actual.numberLocale || !actual.flag) fail(item.code + " is missing a format locale or SVG flag.");
+    if (actual.weekStart === "" || !actual.numberingSystem || !actual.currencyHint) fail(item.code + " is missing week-start, numbering system, or currency symbol defaults.");
     results.push({ test: "country defaults", expected: item, actual });
     if (item.code !== "DE") await page.locator("#country-open").click();
   }
@@ -230,6 +234,18 @@ try {
   }));
   if (independentFormats.dateLocale === independentFormats.numberLocale || independentFormats.dateLocale !== "fa-DE" || independentFormats.numberLocale !== "en-DE") fail("Date and number formatting locales are not independently selectable.");
   results.push({ test: "independent date and number formats", formatCounts, independentFormats });
+  const formattedOutput = await page.evaluate(() => {
+    const prefs = { date_locale: "fa-IR", number_locale: "de-DE", calendar: "gregory", timezone: "UTC", currency: "EUR", numbering_system: "latn" };
+    window.HomaRegional.setPreferences(prefs);
+    return {
+      date: window.HomaRegional.formatDate("2026-12-05", prefs),
+      number: window.HomaRegional.formatNumber(1234.56, prefs),
+      currency: window.HomaRegional.formatCurrency(1234.56, prefs)
+    };
+  });
+  if (formattedOutput.number !== "1.234,56" || !formattedOutput.date || !formattedOutput.currency) fail("Intl date/number formatting did not honor independent locales.");
+  results.push({ test: "Intl date/number output", formattedOutput });
+
 
   await page.setViewportSize({ width: 390, height: 844 });
   const diamond = await page.evaluate(() => {
