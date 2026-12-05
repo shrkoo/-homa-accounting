@@ -56,7 +56,8 @@
     "numbering": "Hệ chữ số",
     "back": "Quay lại",
     "create": "Tạo tài khoản",
-    "close": "Đóng"
+    "close": "Đóng",
+    "initialPrompt": "Chọn quốc gia để bắt đầu."
   },
   "forgot": {
     "kicker": "KHÔI PHỤC TÀI KHOẢN",
@@ -95,7 +96,9 @@
     "confirmCountry": "Xác nhận quốc gia và áp dụng thiết lập mặc định",
     "logout": "Đăng xuất",
     "welcome": "Chào mừng",
-    "ready": "Tài khoản của bạn đã sẵn sàng."
+    "ready": "Tài khoản của bạn đã sẵn sàng.",
+    "kicker": "CÀI ĐẶT TÀI KHOẢN",
+    "setupNotice": "Xác nhận quốc gia để lưu các thiết lập khu vực mặc định."
   },
   "general": {
     "secure": "Môi trường tài khoản an toàn",
@@ -106,7 +109,10 @@
     "ummalqura": "Hồi giáo (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Thông tin của bạn chỉ được dùng để cung cấp dịch vụ tài khoản."
+    "privacyNote": "Thông tin của bạn chỉ được dùng để cung cấp dịch vụ tài khoản.",
+    "showPassword": "Hiện mật khẩu",
+    "hidePassword": "Ẩn mật khẩu",
+    "currencyUnit": "Đơn vị hiển thị tiền tệ"
   },
   "errors": {
     "required": "Trường này là bắt buộc.",
