@@ -10,7 +10,7 @@ function lang(l){const d=dict[l]||dict.en;document.documentElement.lang=l;docume
 $('#uiLang').onchange=e=>lang(e.target.value);
 function view(v){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$('#'+v).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));$('#notice').textContent=''}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>view(b.dataset.view));
-const defaults={IR:['fa','IRT','persian'],US:['en','USD','gregory'],AE:['ar','AED','gregory'],DE:['de','EUR','gregory'],TR:['tr','TRY','gregory'],IQ:['ar','IQD','gregory'],GB:['en','GBP','gregory'],FR:['fr','EUR','gregory'],CA:['en','CAD','gregory'],AU:['en','AUD','gregory'],PK:['ur','PKR','gregory'],SA:['ar','SAR','islamic']};
+const defaults={IR:['fa','IRT','persian'],US:['en','USD','gregory'],AE:['ar','AED','gregory'],DE:['en','EUR','gregory'],TR:['tr','TRY','gregory'],IQ:['ar','IQD','gregory'],GB:['en','GBP','gregory'],FR:['en','EUR','gregory'],CA:['en','CAD','gregory'],AU:['en','AUD','gregory'],PK:['en','PKR','gregory'],SA:['ar','SAR','islamic']};
 $('#country').onchange=e=>{const d=defaults[e.target.value];if(d){$('#language').value=d[0];$('#currency').value=d[1];$('#calendar').value=d[2]}};
 async function api(path,data={}){const r=await fetch('/api/auth/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),credentials:'include'});const j=await r.json().catch(()=>({error:'Server error'}));if(!r.ok)throw Error(j.error||'Request failed');return j}
 function msg(s){$('#notice').textContent=s}
@@ -23,6 +23,6 @@ $('#forgot').onsubmit=async e=>{e.preventDefault();pendingEmail=new FormData(e.t
 $('#reset').onsubmit=async e=>{e.preventDefault();try{await api('reset',{email:pendingEmail,...Object.fromEntries(new FormData(e.target))});view('login');msg('رمز تغییر کرد.')}catch(x){msg(x.message)}};
 $('#logout').onclick=async()=>{try{await fetch('/api/auth/logout',{method:'POST',credentials:'include'});$('#welcome').classList.add('hidden');$('#auth').classList.remove('hidden');view('login')}catch(x){msg('خروج انجام نشد')}};
 function googleCallback(response){const country=$('#country').value,language=$('#language').value,currency=$('#currency').value,calendar=$('#calendar').value;api('google',{credential:response.credential,country,language,currency,calendar,remember:true}).then(r=>showWelcome(r.user)).catch(e=>msg(e.message))}
-window.onGoogleLibraryLoad=()=>{if(!window.google?.accounts?.id)return;google.accounts.id.initialize({client_id:window.HOMA_GOOGLE_CLIENT_ID,callback:googleCallback,auto_select:false});googleReady=true};
+window.onGoogleLibraryLoad=()=>{if(!window.google?.accounts?.id)return;google.accounts.id.initialize({client_id:window.HOMA_GOOGLE_CLIENT_ID,callback:googleCallback,auto_select:false});googleReady=true};window.addEventListener('load',()=>window.onGoogleLibraryLoad?.());
 $('#google').onclick=()=>{if(!googleReady){msg('سرویس ورود گوگل هنوز بارگذاری نشده است.');return}msg(dict[$('#uiLang').value]?.googleFirst||dict.en.googleFirst);google.accounts.id.prompt()};
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'include'});if(r.ok){const j=await r.json();showWelcome(j.user)}}catch{}})();lang('fa');
