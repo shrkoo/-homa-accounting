@@ -3,8 +3,7 @@
     "locale": "zh",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "让财务决策更清晰"
