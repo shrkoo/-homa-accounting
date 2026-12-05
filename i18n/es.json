@@ -3,8 +3,7 @@
     "locale": "es",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "Decisiones financieras más claras"
