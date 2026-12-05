@@ -12,7 +12,7 @@ async function waitForNewPreview() {
     try {
       const response = await fetch(base, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"')) return;
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v2-20261205')) return;
     } catch {}
     await sleep(5000);
   }
