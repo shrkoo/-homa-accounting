@@ -34,7 +34,7 @@ try {
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "failed" }));
   page.on("response", (response) => { if (response.status() >= 400) badResponses.push({ url: response.url(), status: response.status() }); });
-  await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
+  const mainResponse = await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => {
     const submit = document.querySelector("#register-step2 button[type=submit]");
     return submit && !submit.disabled && document.querySelectorAll("#uiLang option").length === 30;
@@ -52,6 +52,9 @@ try {
       emailEnabled: config.emailEnabled === true
     };
   });
+  initial.cspHeader = mainResponse?.headers()["content-security-policy"] || "";
+  initial.cspReportOnly = mainResponse?.headers()["content-security-policy-report-only"] || "";
+  initial.cspMeta = await page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "");
   if (initial.languageCount !== 30) fail("Expected exactly 30 interface languages.");
   if (initial.bankCards !== 2) fail("Expected exactly two bank cards in the header.");
   if (!initial.turnstileEnabled || !initial.turnstileSiteKeyPresent) fail("Turnstile configuration is not active in Preview.");
