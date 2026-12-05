@@ -56,7 +56,8 @@
     "numbering": "Zahlensystem",
     "back": "Zurück",
     "create": "Konto erstellen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "initialPrompt": "Wählen Sie ein Land, um zu beginnen."
   },
   "forgot": {
     "kicker": "KONTO WIEDERHERSTELLEN",
@@ -95,7 +96,9 @@
     "confirmCountry": "Land bestätigen und Standardeinstellungen übernehmen",
     "logout": "Abmelden",
     "welcome": "Willkommen",
-    "ready": "Ihr Konto ist bereit."
+    "ready": "Ihr Konto ist bereit.",
+    "kicker": "KONTOEINSTELLUNGEN",
+    "setupNotice": "Bestätigen Sie Ihr Land, um die regionalen Standardeinstellungen zu speichern."
   },
   "general": {
     "secure": "Sicherer Kontobereich",
@@ -106,7 +109,10 @@
     "ummalqura": "Islamisch (Umm al-Qura)",
     "toman": "Toman",
     "rial": "Rial (IRR)",
-    "privacyNote": "Ihre Angaben werden ausschließlich für Kontodienste verwendet."
+    "privacyNote": "Ihre Angaben werden ausschließlich für Kontodienste verwendet.",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort ausblenden",
+    "currencyUnit": "Währungsanzeigeeinheit"
   },
   "errors": {
     "required": "Dieses Feld ist erforderlich.",
