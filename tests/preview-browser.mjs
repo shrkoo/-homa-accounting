@@ -12,7 +12,7 @@ async function waitForNewPreview() {
     try {
       const response = await fetch(base, { cache: "no-store" });
       const html = await response.text();
-      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v5-20261205')) return;
+      if (response.ok && html.includes('id="date-locale"') && html.includes('id="settings-date-locale"') && html.includes('regional-auth-v6-20261205')) return;
     } catch {}
     await sleep(5000);
   }
@@ -29,9 +29,11 @@ try {
   const pageErrors = [];
   const consoleErrors = [];
   const failedRequests = [];
+  const badResponses = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
   page.on("console", (message) => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("requestfailed", (request) => failedRequests.push({ url: request.url(), error: request.failure()?.errorText || "failed" }));
+  page.on("response", (response) => { if (response.status() >= 400) badResponses.push({ url: response.url(), status: response.status() }); });
   await page.goto(base, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(() => {
     const submit = document.querySelector("#register-step2 button[type=submit]");
@@ -58,12 +60,20 @@ try {
     loginIframe: !!document.querySelector("#turnstile-login iframe"),
     registerIframeInitiallyHidden: !document.querySelector("#turnstile-register-country iframe"),
     forgotIframeInitiallyHidden: !document.querySelector("#turnstile-forgot iframe"),
-    tokenLength: document.querySelector('#turnstile-login input[name="cf-turnstile-response"]')?.value?.length || 0
+    tokenLength: document.querySelector('#turnstile-login input[name="cf-turnstile-response"]')?.value?.length || 0,
+    loginViewClass: document.querySelector("#login")?.className,
+    loginSlotRectCount: document.querySelector("#turnstile-login")?.getClientRects().length || 0,
+    ready: typeof turnstileReady === "undefined" ? null : turnstileReady,
+    state: typeof turnstileState === "undefined" ? null : turnstileState,
+    widgetKeys: typeof turnstileWidgets === "undefined" ? [] : Object.keys(turnstileWidgets),
+    keyLength: typeof turnstileKey === "undefined" ? 0 : turnstileKey.length,
+    slotHTML: document.querySelector("#turnstile-login")?.innerHTML.slice(0,800) || ""
   }));
   widgetState.loginText = await page.locator("#turnstile-login").innerText().catch(() => "");
-  widgetState.scriptSrc = await page.locator('script[data-turnstile-script]').getAttribute("src").catch(() => "");
+  widgetState.scriptSrc = await page.evaluate(() => document.querySelector('script[data-turnstile-script]')?.src || "");
   widgetState.consoleErrors = consoleErrors;
   widgetState.failedRequests = failedRequests.filter((r) => r.url.includes("turnstile") || r.url.includes("challenges.cloudflare.com"));
+  widgetState.badResponses = badResponses.filter((r) => r.url.includes("turnstile") || r.url.includes("challenges.cloudflare.com") || r.url.includes("/api/auth/"));
   results.push({ test: "Turnstile login widget diagnostics", widgetState });
   if (!widgetState.apiLoaded || !widgetState.loginIframe || !widgetState.registerIframeInitiallyHidden || !widgetState.forgotIframeInitiallyHidden) fail("Turnstile login widget did not render independently of hidden auth views.");
   if (!widgetState.tokenLength) fail("The managed Turnstile widget did not issue a browser token; a human challenge may be required.");
