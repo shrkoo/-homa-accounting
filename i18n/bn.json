@@ -3,8 +3,7 @@
     "locale": "bn",
     "direction": "ltr",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "আরও স্পষ্ট আর্থিক সিদ্ধান্ত"
