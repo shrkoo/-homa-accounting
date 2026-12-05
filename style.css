@@ -101,3 +101,12 @@ body.sheet-open{overflow:hidden}
  .turnstile-error{color:#F0B87D}
 }
 @media(prefers-reduced-motion:reduce){.country-sheet{animation:none!important}.sheet-overlay,.country-option,.country-trigger{transition:none!important}}
+
+/* Font coverage for Arabic-script Kurdish and international UI text */
+html,body{font-family:Vazirmatn,"Noto Sans Arabic","Noto Sans",Tahoma,sans-serif}
+html:lang(ckb),html:lang(fa),html:lang(prs),html:lang(ar),html:lang(ur),html:lang(ps){font-family:"Noto Sans Arabic",Vazirmatn,"Noto Sans",Tahoma,sans-serif}
+html:lang(he),html:lang(en),html:lang(tr),html:lang(az),html:lang(ru),html:lang(de),html:lang(fr),html:lang(es),html:lang(pt),html:lang(it),html:lang(zh),html:lang(ja),html:lang(ko),html:lang(hi),html:lang(bn),html:lang(id),html:lang(ms),html:lang(nl),html:lang(pl),html:lang(uk),html:lang(sv),html:lang(th),html:lang(vi),html:lang(kmr){font-family:"Noto Sans",Vazirmatn,Tahoma,sans-serif}
+.visual-copy h2{white-space:normal}
+@media(max-width:410px){.card-stage{right:30px!important}}
+@media(max-width:390px){.card-stage{right:30px!important}}
+@media(max-width:360px){.card-stage{right:30px!important}}
