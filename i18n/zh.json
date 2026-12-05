@@ -56,7 +56,8 @@
     "numbering": "数字系统",
     "back": "返回",
     "create": "创建账户",
-    "close": "关闭"
+    "close": "关闭",
+    "initialPrompt": "选择一个国家或地区以开始。"
   },
   "forgot": {
     "kicker": "账户恢复",
@@ -95,7 +96,9 @@
     "confirmCountry": "确认国家或地区并应用默认设置",
     "logout": "退出登录",
     "welcome": "欢迎",
-    "ready": "你的账户已准备就绪。"
+    "ready": "你的账户已准备就绪。",
+    "kicker": "账户设置",
+    "setupNotice": "确认你的国家或地区，以保存其默认区域设置。"
   },
   "general": {
     "secure": "安全的账户环境",
@@ -106,7 +109,10 @@
     "ummalqura": "伊斯兰历（乌姆·库拉）",
     "toman": "土曼",
     "rial": "里亚尔（IRR）",
-    "privacyNote": "你的信息仅用于提供账户服务。"
+    "privacyNote": "你的信息仅用于提供账户服务。",
+    "showPassword": "显示密码",
+    "hidePassword": "隐藏密码",
+    "currencyUnit": "货币显示单位"
   },
   "errors": {
     "required": "此项为必填项。",
