@@ -139,5 +139,9 @@
     "retry": "Thử lại",
     "privacy": "Chúng tôi tôn trọng quyền riêng tư của bạn.",
     "loading": "Đang xử lý…"
+  },
+  "regional": {
+    "dateFormat": "Định dạng ngày",
+    "numberFormat": "Định dạng số"
   }
 }
