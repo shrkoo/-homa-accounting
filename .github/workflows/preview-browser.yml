@@ -28,7 +28,7 @@ jobs:
       - name: Run real-browser Preview tests
         run: node tests/preview-browser.mjs
         env:
-          BASE_URL: https://84c164bc.homa-accounting.pages.dev
+          BASE_URL: https://069493ca.homa-accounting.pages.dev
       - name: Upload browser results
         if: always()
         uses: actions/upload-artifact@v4
