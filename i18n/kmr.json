@@ -140,5 +140,9 @@
     "retry": "Dîsa biceribîne",
     "privacy": "Nepenîya te tê parastin.",
     "loading": "Tê kirin…"
+  },
+  "regional": {
+    "dateFormat": "Forma dîrokê",
+    "numberFormat": "Forma hejmaran"
   }
 }
