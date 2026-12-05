@@ -120,11 +120,6 @@
     "passwordMismatch": "Şifreler eşleşmiyor.",
     "invalidCode": "Altı haneli kodu girin.",
     "countryRequired": "Geçerli bir ülke seçin.",
-    "turnstileMissing": "Güvenlik doğrulaması hazır değil. Bağlantınızı kontrol edip yeniden deneyin.",
-    "turnstileNoToken": "Lütfen insan olduğunuzu doğrulayın.",
-    "turnstileRejected": "Güvenlik doğrulaması başarısız. Yeniden deneyin.",
-    "turnstileLoad": "Güvenlik doğrulaması yüklenemedi.",
-    "turnstileConfig": "Sunucuda güvenlik doğrulaması yapılandırılmamış.",
     "emailConfig": "E-posta gönderimi henüz yapılandırılmadı.",
     "emailFailed": "E-posta gönderilemedi. Daha sonra yeniden deneyin.",
     "generic": "İstek tamamlanamadı. Yeniden deneyin."
