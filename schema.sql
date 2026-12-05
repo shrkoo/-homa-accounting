@@ -10,3 +10,4 @@ CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,to
 CREATE INDEX IF NOT EXISTS sessions_lookup ON sessions(token_hash,expires_at);
 CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS users_country_idx ON users(country);
+CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0);
