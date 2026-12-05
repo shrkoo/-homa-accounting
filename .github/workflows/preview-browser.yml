@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - work/global-auth-redesign
+    paths:
+      - '.github/**'
+      - 'tests/**'
 
 permissions:
   contents: read
@@ -26,7 +29,7 @@ jobs:
       - name: Run real-browser Preview tests
         run: node tests/preview-browser.mjs
         env:
-          BASE_URL: https://work-global-auth-redesign.homa-accounting.pages.dev
+          BASE_URL: https://9ce815ea.homa-accounting.pages.dev
       - name: Upload browser results
         if: always()
         uses: actions/upload-artifact@v4
