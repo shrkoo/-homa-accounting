@@ -139,5 +139,9 @@
     "retry": "다시 시도",
     "privacy": "개인정보를 존중합니다.",
     "loading": "처리 중…"
+  },
+  "regional": {
+    "dateFormat": "날짜 형식",
+    "numberFormat": "숫자 형식"
   }
 }
