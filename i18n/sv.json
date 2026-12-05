@@ -139,5 +139,9 @@
     "retry": "Försök igen",
     "privacy": "Vi respekterar din integritet.",
     "loading": "Bearbetar…"
+  },
+  "regional": {
+    "dateFormat": "Datumformat",
+    "numberFormat": "Talformat"
   }
 }
