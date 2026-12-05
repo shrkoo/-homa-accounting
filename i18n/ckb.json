@@ -3,8 +3,7 @@
     "locale": "ckb",
     "direction": "rtl",
     "status": "needs-review",
-    "needsReview": true,
-    "reviewNote": "Human review required before production."
+    "needsReview": true
   },
   "brand": {
     "tagline": "بڕیارە داراییە ڕوونترەکان"
