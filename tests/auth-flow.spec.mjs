@@ -6,7 +6,8 @@ test("registration, email verification, login and password recovery", async ({ r
   const newPassword = "UpdatedPass456";
   const regional = { country:"US", language:"en", currency:"USD", currency_unit:"standard", calendar:"gregory", timezone:"America/New_York", week_start:1, date_locale:"en", number_locale:"en", numbering_system:"latn" };
   const register = await request.post("/api/auth/register", { data:{ ...guard(), ...regional, email, name:"CI User", password:oldPassword, confirm:oldPassword } });
-  expect(register.status()).toBe(200);
+  const registerBody = await register.json();
+  expect(register.status(), JSON.stringify(registerBody)).toBe(200);
   const verifyMail = await request.get("http://127.0.0.1:8789/latest");
   const verifyCode = (await verifyMail.json()).code;
   expect(verifyCode).toMatch(/^\d{6}$/);
