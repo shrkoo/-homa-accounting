@@ -8,7 +8,7 @@ test("registration, email verification, login and password recovery", async ({ r
   const register = await request.post("/api/auth/register", { data:{ ...guard(), ...regional, email, name:"CI User", password:oldPassword, confirm:oldPassword } });
   const registerBody = await register.json();
   expect(register.status(), JSON.stringify(registerBody)).toBe(200);
-  const verifyMail = await request.get("/api/auth/test-mailbox");
+  const verifyMail = await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const verifyCode = (await verifyMail.json()).code;
   expect(verifyCode).toMatch(/^\d{6}$/);
   const verify = await request.post("/api/auth/verify", { data:{ ...guard(), email, code:verifyCode } });
