@@ -99,6 +99,11 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   await choose("IQ");
   await expect(page.locator("#currency")).toHaveValue("IQD");
   await expect(page.locator("#language")).toHaveValue("ar");
+  await page.locator("#language-open-form").click();
+  await expect(page.locator("#language-results [data-locale]").nth(0)).toHaveAttribute("data-locale","ar");
+  await expect(page.locator("#language-results [data-locale]").nth(1)).toHaveAttribute("data-locale","ckb");
+  await expect(page.locator("#language-results [data-locale]").nth(2)).toHaveAttribute("data-locale","kmr");
+  await page.locator("#language-sheet [data-language-close]").click();
   await choose("TR");
   await expect(page.locator("#language")).toHaveValue("tr");
   await expect(page.locator("#currency")).toHaveValue("TRY");
