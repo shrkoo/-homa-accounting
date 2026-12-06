@@ -4,7 +4,7 @@ A Persian-first account and regional-preferences application built on Cloudflare
 
 ## Authentication
 
-- Email/password registration, verification, login, remember-me, logout and email-code password recovery.
+- Email/password registration, verification, login, remember-me, logout and email-code plus single-use-link password recovery.
 - No Google or Facebook OAuth flow is included in the application runtime.
 - No Turnstile widget, Siteverify request, or Turnstile environment variable is required.
 - Server-side protections include hashed IP/email rate-limit keys, temporary login lockout, honeypot and minimum-form-age checks, email verification, and cleanup of unverified accounts older than 24 hours.
@@ -21,9 +21,9 @@ A Persian-first account and regional-preferences application built on Cloudflare
 
 ## Languages
 
-Only Persian (`fa`), English (`en`) and Arabic (`ar`) are exposed in the language picker because these are the locales currently marked final. The other 27 locale files remain marked `needsReview` and are intentionally not presented as complete or selectable.
+The language picker and auth API share `i18n/manifest.json` as the single source of truth for 30 locales. Persian (`fa`), English (`en`) and Arabic (`ar`) are final; 27 complete translations are selectable and explicitly marked `needsReview` until human review. Language names are displayed in their native form; English names and locale codes remain searchable.
 
-Run `node scripts/check-locales.mjs` to validate final locale key coverage and untranslated strings.
+Run `node scripts/check-locales.mjs` to validate all 30 locale files, key parity, review metadata and untranslated English strings.
 
 ## Environment
 
@@ -42,7 +42,7 @@ For an existing database, apply migrations in order:
 1. `migrations/0002_global_regional_settings.sql`
 2. `migrations/0003_numbering_system.sql`
 3. `migrations/0004_auth_protection.sql`
-4. `migrations/0005_rate_limits.sql`
+4. `migrations/0005_rate_limits.sql`\n5. `migrations/0006_password_reset_links.sql`
 
 Migrations are additive and preserve existing user records.
 
