@@ -21,21 +21,27 @@ test("email endpoint reports configured bridge", async ({ request }) => {
   expect((await response.json()).emailEnabled).toBeTruthy();
 });
 
-test("all 30 locales are selectable by native name and Kurdish directions are correct", async ({ page }) => {
+test("all 30 translations apply instantly with correct native labels and text direction", async ({ page }) => {
+  test.setTimeout(120000);
+  const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
+  const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
   await page.goto("/");
+  for(const code of locales){
+    await page.locator("#language-open").click();
+    await page.locator("#language-filter").fill(code);
+    await page.locator('#language-results [data-locale="'+code+'"]').click();
+    await expect(page.locator("html")).toHaveAttribute("lang",code);
+    await expect(page.locator("html")).toHaveAttribute("dir",rtl.has(code)?"rtl":"ltr");
+    await expect(page.locator(".visual-copy h2")).not.toBeEmpty();
+    if(code!=="en")await expect(page.locator(".visual-copy h2")).not.toContainText("Intelligence in every financial decision");
+    await expect(page.locator("#language-label-uiLang")).not.toContainText(/Persian|Arabic|Kurdish|Turkish|German|French|Spanish|Japanese|Korean/);
+    expect(await page.evaluate(()=>localStorage.getItem("homa-locale"))).toBe(code);
+    await expect(page).toHaveTitle(/HomaAi \| .+/);
+  }
   await page.locator("#language-open").click();
   await expect(page.locator("#language-results .country-option")).toHaveCount(30);
   await expect(page.locator("#language-results .country-option small")).toHaveCount(0);
-  await page.locator('#language-results [data-locale="ckb"]').click();
-  await expect(page.locator(".visual-copy h2")).toContainText("زیرەکی لە هەموو بڕیارێکی دارایی");
-  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await page.locator("#language-open").click();
-  await page.locator('#language-results [data-locale="kmr"]').click();
-  await expect(page.locator(".visual-copy h2")).toContainText("Zîrekiya di her biryara darayî de");
-  await expect(page.locator("html")).toHaveAttribute("dir", "ltr");
-  expect(await page.evaluate(() => localStorage.getItem("homa-locale"))).toBe("kmr");
 });
-
 test("registration UI completes country selection and email verification", async ({ page }) => {
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
@@ -60,6 +66,45 @@ test("registration UI completes country selection and email verification", async
   await page.waitForTimeout(2600);
   await page.locator("#verify button[type=submit]").click();
   await expect(page.locator("#welcome")).toBeVisible();
+});
+
+test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }) => {
+  test.setTimeout(120000);
+  await page.goto("/");
+  await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Country Defaults");
+  await page.locator("#reg-email").fill("country-"+Date.now()+"@example.test");
+  await page.locator("#regpass").fill("SecurePass123");
+  await page.locator("#regconfirm").fill("SecurePass123");
+  await page.locator("#register-step1 button[type=submit]").click();
+  const choose=async code=>{
+    await page.locator("#country-open").click();
+    await page.locator("#country-filter").fill(code);
+    await page.locator('#country-results [data-country="'+code+'"]').click();
+    await expect(page.locator("#country")).toHaveValue(code);
+    await expect(page.locator("#timezone")).not.toBeEmpty();
+    await expect(page.locator("#week-start").inputValue()).resolves.toMatch(/^[0-6]$/);
+    await expect(page.locator("#numbering-system")).not.toBeEmpty();
+    await expect(page.locator("#regional-summary")).not.toBeEmpty();
+  };
+  await choose("IR");
+  await expect(page.locator("#language")).toHaveValue("fa");
+  await expect(page.locator("#currency")).toHaveValue("IRR");
+  await expect(page.locator("#currency-unit")).toHaveValue("IRT");
+  await expect(page.locator("#calendar")).toHaveValue("persian");
+  await expect(page.locator("#regional-summary")).toContainText("تومان");
+  await choose("IQ");
+  await expect(page.locator("#currency")).toHaveValue("IQD");
+  await expect(page.locator("#language")).toHaveValue("ar");
+  await choose("TR");
+  await expect(page.locator("#language")).toHaveValue("tr");
+  await expect(page.locator("#currency")).toHaveValue("TRY");
+  await choose("JP");
+  await expect(page.locator("#language")).toHaveValue("ja");
+  await expect(page.locator("#currency")).toHaveValue("JPY");
+  await choose("IN");
+  await expect(page.locator("#currency")).toHaveValue("INR");
+  await expect(page.locator("#language")).toHaveValue(/^(hi|en)$/);
 });
 
 test("authentication views remain legible in light and dark color schemes", async ({ page }) => {
