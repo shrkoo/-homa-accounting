@@ -10,7 +10,7 @@ test("registration, email verification, login and password recovery", async ({ r
   const verifyMail = await request.get("http://127.0.0.1:8789/latest");
   const verifyCode = (await verifyMail.json()).code;
   expect(verifyCode).toMatch(/^\d{6}$/);
-  const verify = await request.post("/api/auth/verify", { data:{ email, code:verifyCode } });
+  const verify = await request.post("/api/auth/verify", { data:{ ...guard(), email, code:verifyCode } });
   expect(verify.status()).toBe(200);
   const login = await request.post("/api/auth/login", { data:{ ...guard(), email, password:oldPassword, remember:true } });
   expect(login.status()).toBe(200);
@@ -19,7 +19,7 @@ test("registration, email verification, login and password recovery", async ({ r
   const resetMail = await request.get("http://127.0.0.1:8789/latest");
   const resetCode = (await resetMail.json()).code;
   expect(resetCode).toMatch(/^\d{6}$/);
-  const reset = await request.post("/api/auth/reset", { data:{ email, code:resetCode, password:newPassword } });
+  const reset = await request.post("/api/auth/reset", { data:{ ...guard(), email, code:resetCode, password:newPassword } });
   expect(reset.status()).toBe(200);
   const loginAgain = await request.post("/api/auth/login", { data:{ ...guard(), email, password:newPassword, remember:true } });
   expect(loginAgain.status()).toBe(200);
