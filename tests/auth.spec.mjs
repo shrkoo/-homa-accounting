@@ -26,6 +26,7 @@ test("all 30 translations apply instantly with correct native labels and text di
   const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
   const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaI18n?.supported?.length===30);
   for(const code of locales){
     await page.locator("#language-open").click();
     await page.locator("#language-filter").fill(code);
@@ -45,6 +46,7 @@ test("all 30 translations apply instantly with correct native labels and text di
 test("registration UI completes country selection and email verification", async ({ page }) => {
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Regional Test");
   await page.locator("#reg-email").fill(email);
