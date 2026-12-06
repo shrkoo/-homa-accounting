@@ -8,11 +8,37 @@ if(countries.length!==249||new Set(countries).size!==249)throw Error("Expected 2
 if(countries.some(c=>!/^[A-Z]{2}$/.test(c)))throw Error("Invalid country code");
 const ids=new Set();
 for(let i=1;i<=16;i++){const file=path.join("flags","flags-"+String(i).padStart(2,"0")+".svg");if(!fs.existsSync(file))throw Error("Missing flag sprite "+file);const svg=fs.readFileSync(file,"utf8");for(const m of svg.matchAll(/id="flag-([a-z]{2})"/g))ids.add(m[1].toUpperCase());}
-const missing=countries.filter(c=>!ids.has(c.toLowerCase().toUpperCase()));
+const missing=countries.filter(c=>!ids.has(c));
 const extra=[...ids].filter(c=>!countries.includes(c));
 if(missing.length||extra.length)throw Error("Flag mismatch; missing="+missing.join(",")+" extra="+extra.join(","));
 for(const code of countries){const name=new Intl.DisplayNames(["en"],{type:"region"}).of(code);if(!name||name===code)throw Error("Intl.DisplayNames missing "+code);}
 const auth=fs.readFileSync("functions/api/auth/[[path]].js","utf8");
 const server=auth.match(/const ISO_REGIONS=new Set\("([^"]+)"/);
 if(!server||server[1].split(/\s+/).join(" ")!==countries.join(" "))throw Error("Client/server country lists differ");
-console.log("Region gate passed: 249 country codes and matching SVG flags.");
+const read=(name)=>JSON.parse(fs.readFileSync(path.join("node_modules/cldr-core/supplemental",name+".json"),"utf8")).supplemental;
+const currency=read("currencyData").currencyData.region||{};
+const calendar=read("calendarPreferenceData").calendarPreferenceData||{};
+const week=read("weekData").weekData.firstDay||{};
+const zones=read("primaryZones").primaryZones||{};
+const validCurrency=(code)=>{try{new Intl.NumberFormat("en",{style:"currency",currency:code}).format(1);return /^[A-Z]{3}$/.test(code)}catch{return false}};
+for(const region of countries){
+ const entry=currency[region],rows=entry?(Array.isArray(entry)?entry:[entry]):[];
+ const current=rows.flatMap(row=>Object.entries(row).map(([code,meta])=>({...meta,code}))).filter(x=>x._tender!=="false"&&!x._to).sort((a,b)=>String(b._from||"0000").localeCompare(String(a._from||"0000")));
+ const code=current[0]?.code||"USD";
+ if(!validCurrency(code))throw Error("Invalid CLDR currency for "+region+": "+code);
+ const preferred=calendar[region]||calendar["001"]||["gregorian"];
+ const calendarName=(Array.isArray(preferred)?preferred[0]:preferred)||"gregorian";
+ const resolved=String(calendarName).toLowerCase().includes("persian")?"persian":String(calendarName).toLowerCase().includes("islamic")?"islamic-umalqura":"gregory";
+ try{new Intl.DateTimeFormat("en",{calendar:resolved}).format(new Date())}catch{throw Error("Unsupported calendar "+resolved+" for "+region)}
+ const firstDay=week[region]||week["001"]||"mon";
+ if(!({sun:0,mon:1,tue:2,wed:3,thu:4,fri:5,sat:6})[firstDay]&&firstDay!=="sun")throw Error("Invalid first weekday for "+region);
+ const zone=zones[region]||"UTC";
+ try{new Intl.DateTimeFormat("en",{timeZone:zone}).format(new Date())}catch{throw Error("Invalid primary timezone for "+region+": "+zone)}
+}
+for(const [region,expected] of [["IR","persian"],["AF","persian"],["SA","islamic-umalqura"]]){
+ const preferred=calendar[region]||calendar["001"]||["gregorian"];
+ const raw=String(Array.isArray(preferred)?preferred[0]:preferred).toLowerCase();
+ const actual=raw.includes("persian")?"persian":raw.includes("islamic")?"islamic-umalqura":"gregory";
+ if(actual!==expected)throw Error("Expected "+expected+" calendar for "+region+"; got "+actual);
+}
+console.log("Region gate passed: 249 countries, 249 SVG flags, valid CLDR currencies/calendars/week starts/time zones.");
