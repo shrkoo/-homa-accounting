@@ -7,7 +7,7 @@ const selectors={
  "login.remember":[".remember span"],"login.forgot":["#go-forgot"],"login.submit":["#login .primary span"],"login.create":["#go-register"],
  "register.kicker":["#register-step1 .form-kicker"],"register.title":["#register-step1 h1"],"register.description":["#register-step1 .form-heading p"],
  "register.name":["label[for=reg-name]"],"register.namePlaceholder":[["#reg-name","placeholder"]],"register.email":["label[for=reg-email]"],
- "register.password":["label[for=regpass]"],"register.passwordPlaceholder":[["#regpass","placeholder"]],"register.confirm":["label[for=regconfirm]"],
+ "register.password":["label[for=regpass]"],"register.passwordPlaceholder":[["#regpass","placeholder"]],"register.confirm":["label[for=regconfirm]","label[for=reset-confirm]"],
  "register.confirmPlaceholder":[["#regconfirm","placeholder"]],"register.continue":["#register-step1 .primary span"],
  "register.signIn":["#register-login-link"],"register.step1":["#register-step-label"],"register.step2":["#register-step-label-2"],
  "country.kicker":["#register-step2 .form-kicker"],"country.title":["#register-step2 h1"],"country.description":["#register-step2 .form-heading p"],
