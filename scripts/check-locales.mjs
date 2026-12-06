@@ -10,6 +10,8 @@ const serverSource=fs.readFileSync(path.join(root,"functions/api/auth/[[path]].j
 const appSource=fs.readFileSync(path.join(root,"app.js"),"utf8");
 if(!clientSource.includes('fetch("/i18n/manifest.json"')||!clientSource.includes("supported=[...m.supportedLocales]"))errors.push("Frontend language selector must load the shared manifest");
 if(!serverSource.includes('import localeManifest from "../../../i18n/manifest.json"')||!serverSource.includes("new Set(localeManifest.supportedLocales)"))errors.push("Auth API must validate languages from the shared manifest");
+for(const locale of manifest.supportedLocales){if(!serverSource.includes(`import i18n_${locale} from "../../../i18n/${locale}.json";`))errors.push(locale+": auth email translation is not bundled");}
+if(!serverSource.includes("EMAIL_LOCALES[lang]"))errors.push("Auth email templates must use the selected locale dictionary");
 if(manifest.defaultLocale!=="fa"||manifest.finalLocales.join(",")!=="fa,en,ar")errors.push("Unexpected default or final locale configuration");
 if(manifest.needsReviewLocales.length!==27||manifest.supportedLocales.length!==30)errors.push("Expected 30 locales with 27 needsReview translations");
 if(appSource.includes('window.HomaI18n?.supported||["fa","en","ar"'))errors.push("Frontend must not maintain a second supported-language list");
