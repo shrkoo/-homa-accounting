@@ -6,11 +6,11 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "Clearer financial decisions"
+    "tagline": "Intelligence in every financial decision"
   },
   "login": {
     "kicker": "WELCOME BACK",
-    "title": "Sign in to your account",
+    "title": "Sign in",
     "description": "Enter your account details to continue.",
     "email": "Email address",
     "password": "Password",
@@ -23,7 +23,7 @@
   },
   "register": {
     "kicker": "GET STARTED",
-    "title": "Create your account",
+    "title": "Create account",
     "description": "Enter your details to create your Homa account.",
     "name": "Full name",
     "namePlaceholder": "Your full name",
@@ -61,7 +61,7 @@
   "forgot": {
     "kicker": "ACCOUNT RECOVERY",
     "title": "Forgot password",
-    "description": "A one-time recovery code will be sent to your email.",
+    "description": "A one-time code and recovery link will be sent to your email.",
     "email": "Email address",
     "submit": "Send recovery code",
     "back": "Back to sign in"
