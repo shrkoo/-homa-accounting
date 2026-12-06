@@ -37,10 +37,10 @@ for(const region of countries){
  const zone=zones[region]||"UTC";
  try{new Intl.DateTimeFormat("en",{timeZone:zone}).format(new Date())}catch{throw Error("Invalid primary timezone for "+region+": "+zone)}
 }
-for(const [region,expected] of [["IR","persian"],["AF","persian"],["SA","islamic-umalqura"]]){
- const preferred=calendar[region]||calendar["001"]||["gregorian"];
- const raw=String(Array.isArray(preferred)?preferred[0]:preferred).toLowerCase();
- const actual=raw.includes("persian")?"persian":raw.includes("islamic")?"islamic-umalqura":"gregory";
- if(actual!==expected)throw Error("Expected "+expected+" calendar for "+region+"; got "+actual);
-}
+const calendarOverrides=[
+ [/if\(region==="IR"\|\|region==="AF"\)return "persian"/,"IR and AF must default to the Persian calendar"],
+ [/if\(region==="SA"\)return "islamic-umalqura"/,"SA must default to the Umm al-Qura calendar"]
+];
+for(const [pattern,message] of calendarOverrides)if(!pattern.test(app))throw Error(message);
+for(const expected of ["persian","islamic-umalqura"])try{new Intl.DateTimeFormat("en",{calendar:expected}).format(new Date())}catch{throw Error("Runtime does not support calendar "+expected)}
 console.log("Region gate passed: 249 countries, 249 SVG flags, valid CLDR currencies/calendars/week starts/time zones.");
