@@ -27,6 +27,8 @@ jobs:
           node --check /tmp/auth-handler.mjs
           node --check scripts/mock-email.mjs
           node --check playwright.config.mjs
+          node --check tests/auth.spec.mjs
+          node --check tests/auth-flow.spec.mjs
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
