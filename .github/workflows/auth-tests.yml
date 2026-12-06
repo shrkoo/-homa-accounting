@@ -34,7 +34,7 @@ jobs:
           node scripts/check-locales.mjs
           node scripts/check-regions.mjs
       - name: Install isolated test tools
-        run: npm install --no-save wrangler@4 @playwright/test@1
+        run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Initialize local D1
