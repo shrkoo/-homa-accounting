@@ -83,7 +83,7 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
     await page.locator('#country-results [data-country="'+code+'"]').click();
     await expect(page.locator("#country")).toHaveValue(code);
     await expect(page.locator("#timezone")).not.toBeEmpty();
-    await expect(page.locator("#week-start").inputValue()).resolves.toMatch(/^[0-6]$/);
+    await expect(page.locator("#week-start")).toHaveValue(/^[0-6]$/);
     await expect(page.locator("#numbering-system")).not.toBeEmpty();
     await expect(page.locator("#regional-summary")).not.toBeEmpty();
   };
