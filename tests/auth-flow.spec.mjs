@@ -32,6 +32,9 @@ test("registration, email verification, login and password recovery", async ({ r
   const linkCheck = await request.get("/api/auth/reset-link?token="+encodeURIComponent(resetToken));
   expect(linkCheck.status()).toBe(200);
   expect((await linkCheck.json()).valid).toBe(true);
+  await page.goto("/?reset="+encodeURIComponent(resetToken));
+  await expect(page.locator("#reset")).toBeVisible();
+  await expect(page.locator("#reset-code")).toBeHidden();
   const linkReset = await request.post("/api/auth/reset", { data:{ ...guard(), token:resetToken, password:"LinkPass789", confirm:"LinkPass789" } });
   expect(linkReset.status()).toBe(200);
   const linkLogin = await request.post("/api/auth/login", { data:{ ...guard(), email, password:"LinkPass789", remember:true } });
