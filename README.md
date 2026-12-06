@@ -50,6 +50,6 @@ Migrations are additive and preserve existing user records.
 
 - `node scripts/check-locales.mjs`: final locale completeness.
 - `node scripts/check-regions.mjs`: 249 country codes and matching SVG flags.
-- `.github/workflows/auth-tests.yml`: JavaScript syntax, locale and region checks, local D1, mock email bridge, responsive Playwright smoke tests and the email authentication lifecycle.
+- `.github/workflows/auth-tests.yml`: JavaScript syntax, locale and region checks, isolated local D1 plus test-only email-code capture, responsive Playwright checks, and the complete registration/verification/login/password-recovery lifecycle. Tests do not call the live email bridge or a live Preview site.
 
 The app currently contains authentication and account preferences only. Accounting dashboard, transactions, reports, budgets and assistant screens are intentionally not fabricated.
