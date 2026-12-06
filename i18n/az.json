@@ -61,7 +61,7 @@
   "forgot": {
     "kicker": "HESABIN BƏRPASI",
     "title": "Şifrəni unutmusunuz",
-    "description": "Birdəfəlik bərpa kodu e-poçtunuza göndəriləcək.",
+    "description": "E-poçtunuza birdəfəlik kod və bərpa keçidi göndəriləcək.",
     "email": "E-poçt ünvanı",
     "submit": "Bərpa kodunu göndər",
     "back": "Girişə qayıt"
