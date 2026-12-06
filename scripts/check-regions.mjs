@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
+const runtimeFiles=["index.html","app.js","i18n.js","functions/api/auth/[[path]].js"];
+for(const file of runtimeFiles){const source=fs.readFileSync(file,"utf8");if(/turnstile|google|facebook|oauth/i.test(source))throw Error("Removed auth provider reference remains in "+file);}
 const app=fs.readFileSync("app.js","utf8");
 const match=app.match(/const ISO_REGIONS="([^"]+)"/);
 if(!match)throw Error("ISO_REGIONS missing from app.js");
