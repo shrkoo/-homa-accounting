@@ -73,6 +73,7 @@ test("registration UI completes country selection and email verification", async
 test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }) => {
   test.setTimeout(120000);
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Country Defaults");
   await page.locator("#reg-email").fill("country-"+Date.now()+"@example.test");
