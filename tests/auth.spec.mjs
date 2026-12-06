@@ -51,11 +51,13 @@ test("registration UI completes country selection and email verification", async
   await page.locator('#country-results [data-country="IR"]').click();
   await expect(page.locator("#regional-summary")).toContainText("تومان");
   await expect(page.locator("#calendar")).toHaveValue("persian");
+  await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
   await expect(page.locator("#verify")).toBeVisible();
   const mailbox = await page.request.get("/api/auth/test-mailbox?email=" + encodeURIComponent(email));
   const code = (await mailbox.json()).code;
   await page.locator("#verify-code").fill(code);
+  await page.waitForTimeout(2600);
   await page.locator("#verify button[type=submit]").click();
   await expect(page.locator("#welcome")).toBeVisible();
 });
