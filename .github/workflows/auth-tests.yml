@@ -29,12 +29,12 @@ jobs:
           node --check playwright.config.mjs
           node --check tests/auth.spec.mjs
           node --check tests/auth-flow.spec.mjs
+      - name: Install isolated test tools
+        run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
           node scripts/check-regions.mjs
-      - name: Install isolated test tools
-        run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Initialize local D1
