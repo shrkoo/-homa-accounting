@@ -25,7 +25,6 @@ jobs:
           node --check regional-settings.js
           cp 'functions/api/auth/[[path]].js' /tmp/auth-handler.mjs
           node --check /tmp/auth-handler.mjs
-          node --check scripts/mock-email.mjs
           node --check playwright.config.mjs
           node --check tests/auth.spec.mjs
           node --check tests/auth-flow.spec.mjs
@@ -39,12 +38,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Initialize local D1
         run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=schema.sql
-      - name: Start mock email bridge
-        run: |
-          node scripts/mock-email.mjs > /tmp/mock-email.log 2>&1 &
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8789/latest >/dev/null && exit 0; sleep 1; done
-          cat /tmp/mock-email.log
-          exit 1
+      - name: Initialize test mailbox
+        run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=tests/schema-test.sql
       - name: Start Pages locally
         run: |
           cp wrangler.test.toml wrangler.toml
@@ -57,7 +52,6 @@ jobs:
       - name: Diagnostic logs
         if: failure()
         run: |
-          cat /tmp/mock-email.log || true
           cat /tmp/pages.log || true
       - name: Upload browser report
         if: always()
