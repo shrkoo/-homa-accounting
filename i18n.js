@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const supported=["fa","en","ar"],dicts={};
+let supported=["fa","en","ar"];const dicts={};
 const selectors={
  "brand.tagline":[".visual-brand small",".mobile-brand small"],"brand.heroTitle":[".visual-copy h2"],"brand.heroDescription":[".visual-copy p"],"settings.kicker":["#welcome .form-kicker"],"settings.ready":["#welcome .form-heading p"],
  "login.kicker":["#login .form-kicker"],"login.title":["#login h1"],"login.description":["#login .form-heading p"],
@@ -39,6 +39,6 @@ document.querySelectorAll("[data-i18n-option]").forEach(el=>{const value=get(d,e
 return d}
 function t(path,locale=document.documentElement.lang||"en"){const d=dicts[locale]||dicts.en||{};return get(d,path)||get(dicts.en||{},path)||path}
 function errorText(message,field,locale=document.documentElement.lang||"en"){const s=String(message||"");if(/ایمیل معتبر|آدرس ایمیل/.test(s))return t("errors.invalidEmail",locale);if(/رمز عبور باید|رمز جدید باید/.test(s))return t("errors.passwordPolicy",locale);if(/تکرار رمز/.test(s))return t("errors.passwordMismatch",locale);if(/کشور معتبر|کشور را/.test(s))return t("errors.countryRequired",locale);if(/ارسال ایمیل|ارسال ایمیل انجام نشد/.test(s))return t("errors.emailFailed",locale);if(/پیکربندی نشده/.test(s))return t("errors.emailConfig",locale);if(/تعداد درخواست|تعداد تلاش|محدود شده/.test(s))return locale==="fa"?s:t("errors.generic",locale);return locale==="fa"?s||t("errors.generic",locale):t("errors.generic",locale)}
-function languageName(code,uiLocale){const special={prs:"دری",ckb:"کوردیی ناوەندی (سورانی)",kmr:"Kurdî (Kurmancî)"};if(special[code])return special[code];try{return new Intl.DisplayNames([code],{type:"language"}).of(code)||new Intl.DisplayNames([uiLocale||"en"],{type:"language"}).of(code)||code}catch{return code}}
-window.HomaI18n={supported,ready:Promise.all(supported.map(load)),apply,t,errorText,languageName,dirOf};
+function languageName(code,uiLocale){const special={fa:"فارسی",prs:"دری",en:"English",ar:"العربية",ckb:"کوردی",kmr:"Kurdî"};if(special[code])return special[code];try{return new Intl.DisplayNames([code],{type:"language"}).of(code)||new Intl.DisplayNames([uiLocale||"en"],{type:"language"}).of(code)||code}catch{return code}}
+const ready=(async()=>{try{const r=await fetch("/i18n/manifest.json",{cache:"no-cache"});if(r.ok){const m=await r.json();if(Array.isArray(m.supportedLocales)&&m.supportedLocales.length===30)supported=[...m.supportedLocales];}}catch{}await Promise.all(supported.map(load));return supported})();window.HomaI18n={get supported(){return supported},ready,apply,t,errorText,languageName,dirOf};
 })();
