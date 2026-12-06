@@ -18,13 +18,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Syntax checks
         run: |
           node --check app.js
           node --check i18n.js
           node --check regional-settings.js
-          node --check 'functions/api/auth/[[path]].js'
+          cp 'functions/api/auth/[[path]].js' /tmp/auth-handler.mjs
+          node --check /tmp/auth-handler.mjs
+          node --check scripts/mock-email.mjs
+          node --check playwright.config.mjs
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
@@ -34,7 +36,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Initialize local D1
-        run: npx wrangler d1 execute homa-accounting-test --local --file=schema.sql
+        run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=schema.sql
       - name: Start mock email bridge
         run: node scripts/mock-email.mjs > /tmp/mock-email.log 2>&1 &
       - name: Start Pages locally
