@@ -1,4 +1,35 @@
 import localeManifest from "../../../i18n/manifest.json";
+import i18n_fa from "../../../i18n/fa.json";
+import i18n_prs from "../../../i18n/prs.json";
+import i18n_en from "../../../i18n/en.json";
+import i18n_ar from "../../../i18n/ar.json";
+import i18n_ckb from "../../../i18n/ckb.json";
+import i18n_kmr from "../../../i18n/kmr.json";
+import i18n_tr from "../../../i18n/tr.json";
+import i18n_az from "../../../i18n/az.json";
+import i18n_ur from "../../../i18n/ur.json";
+import i18n_ps from "../../../i18n/ps.json";
+import i18n_he from "../../../i18n/he.json";
+import i18n_ru from "../../../i18n/ru.json";
+import i18n_de from "../../../i18n/de.json";
+import i18n_fr from "../../../i18n/fr.json";
+import i18n_es from "../../../i18n/es.json";
+import i18n_pt from "../../../i18n/pt.json";
+import i18n_it from "../../../i18n/it.json";
+import i18n_zh from "../../../i18n/zh.json";
+import i18n_ja from "../../../i18n/ja.json";
+import i18n_ko from "../../../i18n/ko.json";
+import i18n_hi from "../../../i18n/hi.json";
+import i18n_bn from "../../../i18n/bn.json";
+import i18n_id from "../../../i18n/id.json";
+import i18n_ms from "../../../i18n/ms.json";
+import i18n_nl from "../../../i18n/nl.json";
+import i18n_pl from "../../../i18n/pl.json";
+import i18n_uk from "../../../i18n/uk.json";
+import i18n_sv from "../../../i18n/sv.json";
+import i18n_th from "../../../i18n/th.json";
+import i18n_vi from "../../../i18n/vi.json";
+const EMAIL_LOCALES={fa:i18n_fa,prs:i18n_prs,en:i18n_en,ar:i18n_ar,ckb:i18n_ckb,kmr:i18n_kmr,tr:i18n_tr,az:i18n_az,ur:i18n_ur,ps:i18n_ps,he:i18n_he,ru:i18n_ru,de:i18n_de,fr:i18n_fr,es:i18n_es,pt:i18n_pt,it:i18n_it,zh:i18n_zh,ja:i18n_ja,ko:i18n_ko,hi:i18n_hi,bn:i18n_bn,id:i18n_id,ms:i18n_ms,nl:i18n_nl,pl:i18n_pl,uk:i18n_uk,sv:i18n_sv,th:i18n_th,vi:i18n_vi};
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8",...headers}});
 const enc=s=>new TextEncoder().encode(s),hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
@@ -25,13 +56,7 @@ async function loginLocked(env,email){const key=await sha("login-lock:"+email),r
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);if(!match)throw Error("EMAIL_CAPTURE_FAILED");const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("reset")}catch{}await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match[1],linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"error"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
-function emailCopy(locale,purpose,c,resetUrl){const lang=String(locale||"fa").split("-")[0];const verify=purpose==="verify";const data={
- en:{v:["HomaAi email verification","Your one-time verification code:","This code is valid for 10 minutes.","If you did not request this, ignore this email."],r:["HomaAi password recovery","Your password recovery code:","This code is valid for 10 minutes.","If you did not request this, ignore this email."]},
- ar:{v:["تأكيد البريد الإلكتروني في HomaAi","رمز التأكيد لمرة واحدة:","هذا الرمز صالح لمدة 10 دقائق.","إذا لم تطلب ذلك، فتجاهل هذه الرسالة."],r:["استعادة كلمة المرور في HomaAi","رمز استعادة كلمة المرور:","هذا الرمز صالح لمدة 10 دقائق.","إذا لم تطلب ذلك، فتجاهل هذه الرسالة."]},
- ckb:{v:["پشتڕاستکردنەوەی ئیمەیڵی HomaAi","کۆدی پشتڕاستکردنەوەی یەکجارە:","ئەم کۆدە بۆ ١٠ خولەک بەردەوامە.","ئەگەر داواکارییەکەت نەکردووە، ئەم نامەیە پشتگوێ بخە."],r:["گەڕاندنەوەی وشەی نهێنی HomaAi","کۆدی گەڕاندنەوەی وشەی نهێنی:","ئەم کۆدە بۆ ١٠ خولەک بەردەوامە.","ئەگەر داواکارییەکەت نەکردووە، ئەم نامەیە پشتگوێ بخە."]},
- kmr:{v:["Piştrastkirina e-nameya HomaAi","Koda piştrastkirinê ya yekcarî:","Ev kod 10 deqeyan derbasdar e.","Heke tu vê nexwastibî, vê e-nameyê paşguh bike."],r:["Vegerrandina şîfreya HomaAi","Koda vegerrandina şîfreyê:" ,"Ev kod 10 deqeyan derbasdar e.","Heke tu vê nexwastibî, vê e-nameyê paşguh bike."]},
- fa:{v:["تأیید ایمیل حساب HomaAi","کد یک‌بارمصرف شما:","این کد تا ۱۰ دقیقه معتبر است.","اگر این درخواست از طرف شما نبوده، این پیام را نادیده بگیرید."],r:["بازیابی رمز عبور HomaAi","کد بازیابی رمز عبور:","این کد تا ۱۰ دقیقه معتبر است.","اگر این درخواست از طرف شما نبوده، این پیام را نادیده بگیرید."]}
-};const t=(data[lang]||data.en)[verify?"v":"r"];const linkLabel=({fa:"تعیین رمز جدید",en:"Set a new password",ar:"تعيين كلمة مرور جديدة",ckb:"دانانی وشەی نهێنی نوێ",kmr:"Şîfreyeke nû deyîne"})[lang]||"Set a new password";const link=(!verify&&resetUrl)?'<p><a href="'+resetUrl+'" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#1748B2;color:#fff;text-decoration:none;font-weight:bold">'+linkLabel+'</a></p>':"";return {subject:t[0],html:'<div dir="'+(lang==="fa"||lang==="ar"||lang==="ckb"?"rtl":"ltr")+'" style="font-family:Arial,sans-serif;padding:24px;color:#18213b"><h2>HomaAi</h2><p>'+t[1]+'</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>'+t[2]+'</p>'+link+'<p>'+t[3]+'</p></div>'}}
+function emailCopy(locale,purpose,c,resetUrl){const lang=String(locale||localeManifest.defaultLocale).split("-")[0];const d=EMAIL_LOCALES[lang]||EMAIL_LOCALES[localeManifest.defaultLocale];const verify=purpose==="verify";const title=verify?d.verify.title:d.forgot.title;const codeLabel=verify?d.verify.code:d.reset.code;const description=verify?d.verify.description:d.forgot.description;const link=(!verify&&resetUrl)?'<p><a href="'+resetUrl+'" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#1748B2;color:#fff;text-decoration:none;font-weight:bold">'+d.reset.title+'</a></p>':"";return {subject:title,html:'<div dir="'+d._meta.direction+'" style="font-family:Arial,sans-serif;padding:24px;color:#18213b"><h2>HomaAi</h2><h3>'+title+'</h3><p>'+codeLabel+':</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>'+description+'</p>'+link+'</div>'}}
 async function issue(env,u,purpose,origin){const c=code(),id=crypto.randomUUID(),now=Date.now(),linkToken=purpose==="reset"?token():null,linkHash=linkToken?await sha(linkToken):null;await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,purpose).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,?,?,?,?)").bind(id,u.id,await sha(c),purpose,now+600000,now,linkHash).run();const resetUrl=linkToken?new URL("/?reset="+encodeURIComponent(linkToken),origin).toString():null;const copy=emailCopy(u.language,purpose,c,resetUrl);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
