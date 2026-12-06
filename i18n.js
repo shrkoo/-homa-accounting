@@ -1,5 +1,5 @@
 (()=>{"use strict";
-const supported=["fa","prs","en","ckb","kmr","ar","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"],dicts={};
+const supported=["fa","en","ar"],dicts={};
 const selectors={
  "brand.tagline":[".visual-brand small",".mobile-brand small"],"brand.heroTitle":[".visual-copy h2"],"brand.heroDescription":[".visual-copy p"],"settings.kicker":["#welcome .form-kicker"],"settings.ready":["#welcome .form-heading p"],
  "login.kicker":["#login .form-kicker"],"login.title":["#login h1"],"login.description":["#login .form-heading p"],
