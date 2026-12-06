@@ -61,7 +61,7 @@
   "forgot": {
     "kicker": "HESAP KURTARMA",
     "title": "Şifremi unuttum",
-    "description": "E-postanıza tek kullanımlık kurtarma kodu gönderilecek.",
+    "description": "E-postanıza tek kullanımlık bir kod ve kurtarma bağlantısı gönderilecek.",
     "email": "E-posta adresi",
     "submit": "Kurtarma kodu gönder",
     "back": "Girişe dön"
