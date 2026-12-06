@@ -17,7 +17,7 @@ test("registration, email verification, login and password recovery", async ({ r
   expect(login.status()).toBe(200);
   const forgot = await request.post("/api/auth/forgot", { data:{ ...guard(), email } });
   expect(forgot.status()).toBe(200);
-  const resetMail = await request.get("/api/auth/test-mailbox");
+  const resetMail = await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const resetCode = (await resetMail.json()).code;
   expect(resetCode).toMatch(/^\d{6}$/);
   const reset = await request.post("/api/auth/reset", { data:{ ...guard(), email, code:resetCode, password:newPassword } });
