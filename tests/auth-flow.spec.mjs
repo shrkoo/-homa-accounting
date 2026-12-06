@@ -1,0 +1,26 @@
+import { test, expect } from "@playwright/test";
+const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
+test("registration, email verification, login and password recovery", async ({ request }) => {
+  const email = "ci-" + Date.now() + "@example.test";
+  const oldPassword = "SecurePass123";
+  const newPassword = "UpdatedPass456";
+  const regional = { country:"US", language:"en", currency:"USD", currency_unit:"standard", calendar:"gregory", timezone:"America/New_York", week_start:1, date_locale:"en", number_locale:"en", numbering_system:"latn" };
+  const register = await request.post("/api/auth/register", { data:{ ...guard(), ...regional, email, name:"CI User", password:oldPassword, confirm:oldPassword } });
+  expect(register.status()).toBe(200);
+  const verifyMail = await request.get("http://127.0.0.1:8789/latest");
+  const verifyCode = (await verifyMail.json()).code;
+  expect(verifyCode).toMatch(/^\d{6}$/);
+  const verify = await request.post("/api/auth/verify", { data:{ email, code:verifyCode } });
+  expect(verify.status()).toBe(200);
+  const login = await request.post("/api/auth/login", { data:{ ...guard(), email, password:oldPassword, remember:true } });
+  expect(login.status()).toBe(200);
+  const forgot = await request.post("/api/auth/forgot", { data:{ ...guard(), email } });
+  expect(forgot.status()).toBe(200);
+  const resetMail = await request.get("http://127.0.0.1:8789/latest");
+  const resetCode = (await resetMail.json()).code;
+  expect(resetCode).toMatch(/^\d{6}$/);
+  const reset = await request.post("/api/auth/reset", { data:{ email, code:resetCode, password:newPassword } });
+  expect(reset.status()).toBe(200);
+  const loginAgain = await request.post("/api/auth/login", { data:{ ...guard(), email, password:newPassword, remember:true } });
+  expect(loginAgain.status()).toBe(200);
+});
