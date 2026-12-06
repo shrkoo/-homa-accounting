@@ -1,0 +1,57 @@
+name: Auth and regional regression tests
+on:
+  push:
+    branches:
+      - work/global-auth-redesign
+  pull_request:
+    branches:
+      - work/global-auth-redesign
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  auth-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Syntax checks
+        run: |
+          node --check app.js
+          node --check i18n.js
+          node --check regional-settings.js
+          node --check 'functions/api/auth/[[path]].js'
+      - name: Locale and country integrity
+        run: |
+          node scripts/check-locales.mjs
+          node scripts/check-regions.mjs
+      - name: Install isolated test tools
+        run: npm install --no-save wrangler@4 @playwright/test@1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Initialize local D1
+        run: npx wrangler d1 execute homa-accounting-test --local --file=schema.sql
+      - name: Start mock email bridge
+        run: node scripts/mock-email.mjs > /tmp/mock-email.log 2>&1 &
+      - name: Start Pages locally
+        run: |
+          npx wrangler pages dev . --ip 127.0.0.1 --port 8788 --compatibility-date 2025-01-01 \
+            --d1 DB=00000000-0000-0000-0000-000000000001 \
+            --binding EMAIL_BRIDGE_URL=http://127.0.0.1:8789/send \
+            --binding EMAIL_BRIDGE_SECRET=ci-only-secret > /tmp/pages.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8788/ >/dev/null && exit 0; sleep 2; done
+          cat /tmp/pages.log
+          exit 1
+      - name: Run responsive and authentication browser tests
+        run: npx playwright test
+      - name: Upload browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
