@@ -43,7 +43,8 @@ jobs:
         run: node scripts/mock-email.mjs > /tmp/mock-email.log 2>&1 &
       - name: Start Pages locally
         run: |
-          npx wrangler pages dev . --config wrangler.test.toml --ip 127.0.0.1 --port 8788 > /tmp/pages.log 2>&1 &
+          cp wrangler.test.toml wrangler.toml
+          npx wrangler pages dev . --ip 127.0.0.1 --port 8788 > /tmp/pages.log 2>&1 &
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8788/ >/dev/null && exit 0; sleep 2; done
           cat /tmp/pages.log
           exit 1
