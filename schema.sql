@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS users(
  timezone TEXT NOT NULL DEFAULT 'UTC',week_start INTEGER NOT NULL DEFAULT 1,date_locale TEXT NOT NULL DEFAULT 'en',
  number_locale TEXT NOT NULL DEFAULT 'en',numbering_system TEXT NOT NULL DEFAULT 'latn',settings_updated_at INTEGER,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,link_hash TEXT,FOREIGN KEY(user_id) REFERENCES users(id));
 CREATE INDEX IF NOT EXISTS auth_codes_lookup ON auth_codes(user_id,purpose,expires_at);
 CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id));
 CREATE INDEX IF NOT EXISTS sessions_lookup ON sessions(token_hash,expires_at);
