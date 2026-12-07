@@ -1,4 +1,7 @@
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8',...headers}});
+const shortId=()=>crypto.randomUUID().replace(/-/g,'').slice(0,10);
+function redact(value,env){let s=String(value??'');for(const secret of [env?.EMAIL_BRIDGE_SECRET,env?.GOOGLE_CLIENT_SECRET,env?.SESSION_SECRET])if(secret&&secret.length>3)s=s.split(secret).join('[REDACTED]');return s.replace(/(password|passwd|secret|token|credential|authorization|cookie|code)(["'\\s:=]+)[^"'\\s,;}]+/gi,'$1$2[REDACTED]').slice(0,4000)}
+function logFailure(path,error,requestId,env){console.error(JSON.stringify({event:'homa_api_error',requestId,path,errorName:redact(error?.name||'Error',env),message:redact(error?.message||error,env),stack:redact(error?.stack||'',env)}))}
 const enc=s=>new TextEncoder().encode(s);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,'');
@@ -21,7 +24,7 @@ async function ensureAuthSchema(env){
  await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)').bind().run();
  try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').bind().run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e)))throw e}
 }
-async function route(req,env,path){
+async function route(req,env,path,requestId){
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path))await ensureAuthSchema(env);
  if(req.method==='GET'&&path==='me'){const u=await current(req,env);return u?json({user:u}):json({error:'Unauthorized'},401)}
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
@@ -34,7 +37,7 @@ async function route(req,env,path){
   if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:String(b.country||'US'),language:String(b.language||'en'),currency:String(b.currency||'USD'),calendar:String(b.calendar||'gregory')},salt=randomHex();
   await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,0,?)').bind(u.id,u.name,email,await hash(b.password,salt),salt,u.country,u.language,u.currency,u.calendar,Date.now()).run();
-  try{await issue(env,u,'verify')}catch(e){console.error('Homa verification email failed:',e?.message);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.'},502)}
+  try{await issue(env,u,'verify')}catch(e){logFailure(path,e,requestId,env);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.',requestId},502)}
   return json({success:true});
  }
  if(path==='verify'||path==='resend'){
@@ -51,7 +54,7 @@ async function route(req,env,path){
   if(!u.verified)return json({error:'Verify your email first'},403);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
  }
- if(path==='forgot'||path==='resend-reset'){if(!email||await emailLimited(env,email))return json({success:true});const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(u&&u.verified)try{if(u.auth_provider==='google'){await mail(env,u.email,'راهنمای ورود به هما','<div dir=\"rtl\" style=\"font-family:Arial;padding:24px\"><h2>ورود با گوگل</h2><p>این حساب با Google ساخته شده است. برای ورود به هما از گزینه «ورود با گوگل» استفاده کنید. برای این حساب رمز جداگانه‌ای ثبت نشده است.</p></div>')}else{await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(await sha(email)).run();await issue(env,u,'reset')}}catch(e){console.error('Homa password reset email failed:',e?.message)}return json({success:true})}
+ if(path==='forgot'||path==='resend-reset'){if(!email||await emailLimited(env,email))return json({success:true});const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(u&&u.verified)try{if(u.auth_provider==='google'){await mail(env,u.email,'راهنمای ورود به هما','<div dir=\"rtl\" style=\"font-family:Arial;padding:24px\"><h2>ورود با گوگل</h2><p>این حساب با Google ساخته شده است. برای ورود به هما از گزینه «ورود با گوگل» استفاده کنید. برای این حساب رمز جداگانه‌ای ثبت نشده است.</p></div>')}else{await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(await sha(email)).run();await issue(env,u,'reset')}}catch(e){logFailure(path,e,requestId,env)}return json({success:true})}
  if(path==='verify-reset'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
   const emailHash=await sha(email);const lock=await env.DB.prepare('SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?').bind(emailHash).first();
@@ -80,4 +83,4 @@ async function route(req,env,path){
  }
  return json({error:'Not found'},404)
 }
-export async function onRequest({request,env,params}){try{return await route(request,env,Array.isArray(params.path)?params.path.join('/'):String(params.path||''))}catch(e){return json({error:'Internal server error'},500)}}
+export async function onRequest({request,env,params}){const requestId=shortId(),path=Array.isArray(params.path)?params.path.join('/'):String(params.path||'');try{return await route(request,env,path,requestId)}catch(e){logFailure(path,e,requestId,env);return json({error:'Internal server error',requestId},500)}}
