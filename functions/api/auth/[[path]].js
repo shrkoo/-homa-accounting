@@ -70,7 +70,7 @@ async function verifyGoogleCredential(credential,clientId){
  const header=parseJwtPart(parts[0]),claims=parseJwtPart(parts[1]);
  if(header.alg!=="RS256"||!header.kid)throw Error("INVALID_GOOGLE_TOKEN");
  if(!googleJwksCache||Date.now()>=googleJwksExpires){
-  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
+  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"follow"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
   let data;try{data=await response.json()}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
@@ -83,7 +83,7 @@ async function verifyGoogleCredential(credential,clientId){
  // Refresh once if Google rotated its signing key while this isolate held a cached JWKS.
  if(!jwk){
   googleJwksCache=null;googleJwksExpires=0;
-  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
+  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"follow"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
   let data;try{data=await response.json()}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
