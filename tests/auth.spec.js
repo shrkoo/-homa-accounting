@@ -1,0 +1,89 @@
+import { test, expect } from '@playwright/test';
+
+const user = { id: 'u-test', name: 'کاربر آزمایشی', email: 'test@example.com', country: 'IR', currency: 'IRT' };
+
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/auth/**', async route => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.split('/').pop();
+    if (path === 'me' && route.request().method() === 'GET') {
+      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Unauthorized' }) });
+    }
+    const responses = {
+      register: { success: true },
+      verify: { user },
+      login: { user },
+      resend: { success: true },
+      forgot: { success: true },
+      'resend-reset': { success: true },
+      'verify-reset': { success: true, resetToken: 'one-time-test-token' },
+      reset: { success: true },
+      logout: { success: true },
+    };
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(responses[path] || { success: true }) });
+  });
+  await page.goto('/');
+  await expect.poll(() => page.evaluate(() => window.HomaReady === true && window.HomaRegionalReady === true)).toBe(true);
+});
+
+test('registration reaches the email verification screen', async ({ page }) => {
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('test@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#country-search').fill('🇮🇷 ایران');
+  await page.locator('#register-step2 button[type=submit]').click();
+  await expect(page.locator('#verify')).toBeVisible();
+  await expect(page.locator('#verify-code')).toBeVisible();
+});
+
+test('email verification submits the six digit code', async ({ page }) => {
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('test@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#country-search').fill('🇮🇷 ایران');
+  await page.locator('#register-step2 button[type=submit]').click();
+  await page.locator('#verify-code').fill('123456');
+  await page.locator('#verify button[type=submit]').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+});
+
+test('login submits email and password', async ({ page }) => {
+  await page.locator('#login-email').fill('test@example.com');
+  await page.locator('#loginpass').fill('StrongPass123');
+  await page.locator('#login button[type=submit]').click();
+  await expect(page.locator('#welcome')).toBeVisible();
+});
+
+test('password recovery uses email, code verification, then new password', async ({ page }) => {
+  await page.locator('#go-forgot').click();
+  await page.locator('#forgot-email').fill('test@example.com');
+  await page.locator('#forgot button[type=submit]').click();
+  await expect(page.locator('#reset-verify')).toBeVisible();
+  const digits = page.locator('#reset-verify .otp-digit');
+  for (let i = 0; i < 6; i++) await digits.nth(i).fill(String(i + 1));
+  await page.locator('#reset-verify button[type=submit]').click();
+  await expect(page.locator('#reset')).toBeVisible();
+  await page.locator('#reset-password').fill('NewStrongPass123');
+  await page.locator('#reset-confirm').fill('NewStrongPass123');
+  await page.locator('#reset button[type=submit]').click();
+  await expect(page.locator('#login')).toBeVisible();
+});
+
+test('country selection applies regional defaults', async ({ page }) => {
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('test@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#country-search').fill('🇩🇪 آلمان');
+  await expect(page.locator('#country')).toHaveValue('DE');
+  await expect(page.locator('#currency')).toHaveValue('EUR');
+  await expect(page.locator('#calendar')).toHaveValue('gregory');
+});
