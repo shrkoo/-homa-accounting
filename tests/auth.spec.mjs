@@ -172,7 +172,7 @@ test("password recovery UI accepts six cells and does not skip verification", as
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#country-open").click();
   await page.locator("#country-filter").fill("United States");
-  await page.locator('#country-results [data-country="US"]').click();
+  await page.locator('[data-country="US"]').first().click();
   await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
   const verifyMail=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
