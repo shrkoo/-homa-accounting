@@ -141,6 +141,7 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-login-390x844.png"),fullPage:true});
   await page.locator("#go-register").click();
   await expect(page.locator("#register-step1")).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-auth-view","register-step1");
   await expect(page.locator("#register-step1 h1")).toHaveText("ساخت حساب");
   await expect(page.locator("#register-step1 button[type=submit] span")).toHaveText("ساخت حساب");
   await expect(page.locator("#auth-back")).toBeVisible();
