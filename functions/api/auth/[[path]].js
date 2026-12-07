@@ -16,7 +16,13 @@ async function emailLimited(env,email){const k=await sha('email:'+email);const n
 async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID();await env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,purpose).run();await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)').bind(id,u.id,await sha(c),purpose,Date.now()+600000,Date.now()).run();const subject=purpose==='verify'?'کد تأیید ایمیل هما':'کد بازیابی رمز هما';await mail(env,u.email,subject,'<div dir="rtl" style="font-family:Arial,Tahoma;padding:24px"><h2>هما</h2><p>کد یک‌بارمصرف شما:</p><strong dir="ltr" style="font-size:28px;letter-spacing:6px">'+c+'</strong><p>این کد تا ۱۰ دقیقه اعتبار دارد. آن را در اختیار دیگران قرار ندهید.</p></div>')}
 async function session(env,u,remember){const t=token();await env.DB.prepare('INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,'homa_session');if(!t)return null;return env.DB.prepare('SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.calendar FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1').bind(await sha(t),Date.now()).first()}
+async function ensureAuthSchema(env){
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL)').run();
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)').run();
+ try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e)))throw e}
+}
 async function route(req,env,path){
+ if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path))await ensureAuthSchema(env);
  if(req.method==='GET'&&path==='me'){const u=await current(req,env);return u?json({user:u}):json({error:'Unauthorized'},401)}
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
