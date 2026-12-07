@@ -22,7 +22,8 @@ test("email endpoint reports configured bridge", async ({ request }) => {
   expect((await response.json()).emailEnabled).toBeTruthy();
 });
 
-test("all 30 translations apply instantly with correct native labels and text direction", async ({ page }) => {
+test("all 30 translations apply instantly with correct native labels and text direction", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(240000);
   const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
   const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
@@ -44,7 +45,8 @@ test("all 30 translations apply instantly with correct native labels and text di
   await expect(page.locator("#language-results .country-option")).toHaveCount(30);
   await expect(page.locator("#language-results .country-option small")).toHaveCount(0);
 });
-test("registration UI completes country selection and email verification", async ({ page }) => {
+test("registration UI completes country selection and email verification", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="mobile-390") test.skip();
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
   await page.waitForFunction(()=>window.HomaRegionalReady===true);
@@ -71,7 +73,8 @@ test("registration UI completes country selection and email verification", async
   await expect(page.locator("#welcome")).toBeVisible();
 });
 
-test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }) => {
+test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(120000);
   await page.goto("/");
   await page.waitForFunction(()=>window.HomaRegionalReady===true);
@@ -116,7 +119,8 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   await expect(page.locator("#language")).toHaveValue(/^(hi|en)$/);
 });
 
-test("authentication views remain legible in light and dark color schemes", async ({ page }) => {
+test("authentication views remain legible in light and dark color schemes", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
   await page.goto("/");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("#login")).toBeVisible();
@@ -126,6 +130,7 @@ test("authentication views remain legible in light and dark color schemes", asyn
 });
 
 test("390x844 auth reference screenshots and navigation", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="mobile-390") test.skip();
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
@@ -142,7 +147,8 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
   expect(size.s).toBeLessThanOrEqual(size.w+1);
 });
-test("password recovery UI accepts six cells and does not skip verification", async ({page}) => {
+test("password recovery UI accepts six cells and does not skip verification", async ({page},testInfo) => {
+  if(testInfo.project.name!=="mobile-390") test.skip();
   const email="forgot-ui-"+Date.now()+"@example.test";
   const oldPassword="SecurePass123";
   const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
