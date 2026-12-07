@@ -10,7 +10,7 @@ const REQUIRED_COLUMNS={
 
 export async function onRequestGet({env}){
  const branch=String(env.CF_PAGES_BRANCH||"");
- if(!branch||branch==="main")return new Response("Not Found",{status:404,headers:{"cache-control":"no-store"}});
+ if((!branch&&env.TEST_EMAIL_CAPTURE!=="1")||branch==="main")return new Response("Not Found",{status:404,headers:{"cache-control":"no-store"}});
  const vars={
   DB:!!env.DB,
   GOOGLE_CLIENT_ID:!!env.GOOGLE_CLIENT_ID,
