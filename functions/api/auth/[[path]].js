@@ -56,8 +56,8 @@ async function loginLocked(env,email){const key=await sha("login-lock:"+email),r
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);if(!match)throw Error("EMAIL_CAPTURE_FAILED");const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("reset")}catch{}await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match[1],linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
-function emailCopy(locale,purpose,c,resetUrl){const lang=String(locale||localeManifest.defaultLocale).split("-")[0];const d=EMAIL_LOCALES[lang]||EMAIL_LOCALES[localeManifest.defaultLocale];const verify=purpose==="verify";const title=verify?d.verify.title:d.forgot.title;const codeLabel=verify?d.verify.code:d.reset.code;const description=verify?d.verify.description:d.forgot.description;const link=(!verify&&resetUrl)?'<p><a href="'+resetUrl+'" style="display:inline-block;padding:12px 18px;border-radius:10px;background:#1748B2;color:#fff;text-decoration:none;font-weight:bold">'+d.reset.title+'</a></p>':"";return {subject:title,html:'<div dir="'+d._meta.direction+'" style="font-family:Arial,sans-serif;padding:24px;color:#18213b"><h2>HomaAi</h2><h3>'+title+'</h3><p>'+codeLabel+':</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>'+description+'</p>'+link+'</div>'}}
-async function issue(env,u,purpose,origin){const c=code(),id=crypto.randomUUID(),now=Date.now(),linkToken=purpose==="reset"?token():null,linkHash=linkToken?await sha(linkToken):null;await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,purpose).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,?,?,?,?)").bind(id,u.id,await sha(c),purpose,now+600000,now,linkHash).run();const resetUrl=linkToken?new URL("/?reset="+encodeURIComponent(linkToken),origin).toString():null;const copy=emailCopy(u.language,purpose,c,resetUrl);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
+function emailCopy(locale,purpose,c){const lang=String(locale||localeManifest.defaultLocale).split("-")[0];const d=EMAIL_LOCALES[lang]||EMAIL_LOCALES[localeManifest.defaultLocale];const verify=purpose==="verify";const title=verify?d.verify.title:d.forgot.title;const codeLabel=verify?d.verify.code:d.reset.code;const description=verify?d.verify.description:d.forgot.description;return {subject:title,html:'<div dir="'+d._meta.direction+'" style="font-family:Arial,sans-serif;padding:24px;color:#18213b"><h2>HomaAi</h2><h3>'+title+'</h3><p>'+codeLabel+':</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>'+description+'</p></div>'}}
+async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN (?,?)").bind(u.id,purpose,purpose==="reset"?"reset_verified":"__none__").run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,?,?,?,NULL)").bind(id,u.id,await sha(c),purpose,now+600000,now).run();const copy=emailCopy(u.language,purpose,c);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field,errorCode)=>json({error,field,errorCode},status);
@@ -117,7 +117,7 @@ async function route(req,env,path){
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
  await cleanupPending(env);
- if(["register","verify","resend","login","forgot","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
+ if(["register","verify","resend","login","forgot","resend-reset","verify-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
  if(path==="register"){
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   if(!String(b.name||"").trim())return fail("نام کامل را وارد کنید.",400,"name");
@@ -180,24 +180,51 @@ async function route(req,env,path){
   if(!u.verified)return fail("ابتدا ایمیل خود را تأیید کنید. در صورت نیاز کد را دوباره ارسال کنید.",403);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{"set-cookie":cookie(t,b.remember?2592000:86400)});
  }
- if(path==="forgot"){
+ if(path==="forgot"||path==="resend-reset"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
-  if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
-  const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
-  if(u&&u.verified){try{await issue(env,u,"reset",new URL(req.url).origin)}catch(e){const configured=e.message!=="EMAIL_NOT_CONFIGURED";return fail(configured?"ارسال ایمیل بازیابی ناموفق بود. اتصال سرویس ایمیل را بررسی کنید.":"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.",502,null,configured?"emailFailed":"emailConfig")}}
+  if(path==="forgot"&&!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
+  const u=await env.DB.prepare("SELECT * FROM users WHERE email=? AND verified=1").bind(email).first();
+  if(u){
+   const lock=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(await sha("reset-code:"+email)).first();
+   if(Number(lock?.locked_until||0)>Date.now())return fail("به‌دلیل تلاش‌های ناموفق، بازیابی موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
+   try{await issue(env,u,"reset")}catch(e){const configured=e.message!=="EMAIL_NOT_CONFIGURED";return fail(configured?"ارسال ایمیل بازیابی ناموفق بود. اتصال سرویس ایمیل را بررسی کنید.":"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.",502,null,configured?"emailFailed":"emailConfig")}
+  }
   return json({success:true});
  }
+ if(path==="verify-reset"){
+  if(!EMAIL.test(email))return fail("کد یا ایمیل معتبر نیست.");
+  const emailHash=await sha("reset-code:"+email);
+  const lock=await env.DB.prepare("SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
+  if(Number(lock?.locked_until||0)>Date.now())return fail("۵ تلاش ناموفق انجام شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
+  const u=await env.DB.prepare("SELECT id FROM users WHERE email=? AND verified=1").bind(email).first();
+  const c=u?await env.DB.prepare("SELECT id,code_hash,expires_at FROM auth_codes WHERE user_id=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(u.id).first():null;
+  const supplied=String(b.code||"");
+  if(!c||Number(c.expires_at)<=Date.now()||!/^\\d{6}$/.test(supplied)||c.code_hash!==await sha(supplied)){
+   const now=Date.now(),windowStart=now-900000;
+   await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(emailHash,now,windowStart,windowStart,windowStart,now+900000).run();
+   const state=await env.DB.prepare("SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
+   const attempts=Number(state?.failed_count||1);
+   if(attempts>=5){if(u)await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose='reset'").bind(u.id).run();return fail("۵ بار کد اشتباه وارد شد؛ بازیابی برای ۱۵ دقیقه قفل شد.",429)}
+   return fail("کد واردشده درست نیست یا اعتبار آن تمام شده است. "+(5-attempts)+" تلاش باقی مانده.");
+  }
+  const resetToken=token(),tokenHash=await sha(resetToken);
+  const promoted=await env.DB.prepare("UPDATE auth_codes SET purpose='reset_verified',link_hash=?,expires_at=? WHERE id=? AND purpose='reset' AND expires_at>? RETURNING id").bind(tokenHash,Date.now()+300000,c.id,Date.now()).first();
+  if(!promoted)return fail("کد بازیابی منقضی شده است. کد تازه درخواست کنید.");
+  await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(emailHash).run();
+  return json({success:true,resetToken});
+ }
  if(path==="reset"){
-  const linkToken=String(b.token||"");const usingLink=!!linkToken;
-  if(usingLink&&!/^[A-Za-z0-9_-]{30,}$/.test(linkToken))return fail("پیوند بازیابی معتبر نیست یا منقضی شده است.");
-  if(!usingLink&&!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
+  const resetToken=String(b.resetToken||"");
+  if(!/^[A-Za-z0-9_-]{30,}$/.test(resetToken))return fail("ابتدا کد بازیابی را تأیید کنید.");
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
-  if(!usingLink&&!/^\d{6}$/.test(String(b.code||"")))return fail("کد بازیابی باید شش رقم باشد.",400,"code");
   if(!PASSWORD.test(String(b.password||"")))return fail("رمز جدید باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.",400,"password");
   if(b.password!==b.confirm)return fail("تکرار رمز عبور با رمز اصلی یکسان نیست.",400,"confirm");
-  let u,c;if(usingLink){const row=await env.DB.prepare("SELECT ac.id,ac.user_id,u.* FROM auth_codes ac JOIN users u ON u.id=ac.user_id WHERE ac.purpose=? AND ac.link_hash=? AND ac.expires_at>? AND u.verified=1").bind("reset",await sha(linkToken),Date.now()).first();if(row){u=row;c={id:row.id}}}else{u=await env.DB.prepare("SELECT * FROM users WHERE email=? AND verified=1").bind(email).first();if(u){c=await env.DB.prepare("SELECT id,code_hash FROM auth_codes WHERE user_id=? AND purpose=? AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(u.id,"reset",Date.now()).first();if(!c||c.code_hash!==await sha(String(b.code)))u=null}}
-  if(!u||!c)return fail("کد یا پیوند بازیابی معتبر نیست یا اعتبار آن تمام شده است.");
-  const salt=randomHex();await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=?").bind(await hash(b.password,salt),salt,u.id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,"reset")]);return json({success:true});
+  const tokenHash=await sha(resetToken);
+  const claimed=await env.DB.prepare("UPDATE auth_codes SET purpose='reset_consumed' WHERE purpose='reset_verified' AND link_hash=? AND expires_at>? RETURNING id,user_id").bind(tokenHash,Date.now()).first();
+  if(!claimed)return fail("تأیید کد منقضی یا مصرف شده است. دوباره کد بازیابی بگیرید.");
+  const salt=randomHex();
+  await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=? AND verified=1").bind(await hash(b.password,salt),salt,claimed.user_id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(claimed.user_id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_verified','reset_consumed')").bind(claimed.user_id)]);
+  return json({success:true});
  }
  if(path==="settings"){
   const t=getCookie(req,"homa_session");if(!t)return fail("برای تغییر تنظیمات ابتدا وارد حساب شوید.",401);
