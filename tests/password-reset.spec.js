@@ -59,7 +59,7 @@ test('full one-time-code autofill populates all six boxes and resend waits 60 se
   await page.locator('#forgot-email').fill('sample@gmail.com');
   await page.locator('#forgot button[type="submit"]').click();
   const first = page.locator('.otp-digit').first();
-  await first.evaluate(el => { el.value = '123456'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await first.fill('123456');
   await expect(page.locator('.otp-digit').nth(0)).toHaveValue('1');
   await expect(page.locator('.otp-digit').nth(5)).toHaveValue('6');
   await expect(page.locator('#resend')).toBeDisabled();
