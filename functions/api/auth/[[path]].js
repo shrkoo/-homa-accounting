@@ -120,6 +120,7 @@ async function route(req,env,path){
    await env.DB.prepare("UPDATE users SET verified=1 WHERE id=?").bind(u.id).run();
    u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
   }
+  if(!u.settings_updated_at)isNewUser=true;
   const t=await session(env,u,true);
   return json({user:safe(u),isNewUser},200,{"set-cookie":cookie(t,2592000)});
  }
