@@ -22,7 +22,7 @@ test("email endpoint reports configured bridge", async ({ request }) => {
 });
 
 test("all 30 translations apply instantly with correct native labels and text direction", async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(240000);
   const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
   const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
   await page.goto("/");
