@@ -135,3 +135,10 @@ body.sheet-open{overflow:hidden}
 .google-signin{position:relative;min-height:48px;width:100%}
 .google-signin .google-visual{display:none;position:absolute;inset:0;z-index:1;align-items:center;justify-content:center;gap:12px;border:1px solid #34443a;border-radius:999px;background:#111713;color:#f5faf5;font:600 14px/1 Vazirmatn,sans-serif;pointer-events:none}
 .google-signin .google-visual svg{width:20px;height:20px;flex:none}
+
+/* Password recovery flow */
+.notice-neutral{color:#9aa79d!important}
+.masked-email{direction:ltr;text-align:center;color:#c6f135;font-size:13px;font-weight:700;letter-spacing:.2px;overflow-wrap:anywhere}
+.resend-area{width:100%}
+#resend-reset{font-size:12px}
+#change-reset-email,#change-reset-email-verify{align-self:center}
