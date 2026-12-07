@@ -157,3 +157,7 @@ html:lang(he) body,html:lang(en) body,html:lang(tr) body,html:lang(az) body,html
  .visual-copy h2{font-size:12px}
  .card-stage{scale:.43!important}
 }
+
+
+/* Google Identity Services button */
+.auth-divider{display:flex;align-items:center;gap:12px;margin:14px 0;color:var(--muted,#7b8191);font-size:13px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:var(--border,rgba(120,130,150,.22))}.google-signin{display:flex;justify-content:center;align-items:center;width:100%;min-height:42px;margin:0 0 12px}.google-signin iframe{max-width:100%}
