@@ -49,7 +49,7 @@ test("registration UI completes country selection and email verification", async
   if(testInfo.project.name!=="mobile-390") test.skip();
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Regional Test");
   await page.locator("#reg-email").fill(email);
@@ -77,7 +77,7 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(120000);
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Country Defaults");
   await page.locator("#reg-email").fill("country-"+Date.now()+"@example.test");
@@ -133,7 +133,7 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   if(testInfo.project.name!=="mobile-390") test.skip();
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await expect(page.locator("#login")).toBeVisible();
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-login-390x844.png"),fullPage:true});
   await page.locator("#go-register").click();
@@ -154,7 +154,7 @@ test("password recovery UI accepts six cells and does not skip verification", as
   const oldPassword="SecurePass123";
   const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Recovery User");
   await page.locator("#reg-email").fill(email);
@@ -198,14 +198,19 @@ test("Google first-time account requires country setup before entering the app",
   });
   await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
   await page.route("**/api/auth/google",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:true,user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"}})}));
+  let meRequests=0;
+  await page.route("**/api/auth/me",route=>{meRequests++;if(meRequests===1)return route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})});return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:null}})})});
   await page.route("**/api/auth/settings",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",settings_updated_at:Date.now()}})}));
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await expect(page.locator("#mock-google")).toBeVisible();
   expect(await page.evaluate(()=>window.__homaGoogleOptions.theme)).toBe("filled_black");
   await page.locator("#mock-google").click();
   await expect(page.locator("#register-step2")).toBeVisible();
   await expect(page.locator("#welcome")).toBeHidden();
+  await page.reload();
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
   await page.locator("#country-filter").fill("Iran");
   await page.locator('#country-results [data-country="IR"]').click();
