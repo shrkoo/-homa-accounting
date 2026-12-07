@@ -8,8 +8,13 @@ A Persian-first account and regional-preferences application built on Cloudflare
 - Google sign-in uses Google Identity Services ID tokens. The Pages Function verifies the token with Google's tokeninfo endpoint, checks the configured audience and verified email, and creates or links the account by verified email. No Google client secret is exposed to the browser.
 - No Turnstile widget, Siteverify request, or Turnstile environment variable is required.
 - Server-side protections include hashed IP/email rate-limit keys, temporary login lockout, honeypot and minimum-form-age checks, email verification, and cleanup of unverified accounts older than 24 hours.
-- Email is delivered through `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`. The Apps Script bridge may redirect its JSON response, so the server follows redirects and validates the final JSON response. The secret must be configured for both Preview and Production.
-- `GOOGLE_CLIENT_ID`: public OAuth client ID used by Google Identity Services; configure it in both Preview and Production. The exact deployed site origin must also be authorized in Google Cloud Console.
+- Email is delivered through `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`. The Apps Script bridge may redirect its JSON response, so the server follows redirects and validates the final JSON response. The secret must exist in the relevant Cloudflare Pages environment. If a binding is absent, the API reports only the missing variable names; secret values are never displayed.
+- `GOOGLE_CLIENT_ID`: public OAuth client ID used by Google Identity Services; read only from the Cloudflare Pages environment. The ID is public by design; no Google client secret is used by this flow.
+- `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`: email bridge configuration; the secret is read only from the encrypted Cloudflare Pages environment and is never returned to the browser or written to logs.
+- Required Google Cloud Console **Authorized JavaScript origins**:
+  - `https://work-global-auth-redesign.homa-accounting.pages.dev` (stable branch alias for Preview)
+  - `https://homa-accounting.pages.dev` (project's production origin)
+- Do not use the changing hash-based deployment URL as the permanent origin. The production branch remains `main`; this work is isolated to `work/global-auth-redesign`.
 
 ## Countries and regional settings
 
