@@ -63,16 +63,16 @@ async function current(req,env){const t=getCookie(req,"homa_session");if(!t)retu
 const fail=(error,status=400,field,errorCode)=>json({error,field,errorCode},status);
 let googleJwksCache=null,googleJwksExpires=0;
 function decodeJwtPart(part){const normalized=part.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
-function parseJwtPart(part){return JSON.parse(new TextDecoder().decode(decodeJwtPart(part)))}
+function parseJwtPart(part){try{return JSON.parse(new TextDecoder().decode(decodeJwtPart(part)))}catch{throw Error("INVALID_GOOGLE_TOKEN")}}
 async function verifyGoogleCredential(credential,clientId){
  const parts=credential.split(".");
  if(parts.length!==3)throw Error("INVALID_GOOGLE_TOKEN");
  const header=parseJwtPart(parts[0]),claims=parseJwtPart(parts[1]);
  if(header.alg!=="RS256"||!header.kid)throw Error("INVALID_GOOGLE_TOKEN");
  if(!googleJwksCache||Date.now()>=googleJwksExpires){
-  const response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"});
+  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
-  const data=await response.json();
+  let data;try{data=await response.json()}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
   googleJwksCache=data.keys;
   const cacheControl=response.headers.get("cache-control")||"";
@@ -83,9 +83,9 @@ async function verifyGoogleCredential(credential,clientId){
  // Refresh once if Google rotated its signing key while this isolate held a cached JWKS.
  if(!jwk){
   googleJwksCache=null;googleJwksExpires=0;
-  const response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"});
+  let response;try{response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"})}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
-  const data=await response.json();
+  let data;try{data=await response.json()}catch{throw Error("GOOGLE_KEYS_UNAVAILABLE")}
   if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
   googleJwksCache=data.keys;
   const cacheControl=response.headers.get("cache-control")||"";
@@ -94,8 +94,8 @@ async function verifyGoogleCredential(credential,clientId){
   jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
  }
  if(!jwk)throw Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
- const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
- const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decodeJwtPart(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
+ let key;try{key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"])}catch{throw Error("GOOGLE_SIGNING_KEY_INVALID")}
+ let valid;try{valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decodeJwtPart(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]))}catch{throw Error("INVALID_GOOGLE_SIGNATURE")}
  if(!valid)throw Error("INVALID_GOOGLE_SIGNATURE");
  const now=Math.floor(Date.now()/1000),aud=claims.aud;
  if(!(aud===clientId||(Array.isArray(aud)&&aud.includes(clientId)))||
@@ -149,7 +149,7 @@ async function route(req,env,path){
   try{claims=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID)}
   catch(e){
    if(e.message==="GOOGLE_KEYS_UNAVAILABLE")return fail("دریافت کلیدهای رسمی تأیید گوگل ممکن نشد. اتصال Worker به گوگل را بررسی کنید.",502);
-   const diagnostic=["INVALID_GOOGLE_TOKEN","GOOGLE_SIGNING_KEY_NOT_FOUND","INVALID_GOOGLE_SIGNATURE","INVALID_GOOGLE_CLAIMS"].includes(e.message)?e.message:"GOOGLE_VERIFICATION_FAILED";
+   const diagnostic=["INVALID_GOOGLE_TOKEN","GOOGLE_SIGNING_KEY_NOT_FOUND","GOOGLE_SIGNING_KEY_INVALID","INVALID_GOOGLE_SIGNATURE","INVALID_GOOGLE_CLAIMS"].includes(e.message)?e.message:"GOOGLE_VERIFICATION_FAILED";
    return fail("توکن ورود گوگل معتبر نیست یا امضای آن تأیید نشد. دوباره تلاش کنید.",401,null,diagnostic);
   }
   const googleEmail=String(claims.email).trim().toLowerCase();
