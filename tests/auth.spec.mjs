@@ -186,3 +186,30 @@ test("password recovery UI accepts six cells and does not skip verification", as
   await page.locator("#reset button[type=submit]").click();
   await expect(page.locator("#login")).toBeVisible();
 });
+
+test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
+  await page.addInitScript(()=>{
+    window.google={accounts:{id:{
+      initialize(options){window.__homaGoogleCallback=options.callback},
+      renderButton(element,options){window.__homaGoogleOptions=options;const button=document.createElement("button");button.id="mock-google";button.textContent="Continue with Google";button.addEventListener("click",()=>window.__homaGoogleCallback({credential:"mock-google-id-token-for-ui-flow"}));element.append(button)}
+    }}};
+  });
+  await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
+  await page.route("**/api/auth/google",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:true,user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"}})}));
+  await page.route("**/api/auth/settings",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",settings_updated_at:Date.now()}})}));
+  await page.goto("/");
+  await page.waitForFunction(()=>window.HomaRegionalReady===true);
+  await expect(page.locator("#mock-google")).toBeVisible();
+  expect(await page.evaluate(()=>window.__homaGoogleOptions.theme)).toBe("filled_black");
+  await page.locator("#mock-google").click();
+  await expect(page.locator("#register-step2")).toBeVisible();
+  await expect(page.locator("#welcome")).toBeHidden();
+  await page.locator("#country-open").click();
+  await page.locator("#country-filter").fill("Iran");
+  await page.locator('#country-results [data-country="IR"]').click();
+  await expect(page.locator("#language")).toHaveValue("fa");
+  await expect(page.locator("#calendar")).toHaveValue("persian");
+  await page.locator("#register-step2 button[type=submit]").click();
+  await expect(page.locator("#welcome")).toBeVisible();
+});
