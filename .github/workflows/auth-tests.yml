@@ -28,7 +28,7 @@ jobs:
           node --check playwright.config.mjs
           node --check tests/auth.spec.mjs
           node --check tests/auth-flow.spec.mjs
-          echo "Auth regression revision: $GITHUB_SHA"
+          echo "Auth regression revision: $GITHUB_SHA (auth-ui) "
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
       - name: Locale and country integrity
