@@ -90,7 +90,7 @@ async function route(req,env,path){
   if(!EMAIL.test(email))return fail("ایمیل معتبر وارد کنید.",400,"email");
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();if(!u)return fail("حسابی با این ایمیل پیدا نشد.",404);
-  if(path==="resend"){if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);if(u.verified)return fail("ایمیل این حساب قبلاً تأیید شده است.");try{await issue(env,u,"verify");return json({success:true})}catch(e){return fail("ارسال ایمیل انجام نشد. تنظیمات ایمیل را بررسی کنید و دوباره تلاش کنید.",502,null,e.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}}
+  if(path==="resend"){if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);if(u.verified)return fail("ایمیل این حساب قبلاً تأیید شده است.");try{await issue(env,u,"verify");return json({success:true})}catch(e){return fail(e.message==="EMAIL_NOT_CONFIGURED"?"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.":"ارسال ایمیل انجام نشد. تنظیمات ایمیل را بررسی کنید و دوباره تلاش کنید.",502,null,e.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}}
   const c=await env.DB.prepare("SELECT id,code_hash FROM auth_codes WHERE user_id=? AND purpose=? AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(u.id,"verify",Date.now()).first();
   if(!c||c.code_hash!==await sha(String(b.code||"")))return fail("کد تأیید اشتباه است یا اعتبار آن تمام شده است.");
   await env.DB.batch([env.DB.prepare("UPDATE users SET verified=1 WHERE id=?").bind(u.id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,"verify")]);
@@ -99,7 +99,7 @@ async function route(req,env,path){
  if(path==="google"){
   const credential=String(b.credential||"");
   if(credential.length<100||credential.length>12000)return fail("اطلاعات ورود گوگل معتبر نیست.",400);
-  if(!env.GOOGLE_CLIENT_ID)return fail("ورود با گوگل در این محیط پیکربندی نشده است.",503);
+  if(!env.GOOGLE_CLIENT_ID)return fail("متغیر GOOGLE_CLIENT_ID در تنظیمات Cloudflare Pages موجود نیست.",503,"google","googleConfig");
   let claims;
   try{
    const response=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(credential),{redirect:"error"});
