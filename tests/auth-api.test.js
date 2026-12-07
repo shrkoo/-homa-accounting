@@ -58,6 +58,7 @@ async function call(env, path, body, ip = '198.51.100.10') {
 }
 
 function mockMail(t) {
+  t.mailCalls = [];
   const previous = globalThis.fetch;
   globalThis.fetch = async (url, options) => {
     t.mailCalls.push({ url: String(url), body: JSON.parse(options.body) });
