@@ -139,7 +139,7 @@ async function route(req,env,path){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
-  if(u&&u.verified){try{await issue(env,u,"reset",new URL(req.url).origin)}catch(e){const configured=e.message!=="EMAIL_NOT_CONFIGURED";return fail(configured?"ارسال ایمیل بازیابی ناموفق بود. اتصال سرویس ایمیل را بررسی کنید.":"سرویس ایمیل در محیط پیش‌نمایش پیکربندی نشده است.",502,null,configured?"emailFailed":"emailConfig")}}
+  if(u&&u.verified){try{await issue(env,u,"reset",new URL(req.url).origin)}catch(e){const configured=e.message!=="EMAIL_NOT_CONFIGURED";return fail(configured?"ارسال ایمیل بازیابی ناموفق بود. اتصال سرویس ایمیل را بررسی کنید.":"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.",502,null,configured?"emailFailed":"emailConfig")}}
   return json({success:true});
  }
  if(path==="reset"){
