@@ -93,8 +93,8 @@ test('five wrong codes invalidate the code; the sixth attempt cannot verify it',
   assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM auth_codes').get().n, 0);
   assert.equal(env.sqlite.prepare('SELECT failed_count FROM auth_locks').get().failed_count, 5);
   const sixth = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '654321' });
-  assert.equal(sixth.status, 400);
-  assert.match(sixth.body.error, /منقضی/);
+  assert.equal(sixth.status, 429);
+  assert.match(sixth.body.error, /تلاش‌ها بیش از حد مجاز/);
 });
 
 test('expired code cannot issue a reset token', async t => {
