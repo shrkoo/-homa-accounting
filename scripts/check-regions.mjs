@@ -1,8 +1,10 @@
 import fs from "node:fs";
 import path from "node:path";
 const runtimeFiles=["index.html","app.js","i18n.js","functions/api/auth/[[path]].js"];
-for(const file of runtimeFiles){const source=fs.readFileSync(file,"utf8");if(/turnstile|google|facebook|oauth/i.test(source))throw Error("Removed auth provider reference remains in "+file);}
+for(const file of runtimeFiles){const source=fs.readFileSync(file,"utf8");if(/turnstile|facebook/i.test(source))throw Error("Removed auth provider reference remains in "+file);}
 const app=fs.readFileSync("app.js","utf8");
+const authRuntime=fs.readFileSync("functions/api/auth/[[path]].js","utf8");
+if(!authRuntime.includes('if(path==="google")')||!app.includes("setupGoogleSignIn")||!fs.readFileSync("index.html","utf8").includes('id="google-signin"'))throw Error("Google sign-in flow is incomplete");
 const match=app.match(/const ISO_REGIONS="([^"]+)"/);
 if(!match)throw Error("ISO_REGIONS missing from app.js");
 const countries=match[1].split(/\s+/);
