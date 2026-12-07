@@ -209,4 +209,4 @@ async function route(req,env,path){
  }
  return fail("این مسیر در سامانه وجود ندارد.",404);
 }
-export async function onRequest({request,env,params}){try{return await route(request,env,Array.isArray(params.path)?params.path.join("/"):String(params.path||""))}catch{return json({error:"خطای داخلی سامانه رخ داد. کمی بعد دوباره تلاش کنید.",errorCode:"generic"},500)}}
+export async function onRequest({request,env,params}){try{return await route(request,env,Array.isArray(params.path)?params.path.join("/"):String(params.path||""))}catch(error){const databaseError=/D1|SQLITE|database|no such table|no such column/i.test(String(error?.message||""));return json({error:databaseError?"پایگاه داده موقتاً در دسترس نیست. وضعیت اتصال و ساختار داده را بررسی کنید.":"خطای داخلی سامانه رخ داد. کمی بعد دوباره تلاش کنید.",errorCode:databaseError?"databaseUnavailable":"generic"},500)}}
