@@ -14,7 +14,7 @@ const selectors={
  "country.label":["label[for=country-open]"],"country.placeholder":[["#country-search","placeholder"]],"country.search":[["#country-filter","placeholder"]],"country.choose":["#country-sheet-title"],"country.language":["label[for=language]"],"country.weekStart":["label[for=week-start]","label[for=settings-week-start]"],"country.initialPrompt":["#regional-summary"],
  "country.currency":["label[for=currency]"],"country.calendar":["label[for=calendar]"],"country.timezone":["label[for=timezone]"],"regional.dateFormat":["label[for=date-locale]","label[for=settings-date-locale]"],"regional.numberFormat":["label[for=number-locale]","label[for=settings-number-locale]"],
  "country.numbering":["label[for=numbering-system]"],"country.back":["#register-back-step1"],"country.create":["#register-step2 .primary span"],"country.suggested":["#country-suggested-title"],"country.all":["#country-all-title"],
- "forgot.kicker":["#forgot .form-kicker"],"forgot.title":["#forgot h1"],"forgot.description":["#forgot .form-heading p"],"forgot.email":["label[for=forgot-email]"],
+ "forgot.kicker":["#forgot .form-kicker"],"forgot.title":["#forgot h1","#forgot-sent h1"],"forgot.description":["#forgot .form-heading p"],"forgot.email":["label[for=forgot-email]"],
  "forgot.submit":["#forgot .primary span"],"forgot.back":["#forgot-back","#forgot-sent-back"],"messages.resetSent":["#forgot-sent .form-heading p"],
  "verify.kicker":["#verify .form-kicker"],"verify.title":["#verify h1"],"verify.description":["#verify .form-heading p"],"verify.code":["label[for=verify-code]"],
  "verify.submit":["#verify .primary span"],"verify.resend":["#resend"],
