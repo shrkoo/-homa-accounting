@@ -76,7 +76,7 @@ async function verifyGoogleCredential(credential,clientId){
   if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
   googleJwksCache=data.keys;
   const cacheControl=response.headers.get("cache-control")||"";
-  const maxAge=Number(cacheControl.match(/max-age=(\\d+)/i)?.[1]||"300");
+  const maxAge=Number(cacheControl.match(/max-age=(\d+)/i)?.[1]||"300");
   googleJwksExpires=Date.now()+Math.min(Math.max(maxAge,60),3600)*1000;
  }
  let jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
@@ -199,7 +199,7 @@ async function route(req,env,path){
   const u=await env.DB.prepare("SELECT id FROM users WHERE email=? AND verified=1").bind(email).first();
   const c=u?await env.DB.prepare("SELECT id,code_hash,expires_at FROM auth_codes WHERE user_id=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(u.id).first():null;
   const supplied=String(b.code||"");
-  if(!c||Number(c.expires_at)<=Date.now()||!/^\\d{6}$/.test(supplied)||c.code_hash!==await sha(supplied)){
+  if(!c||Number(c.expires_at)<=Date.now()||!/^\d{6}$/.test(supplied)||c.code_hash!==await sha(supplied)){
    const now=Date.now(),windowStart=now-900000;
    await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(emailHash,now,windowStart,windowStart,windowStart,now+900000).run();
    const state=await env.DB.prepare("SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
