@@ -11,7 +11,7 @@ test("authentication page is responsive", async ({ page }) => {
   await expect(page.locator(".brand-tagline")).toContainText("هوشمندی در هر تصمیم مالی");
   if ((await page.evaluate(() => innerWidth)) >= 700) {
     await expect(page.locator(".brand-name")).toBeVisible();
-    await expect(page.locator(".language-trigger")).toBeVisible();
+    await expect(page.locator("#language-open")).toBeVisible();
   }
   const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width + 1);
@@ -133,6 +133,7 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   if(testInfo.project.name!=="mobile-390") test.skip();
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaRegionalReady===true);
   await expect(page.locator("#login")).toBeVisible();
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-login-390x844.png"),fullPage:true});
   await page.locator("#go-register").click();
@@ -153,7 +154,7 @@ test("password recovery UI accepts six cells and does not skip verification", as
   const oldPassword="SecurePass123";
   const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
   await page.goto("/");
-  await page.waitForTimeout(2600);
+  await page.waitForFunction(()=>window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Recovery User");
   await page.locator("#reg-email").fill(email);
