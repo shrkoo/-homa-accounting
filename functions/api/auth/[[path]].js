@@ -61,6 +61,38 @@ async function issue(env,u,purpose,origin){const c=code(),id=crypto.randomUUID()
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field,errorCode)=>json({error,field,errorCode},status);
+let googleJwksCache=null,googleJwksExpires=0;
+function decodeJwtPart(part){const normalized=part.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
+function parseJwtPart(part){return JSON.parse(new TextDecoder().decode(decodeJwtPart(part)))}
+async function verifyGoogleCredential(credential,clientId){
+ const parts=credential.split(".");
+ if(parts.length!==3)throw Error("INVALID_GOOGLE_TOKEN");
+ const header=parseJwtPart(parts[0]),claims=parseJwtPart(parts[1]);
+ if(header.alg!=="RS256"||!header.kid)throw Error("INVALID_GOOGLE_TOKEN");
+ if(!googleJwksCache||Date.now()>=googleJwksExpires){
+  const response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"});
+  if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
+  const data=await response.json();
+  if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
+  googleJwksCache=data.keys;
+  const cacheControl=response.headers.get("cache-control")||"";
+  const maxAge=Number(cacheControl.match(/max-age=(\\d+)/i)?.[1]||"300");
+  googleJwksExpires=Date.now()+Math.min(Math.max(maxAge,60),3600)*1000;
+ }
+ const jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
+ if(!jwk)throw Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
+ const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
+ const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decodeJwtPart(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
+ if(!valid)throw Error("INVALID_GOOGLE_SIGNATURE");
+ const now=Math.floor(Date.now()/1000),aud=claims.aud;
+ if(!(aud===clientId||(Array.isArray(aud)&&aud.includes(clientId)))||
+  !["accounts.google.com","https://accounts.google.com"].includes(claims.iss)||
+  !Number.isFinite(Number(claims.exp))||Number(claims.exp)<=now||
+  !Number.isFinite(Number(claims.iat))||Number(claims.iat)>now+300||
+  !(claims.email_verified===true||claims.email_verified==="true")||
+  !claims.sub||!EMAIL.test(String(claims.email||"")))throw Error("INVALID_GOOGLE_CLAIMS");
+ return claims;
+}
 function validRegional(b){const country=String(b.country||"");const language=String(b.language||"en");const currency=String(b.currency||"");const calendar=String(b.calendar||"gregory");const timezone=String(b.timezone||"UTC");const week=Number(b.week_start);const dateLocale=String(b.date_locale||language);const numberLocale=String(b.number_locale||language);const numbering=String(b.numbering_system||"latn");if(!ISO_REGIONS.has(country))return {error:"کشور معتبر انتخاب نشده است.",field:"country"};if(!SUPPORTED_LOCALES.has(language)||!validLocale(language))return {error:"زبان برنامه معتبر نیست.",field:"language"};if(!validCurrency(currency))return {error:"واحد پول معتبر نیست.",field:"currency"};if(!["gregory","persian","islamic-umalqura","islamic"].includes(calendar))return {error:"تقویم انتخاب‌شده معتبر نیست.",field:"calendar"};if(b.currency_unit==="IRT"&&(country!=="IR"||currency!=="IRR"))return {error:"تومان فقط همراه با ریال ایران قابل استفاده است.",field:"currency_unit"};if(!validTimezone(timezone))return {error:"منطقه زمانی معتبر نیست.",field:"timezone"};if(!Number.isInteger(week)||week<0||week>6)return {error:"روز آغاز هفته معتبر نیست.",field:"week_start"};if(!validLocale(dateLocale)||!validLocale(numberLocale))return {error:"قالب زبان و اعداد معتبر نیست.",field:"locale"};if(!validNumbering(numberLocale,numbering))return {error:"سیستم ارقام معتبر نیست.",field:"numbering_system"};return null}
 async function route(req,env,path){
  if(req.method==="GET"&&path==="config")return json({emailEnabled:env.TEST_EMAIL_CAPTURE==="1"||!!(env.EMAIL_BRIDGE_URL&&env.EMAIL_BRIDGE_SECRET),googleEnabled:!!env.GOOGLE_CLIENT_ID,googleClientId:env.GOOGLE_CLIENT_ID||""});
@@ -101,13 +133,11 @@ async function route(req,env,path){
   if(credential.length<100||credential.length>12000)return fail("اطلاعات ورود گوگل معتبر نیست.",400);
   if(!env.GOOGLE_CLIENT_ID)return fail("متغیر GOOGLE_CLIENT_ID در تنظیمات Cloudflare Pages موجود نیست.",503,"google","googleConfig");
   let claims;
-  try{
-   const response=await fetch("https://oauth2.googleapis.com/tokeninfo?id_token="+encodeURIComponent(credential),{redirect:"error"});
-   if(!response.ok)return fail("تأیید هویت گوگل ناموفق بود. دوباره تلاش کنید.",401);
-   claims=await response.json();
-  }catch{return fail("ارتباط با سرویس تأیید گوگل برقرار نشد.",502)}
-  const now=Math.floor(Date.now()/1000);
-  if(claims.aud!==env.GOOGLE_CLIENT_ID||!["accounts.google.com","https://accounts.google.com"].includes(claims.iss)||Number(claims.exp)<=now||claims.email_verified!=="true"||!claims.sub||!EMAIL.test(String(claims.email||"")))return fail("حساب گوگل معتبر یا تأییدشده نیست.",401);
+  try{claims=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID)}
+  catch(e){
+   if(e.message==="GOOGLE_KEYS_UNAVAILABLE")return fail("دریافت کلیدهای رسمی تأیید گوگل ممکن نشد. اتصال Worker به گوگل را بررسی کنید.",502);
+   return fail("توکن ورود گوگل معتبر نیست یا امضای آن تأیید نشد. دوباره تلاش کنید.",401);
+  }
   const googleEmail=String(claims.email).trim().toLowerCase();
   let u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(googleEmail).first();
   let isNewUser=false;
