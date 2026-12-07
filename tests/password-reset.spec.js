@@ -27,6 +27,9 @@ for (const width of [360, 393, 430]) {
     await page.locator('#forgot-email').fill('sample@gmail.com');
     await page.locator('#forgot button[type="submit"]').click();
     await expect(page.locator('#reset-verify')).toBeVisible();
+    await expect(page.locator('#reset-password')).not.toBeVisible();
+    await expect(page.locator('#reset-confirm')).not.toBeVisible();
+    await expect(page.locator('#change-email')).toHaveText('تغییر ایمیل');
     await expect(page.locator('#reset-email-hint')).toContainText('sa***@gmail.com');
     await expect(page.locator('.otp-digit')).toHaveCount(6);
     for (const [i, digit] of ['1','2','3','4','5','6'].entries()) await page.locator('.otp-digit').nth(i).fill(digit);
