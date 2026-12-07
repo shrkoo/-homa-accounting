@@ -1,0 +1,38 @@
+const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
+
+const REQUIRED_COLUMNS={
+ users:["id","name","email","password_hash","password_salt","country","language","currency","currency_unit","calendar","timezone","week_start","date_locale","number_locale","numbering_system","settings_updated_at","verified","created_at"],
+ auth_codes:["id","user_id","code_hash","purpose","expires_at","created_at","link_hash"],
+ sessions:["id","user_id","token_hash","expires_at","created_at"],
+ rate_limits:["rate_key","window_start","count"],
+ auth_locks:["email_hash","failed_count","window_start","locked_until"]
+};
+
+export async function onRequestGet({env}){
+ const branch=String(env.CF_PAGES_BRANCH||"");
+ if(!branch||branch==="main")return new Response("Not Found",{status:404,headers:{"cache-control":"no-store"}});
+ const vars={
+  DB:!!env.DB,
+  GOOGLE_CLIENT_ID:!!env.GOOGLE_CLIENT_ID,
+  EMAIL_BRIDGE_URL:!!env.EMAIL_BRIDGE_URL,
+  EMAIL_BRIDGE_SECRET:!!env.EMAIL_BRIDGE_SECRET,
+  TEST_EMAIL_CAPTURE:env.TEST_EMAIL_CAPTURE==="1"
+ };
+ let connected=false,missingTables=[],missingColumns={};
+ if(env.DB){
+  try{
+   const probe=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
+   const names=new Set((probe.results||[]).map(x=>x.name));
+   for(const [table,columns] of Object.entries(REQUIRED_COLUMNS)){
+    if(!names.has(table)){missingTables.push(table);continue}
+    const info=await env.DB.prepare("PRAGMA table_info("+table+")").all();
+    const actual=new Set((info.results||[]).map(x=>x.name));
+    const missing=columns.filter(c=>!actual.has(c));
+    if(missing.length)missingColumns[table]=missing;
+   }
+   connected=true;
+  }catch{connected=false}
+ }
+ const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
+ return json({ok:schemaOk&&vars.DB,environment:"preview",schemaVersion:"0006_password_reset_links",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+}
