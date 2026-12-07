@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
-test("registration, email verification, login and password recovery", async ({ request, page }) => {
+test("registration, email verification, login and password recovery", async ({ request, page }, testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
   const email = "ci-" + Date.now() + "@example.test";
   const oldPassword = "SecurePass123";
   const newPassword = "UpdatedPass456";
