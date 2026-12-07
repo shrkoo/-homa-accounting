@@ -69,6 +69,11 @@
         <p class="switch-line"><button type="button" class="text-link" id="forgot-back" onclick="showView('login')">بازگشت به ورود</button></p>
       </form>
 
+      <section id="forgot-sent" class="view hidden">
+        <div class="form-heading"><h1>فراموشی رمز عبور</h1><p>اگر حسابی با این ایمیل وجود داشته باشد، پیوند بازیابی رمز برای شما ارسال شده است. صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید و روی پیوند داخل ایمیل بزنید تا صفحهٔ تعیین رمز جدید باز شود.</p><p id="forgot-sent-email" dir="ltr" style="text-align:center;overflow-wrap:anywhere"></p></div>
+        <button type="button" class="secondary" id="forgot-sent-back">بازگشت به ورود</button>
+      </section>
+
       <form id="verify" class="view hidden" novalidate><input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-heading"><h1>تأیید ایمیل</h1><p>کد شش‌رقمی ارسال‌شده به ایمیل را وارد کنید.</p></div>
         <div class="field"><label>کد تأیید</label><div class="otp-grid" dir="ltr" role="group" aria-label="کد شش رقمی تأیید"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" data-otp-target="verify-code" aria-label="رقم 1"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 2"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 3"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 4"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 5"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 6"></div><input id="verify-code" name="code" type="hidden"><small class="field-error" data-error-for="verify-code"></small></div>
