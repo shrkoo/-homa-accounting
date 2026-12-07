@@ -11,6 +11,7 @@ A Persian-first account and regional-preferences application built on Cloudflare
 - Email is delivered through `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`. The Apps Script bridge may redirect its JSON response, so the server follows redirects and validates the final JSON response. The secret must exist in the relevant Cloudflare Pages environment. If a binding is absent, the API reports only the missing variable names; secret values are never displayed.
 - `GOOGLE_CLIENT_ID`: public OAuth client ID used by Google Identity Services; read only from the Cloudflare Pages environment. The ID is public by design; no Google client secret is used by this flow.
 - `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`: email bridge configuration; the secret is read only from the encrypted Cloudflare Pages environment and is never returned to the browser or written to logs.
+- Worker secrets do **not** automatically become Pages secrets. The Pages Preview environment must have its own `EMAIL_BRIDGE_SECRET` binding; the app reports `emailEnabled: false` if it is absent. Do not paste the value into source code, README, or chat.
 - Required Google Cloud Console **Authorized JavaScript origins**:
   - `https://work-global-auth-redesign.homa-accounting.pages.dev` (stable branch alias for Preview)
   - `https://homa-accounting.pages.dev` (project's production origin)
