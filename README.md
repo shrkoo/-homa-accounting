@@ -5,10 +5,11 @@ A Persian-first account and regional-preferences application built on Cloudflare
 ## Authentication
 
 - Email/password registration, verification, login, remember-me, logout and email-code plus single-use-link password recovery.
-- No Google or Facebook OAuth flow is included in the application runtime.
+- Google sign-in uses Google Identity Services ID tokens. The Pages Function verifies the token with Google's tokeninfo endpoint, checks the configured audience and verified email, and creates or links the account by verified email. No Google client secret is exposed to the browser.
 - No Turnstile widget, Siteverify request, or Turnstile environment variable is required.
 - Server-side protections include hashed IP/email rate-limit keys, temporary login lockout, honeypot and minimum-form-age checks, email verification, and cleanup of unverified accounts older than 24 hours.
-- Email is delivered through `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`. The secret must be configured for both Preview and Production.
+- Email is delivered through `EMAIL_BRIDGE_URL` and `EMAIL_BRIDGE_SECRET`. The Apps Script bridge may redirect its JSON response, so the server follows redirects and validates the final JSON response. The secret must be configured for both Preview and Production.
+- `GOOGLE_CLIENT_ID`: public OAuth client ID used by Google Identity Services; configure it in both Preview and Production. The exact deployed site origin must also be authorized in Google Cloud Console.
 
 ## Countries and regional settings
 
@@ -32,6 +33,7 @@ Pages Functions bindings:
 - `DB`: D1 database.
 - `EMAIL_BRIDGE_URL`: email bridge endpoint accepting POST JSON `{secret,to,subject,html}`.
 - `EMAIL_BRIDGE_SECRET`: encrypted secret shared with the email bridge.
+- `GOOGLE_CLIENT_ID`: public Google OAuth client ID.
 
 ## Database
 
