@@ -110,7 +110,9 @@ async function route(req,env,path){
   if(claims.aud!==env.GOOGLE_CLIENT_ID||!["accounts.google.com","https://accounts.google.com"].includes(claims.iss)||Number(claims.exp)<=now||claims.email_verified!=="true"||!claims.sub||!EMAIL.test(String(claims.email||"")))return fail("حساب گوگل معتبر یا تأییدشده نیست.",401);
   const googleEmail=String(claims.email).trim().toLowerCase();
   let u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(googleEmail).first();
+  let isNewUser=false;
   if(!u){
+   isNewUser=true;
    const id=crypto.randomUUID(),salt=randomHex(),generatedPassword=token()+token(),language=SUPPORTED_LOCALES.has(String(claims.locale||"").split("-")[0])?String(claims.locale).split("-")[0]:"en",name=String(claims.name||googleEmail.split("@")[0]).trim().slice(0,100);
    await env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,settings_updated_at,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?)").bind(id,name,googleEmail,await hash(generatedPassword,salt),salt,"US",language,"USD","standard","gregory","UTC",1,language,language,"latn",null,Date.now()).run();
    u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(id).first();
@@ -119,7 +121,7 @@ async function route(req,env,path){
    u=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
   }
   const t=await session(env,u,true);
-  return json({user:safe(u)},200,{"set-cookie":cookie(t,2592000)});
+  return json({user:safe(u),isNewUser},200,{"set-cookie":cookie(t,2592000)});
  }
  if(path==="login"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
