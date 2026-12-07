@@ -151,12 +151,12 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
   await expect(page.locator("#forgot h1")).toHaveText("فراموشی رمز عبور");
-  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال کد");
+  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال پیوند بازیابی");
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-forgot-390x844.png"),fullPage:true});
   const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
   expect(size.s).toBeLessThanOrEqual(size.w+1);
 });
-test("password recovery UI accepts six cells and does not skip verification", async ({page},testInfo) => {
+test("password recovery shows email confirmation and opens reset only from its link", async ({page},testInfo) => {
   if(testInfo.project.name!=="mobile-390") test.skip();
   const email="forgot-ui-"+Date.now()+"@example.test";
   const oldPassword="SecurePass123";
@@ -186,10 +186,14 @@ test("password recovery UI accepts six cells and does not skip verification", as
   await page.locator("#forgot-email").fill(email);
   await page.waitForTimeout(2600);
   await page.locator("#forgot button[type=submit]").click();
-  await expect(page.locator("#reset")).toBeVisible();
+  await expect(page.locator("#forgot-sent")).toBeVisible();
+  await expect(page.locator("#forgot-sent-email")).toHaveText(email);
   const resetMail=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
-  const resetCode=(await resetMail.json()).code;
-  for(const [i,d] of [...resetCode].entries()) await page.locator(".otp-digit[data-otp-target=reset-code]").nth(i).fill(d);
+  const resetToken=(await resetMail.json()).link_token;
+  expect(resetToken).toMatch(/^[A-Za-z0-9_-]{30,}$/);
+  await page.goto("/?reset="+encodeURIComponent(resetToken));
+  await expect(page.locator("#reset")).toBeVisible();
+  await expect(page.locator("#reset-code")).toBeHidden();
   await page.locator("#reset-password").fill("NewSecurePass456");
   await page.locator("#reset-confirm").fill("NewSecurePass456");
   await page.waitForTimeout(2600);
