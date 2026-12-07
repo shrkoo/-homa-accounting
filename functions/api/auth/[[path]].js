@@ -186,8 +186,8 @@ async function route(req,env,path){
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=? AND verified=1").bind(email).first();
   if(u){
    const lock=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(await sha("reset-code:"+email)).first();
-   if(Number(lock?.locked_until||0)>Date.now())return fail("به‌دلیل تلاش‌های ناموفق، بازیابی موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
-   try{await issue(env,u,"reset")}catch(e){const configured=e.message!=="EMAIL_NOT_CONFIGURED";return fail(configured?"ارسال ایمیل بازیابی ناموفق بود. اتصال سرویس ایمیل را بررسی کنید.":"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.",502,null,configured?"emailFailed":"emailConfig")}
+   if(Number(lock?.locked_until||0)>Date.now())return json({success:true});
+   try{await issue(env,u,"reset")}catch(e){console.error("Password recovery email delivery failed",e?.message)}
   }
   return json({success:true});
  }
