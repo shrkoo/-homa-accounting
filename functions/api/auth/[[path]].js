@@ -79,7 +79,20 @@ async function verifyGoogleCredential(credential,clientId){
   const maxAge=Number(cacheControl.match(/max-age=(\\d+)/i)?.[1]||"300");
   googleJwksExpires=Date.now()+Math.min(Math.max(maxAge,60),3600)*1000;
  }
- const jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
+ let jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
+ // Refresh once if Google rotated its signing key while this isolate held a cached JWKS.
+ if(!jwk){
+  googleJwksCache=null;googleJwksExpires=0;
+  const response=await fetch("https://www.googleapis.com/oauth2/v3/certs",{headers:{accept:"application/json"},redirect:"error"});
+  if(!response.ok)throw Error("GOOGLE_KEYS_UNAVAILABLE");
+  const data=await response.json();
+  if(!Array.isArray(data.keys)||!data.keys.length)throw Error("GOOGLE_KEYS_UNAVAILABLE");
+  googleJwksCache=data.keys;
+  const cacheControl=response.headers.get("cache-control")||"";
+  const maxAge=Number(cacheControl.match(/max-age=(\d+)/i)?.[1]||"300");
+  googleJwksExpires=Date.now()+Math.min(Math.max(maxAge,60),3600)*1000;
+  jwk=googleJwksCache.find(k=>k.kid===header.kid&&k.kty==="RSA"&&(!k.alg||k.alg==="RS256"));
+ }
  if(!jwk)throw Error("GOOGLE_SIGNING_KEY_NOT_FOUND");
  const key=await crypto.subtle.importKey("jwk",jwk,{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["verify"]);
  const valid=await crypto.subtle.verify("RSASSA-PKCS1-v1_5",key,decodeJwtPart(parts[2]),new TextEncoder().encode(parts[0]+"."+parts[1]));
@@ -136,7 +149,8 @@ async function route(req,env,path){
   try{claims=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID)}
   catch(e){
    if(e.message==="GOOGLE_KEYS_UNAVAILABLE")return fail("دریافت کلیدهای رسمی تأیید گوگل ممکن نشد. اتصال Worker به گوگل را بررسی کنید.",502);
-   return fail("توکن ورود گوگل معتبر نیست یا امضای آن تأیید نشد. دوباره تلاش کنید.",401);
+   const diagnostic=["INVALID_GOOGLE_TOKEN","GOOGLE_SIGNING_KEY_NOT_FOUND","INVALID_GOOGLE_SIGNATURE","INVALID_GOOGLE_CLAIMS"].includes(e.message)?e.message:"GOOGLE_VERIFICATION_FAILED";
+   return fail("توکن ورود گوگل معتبر نیست یا امضای آن تأیید نشد. دوباره تلاش کنید.",401,null,diagnostic);
   }
   const googleEmail=String(claims.email).trim().toLowerCase();
   let u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(googleEmail).first();
