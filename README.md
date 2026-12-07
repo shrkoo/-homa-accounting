@@ -61,3 +61,12 @@ Migrations are additive and preserve existing user records.
 - `.github/workflows/auth-tests.yml`: JavaScript syntax, locale and region checks, isolated local D1 plus test-only email-code capture, responsive Playwright checks, and the complete registration/verification/login/password-recovery lifecycle. Tests do not call the live email bridge or a live Preview site.
 
 The app currently contains authentication and account preferences only. Accounting dashboard, transactions, reports, budgets and assistant screens are intentionally not fabricated.
+
+
+## Runtime diagnostics and environment inventory
+
+- Pages Functions are deployed from `functions/api/**`; the auth catch-all is `functions/api/auth/[[path]].js` and serves `/api/auth/*`. The diagnostic route is `functions/api/health.js` and serves `/api/health`. Cloudflare reports `uses_functions: true` for the stable Preview deployment; no custom `_routes.json` is required for this route layout.
+- `GET /api/health` is available only when the Pages branch is not `main`. It returns presence-only binding/configuration flags, D1 connectivity and required schema checks, schema version, and Pages commit SHA. It never returns secret values.
+- Complete runtime environment inventory read by Pages Functions: `DB` (D1 binding), `EMAIL_BRIDGE_URL`, `EMAIL_BRIDGE_SECRET`, `GOOGLE_CLIENT_ID`, and `TEST_EMAIL_CAPTURE` (local automated tests only). Cloudflare Pages supplies `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA` as platform metadata. No Turnstile, CORS secret, or Google client secret is read by this code.
+- Required production and preview configuration is intentionally separate. The Preview environment needs its own `EMAIL_BRIDGE_SECRET`; a Production secret does not populate Preview.
+- API failures are surfaced with short diagnostic codes such as `E-MAIL-01`, `E-MAIL-02`, `E-GOOGLE-03`, `E-DB-01` and `E-SRV-01`, alongside the Persian error text.
