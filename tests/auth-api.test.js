@@ -1,0 +1,155 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import { onRequest } from '../functions/api/auth/[[path]].js';
+
+const enc = value => new TextEncoder().encode(value);
+const sha = async value => [...new Uint8Array(await crypto.subtle.digest('SHA-256', enc(value)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+function makeEnv() {
+  const sqlite = new DatabaseSync(':memory:');
+  sqlite.exec(`
+    CREATE TABLE users(id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,country TEXT,language TEXT,currency TEXT,calendar TEXT,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,auth_provider TEXT NOT NULL DEFAULT 'password');
+    CREATE TABLE auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,link_hash TEXT);
+    CREATE TABLE auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0);
+    CREATE TABLE rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL);
+    CREATE TABLE sessions(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,token_hash TEXT NOT NULL UNIQUE,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL);
+  `);
+  const DB = {
+    prepare(sql) {
+      return {
+        bind(...params) {
+          return {
+            first() { return sqlite.prepare(sql).get(...params) || null; },
+            run() { return sqlite.prepare(sql).run(...params); },
+          };
+        },
+      };
+    },
+    batch(operations) {
+      sqlite.exec('BEGIN');
+      try {
+        const result = operations.map(operation => operation.run());
+        sqlite.exec('COMMIT');
+        return result;
+      } catch (error) {
+        sqlite.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+  return { DB, EMAIL_BRIDGE_URL: 'https://email-bridge.invalid/exec', EMAIL_BRIDGE_SECRET: 'test-secret', GOOGLE_CLIENT_ID: 'test-google-client' , sqlite };
+}
+
+async function addUser(env, { id = 'user-1', email = 'sample@gmail.com', provider = 'password' } = {}) {
+  await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,verified,created_at,auth_provider) VALUES(?,?,?,?,?,1,?,?)')
+    .bind(id, 'Test User', email, 'old-hash', 'old-salt', Date.now(), provider).run();
+  return id;
+}
+
+async function call(env, path, body, ip = '198.51.100.10') {
+  const request = new Request('https://homa.test/api/auth/' + path, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'CF-Connecting-IP': ip },
+    body: JSON.stringify(body),
+  });
+  const response = await onRequest({ request, env, params: { path } });
+  return { status: response.status, body: await response.json(), headers: response.headers };
+}
+
+function mockMail(t) {
+  const previous = globalThis.fetch;
+  globalThis.fetch = async (url, options) => {
+    t.mailCalls.push({ url: String(url), body: JSON.parse(options.body) });
+    return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'content-type': 'application/json' } });
+  };
+  t.after(() => { globalThis.fetch = previous; });
+}
+
+test('existing and unknown emails receive the same forgot-password response', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  await addUser(env);
+  const known = await call(env, 'forgot', { email: 'sample@gmail.com' });
+  const unknown = await call(env, 'forgot', { email: 'missing@gmail.com' });
+  assert.equal(known.status, 200);
+  assert.deepEqual(known.body, unknown.body);
+  assert.deepEqual(known.body, { success: true });
+  assert.equal(t.mailCalls.length, 1);
+  assert.match(t.mailCalls[0].body.html, /کد یک‌بارمصرف/);
+  assert.match(t.mailCalls[0].body.html, />\d{6}<\/strong>/);
+});
+
+test('five wrong codes invalidate the code; the sixth attempt cannot verify it', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)')
+    .bind('code-1', 'user-1', await sha('654321'), 'reset', Date.now() + 600000, Date.now()).run();
+  for (let i = 1; i <= 5; i++) {
+    const result = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '000000' });
+    assert.equal(result.status, 400);
+    if (i === 5) assert.match(result.body.error, /۵ بار/);
+  }
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM auth_codes').get().n, 0);
+  assert.equal(env.sqlite.prepare('SELECT failed_count FROM auth_locks').get().failed_count, 5);
+  const sixth = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '654321' });
+  assert.equal(sixth.status, 400);
+  assert.match(sixth.body.error, /منقضی/);
+});
+
+test('expired code cannot issue a reset token', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)')
+    .bind('expired', 'user-1', await sha('123456'), 'reset', Date.now() - 1, Date.now() - 700000).run();
+  const result = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '123456' });
+  assert.equal(result.status, 400);
+  assert.equal(result.body.resetToken, undefined);
+});
+
+test('valid code issues a short-lived one-time token; reset invalidates sessions and new password logs in', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)')
+    .bind('code-2', 'user-1', await sha('123456'), 'reset', Date.now() + 600000, Date.now()).run();
+  await env.DB.prepare('INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)')
+    .bind('old-session', 'user-1', 'old-session-hash', Date.now() + 86400000, Date.now()).run();
+  const verified = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '123456' });
+  assert.equal(verified.status, 200);
+  assert.ok(verified.body.resetToken);
+  const token = verified.body.resetToken;
+  const saved = await call(env, 'reset', { resetToken: token, password: 'StrongPass123', confirm: 'StrongPass123' });
+  assert.equal(saved.status, 200);
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0);
+  assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM auth_codes').get().n, 0);
+  const login = await call(env, 'login', { email: 'sample@gmail.com', password: 'StrongPass123' });
+  assert.equal(login.status, 200);
+  assert.ok(login.headers.get('set-cookie'));
+  const reused = await call(env, 'reset', { resetToken: token, password: 'AnotherPass123', confirm: 'AnotherPass123' });
+  assert.equal(reused.status, 400);
+});
+
+test('Google-only accounts receive the Google sign-in guidance email', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  await addUser(env, { provider: 'google' });
+  const result = await call(env, 'forgot', { email: 'sample@gmail.com' });
+  assert.equal(result.status, 200);
+  assert.match(t.mailCalls[0].body.subject, /راهنمای ورود/);
+  assert.match(t.mailCalls[0].body.html, /ورود با گوگل/);
+});
+
+test('email sending is limited to three requests per hour and IP limiting is independent of email', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  await addUser(env);
+  for (let i = 0; i < 4; i++) {
+    const result = await call(env, 'forgot', { email: 'sample@gmail.com' });
+    assert.equal(result.status, 200);
+  }
+  assert.equal(t.mailCalls.length, 3);
+  const ipEnv = makeEnv(); t.after(() => ipEnv.sqlite.close());
+  for (let i = 0; i < 8; i++) {
+    const result = await call(ipEnv, 'forgot', { email: 'unknown' + i + '@gmail.com' }, '203.0.113.5');
+    assert.equal(result.status, 200);
+  }
+  const ninth = await call(ipEnv, 'forgot', { email: 'another@gmail.com' }, '203.0.113.5');
+  assert.equal(ninth.status, 429);
+});
