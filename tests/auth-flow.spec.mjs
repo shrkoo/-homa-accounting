@@ -27,8 +27,12 @@ test("registration, email verification, login and password recovery", async ({ r
   expect(reset.status()).toBe(200);
   const loginAgain = await request.post("/api/auth/login", { data:{ ...guard(), email, password:newPassword, remember:true } });
   expect(loginAgain.status()).toBe(200);
-  const forgotLink = await request.post("/api/auth/forgot", { data:{ ...guard(), email } });
-  expect(forgotLink.status()).toBe(200);
+  await page.goto("/");
+  await page.locator("#go-forgot").click();
+  await page.locator("#forgot-email").fill(email);
+  await page.locator("#forgot button[type=submit]").click();
+  await expect(page.locator("#forgot-sent")).toBeVisible();
+  await expect(page.locator("#forgot-sent-email")).toHaveText(email);
   const linkMail = await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const resetToken = (await linkMail.json()).link_token;
   expect(resetToken).toMatch(/^[A-Za-z0-9_-]{30,}$/);
