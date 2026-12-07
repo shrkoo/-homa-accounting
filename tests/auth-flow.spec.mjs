@@ -30,6 +30,7 @@ test("registration, email verification, login and password recovery", async ({ r
   await page.goto("/");
   await page.locator("#go-forgot").click();
   await page.locator("#forgot-email").fill(email);
+  await page.waitForTimeout(2600);
   await page.locator("#forgot button[type=submit]").click();
   await expect(page.locator("#forgot-sent")).toBeVisible();
   await expect(page.locator("#forgot-sent-email")).toHaveText(email);
