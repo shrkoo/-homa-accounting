@@ -137,5 +137,5 @@ body.sheet-open{overflow:hidden}
 .google-signin .google-visual svg{width:20px;height:20px;flex:none}
 .google-signin.fa-overlay .google-visual{display:flex}
 .google-signin.fa-overlay>div:not(.google-visual){position:absolute!important;inset:0!important;z-index:2!important;width:100%!important;height:100%!important}
-.google-signin.fa-overlay iframe{opacity:0!important;width:100%!important;height:100%!important;pointer-events:auto!important}
+.google-signin.fa-overlay>div:not(.google-visual){opacity:0!important;pointer-events:none!important}.google-signin.fa-overlay iframe{position:absolute!important;inset:0!important;z-index:3!important;opacity:0!important;width:100%!important;height:100%!important;pointer-events:auto!important}
 .google-signin #mock-google{position:absolute;inset:0;z-index:2;opacity:0}
