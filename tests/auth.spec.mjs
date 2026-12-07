@@ -55,6 +55,7 @@ test("registration UI completes country selection and email verification", async
   await page.locator("#reg-email").fill(email);
   await page.locator("#regpass").fill("SecurePass123");
   await page.locator("#regconfirm").fill("SecurePass123");
+  await page.waitForTimeout(2600);
   await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
@@ -166,6 +167,7 @@ test("password recovery UI accepts six cells and does not skip verification", as
   await page.locator("#reg-email").fill(email);
   await page.locator("#regpass").fill(oldPassword);
   await page.locator("#regconfirm").fill(oldPassword);
+  await page.waitForTimeout(2600);
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#country-open").click();
   await page.locator("#country-filter").fill("United States");
