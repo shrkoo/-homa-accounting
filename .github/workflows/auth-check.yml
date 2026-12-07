@@ -1,5 +1,6 @@
 name: Password reset checks
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   pull_request:
