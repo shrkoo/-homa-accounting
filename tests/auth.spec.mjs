@@ -202,7 +202,7 @@ test("Google first-time account requires country setup before entering the app",
   await page.addInitScript(()=>{
     window.google={accounts:{id:{
       initialize(options){window.__homaGoogleCallback=options.callback},
-      renderButton(element,options){window.__homaGoogleOptions=options;const button=document.createElement("button");button.id="mock-google";button.textContent="Continue with Google";button.addEventListener("click",()=>window.__homaGoogleCallback({credential:"mock-google-id-token-for-ui-flow"}));element.append(button)}
+      renderButton(element,options){window.__homaGoogleOptions=options;const button=document.createElement("button");button.id="mock-google";button.textContent="Continue with Google";button.style.cssText="position:absolute;inset:0;z-index:2;opacity:0";button.addEventListener("click",()=>window.__homaGoogleCallback({credential:"mock-google-id-token-for-ui-flow"}));element.append(button)}
     }}};
   });
   await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
