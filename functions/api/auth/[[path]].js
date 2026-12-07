@@ -148,7 +148,7 @@ async function route(req,env,path){
   let claims;
   try{claims=await verifyGoogleCredential(credential,env.GOOGLE_CLIENT_ID)}
   catch(e){
-   if(e.message==="GOOGLE_KEYS_UNAVAILABLE")return fail("دریافت کلیدهای رسمی تأیید گوگل ممکن نشد. اتصال Worker به گوگل را بررسی کنید.",502);
+   if(e.message==="GOOGLE_KEYS_UNAVAILABLE")return fail("دریافت کلیدهای رسمی تأیید گوگل ممکن نشد. اتصال گوگل را بررسی کنید.",502,null,"GOOGLE_KEYS_UNAVAILABLE");
    const diagnostic=["INVALID_GOOGLE_TOKEN","GOOGLE_SIGNING_KEY_NOT_FOUND","GOOGLE_SIGNING_KEY_INVALID","INVALID_GOOGLE_SIGNATURE","INVALID_GOOGLE_CLAIMS"].includes(e.message)?e.message:"GOOGLE_VERIFICATION_FAILED";
    return fail("توکن ورود گوگل معتبر نیست یا امضای آن تأیید نشد. دوباره تلاش کنید.",401,null,diagnostic);
   }
