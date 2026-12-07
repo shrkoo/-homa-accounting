@@ -17,9 +17,9 @@ async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID();await 
 async function session(env,u,remember){const t=token();await env.DB.prepare('INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,'homa_session');if(!t)return null;return env.DB.prepare('SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.calendar FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1').bind(await sha(t),Date.now()).first()}
 async function ensureAuthSchema(env){
- await env.DB.prepare('CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL)').run();
- await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)').run();
- try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e)))throw e}
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL)').bind().run();
+ await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)').bind().run();
+ try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').bind().run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e)))throw e}
 }
 async function route(req,env,path){
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path))await ensureAuthSchema(env);
