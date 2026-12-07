@@ -42,4 +42,4 @@ window.addEventListener('load',()=>window.onGoogleLibraryLoad?.());
 $('#google').onclick=()=>{if(!googleReady){msg('سرویس ورود گوگل هنوز بارگذاری نشده است.');return}google.accounts.id.prompt()};
 document.addEventListener('click',e=>{const b=e.target.closest('.toggle-pass');if(!b)return;const i=document.getElementById(b.dataset.target);i.type=i.type==='password'?'text':'password';b.textContent=i.type==='password'?'نمایش':'پنهان'});
 (async()=>{try{const r=await fetch('/api/auth/me',{credentials:'include'});if(r.ok){const j=await r.json();showWelcome(j.user)}}catch{}})();
-lang('fa');showView('login');
+lang('fa');const initialPath=location.pathname.replace(/\\/+$/,'');showView(initialPath==='/forgot-password'?'forgot':'login');
