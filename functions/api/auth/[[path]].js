@@ -50,7 +50,7 @@ function validTimezone(v){try{new Intl.DateTimeFormat("en",{timeZone:v});return 
 function validNumbering(locale,system){try{return new Intl.NumberFormat(locale,{numberingSystem:system}).resolvedOptions().numberingSystem===system&&/^[a-z0-9]{3,8}$/i.test(system)}catch{return false}}
 async function limitKey(env,key,max=8,minutes=15){const now=Date.now(),windowStart=now-minutes*60000,k=await sha(key);await env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(k,now,windowStart,windowStart).run();const r=await env.DB.prepare("SELECT count FROM rate_limits WHERE rate_key=?").bind(k).first();return (r?.count||0)>max}
 async function enforceRate(req,env,path,email){const ip=String(req.headers.get("CF-Connecting-IP")||"unknown");const [ipBlocked,emailBlocked]=await Promise.all([limitKey(env,"ip:"+ip+":"+path,20),limitKey(env,"email:"+email+":"+path,8)]);return ipBlocked||emailBlocked}
-function validHumanForm(b){const started=Number(b.startedAt||0);return !String(b.website||"").trim()&&Number.isFinite(started)&&started>0&&Date.now()-started>=2500&&Date.now()-started<86400000}
+function validHumanForm(b,minWait=2500){const started=Number(b.startedAt||0);return !String(b.website||"").trim()&&Number.isFinite(started)&&started>0&&Date.now()-started>=minWait&&Date.now()-started<86400000}
 async function cleanupPending(env){const cutoff=Date.now()-86400000;await env.DB.batch([env.DB.prepare("DELETE FROM auth_codes WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM users WHERE verified=0 AND created_at<?").bind(cutoff)])}
 async function loginLocked(env,email){const key=await sha("login-lock:"+email),row=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(key).first();return Number(row?.locked_until||0)>Date.now()}
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
@@ -124,7 +124,7 @@ async function route(req,env,path){
  if(path==="login"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   if(!String(b.password||""))return fail("رمز عبور را وارد کنید.",400,"password");
-  if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
+  if(!validHumanForm(b,0))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   if(await loginLocked(env,email))return fail("ورود موقتاً محدود شده است. کمی بعد دوباره تلاش کنید.",429);
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
   const candidate=await hash(String(b.password),u?.password_salt||"homa-invalid-user-salt");
