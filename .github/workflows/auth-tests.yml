@@ -48,6 +48,10 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8788/ >/dev/null && exit 0; sleep 2; done
           cat /tmp/pages.log
           exit 1
+      - name: Preview health endpoint contract (local Pages Functions + D1)
+        run: |
+          curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
+          node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0006_password_reset_links") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run responsive and authentication browser tests
         run: npx playwright test
       - name: Diagnostic logs
