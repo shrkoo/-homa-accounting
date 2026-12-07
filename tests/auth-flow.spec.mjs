@@ -51,8 +51,11 @@ test("password recovery requires separate code verification and a one-time reset
   await createVerifiedUser(request,lockedEmail);
   const lockRequest=await request.post("/api/auth/forgot",{data:{...guard(),email:lockedEmail}});
   expect(lockRequest.status()).toBe(200);
+  const lockMailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(lockedEmail));
+  const validLockCode=(await lockMailbox.json()).code;
+  const invalidLockCode=validLockCode==="999999"?"999998":"999999";
   for(let attempt=1;attempt<=6;attempt++){
-    const response=await request.post("/api/auth/verify-reset",{data:{email:lockedEmail,code:"999999"}});
+    const response=await request.post("/api/auth/verify-reset",{data:{email:lockedEmail,code:invalidLockCode}});
     expect(response.status(), "attempt "+attempt).toBe(attempt<5?400:429);
   }
 
