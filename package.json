@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "check": "node --check app.js && node --check 'functions/api/auth/[[path]].js' && node --check playwright.config.js",
-    "test": "playwright test"
+    "test": "node --test tests/auth-api.test.js && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0"
