@@ -61,9 +61,9 @@
   "forgot": {
     "kicker": "ACCOUNT RECOVERY",
     "title": "Forgot password",
-    "description": "A one-time code and recovery link will be sent to your email.",
+    "description": "A secure password-reset link will be sent to your email.",
     "email": "Email address",
-    "submit": "Send recovery code",
+    "submit": "Send recovery link",
     "back": "Back to sign in"
   },
   "verify": {
@@ -127,7 +127,7 @@
   "messages": {
     "emailSent": "A verification code has been sent to your email.",
     "verified": "Your email has been verified.",
-    "resetSent": "If a verified account exists for this email, a recovery code has been sent.",
+    "resetSent": "If an account exists for this email, a password-reset link has been sent. Check your inbox and spam folder, then click the link to choose a new password.",
     "passwordChanged": "Your password has been changed. You can now sign in.",
     "saved": "Your settings have been saved.",
     "countryDefaults": "Changing country resets regional preferences to that country's defaults. Continue?",
