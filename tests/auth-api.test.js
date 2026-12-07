@@ -160,11 +160,11 @@ test('resend-reset rotates the code and the previous code can no longer verify',
   const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
   await addUser(env);
   await call(env, 'forgot', { email: 'sample@gmail.com' });
-  const firstCode = t.mailCalls[0].body.html.match(/>(\\d{6})<\\/strong>/)[1];
+  const firstCode = t.mailCalls[0].body.html.match(/>(\d{6})<\/strong>/)[1];
   const resent = await call(env, 'resend-reset', { email: 'sample@gmail.com' });
   assert.equal(resent.status, 200);
   assert.equal(t.mailCalls.length, 2);
-  const secondCode = t.mailCalls[1].body.html.match(/>(\\d{6})<\\/strong>/)[1];
+  const secondCode = t.mailCalls[1].body.html.match(/>(\d{6})<\/strong>/)[1];
   assert.notEqual(firstCode, secondCode);
   assert.equal(env.sqlite.prepare("SELECT COUNT(*) AS n FROM auth_codes WHERE purpose='reset'").get().n, 1);
   const old = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: firstCode });
