@@ -222,6 +222,7 @@ test("Google first-time account requires country setup before entering the app",
   await page.locator('#country-results [data-country="IR"]').click();
   await expect(page.locator("#language")).toHaveValue("fa");
   await expect(page.locator("#calendar")).toHaveValue("persian");
+  await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
   await expect(page.locator("#welcome")).toBeVisible();
 });
