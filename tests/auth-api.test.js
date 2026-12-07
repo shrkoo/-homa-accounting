@@ -154,3 +154,38 @@ test('email sending is limited to three requests per hour and IP limiting is ind
   const ninth = await call(ipEnv, 'forgot', { email: 'another@gmail.com' }, '203.0.113.5');
   assert.equal(ninth.status, 429);
 });
+
+
+test('resend-reset rotates the code and the previous code can no longer verify', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  await addUser(env);
+  await call(env, 'forgot', { email: 'sample@gmail.com' });
+  const firstCode = t.mailCalls[0].body.html.match(/>(\\d{6})<\\/strong>/)[1];
+  const resent = await call(env, 'resend-reset', { email: 'sample@gmail.com' });
+  assert.equal(resent.status, 200);
+  assert.equal(t.mailCalls.length, 2);
+  const secondCode = t.mailCalls[1].body.html.match(/>(\\d{6})<\\/strong>/)[1];
+  assert.notEqual(firstCode, secondCode);
+  assert.equal(env.sqlite.prepare("SELECT COUNT(*) AS n FROM auth_codes WHERE purpose='reset'").get().n, 1);
+  const old = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: firstCode });
+  assert.equal(old.status, 400);
+  const current = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: secondCode });
+  assert.equal(current.status, 200);
+  assert.ok(current.body.resetToken);
+});
+
+test('Google sign-in still verifies the ID token and marks a new account as Google-only', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  const previous = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({
+    aud: 'test-google-client', email: 'google-only@gmail.com', email_verified: 'true', name: 'Google User',
+  }), { status: 200, headers: { 'content-type': 'application/json' } });
+  t.after(() => { globalThis.fetch = previous; });
+  const result = await call(env, 'google', {
+    credential: 'mock-google-id-token', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', remember: true,
+  });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.user.email, 'google-only@gmail.com');
+  assert.equal(env.sqlite.prepare('SELECT auth_provider FROM users WHERE email=?').get('google-only@gmail.com').auth_provider, 'google');
+  assert.ok(result.headers.get('set-cookie'));
+});
