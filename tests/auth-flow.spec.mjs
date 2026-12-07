@@ -7,7 +7,7 @@ async function createVerifiedUser(request,email){
   expect(register.status()).toBe(200);
   const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const code=(await mailbox.json()).code;
-  expect(code).toMatch(/^\\d{6}$/);
+  expect(code).toMatch(/^\d{6}$/);
   const verify=await request.post("/api/auth/verify",{data:{...guard(),email,code}});
   expect(verify.status()).toBe(200);
   return password;
@@ -23,7 +23,7 @@ test("password recovery requires separate code verification and a one-time reset
   expect(forgot.status()).toBe(200);
   const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const resetCode=(await mailbox.json()).code;
-  expect(resetCode).toMatch(/^\\d{6}$/);
+  expect(resetCode).toMatch(/^\d{6}$/);
 
   const bypass=await request.post("/api/auth/reset",{data:{...guard(),email,code:resetCode,password:"UpdatedPass456",confirm:"UpdatedPass456"}});
   expect(bypass.status()).toBe(400);
