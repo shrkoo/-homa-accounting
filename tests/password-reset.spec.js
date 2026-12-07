@@ -52,3 +52,19 @@ test('wrong code stays on the verification screen and shows an error', async ({ 
   await expect(page.locator('#reset-verify')).toBeVisible();
   await expect(page.locator('#notice')).toContainText('کد واردشده درست نیست');
 });
+
+test('full one-time-code autofill populates all six boxes and resend waits 60 seconds', async ({ page }) => {
+  await page.clock.install();
+  await page.locator('#go-forgot').click();
+  await page.locator('#forgot-email').fill('sample@gmail.com');
+  await page.locator('#forgot button[type="submit"]').click();
+  const first = page.locator('.otp-digit').first();
+  await first.evaluate(el => { el.value = '123456'; el.dispatchEvent(new Event('input', { bubbles: true })); });
+  await expect(page.locator('.otp-digit').nth(0)).toHaveValue('1');
+  await expect(page.locator('.otp-digit').nth(5)).toHaveValue('6');
+  await expect(page.locator('#resend')).toBeDisabled();
+  await page.clock.fastForward(60000);
+  await expect(page.locator('#resend')).toBeEnabled();
+  await page.locator('#resend').click();
+  await expect(page.locator('#resend')).toBeDisabled();
+});
