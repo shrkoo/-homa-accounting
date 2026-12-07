@@ -16,6 +16,6 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run check
-      - run: node --test tests/auth-api.test.js
+      - run: node --test tests/auth-api.test.js tests/health.test.js
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
