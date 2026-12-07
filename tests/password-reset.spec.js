@@ -63,7 +63,7 @@ test('full one-time-code autofill populates all six boxes and resend waits 60 se
   await expect(page.locator('.otp-digit').nth(0)).toHaveValue('1');
   await expect(page.locator('.otp-digit').nth(5)).toHaveValue('6');
   await expect(page.locator('#resend')).toBeDisabled();
-  await page.clock.fastForward(60000);
+  await page.clock.runFor(60000);
   await expect(page.locator('#resend')).toBeEnabled();
   await page.locator('#resend').click();
   await expect(page.locator('#resend')).toBeDisabled();
