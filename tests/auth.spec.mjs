@@ -151,16 +151,15 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
   await expect(page.locator("#forgot h1")).toHaveText("فراموشی رمز عبور");
-  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال پیوند بازیابی");
+  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال کد");
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-forgot-390x844.png"),fullPage:true});
   const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
   expect(size.s).toBeLessThanOrEqual(size.w+1);
 });
-test("password recovery shows email confirmation and opens reset only from its link", async ({page},testInfo) => {
-  if(testInfo.project.name!=="mobile-390") test.skip();
+test("password recovery verifies email code before showing new-password fields",async({page},testInfo)=>{
+  if(testInfo.project.name!=="mobile-390")test.skip();
   const email="forgot-ui-"+Date.now()+"@example.test";
   const oldPassword="SecurePass123";
-  const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
   await page.goto("/");
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-register").click();
@@ -177,7 +176,7 @@ test("password recovery shows email confirmation and opens reset only from its l
   await page.locator("#register-step2 button[type=submit]").click();
   const verifyMail=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
   const verifyCode=(await verifyMail.json()).code;
-  for(const [i,d] of [...verifyCode].entries()) await page.locator(".otp-digit[data-otp-target=verify-code]").nth(i).fill(d);
+  for(const [i,d] of [...verifyCode].entries())await page.locator(".otp-digit[data-otp-target=verify-code]").nth(i).fill(d);
   await page.waitForTimeout(2600);
   await page.locator("#verify button[type=submit]").click();
   await expect(page.locator("#welcome")).toBeVisible();
@@ -186,19 +185,24 @@ test("password recovery shows email confirmation and opens reset only from its l
   await page.locator("#forgot-email").fill(email);
   await page.waitForTimeout(2600);
   await page.locator("#forgot button[type=submit]").click();
-  await expect(page.locator("#forgot-sent")).toBeVisible();
-  await expect(page.locator("#forgot-sent-email")).toHaveText(email);
+  await expect(page.locator("#verify-reset")).toBeVisible();
+  await expect(page.locator("#forgot-sent-email")).toContainText("•••@");
+  await expect(page.locator("#reset-password")).toBeHidden();
   const resetMail=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
-  const resetToken=(await resetMail.json()).link_token;
-  expect(resetToken).toMatch(/^[A-Za-z0-9_-]{30,}$/);
-  await page.goto("/?reset="+encodeURIComponent(resetToken));
+  const resetCode=(await resetMail.json()).code;
+  for(const [i,d] of [...resetCode].entries())await page.locator(".otp-digit[data-otp-target=reset-code]").nth(i).fill(d);
+  await page.locator("#verify-reset button[type=submit]").click();
   await expect(page.locator("#reset")).toBeVisible();
-  await expect(page.locator("#reset-code")).toBeHidden();
+  await expect(page.locator("#reset-code")).toHaveCount(0);
   await page.locator("#reset-password").fill("NewSecurePass456");
   await page.locator("#reset-confirm").fill("NewSecurePass456");
   await page.waitForTimeout(2600);
   await page.locator("#reset button[type=submit]").click();
   await expect(page.locator("#login")).toBeVisible();
+  await page.locator("#login-email").fill(email);
+  await page.locator("#loginpass").fill("NewSecurePass456");
+  await page.locator("#login button[type=submit]").click();
+  await expect(page.locator("#welcome")).toBeVisible();
 });
 
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
