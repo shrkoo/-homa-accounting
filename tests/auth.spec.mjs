@@ -250,3 +250,27 @@ test("Google first-time account requires country setup before entering the app",
   await page.locator("#register-step2 button[type=submit]").click();
   await expect(page.locator("#welcome")).toBeVisible();
 });
+
+
+test("all country flags load as local SVG assets for 20 random countries",async({page},testInfo)=>{
+  if(testInfo.project.name!=="desktop")test.skip();
+  await page.goto("/");
+  await waitForAppReady(page);
+  await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Flag Test");
+  await page.locator("#reg-email").fill("flags-"+Date.now()+"@example.test");
+  await page.locator("#regpass").fill("SecurePass123");
+  await page.locator("#regconfirm").fill("SecurePass123");
+  await page.locator("#register-step1 button[type=submit]").click();
+  await expect(page.locator("#register-step2")).toBeVisible();
+  await page.locator("#country-open").click();
+  const available=await page.locator("#country-results .country-option").evaluateAll(nodes=>nodes.map(n=>n.dataset.country).filter(Boolean));
+  expect(available.length).toBeGreaterThanOrEqual(20);
+  const selected=available.sort(()=>Math.random()-.5).slice(0,20);
+  for(const code of selected){
+    const flag=page.locator('#country-results [data-country="'+code+'"] img.country-flag');
+    await flag.scrollIntoViewIfNeeded();
+    await expect.poll(()=>flag.evaluate(img=>img.complete&&img.naturalWidth>0),{message:"Local flag failed to load: "+code,timeout:10000}).toBe(true);
+    await expect(flag).toHaveAttribute("src","/flags/"+code.toLowerCase()+".svg");
+  }
+});
