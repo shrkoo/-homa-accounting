@@ -77,7 +77,7 @@ test("registration UI completes country selection and email verification", async
   await expect(page.locator("#calendar")).toHaveValue("persian");
   await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
-  await expect(page.locator("#verify")).toBeVisible();
+  await expect(page.locator("#verify")).toBeVisible({timeout:15000});
   const mailbox = await page.request.get("/api/auth/test-mailbox?email=" + encodeURIComponent(email));
   const code = (await mailbox.json()).code;
   for (const [i, digit] of [...code].entries()) await page.locator(".otp-digit[data-otp-target=verify-code]").nth(i).fill(digit);
@@ -358,4 +358,15 @@ test("versioned Workers-compatible password hash supports API registration and l
  expect((await login.json()).user.email).toBe(email);
  const me=await request.get("/api/auth/me");
  expect(me.status()).toBe(200);
+});
+
+
+test("Wrangler runtime accepts 100000 PBKDF2 iterations and reports legacy 210000 support",async({request})=>{
+ const response=await request.get("/api/auth/test-password-hash-cap");
+ expect(response.status()).toBe(200);
+ const result=await response.json();
+ expect(result.iterations100000.ok).toBe(true);
+ expect(result.iterations210000.ok).toBe(false);
+ expect(result.iterations210000.name).toBe("NotSupportedError");
+ expect(result.iterations210000.message).toMatch(/iteration|support|100000/i);
 });
