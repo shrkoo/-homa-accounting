@@ -218,6 +218,7 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await expect(page.locator("#regional-advanced")).toBeHidden();
  await expect(page.locator("#numbering-system option")).toHaveCount(3);
  await expect(page.locator("#numbering-system")).toContainText("فارسی ۱۲۳");
+ await page.locator("#regional-advanced-toggle").click();
  await page.locator("[data-regional-picker-for='currency']").click();
  await expect(page.locator(".regional-picker-sheet")).toBeVisible();
  await page.locator(".regional-picker-search").fill("Euro");
