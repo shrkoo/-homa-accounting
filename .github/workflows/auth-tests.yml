@@ -41,7 +41,8 @@ jobs:
       - name: Initialize local D1
         run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=schema.sql
       - name: Apply additive security schema
-        run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0007_user_security.sql
+        run: |
+          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0007_user_security.sql
           npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0008_security_optional.sql
       - name: Initialize test mailbox
         run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=tests/schema-test.sql
