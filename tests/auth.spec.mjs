@@ -341,12 +341,15 @@ test("versioned Workers-compatible password hash supports API registration and l
  const email="password-hash-"+Date.now()+"@example.test";
  const password="SecurePass123";
  const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
+ const started=Date.now();
  const register=await request.post("/api/auth/register",{data:{...regional,email,name:"Password Hash API",password,confirm:password,account_type:"personal",website:"",startedAt:Date.now()-4000}});
+ const elapsed=Date.now()-started;
  expect(register.status()).toBe(200);
  expect((await register.json()).success).toBe(true);
+ expect(elapsed).toBeLessThan(1500);
+ await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^\\d{6}$/);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
  const code=(await mailbox.json()).code;
- expect(code).toMatch(/^\d{6}$/);
  const verify=await request.post("/api/auth/verify",{data:{email,code,website:"",startedAt:Date.now()-4000}});
  expect(verify.status()).toBe(200);
  expect((await verify.json()).user.email).toBe(email);
