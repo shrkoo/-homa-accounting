@@ -1,4 +1,7 @@
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json; charset=utf-8',...headers}});
+const shortId=()=>crypto.randomUUID().replace(/-/g,'').slice(0,10);
+function redact(value,env){let s=String(value??'');for(const secret of [env?.EMAIL_BRIDGE_SECRET,env?.GOOGLE_CLIENT_SECRET,env?.SESSION_SECRET])if(secret&&secret.length>3)s=s.split(secret).join('[REDACTED]');return s.replace(/(password|passwd|secret|token|credential|authorization|cookie|code)(["'\\s:=]+)[^"'\\s,;}]+/gi,'$1$2[REDACTED]').slice(0,4000)}
+function logFailure(path,error,requestId,env){console.error(JSON.stringify({event:'homa_api_error',requestId,path,errorName:redact(error?.name||'Error',env),message:redact(error?.message||error,env),stack:redact(error?.stack||'',env)}))}
 const enc=s=>new TextEncoder().encode(s);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,'');
@@ -11,22 +14,22 @@ const getCookie=(r,n)=>((r.headers.get('Cookie')||'').split('; ').find(x=>x.star
 const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,calendar:u.calendar});
 const code=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,'0');
 async function limited(req,env,key){const now=Date.now(),window=now-900000;const endpoint=String(key).split(':',1)[0];const k=await sha(String(req.headers.get('CF-Connecting-IP')||'unknown')+':'+endpoint);await env.DB.prepare('INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END').bind(k,now,window,window).run();const r=await env.DB.prepare('SELECT count FROM rate_limits WHERE rate_key=?').bind(k).first();return (r?.count||0)>8}
-async function mail(env,to,subject,html){if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error('Email service is not configured');const r=await fetch(env.EMAIL_BRIDGE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:'follow'});const j=await r.json().catch(()=>({}));if(!r.ok||!(j.success===true||j.ok===true||j.sent===true))throw Error('Email delivery failed')}
+async function mail(env,to,subject,html,requestId,path){if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error('Email service is not configured');const r=await fetch(env.EMAIL_BRIDGE_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:'follow'});const j=await r.json().catch(e=>{logFailure(path+' email-bridge-response',e,requestId,env);return {}});if(!r.ok||!(j.success===true||j.ok===true||j.sent===true))throw Error('Email delivery failed')}
 async function emailLimited(env,email){const k=await sha('email:'+email);const now=Date.now(),cut=now-3600000;await env.DB.prepare('INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END').bind(k,now,cut,cut).run();const r=await env.DB.prepare('SELECT count FROM rate_limits WHERE rate_key=?').bind(k).first();return (r?.count||0)>3}
-async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID();await env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,purpose).run();await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)').bind(id,u.id,await sha(c),purpose,Date.now()+600000,Date.now()).run();const subject=purpose==='verify'?'کد تأیید ایمیل هما':'کد بازیابی رمز هما';await mail(env,u.email,subject,'<div dir="rtl" style="font-family:Arial,Tahoma;padding:24px"><h2>هما</h2><p>کد یک‌بارمصرف شما:</p><strong dir="ltr" style="font-size:28px;letter-spacing:6px">'+c+'</strong><p>این کد تا ۱۰ دقیقه اعتبار دارد. آن را در اختیار دیگران قرار ندهید.</p></div>')}
+async function issue(env,u,purpose,requestId,path){const c=code(),id=crypto.randomUUID();await env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,purpose).run();await env.DB.prepare('INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at) VALUES(?,?,?,?,?,?)').bind(id,u.id,await sha(c),purpose,Date.now()+600000,Date.now()).run();const subject=purpose==='verify'?'کد تأیید ایمیل هما':'کد بازیابی رمز هما';await mail(env,u.email,subject,'<div dir="rtl" style="font-family:Arial,Tahoma;padding:24px"><h2>هما</h2><p>کد یک‌بارمصرف شما:</p><strong dir="ltr" style="font-size:28px;letter-spacing:6px">'+c+'</strong><p>این کد تا ۱۰ دقیقه اعتبار دارد. آن را در اختیار دیگران قرار ندهید.</p></div>',requestId,path)}
 async function session(env,u,remember){const t=token();await env.DB.prepare('INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)').bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,'homa_session');if(!t)return null;return env.DB.prepare('SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.calendar FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1').bind(await sha(t),Date.now()).first()}
 async function ensureAuthSchema(env){
  await env.DB.prepare('CREATE TABLE IF NOT EXISTS rate_limits(rate_key TEXT PRIMARY KEY,window_start INTEGER NOT NULL,count INTEGER NOT NULL)').bind().run();
  await env.DB.prepare('CREATE TABLE IF NOT EXISTS auth_locks(email_hash TEXT PRIMARY KEY,failed_count INTEGER NOT NULL DEFAULT 0,window_start INTEGER NOT NULL,locked_until INTEGER NOT NULL DEFAULT 0)').bind().run();
- try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').bind().run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e)))throw e}
+ try{await env.DB.prepare('ALTER TABLE auth_codes ADD COLUMN link_hash TEXT').bind().run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e))){throw e}}
 }
-async function route(req,env,path){
+async function route(req,env,path,requestId){
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path))await ensureAuthSchema(env);
  if(req.method==='GET'&&path==='me'){const u=await current(req,env);return u?json({user:u}):json({error:'Unauthorized'},401)}
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
- const b=await req.json().catch(()=>({})),email=String(b.email||'').trim().toLowerCase();
+ let b;try{b=await req.json()}catch(error){logFailure(path+' request-body',error,requestId,env);return json({error:'Invalid request body',requestId},400)}const email=String(b.email||'').trim().toLowerCase();
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return json({error:'Too many attempts. Please wait 15 minutes.'},429);
  if(path==='register'){
   if(!email||!String(b.name||'').trim()||!/^\S+@\S+\.\S+$/.test(email)||! /^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'Enter your name, a valid email, and a password of at least 10 characters with letters and numbers.'},400);
@@ -34,12 +37,12 @@ async function route(req,env,path){
   if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:String(b.country||'US'),language:String(b.language||'en'),currency:String(b.currency||'USD'),calendar:String(b.calendar||'gregory')},salt=randomHex();
   await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,0,?)').bind(u.id,u.name,email,await hash(b.password,salt),salt,u.country,u.language,u.currency,u.calendar,Date.now()).run();
-  try{await issue(env,u,'verify')}catch(e){console.error('Homa verification email failed:',e?.message);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.'},502)}
+  try{await issue(env,u,'verify',requestId,path)}catch(e){logFailure(path,e,requestId,env);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.',requestId},502)}
   return json({success:true});
  }
  if(path==='verify'||path==='resend'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(!u)return json({error:'Invalid request'},400);
-  if(path==='resend'){if(u.verified)return json({error:'Email is already verified'},400);await issue(env,u,'verify');return json({success:true})}
+  if(path==='resend'){if(u.verified)return json({error:'Email is already verified'},400);await issue(env,u,'verify',requestId,path);return json({success:true})}
   const c=await env.DB.prepare('SELECT id,code_hash FROM auth_codes WHERE user_id=? AND purpose=? AND expires_at>? ORDER BY created_at DESC LIMIT 1').bind(u.id,'verify',Date.now()).first();
   if(!c||c.code_hash!==await sha(String(b.code||'')))return json({error:'Invalid or expired code'},400);
   await env.DB.batch([env.DB.prepare('UPDATE users SET verified=1 WHERE id=?').bind(u.id),env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,'verify')]);
@@ -51,7 +54,7 @@ async function route(req,env,path){
   if(!u.verified)return json({error:'Verify your email first'},403);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
  }
- if(path==='forgot'||path==='resend-reset'){if(!email||await emailLimited(env,email))return json({success:true});const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(u&&u.verified)try{if(u.auth_provider==='google'){await mail(env,u.email,'راهنمای ورود به هما','<div dir=\"rtl\" style=\"font-family:Arial;padding:24px\"><h2>ورود با گوگل</h2><p>این حساب با Google ساخته شده است. برای ورود به هما از گزینه «ورود با گوگل» استفاده کنید. برای این حساب رمز جداگانه‌ای ثبت نشده است.</p></div>')}else{await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(await sha(email)).run();await issue(env,u,'reset')}}catch(e){console.error('Homa password reset email failed:',e?.message)}return json({success:true})}
+ if(path==='forgot'||path==='resend-reset'){if(!email||await emailLimited(env,email))return json({success:true});const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(u&&u.verified)try{if(u.auth_provider==='google'){await mail(env,u.email,'راهنمای ورود به هما','<div dir=\"rtl\" style=\"font-family:Arial;padding:24px\"><h2>ورود با گوگل</h2><p>این حساب با Google ساخته شده است. برای ورود به هما از گزینه «ورود با گوگل» استفاده کنید. برای این حساب رمز جداگانه‌ای ثبت نشده است.</p></div>',requestId,path)}else{await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(await sha(email)).run();await issue(env,u,'reset',requestId,path)}}catch(e){logFailure(path,e,requestId,env)}return json({success:true})}
  if(path==='verify-reset'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
   const emailHash=await sha(email);const lock=await env.DB.prepare('SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?').bind(emailHash).first();
@@ -80,4 +83,4 @@ async function route(req,env,path){
  }
  return json({error:'Not found'},404)
 }
-export async function onRequest({request,env,params}){try{return await route(request,env,Array.isArray(params.path)?params.path.join('/'):String(params.path||''))}catch(e){return json({error:'Internal server error'},500)}}
+export async function onRequest({request,env,params}){const requestId=shortId(),path=Array.isArray(params.path)?params.path.join('/'):String(params.path||'');try{return await route(request,env,path,requestId)}catch(e){logFailure(path,e,requestId,env);return json({error:'Internal server error',requestId},500)}}

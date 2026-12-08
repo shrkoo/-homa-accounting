@@ -1,0 +1,21 @@
+name: Blue auth regression
+on:
+  push:
+    branches: [fix/blue-auth-regional]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run check
+      - run: node --test tests/auth-api.test.js tests/health.test.js
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

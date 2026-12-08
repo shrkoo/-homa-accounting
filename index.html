@@ -66,6 +66,14 @@
       <button class="primary" type="submit">ساخت حساب</button>
     </form>
 
+    <form id="verify" class="view hidden">
+      <div class="step-heading"><div><h2>تأیید ایمیل</h2><p id="verify-email-hint" class="muted-note">کد شش‌رقمی ارسال‌شده به ایمیل را وارد کن.</p></div></div>
+      <div class="field"><label for="verify-code">کد تأیید</label><div class="input-wrap"><span class="field-icon">#</span><input id="verify-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required></div></div>
+      <button class="primary" type="submit">تأیید ایمیل</button>
+      <button id="resend-verify" class="secondary" type="button">ارسال دوباره کد</button>
+      <button id="verify-back" class="text-link" type="button">بازگشت به ثبت‌نام</button>
+    </form>
+
     <form id="forgot" class="view hidden">
       <div class="step-heading"><button type="button" class="back-button" id="forgot-back" aria-label="بازگشت">→</button><div><h2>بازیابی رمز عبور</h2><p>برای دریافت کد ۶ رقمی، ایمیل حسابت را وارد کن.</p></div></div>
       <div class="field"><label for="forgot-email">ایمیل</label><div class="input-wrap"><span class="field-icon">✉</span><input id="forgot-email" name="email" type="email" autocomplete="email" placeholder="ایمیل حساب خود را وارد کنید" required></div><small class="field-error" data-error-for="forgot-email"></small></div>
@@ -99,5 +107,6 @@
 
   <section id="welcome" class="panel hidden"><div class="success-mark">✓</div><h2>خوش آمدید</h2><p id="profile"></p><button id="logout" class="primary">خروج از حساب</button></section>
 </main>
+<script src="/regional-settings.js"></script>
 <script src="/app.js"></script>
 </body></html>
