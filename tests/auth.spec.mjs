@@ -351,8 +351,8 @@ test("versioned Workers-compatible password hash supports API registration and l
  expect(body.user.email).toBe(email);
  expect(register.headers()["set-cookie"]).toContain("homa_session=");
  expect(elapsed).toBeLessThan(1500);
- const me=await request.get("/api/auth/me");
- expect(me.status()).toBe(200);
+ const authenticatedSession=await request.get("/api/auth/me");
+ expect(authenticatedSession.status()).toBe(200);
  expect((await me.json()).user.email).toBe(email);
  await request.post("/api/auth/logout",{data:{website:"",startedAt:Date.now()-1000}});
  const wrong=await request.post("/api/auth/login",{data:{email,password:"WrongPassword123",website:"",startedAt:Date.now()-1000}});
