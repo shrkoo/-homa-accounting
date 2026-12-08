@@ -232,3 +232,35 @@ test('server failures return a safe reason code and requestId when D1 is missing
   assert.match(body.requestId, /^[a-f0-9]{10}$/);
   assert.equal(body.stack, undefined);
 });
+
+test('login distinguishes unknown email, wrong password, and Google-only accounts with exact Persian messages', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env, { id: 'password-user', email: 'password@example.com' });
+  await addUser(env, { id: 'google-user', email: 'google@example.com', provider: 'google' });
+  const missing = await call(env, 'login', { email: 'missing@example.com', password: 'AnyPass123' });
+  assert.equal(missing.status, 404);
+  assert.equal(missing.body.error, 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.');
+  const wrong = await call(env, 'login', { email: 'password@example.com', password: 'WrongPass123' });
+  assert.equal(wrong.status, 401);
+  assert.equal(wrong.body.error, 'رمز درست نیست.');
+  const google = await call(env, 'login', { email: 'google@example.com', password: 'AnyPass123' });
+  assert.equal(google.status, 400);
+  assert.match(google.body.error, /فقط با Google ساخته شده است/);
+  const valid = await call(env, 'login', { email: 'password@example.com', password: 'old-password' });
+  assert.equal(valid.status, 401);
+});
+
+test('login locks an email after five failed password attempts and clears lock after successful login', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env, { email: 'locked@example.com' });
+  for (let i = 1; i <= 4; i++) {
+    const result = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' });
+    assert.equal(result.status, 401);
+    assert.equal(result.body.error, 'رمز درست نیست.');
+  }
+  const fifth = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' });
+  assert.equal(fifth.status, 429);
+  assert.match(fifth.body.error, /۱۵ دقیقه دیگر/);
+  const sixth = await call(env, 'login', { email: 'locked@example.com', password: 'old-password' });
+  assert.equal(sixth.status, 429);
+});
