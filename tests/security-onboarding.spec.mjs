@@ -47,13 +47,10 @@ test("no-lock choice persists without creating or changing a PIN hash",async({re
 
 async function signInPageForSecurity(page){
  const email="ci-security-ui-"+randomUUID()+"@example.test",password="SecurePass123";
- const response=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Security UI Test",password,confirm:password,account_type:"personal"}});
- expect(response.status()).toBe(200);
- const cookie=response.headers()["set-cookie"]||"";
- const token=cookie.match(/homa_session=([^;]+)/)?.[1];
- expect(token).toBeTruthy();
- await page.context().addCookies([{name:"homa_session",value:token,url:"http://127.0.0.1:8788",httpOnly:true,secure:true,sameSite:"Lax"}]);
  await page.goto("/");
+ const result=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Security UI Test",password,confirm:password,account_type:"personal"});
+ expect(result.status).toBe(200);
+ await page.reload();
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#welcome")).toBeVisible();
  await expect(page.locator("#onboarding-security")).toBeVisible();
@@ -87,8 +84,8 @@ test("premium onboarding: personal PIN, confirmation, reload lock and keypad con
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
  await expect(page.locator("#account-dashboard")).toBeVisible();
- const status=await page.request.get("/api/auth/security");
- expect(await status.json()).toMatchObject({configured:true,method:"pin",accountType:"personal"});
+ const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
+ expect(status).toMatchObject({configured:true,method:"pin",accountType:"personal"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","482916");
@@ -106,8 +103,8 @@ test("premium onboarding: business name is required and no-lock choice persists"
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
- const status=await page.request.get("/api/auth/security");
- expect(await status.json()).toMatchObject({configured:true,method:"none",accountType:"business",businessName:"Homa Test Studio"});
+ const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
+ expect(status).toMatchObject({configured:true,method:"none",accountType:"business",businessName:"Homa Test Studio"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
@@ -133,8 +130,8 @@ test("premium onboarding: mismatched PIN is rejected and pattern is drawn and co
  await expect(page.locator("#pattern-setup-hint")).toContainText("موفقیت");
  await page.locator("#security-step-next").click();
  await page.locator("#security-step-next").click();
- const status=await page.request.get("/api/auth/security");
- expect(await status.json()).toMatchObject({configured:true,method:"pattern"});
+ const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
+ expect(status).toMatchObject({configured:true,method:"pattern"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await drawPattern(page,"security-unlock-grid",[1,2,3,6]);
