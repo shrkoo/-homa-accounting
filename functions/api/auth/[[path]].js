@@ -56,7 +56,6 @@ async function enforceRate(req,env,path,email){
  return ipCount>20||emailCount>8;
 }
 function validHumanForm(b,minWait=2500){const started=Number(b.startedAt||0);return !String(b.website||"").trim()&&Number.isFinite(started)&&started>0&&Date.now()-started>=minWait&&Date.now()-started<86400000}
-async function cleanupPending(env){const cutoff=Date.now()-86400000;await env.DB.batch([env.DB.prepare("DELETE FROM auth_codes WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM users WHERE verified=0 AND created_at<?").bind(cutoff)])}
 async function loginLocked(env,email){const key=await sha("login-lock:"+email),row=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(key).first();return Number(row?.locked_until||0)>Date.now()}
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
@@ -113,13 +112,6 @@ async function verifyGoogleCredential(credential,clientId){
  return claims;
 }
 function validRegional(b){const country=String(b.country||"");const language=String(b.language||"en");const currency=String(b.currency||"");const calendar=String(b.calendar||"gregory");const timezone=String(b.timezone||"UTC");const week=Number(b.week_start);const dateLocale=String(b.date_locale||language);const numberLocale=String(b.number_locale||language);const numbering=String(b.numbering_system||"latn");if(!ISO_REGIONS.has(country))return {error:"کشور معتبر انتخاب نشده است.",field:"country"};if(!SUPPORTED_LOCALES.has(language)||!validLocale(language))return {error:"زبان برنامه معتبر نیست.",field:"language"};if(!validCurrency(currency))return {error:"واحد پول معتبر نیست.",field:"currency"};if(!["gregory","persian","islamic-umalqura","islamic"].includes(calendar))return {error:"تقویم انتخاب‌شده معتبر نیست.",field:"calendar"};if(b.currency_unit==="IRT"&&(country!=="IR"||currency!=="IRR"))return {error:"تومان فقط همراه با ریال ایران قابل استفاده است.",field:"currency_unit"};if(!validTimezone(timezone))return {error:"منطقه زمانی معتبر نیست.",field:"timezone"};if(!Number.isInteger(week)||week<0||week>6)return {error:"روز آغاز هفته معتبر نیست.",field:"week_start"};if(!validLocale(dateLocale)||!validLocale(numberLocale))return {error:"قالب زبان و اعداد معتبر نیست.",field:"locale"};if(!validNumbering(numberLocale,numbering))return {error:"سیستم ارقام معتبر نیست.",field:"numbering_system"};return null}
-let lastPendingCleanupAt=Date.now();
-function schedulePendingCleanup(env,ctx){
- const now=Date.now();
- if(!ctx?.waitUntil||now-lastPendingCleanupAt<900000)return;
- lastPendingCleanupAt=now;
- ctx.waitUntil(cleanupPending(env).catch(error=>console.error("AUTH_PENDING_CLEANUP_FAILED",String(error?.message||error))));
-}
 async function route(req,env,path,ctx){
  let diagnosticStage="route";
  try{
@@ -136,8 +128,6 @@ async function route(req,env,path,ctx){
  diagnosticStage="request_parse";
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
- diagnosticStage="pending_cleanup";
- schedulePendingCleanup(env,ctx);
  diagnosticStage="rate_limit";
  if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
  if(path==="register"){
