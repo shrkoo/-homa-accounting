@@ -52,7 +52,7 @@ $('#pattern-grid-unlock').addEventListener('click',e=>addPatternDot($('#pattern-
 $('#unlock-pattern').onclick=()=>unlockWithPattern().catch(e=>lockFailure(e.message));
 $('#unlock-biometric').onclick=()=>verifyDeviceBiometric().catch(e=>lockFailure(e.message||'تأیید زیستی انجام نشد.'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)markDeviceBackground();else restoreDeviceForeground()});
-window.addEventListener('pagehide',markDeviceBackground);
+window.addEventListener('pagehide',markDeviceBackground);window.addEventListener('pageshow',restoreDeviceForeground);
 
 async function api(path,data={}){const r=await fetch('/api/auth/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data),credentials:'include'});const j=await r.json().catch(()=>({error:'خطای سرور'}));if(!r.ok){const reason=j.reasonCode?' ['+j.reasonCode+']':'';const ref=j.requestId?' (شناسه پیگیری: '+j.requestId+')':'';throw Error((r.status>=500?'E-SRV-01: ':'')+(j.error||'درخواست انجام نشد')+reason+ref)}return j}
 const countryInput=$('#country-search'),countryCode=$('#country'),countryOptions=$('#country-options');
