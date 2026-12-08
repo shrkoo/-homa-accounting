@@ -55,7 +55,7 @@ jobs:
       - name: Preview health endpoint contract (local Pages Functions + D1)
         run: |
           curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
-          node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0007_account_types") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
+          node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0008_security_optional") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run responsive and authentication browser tests
         run: npx playwright test
       - name: Smoke test canonical Production (read-only)
