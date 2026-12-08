@@ -332,3 +332,12 @@ test("login and Google errors are Persian and release the loading button",async(
   await expect(page.locator("#notice-details")).toContainText("google-request-456");
   await expect(submit).toBeEnabled();
 });
+
+
+test("auth failures expose request and reason diagnostics",async({request})=>{
+  const response=await request.post("/api/auth/login",{data:{email:"invalid",password:""}});
+  expect(response.status()).toBe(400);
+  const body=await response.json();
+  expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/i);
+  expect(body.reasonCode).toBe("HTTP_400");
+});
