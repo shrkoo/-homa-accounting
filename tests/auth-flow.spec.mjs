@@ -9,7 +9,6 @@ async function waitForAppReady(page){
     throw new Error("Homa startup readiness failed: "+JSON.stringify(state)+"; "+error.message);
   }
 }
-import { test, expect } from "@playwright/test";
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = { country:"US", language:"en", currency:"USD", currency_unit:"standard", calendar:"gregory", timezone:"America/New_York", week_start:1, date_locale:"en", number_locale:"en", numbering_system:"latn" };
 async function createVerifiedUser(request,email){
