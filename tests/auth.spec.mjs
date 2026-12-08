@@ -18,7 +18,7 @@ test("authentication page is responsive", async ({ page }) => {
   await expect(page.locator(".visual-panel")).toHaveCount(0);
   await expect(page.locator(".card-stage")).toHaveCount(0);
   await expect(page.locator(".auth-header")).toBeVisible();
-  await expect(page.locator(".brand-tagline")).toContainText("هوشمندی در هر تصمیم مالی");
+  await expect(page.locator(".brand-tagline")).toContainText("هوشمندی در تصمیم مالی");
   if ((await page.evaluate(() => innerWidth)) >= 700) {
     await expect(page.locator(".brand-name")).toBeVisible();
     await expect(page.locator("#language-open")).toBeVisible();
@@ -51,7 +51,7 @@ test("all 30 translations apply instantly with correct native labels and text di
     if(code!=="en")await expect(page.locator(".brand-tagline")).not.toContainText("Intelligence in every financial decision");
     await expect(page.locator("#language-label-uiLang")).not.toContainText(/Persian|Arabic|Kurdish|Turkish|German|French|Spanish|Japanese|Korean/);
     expect(await page.evaluate(()=>localStorage.getItem("homa-locale"))).toBe(code);
-    await expect(page).toHaveTitle(/HomaAi \| .+/);
+    await expect(page).toHaveTitle(/Homa AI \| .+/);
   }
   await page.locator("#language-open").click();
   await expect(page.locator("#language-results .country-option")).toHaveCount(30);
