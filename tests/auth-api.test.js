@@ -94,8 +94,8 @@ test('five wrong codes invalidate the code; the sixth attempt cannot verify it',
   assert.equal(env.sqlite.prepare('SELECT failed_count FROM auth_locks').get().failed_count, 5);
   const sixth = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '654321' });
   assert.equal(sixth.status, 429);
-  assert.match(sixth.body.error, /تلاش‌ها بیش از حد مجاز/);
-  assert.equal(sixth.body.reasonCode, 'LOGIN_LOCKED');
+  assert.match(sixth.body.error, /بررسی کد بازیابی موقتاً قفل شده/);
+  assert.equal(sixth.body.reasonCode, 'RESET_CODE_LOCKED');
   assert.ok(sixth.body.requestId);
 });
 
