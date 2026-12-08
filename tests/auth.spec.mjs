@@ -57,7 +57,7 @@ test("all 30 translations apply instantly with correct native labels and text di
   await expect(page.locator("#language-results .country-option")).toHaveCount(30);
   await expect(page.locator("#language-results .country-option small")).toHaveCount(0);
 });
-test("registration UI completes country selection and email verification", async ({ page }, testInfo) => {
+test("registration UI completes country selection and creates a session without email OTP", async ({ page }, testInfo) => {
   if(testInfo.project.name!=="mobile-390") test.skip();
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
@@ -77,13 +77,11 @@ test("registration UI completes country selection and email verification", async
   await expect(page.locator("#calendar")).toHaveValue("persian");
   await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
-  await expect(page.locator("#verify")).toBeVisible({timeout:15000});
-  const mailbox = await page.request.get("/api/auth/test-mailbox?email=" + encodeURIComponent(email));
-  const code = (await mailbox.json()).code;
-  for (const [i, digit] of [...code].entries()) await page.locator(".otp-digit[data-otp-target=verify-code]").nth(i).fill(digit);
-  await page.waitForTimeout(2600);
-  await page.locator("#verify button[type=submit]").click();
-  await expect(page.locator("#welcome")).toBeVisible();
+  await expect(page.locator("#welcome")).toBeVisible({timeout:15000});
+  await expect(page.locator("#verify")).toHaveCount(0);
+  const me=await page.request.get("/api/auth/me");
+  expect(me.status()).toBe(200);
+  expect((await me.json()).user.email).toBe(email);
 });
 
 test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }, testInfo) => {
@@ -174,10 +172,8 @@ test("password recovery UI accepts the emailed link and replaces the password",a
  const guard={website:"",startedAt:Date.now()-4000};
  const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
  await page.request.post("/api/auth/register",{data:{...guard,...regional,email,name:"Recovery UI",password:oldPassword,confirm:oldPassword,account_type:"personal"}});
- const verifyMail=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const verifyCode=(await verifyMail.json()).code;
- expect(verifyCode).toMatch(/^\d{6}$/);
- await page.request.post("/api/auth/verify",{data:{...guard,email,code:verifyCode}});
+ const created=await page.request.get("/api/auth/me");
+ expect(created.status()).toBe(200);
  await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");
  await waitForAppReady(page);
@@ -350,14 +346,14 @@ test("versioned Workers-compatible password hash supports API registration and l
  const register=await request.post("/api/auth/register",{data:{...regional,email,name:"Password Hash API",password,confirm:password,account_type:"personal",website:"",startedAt:Date.now()-4000}});
  const elapsed=Date.now()-started;
  expect(register.status()).toBe(200);
- expect((await register.json()).success).toBe(true);
+ const body=await register.json();
+ expect(body.success).toBe(true);
+ expect(body.user.email).toBe(email);
+ expect(register.headers()["set-cookie"]).toContain("homa_session=");
  expect(elapsed).toBeLessThan(1500);
- await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^[0-9]{6}$/);
- const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const code=(await mailbox.json()).code;
- const verify=await request.post("/api/auth/verify",{data:{email,code,website:"",startedAt:Date.now()-4000}});
- expect(verify.status()).toBe(200);
- expect((await verify.json()).user.email).toBe(email);
+ const me=await request.get("/api/auth/me");
+ expect(me.status()).toBe(200);
+ expect((await me.json()).user.email).toBe(email);
  await request.post("/api/auth/logout",{data:{website:"",startedAt:Date.now()-1000}});
  const wrong=await request.post("/api/auth/login",{data:{email,password:"WrongPassword123",website:"",startedAt:Date.now()-1000}});
  expect(wrong.status()).toBe(401);
