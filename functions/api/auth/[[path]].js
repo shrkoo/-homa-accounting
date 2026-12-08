@@ -222,7 +222,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const client=validWebauthnClientData(b.clientDataJSON,"webauthn.create",challenge,new URL(req.url).origin);
   if(!client)return fail("مبدأ یا درخواست WebAuthn معتبر نیست.",400);
   let attestation,authData;
-  try{attestation=readCbor(decodeB64Url(b.attestationObject));authData=attestation.get("authData");if(attestation.get("fmt")!=="none")return fail("نوع گواهی WebAuthn پشتیبانی نمی‌شود.",400)}catch{return fail("داده ثبت WebAuthn قابل خواندن نیست.",400)}
+  try{attestation=readCbor(decodeB64Url(b.attestationObject));authData=attestation.get("authData");if(attestation.get("fmt")!=="none"||!(attestation.get("attStmt") instanceof Map)||attestation.get("attStmt").size!==0)return fail("نوع گواهی WebAuthn پشتیبانی نمی‌شود.",400)}catch{return fail("داده ثبت WebAuthn قابل خواندن نیست.",400)}
   const rpId=new URL(req.url).hostname,auth=await webauthnAuthData(authData,rpId,true);
   if(!auth)return fail("تأیید هویت دستگاه یا دامنه انجام نشد.",401);
   const credentialLength=(authData[53]<<8)|authData[54],idStart=55,idEnd=idStart+credentialLength;
@@ -252,6 +252,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(!credential)return fail("اعتبارنامه این دستگاه ثبت نشده است.",404);
   const client=validWebauthnClientData(b.clientDataJSON,"webauthn.get",challenge,new URL(req.url).origin);
   if(!client)return fail("مبدأ یا درخواست WebAuthn معتبر نیست.",400);
+  await consumeWebauthnChallenge(env,challengeRow.id);
   let authData,signature;
   try{authData=decodeB64Url(b.authenticatorData);signature=decodeB64Url(b.signature)}catch{return fail("داده تأیید WebAuthn ناقص است.",400)}
   const auth=await webauthnAuthData(authData,new URL(req.url).hostname,false);
@@ -266,7 +267,6 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
    env.DB.prepare("UPDATE user_webauthn_credentials SET sign_count=?,last_used_at=? WHERE user_id=? AND credential_id=?").bind(Math.max(auth.counter,prior),now,u.id,credentialId),
    env.DB.prepare("UPDATE user_security SET failed_count=0,locked_until=0,updated_at=? WHERE user_id=?").bind(now,u.id)
   ]);
-  await consumeWebauthnChallenge(env,challengeRow.id);
   return json({unlocked:true,biometricVerified:true});
  }
  if(action==="biometric-remove"){
