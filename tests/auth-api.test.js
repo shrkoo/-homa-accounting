@@ -95,6 +95,8 @@ test('five wrong codes invalidate the code; the sixth attempt cannot verify it',
   const sixth = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '654321' });
   assert.equal(sixth.status, 429);
   assert.match(sixth.body.error, /تلاش‌ها بیش از حد مجاز/);
+  assert.equal(sixth.body.reasonCode, 'LOGIN_LOCKED');
+  assert.ok(sixth.body.requestId);
 });
 
 test('expired code cannot issue a reset token', async t => {
@@ -104,6 +106,9 @@ test('expired code cannot issue a reset token', async t => {
     .bind('expired', 'user-1', await sha('123456'), 'reset', Date.now() - 1, Date.now() - 700000).run();
   const result = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '123456' });
   assert.equal(result.status, 400);
+  assert.equal(result.body.error, 'کد بازیابی نامعتبر است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.');
+  assert.equal(result.body.reasonCode, 'INVALID_OR_EXPIRED_RESET_CODE');
+  assert.ok(result.body.requestId);
   assert.equal(result.body.resetToken, undefined);
 });
 
