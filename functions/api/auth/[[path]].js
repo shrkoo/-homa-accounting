@@ -227,7 +227,7 @@ async function route(req,env,path){
   if(b.password!==b.confirm)return fail("تکرار رمز عبور با رمز اصلی یکسان نیست.",400,"confirm");
   const tokenHash=await sha(resetToken);
   const claimed=await env.DB.prepare("UPDATE auth_codes SET purpose='reset_consumed' WHERE purpose IN ('reset_link','reset_verified') AND link_hash=? AND expires_at>? RETURNING id,user_id").bind(tokenHash,Date.now()).first();
-  if(!claimed)return fail("تأیید کد منقضی یا مصرف شده است. دوباره کد بازیابی بگیرید.");
+  if(!claimed)return fail("لینک بازیابی منقضی یا قبلاً استفاده شده است. لینک تازه درخواست کنید.");
   const salt=randomHex();
   await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=? AND verified=1").bind(await hash(b.password,salt),salt,claimed.user_id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(claimed.user_id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_link','reset_verified','reset_consumed')").bind(claimed.user_id)]);
   return json({success:true});
