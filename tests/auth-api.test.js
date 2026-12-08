@@ -118,14 +118,14 @@ test('valid code issues a short-lived one-time token; reset invalidates sessions
   assert.equal(verified.status, 200);
   assert.ok(verified.body.resetToken);
   const token = verified.body.resetToken;
-  const saved = await call(env, 'reset', { resetToken: token, password: 'StrongPass123', confirm: 'StrongPass123' });
+  const saved = await call(env, 'reset', { resetToken: token, password: 'StrongPass123' });
   assert.equal(saved.status, 200);
   assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0);
   assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM auth_codes').get().n, 0);
   const login = await call(env, 'login', { email: 'sample@gmail.com', password: 'StrongPass123' });
   assert.equal(login.status, 200);
   assert.ok(login.headers.get('set-cookie'));
-  const reused = await call(env, 'reset', { resetToken: token, password: 'AnotherPass123', confirm: 'AnotherPass123' });
+  const reused = await call(env, 'reset', { resetToken: token, password: 'AnotherPass123' });
   assert.equal(reused.status, 400);
 });
 
