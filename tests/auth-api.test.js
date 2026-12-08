@@ -298,7 +298,7 @@ test('authentication validation errors are Persian and carry request ids and rea
   assert.equal(mismatch.body.error, 'تکرار رمز با رمز عبور یکسان نیست.');
   assert.equal(mismatch.body.reasonCode, 'PASSWORD_MISMATCH');
   assert.ok(mismatch.body.requestId);
-  const business = await call(env, 'register', { ...base, email: 'business-no-name@example.com', account_type: 'business', business_name: '   ' }, '198.51.100.33');
+  const business = await call(env, 'register', { name: 'Test User', email: 'business-no-name@example.com', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', locale: 'en-US', date_format: 'M/d/yy', number_format: '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}', week_start: 0, numbering_system: 'latn', account_type: 'business', business_name: '   ' }, '198.51.100.33');
   assert.equal(business.body.error, 'برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.');
   assert.equal(business.body.reasonCode, 'BUSINESS_NAME_REQUIRED');
   assert.ok(business.body.requestId);
@@ -341,7 +341,7 @@ test('verification and Google setup errors use Persian messages and stable reaso
 test('duplicate registration and request throttling return Persian messages with trace fields', async t => {
   const env = makeEnv(); t.after(() => env.sqlite.close());
   await addUser(env);
-  const duplicate = await call(env, 'register', { ...base, email: 'sample@gmail.com' }, '198.51.100.51');
+  const duplicate = await call(env, 'register', { name: 'Test User', email: 'sample@gmail.com', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', locale: 'en-US', date_format: 'M/d/yy', number_format: '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}', week_start: 0, numbering_system: 'latn' }, '198.51.100.51');
   assert.equal(duplicate.status, 409);
   assert.equal(duplicate.body.error, 'با این ایمیل قبلاً حسابی ساخته شده است. وارد شوید یا از ایمیل دیگری استفاده کنید.');
   assert.equal(duplicate.body.reasonCode, 'EMAIL_ALREADY_REGISTERED');
