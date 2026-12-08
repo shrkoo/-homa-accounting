@@ -145,7 +145,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
   if(!["pin","pattern"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
   if(secret!==confirm)return fail("تکرار قفل یکسان نیست.",400,"confirm");
-  if(method==="pin"&&!/^\\d{6,12}$/.test(secret))return fail("PIN باید ۶ تا ۱۲ رقم باشد.",400,"secret");
+  if(method==="pin"&&!/^\d{6,12}$/.test(secret))return fail("PIN باید ۶ تا ۱۲ رقم باشد.",400,"secret");
   if(method==="pattern"&&(!/^[1-9](?:-[1-9]){3,8}$/.test(secret)||new Set(secret.split("-")).size!==secret.split("-").length))return fail("الگو باید ۴ تا ۹ نقطهٔ متفاوت داشته باشد.",400,"secret");
   if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
   if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
