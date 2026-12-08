@@ -155,3 +155,34 @@ test('Iran defaults to toman, Persian calendar, Saturday and Persian digits', as
   await expect(page.locator('#week-start')).toHaveValue('6');
   await expect(page.locator('#numbering-system')).toHaveValue('arabext');
 });
+
+
+test('business account blocks registration with an empty business name and personal account clears it', async ({ page }) => {
+  let registerCalls = 0;
+  let registrationBody;
+  page.on('request', request => {
+    if (request.url().endsWith('/api/auth/register')) { registerCalls++; registrationBody = JSON.parse(request.postData() || '{}'); }
+  });
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('business-required@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#account-type').selectOption('business');
+  await page.locator('#country-search').fill('Iran');
+  await page.locator('#country-options [data-country="IR"]').click();
+  await page.locator('#register-step2 button[type=submit]').click();
+  await expect(page.locator('[data-error-for="business-name"]')).toHaveText('نام کسب‌وکار را وارد کنید.');
+  expect(registerCalls).toBe(0);
+  await page.locator('#business-name').fill('نام موقت');
+  await page.locator('#account-type').selectOption('personal');
+  await expect(page.locator('#business-name-field')).toBeHidden();
+  await expect(page.locator('#business-name')).toBeDisabled();
+  await expect(page.locator('#business-name')).toHaveValue('');
+  await page.locator('#register-step2 button[type=submit]').click();
+  await expect(page.locator('#verify')).toBeVisible();
+  expect(registerCalls).toBe(1);
+  expect(registrationBody.account_type).toBe('personal');
+  expect(registrationBody.business_name).toBe('');
+});
