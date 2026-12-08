@@ -32,7 +32,7 @@ async function route(req,env,path,requestId){
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
  let b;try{b=await req.json()}catch(error){logFailure(path+' request-body',error,requestId,env);return json({error:'Invalid request body',requestId},400)}const email=String(b.email||'').trim().toLowerCase();
- if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return json({error:'Too many attempts. Please wait 15 minutes.'},429);
+ if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return json({error:path==='login'?'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.':'Too many attempts. Please wait 15 minutes.',requestId},429);
  if(path==='register'){
   if(!email||!String(b.name||'').trim()||!/^\S+@\S+\.\S+$/.test(email)||! /^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'Enter your name, a valid email, and a password of at least 10 characters with letters and numbers.'},400);
   if(b.password!==b.confirm)return json({error:'Passwords do not match'},400);
