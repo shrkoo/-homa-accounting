@@ -108,9 +108,67 @@ async function loginLocked(env,email){const key=await sha("login-lock:"+email),r
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("token")}catch{}if(!match&&!linkToken)throw Error("EMAIL_CAPTURE_FAILED");await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match?.[1]||"000000",linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
-function resetLinkEmail(tokenValue){const href="https://homa-accounting-4as.pages.dev/reset-password?token="+encodeURIComponent(tokenValue);return {subject:"لینک بازیابی رمز عبور HomaAi",html:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:24px auto;padding:32px;background:#10251b;color:#f2f7f2;border:1px solid #284b38;border-radius:18px"><h2 style="margin:0 0 20px;color:#d9f3df">HomaAi</h2><h3 style="margin:0 0 14px">بازیابی رمز عبور</h3><p style="line-height:1.9">برای تعیین رمز جدید حساب خود، روی دکمهٔ زیر بزنید. این لینک فقط یک‌بار و تا ۳۰ دقیقه معتبر است.</p><p style="margin:28px 0"><a href="'+href+'" style="display:inline-block;background:#2e6a49;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold">تعیین رمز جدید</a></p><p style="color:#b8cdbd;font-size:12px;line-height:1.8">اگر این درخواست از طرف شما نبوده است، این ایمیل را نادیده بگیرید.</p></div>'}}
+function resetLinkEmail(tokenValue){
+ const href="https://homa-accounting-4as.pages.dev/reset-password?token="+encodeURIComponent(tokenValue);
+ const socialLink=(label,mark,url)=>'<td align="center" style="padding:0 5px"><a href="'+url+'" target="_blank" rel="noopener" style="display:inline-block;min-width:88px;padding:9px 10px;border:1px solid #294533;border-radius:12px;background:#102017;color:#dcebdd;text-decoration:none;font-family:Arial,Tahoma,sans-serif;font-size:12px;font-weight:700"><span style="display:inline-block;width:22px;height:22px;line-height:22px;margin-left:5px;border-radius:7px;background:#1d3a27;color:#d4f59e;text-align:center;font-size:13px">'+mark+'</span>'+label+'</a></td>';
+ const html=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Homa AI | بازیابی رمز عبور</title></head>
+ <body style="margin:0;padding:0;background:#050806;color:#f3f8f3;font-family:Tahoma,Arial,sans-serif">
+ <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">هوشمندی در تصمیم مالی؛ برای بازگشت امن به حساب Homa AI رمز تازه‌ای تعیین کنید.</div>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#050806" style="width:100%;background:#050806"><tr><td align="center" style="padding:30px 12px">
+ <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
+ <tr><td style="padding:4px 4px 22px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+   <td align="right" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+    <td width="46" height="46" align="center" valign="middle" bgcolor="#173b25" style="width:46px;height:46px;border:1px solid #3a7549;border-radius:15px;background:#173b25;color:#d0f49b;font-family:Arial,sans-serif;font-size:27px;font-weight:800">H</td>
+    <td style="padding-right:12px"><div style="font-family:Arial,Tahoma,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.4px;color:#f5faf5">Homa AI</div><div style="padding-top:4px;font-size:11px;color:#a0b8a5">هوشمندی در تصمیم مالی</div></td>
+   </tr></table></td>
+   <td align="left" valign="middle"><span style="display:inline-block;padding:8px 11px;border:1px solid #31583a;border-radius:30px;background:#102017;color:#c9f59a;font-size:10px;font-weight:700;letter-spacing:.5px">SECURE ACCOUNT</span></td>
+  </tr></table>
+ </td></tr>
+ <tr><td style="padding:1px;border:1px solid #31533a;border-radius:26px;background:#0c1710">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+   <tr><td height="5" bgcolor="#9edb55" style="height:5px;background:#9edb55;border-radius:26px 26px 0 0;font-size:0;line-height:0">&nbsp;</td></tr>
+   <tr><td align="center" style="padding:34px 30px 18px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="82" height="82" align="center" valign="middle" bgcolor="#183b25" style="width:82px;height:82px;border:1px solid #527c4c;border-radius:25px;background:#183b25;color:#d0f49b;font-size:38px;box-shadow:0 12px 30px #00000055">✦</td></tr></table>
+    <div style="padding-top:17px;color:#c9f59a;font-size:10px;font-weight:700;letter-spacing:1.4px">HOMA AI · ACCOUNT PROTECTION</div>
+    <h1 style="margin:12px 0 8px;color:#f5faf5;font-family:Tahoma,Arial,sans-serif;font-size:25px;line-height:1.7;font-weight:800">آینده مالی شما، از همین‌جا ادامه پیدا می‌کند.</h1>
+    <p style="margin:0;color:#b9cbbd;font-size:14px;line-height:2">درخواستی برای بازیابی رمز عبور حساب Homa AI شما ثبت شده است. برای بازگشت امن به فضای کاری خود، رمز عبور تازه‌ای انتخاب کنید.</p>
+   </td></tr>
+   <tr><td align="center" style="padding:18px 30px 10px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#c9f59a" style="border-radius:13px;background:#c9f59a;box-shadow:0 8px 22px #9bd75a22">
+     <a href="${href}" target="_blank" rel="noopener" style="display:inline-block;padding:16px 34px;border:1px solid #ddffb7;border-radius:13px;color:#102014;text-decoration:none;font-size:14px;font-weight:800">بازگشت امن به Homa AI</a>
+    </td></tr></table>
+   </td></tr>
+   <tr><td align="center" style="padding:12px 28px 28px">
+    <div style="color:#c6d4c8;font-size:12px;line-height:2">این پیوند امنیتی فقط یک‌بار قابل استفاده است و تا <strong style="color:#d8f6b1">۳۰ دقیقه</strong> اعتبار دارد.</div>
+    <div style="padding-top:12px;color:#84988a;font-size:11px;line-height:1.9">اگر دکمه باز نشد، این پیوند را در مرورگر خود باز کنید:<br><a href="${href}" style="color:#bce78d;text-decoration:underline;word-break:break-all">${href}</a></div>
+   </td></tr>
+   <tr><td style="padding:0 28px"><div style="height:1px;background:#294333;font-size:0;line-height:0">&nbsp;</div></td></tr>
+   <tr><td style="padding:22px 30px 26px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
+     <td width="34" valign="top" style="width:34px;padding-left:10px;color:#c9f59a;font-size:19px">◈</td>
+     <td valign="top"><div style="color:#e6efe7;font-size:12px;font-weight:700">درخواست از طرف شما نبوده است؟</div><div style="padding-top:5px;color:#a8b9ab;font-size:11px;line-height:1.9">هیچ اقدامی لازم نیست. رمز عبور شما بدون اقدام شما تغییر نخواهد کرد؛ کافی است این ایمیل را نادیده بگیرید.</div></td>
+    </tr></table>
+   </td></tr>
+  </table>
+ </td></tr>
+ <tr><td align="center" style="padding:25px 6px 0">
+  <div style="color:#e7f0e8;font-family:Arial,Tahoma,sans-serif;font-size:17px;font-weight:800">Homa AI</div>
+  <div style="padding-top:5px;color:#a5b9a8;font-size:11px">هوشمندی در تصمیم مالی</div>
+  <div style="padding:18px 0 12px;color:#829486;font-size:10px">ما را دنبال کنید</div>
+  <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr>
+   ${socialLink("X","X","https://x.com/Homa AI2026")}
+   ${socialLink("TikTok","♪","https://www.tiktok.com/@homaai8")}
+   ${socialLink("YouTube","▶","https://www.youtube.com/@homaai2026")}
+   ${socialLink("Instagram","◎","https://www.instagram.com/homaai2026")}
+  </tr></table>
+  <div style="padding-top:20px;color:#66796b;font-size:10px;line-height:1.9">این پیام به درخواست بازیابی رمز عبور حساب شما ارسال شده است.<br>© Homa AI</div>
+ </td></tr>
+ </table></td></tr></table></body></html>`;
+ return {subject:"Homa AI | بازیابی امن رمز عبور شما",html};
+}
 async function issueResetLink(env,u){const raw=token(),tokenHash=await sha(raw),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_verified','reset_link','reset_consumed')").bind(u.id).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,'reset_link',?,?,?)").bind(id,u.id,tokenHash,now+1800000,now,tokenHash).run();const copy=resetLinkEmail(raw);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
-async function googleOnlyEmail(env,u){const html='<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:28px;background:#10251b;color:#f2f7f2;border-radius:16px"><h2>HomaAi</h2><h3>ورود به حساب</h3><p>این حساب با Google ساخته شده است. برای ورود، از گزینهٔ «ورود با Google» استفاده کنید. برای این حساب نیازی به رمز جداگانه نیست.</p></div>';await mail(env,u.email,"راهنمای ورود به HomaAi",html)}
+async function googleOnlyEmail(env,u){const html='<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:28px;background:#10251b;color:#f2f7f2;border-radius:16px"><h2>Homa AI</h2><h3>ورود به حساب</h3><p>این حساب با Google ساخته شده است. برای ورود، از گزینهٔ «ورود با Google» استفاده کنید. برای این حساب نیازی به رمز جداگانه نیست.</p></div>';await mail(env,u.email,"راهنمای ورود به Homa AI",html)}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
 async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at,u.account_type,u.business_name,u.security_disabled FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? ").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field,errorCode)=>{const requestId=crypto.randomUUID();return json({error,field,errorCode,requestId,reasonCode:errorCode||`HTTP_${status}`},status)};
@@ -213,7 +271,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(!state||Number(state.onboarding_complete)!==1)return fail("ابتدا PIN یا الگوی امنیتی را فعال کنید.",409);
   const challenge=await issueWebauthnChallenge(env,u.id,"register"),rpId=new URL(req.url).hostname;
   const existing=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
-  return json({publicKey:{challenge,rp:{id:rpId,name:"HomaAi"},user:{id:b64(enc(u.id)),name:u.email,displayName:u.name},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:(existing.results||[]).map(x=>({type:"public-key",id:x.credential_id}))}});
+  return json({publicKey:{challenge,rp:{id:rpId,name:"Homa AI"},user:{id:b64(enc(u.id)),name:u.email,displayName:u.name},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:(existing.results||[]).map(x=>({type:"public-key",id:x.credential_id}))}});
  }
  if(action==="biometric-register-verify"){
   const challenge=String(b.challenge||""),credentialId=String(b.credentialId||"");

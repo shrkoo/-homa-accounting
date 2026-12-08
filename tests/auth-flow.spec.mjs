@@ -74,6 +74,10 @@ test("password recovery uses a hashed single-use email link and invalidates prio
  await page.goto("/reset-password?token="+encodeURIComponent(uiToken));
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#reset")).toBeVisible();
+ await expect(page.locator(".brand-name")).toHaveText("Homa AI");
+ await expect(page.locator(".brand-tagline")).toHaveText("هوشمندی در تصمیم مالی");
+ await expect(page.locator(".reset-brand-panel")).toBeVisible();
+ await expect(page.locator(".reset-brand-copy")).toContainText("Homa AI");
  await page.locator("#reset-password").fill("BrowserPass456");
  await page.locator("#reset-confirm").fill("BrowserPass456");
  await page.waitForTimeout(2600);

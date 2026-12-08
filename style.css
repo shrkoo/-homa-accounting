@@ -200,3 +200,14 @@ body.sheet-open{overflow:hidden}
 .dashboard-meta-copy>b{font-size:13px;color:#eff8eb;overflow-wrap:anywhere}
 @media(max-width:420px){#account-dashboard{padding:20px 15px;border-radius:23px}.dashboard-meta-grid{gap:8px}.dashboard-meta-card{min-height:88px;gap:9px;padding:12px 9px;border-radius:17px}.dashboard-meta-icon{width:40px;height:40px;flex-basis:40px;border-radius:13px}.dashboard-meta-icon svg{width:21px;height:21px}.dashboard-meta-copy>b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.dashboard-meta-card{transition:none}.dashboard-meta-card:hover{transform:none}}
+
+
+/* Homa AI premium password-reset identity */
+.reset-brand-panel{display:flex;align-items:center;gap:12px;min-height:70px;margin:0 0 5px;padding:12px 14px;border:1px solid #31583a;border-radius:19px;background:radial-gradient(ellipse at 10% 0%,#28552d55,transparent 58%),linear-gradient(145deg,#14291b,#09130d 76%);box-shadow:0 14px 30px #0006,inset 0 1px #ffffff17,0 0 24px #9de83a0b}
+.reset-brand-mark{width:43px;height:43px;flex:0 0 43px;display:grid;place-items:center;border:1px solid #4c7947;border-radius:14px;background:linear-gradient(145deg,#285232,#102017);color:#d1f49b;font:800 25px Arial,sans-serif;box-shadow:0 7px 17px #0006,inset 0 1px #ffffff2a}
+.reset-brand-copy{min-width:0;display:flex;flex-direction:column;gap:4px;text-align:start}
+.reset-brand-copy strong{color:#f3faf3;font:800 16px Arial,Tahoma,sans-serif;letter-spacing:-.2px}
+.reset-brand-copy small{color:#a4bd9f;font:500 10px Vazirmatn,Tahoma,sans-serif}
+.reset-brand-secure{margin-inline-start:auto;padding:7px 9px;border:1px solid #3a6540;border-radius:999px;background:#102017;color:#c9f59a;font:700 8px Arial,sans-serif;letter-spacing:.6px;white-space:nowrap}
+#reset .form-heading h1{font-size:clamp(21px,5.3vw,27px);line-height:1.65;letter-spacing:-.35px}
+@media(max-width:360px){.reset-brand-panel{gap:9px;padding:10px}.reset-brand-secure{font-size:7px;padding:6px 7px}.reset-brand-mark{width:39px;height:39px;flex-basis:39px}}
