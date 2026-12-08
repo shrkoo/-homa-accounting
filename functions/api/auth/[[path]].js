@@ -52,9 +52,23 @@ async function route(req,env,path,requestId){
   const t=await session(env,u,true);return json({user:safe(u)},200,{'set-cookie':cookie(t,2592000)});
  }
  if(path==='login'){
+  const loginKey=await sha('login:'+email);
+  const lock=await env.DB.prepare('SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?').bind(loginKey).first();
+  if(lock?.locked_until>Date.now())return json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429);
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
-  if(!u||u.password_hash!==await hash(String(b.password||''),u.password_salt))return json({error:'Email or password is incorrect',requestId},401);
-  if(!u.verified)return json({error:'Verify your email first'},403);
+  if(!u){
+   const now=Date.now(),count=lock&&now-lock.window_start<900000?lock.failed_count+1:1,until=count>=5?now+900000:0;
+   await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(loginKey,count,now,until).run();
+   return count>=5?json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429):json({error:'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.',requestId},404);
+  }
+  if(u.auth_provider==='google')return json({error:'این حساب فقط با Google ساخته شده است. برای ورود، گزینه «ادامه با گوگل» را انتخاب کنید.',requestId},400);
+  if(!u.verified)return json({error:'ایمیل حساب هنوز تأیید نشده است. ابتدا ایمیل خود را تأیید کنید.',requestId},403);
+  if(u.password_hash!==await hash(String(b.password||''),u.password_salt)){
+   const now=Date.now(),count=lock&&now-lock.window_start<900000?lock.failed_count+1:1,until=count>=5?now+900000:0;
+   await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(loginKey,count,now,until).run();
+   return count>=5?json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429):json({error:'رمز درست نیست.',requestId},401);
+  }
+  await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(loginKey).run();
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
  }
  if(path==='forgot'||path==='resend-reset'){if(!email||await emailLimited(env,email))return json({success:true});const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(u&&u.verified)try{if(u.auth_provider==='google'){await mail(env,u.email,'راهنمای ورود به هما','<div dir=\"rtl\" style=\"font-family:Arial;padding:24px\"><h2>ورود با گوگل</h2><p>این حساب با Google ساخته شده است. برای ورود به هما از گزینه «ورود با گوگل» استفاده کنید. برای این حساب رمز جداگانه‌ای ثبت نشده است.</p></div>',requestId,path)}else{await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(await sha(email)).run();await issue(env,u,'reset',requestId,path)}}catch(e){logFailure(path,e,requestId,env)}return json({success:true})}
