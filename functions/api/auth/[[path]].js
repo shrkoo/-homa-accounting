@@ -222,7 +222,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const client=validWebauthnClientData(b.clientDataJSON,"webauthn.create",challenge,new URL(req.url).origin);
   if(!client)return fail("مبدأ یا درخواست WebAuthn معتبر نیست.",400);
   let attestation,authData;
-  try{attestation=readCbor(decodeB64Url(b.attestationObject));authData=attestation.get("authData")}catch{return fail("داده ثبت WebAuthn قابل خواندن نیست.",400)}
+  try{attestation=readCbor(decodeB64Url(b.attestationObject));authData=attestation.get("authData");if(attestation.get("fmt")!=="none")return fail("نوع گواهی WebAuthn پشتیبانی نمی‌شود.",400)}catch{return fail("داده ثبت WebAuthn قابل خواندن نیست.",400)}
   const rpId=new URL(req.url).hostname,auth=await webauthnAuthData(authData,rpId,true);
   if(!auth)return fail("تأیید هویت دستگاه یا دامنه انجام نشد.",401);
   const credentialLength=(authData[53]<<8)|authData[54],idStart=55,idEnd=idStart+credentialLength;
@@ -232,8 +232,9 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   let cose;try{cose=readCbor(authData.slice(idEnd))}catch{return fail("کلید عمومی WebAuthn قابل خواندن نیست.",400)}
   if(!(cose instanceof Map)||cose.get(1)!==2||cose.get(3)!==-7||cose.get(-1)!==1)return fail("این دستگاه از کلید ES256 پشتیبانی نمی‌کند.",400);
   const x=cose.get(-2),y=cose.get(-3);if(!(x instanceof Uint8Array)||!(y instanceof Uint8Array)||x.length!==32||y.length!==32)return fail("کلید عمومی WebAuthn ناقص است.",400);
+  const priorCredential=await env.DB.prepare("SELECT user_id FROM user_webauthn_credentials WHERE credential_id=?").bind(credentialId).first();if(priorCredential)return fail("این اعتبارنامه قبلاً به یک حساب متصل شده است.",409);
   const publicKey=JSON.stringify({kty:"EC",crv:"P-256",x:b64(x),y:b64(y)});
-  await env.DB.prepare("INSERT INTO user_webauthn_credentials(credential_id,user_id,public_key,sign_count,transports,created_at,last_used_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(credential_id) DO UPDATE SET user_id=excluded.user_id,public_key=excluded.public_key,sign_count=excluded.sign_count,transports=excluded.transports,last_used_at=NULL").bind(credentialId,u.id,publicKey,auth.counter,JSON.stringify(Array.isArray(b.transports)?b.transports:[]),now,now).run();
+  await env.DB.prepare("INSERT INTO user_webauthn_credentials(credential_id,user_id,public_key,sign_count,transports,created_at,last_used_at) VALUES(?,?,?,?,?,?,?)").bind(credentialId,u.id,publicKey,auth.counter,JSON.stringify(Array.isArray(b.transports)?b.transports:[]),now,now).run();
   await consumeWebauthnChallenge(env,challengeRow.id);
   return json({success:true,biometricEnabled:true});
  }
