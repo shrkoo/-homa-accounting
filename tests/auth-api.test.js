@@ -218,3 +218,14 @@ test('smoke registration on example.test skips external email delivery', async t
   assert.equal(t.mailCalls.length, 0);
   assert.equal(env.sqlite.prepare('SELECT verified FROM users WHERE email=?').get(email).verified, 0);
 });
+
+
+test('server failures return a safe reason code and requestId when D1 is missing', async () => {
+  const request = new Request('https://homa.test/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+  const response = await onRequest({ request, env: {}, params: { path: 'register' } });
+  const body = await response.json();
+  assert.equal(response.status, 500);
+  assert.equal(body.reasonCode, 'DB_BINDING_MISSING');
+  assert.match(body.requestId, /^[a-f0-9]{10}$/);
+  assert.equal(body.stack, undefined);
+});
