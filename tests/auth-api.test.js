@@ -207,3 +207,14 @@ test('registration persists personal and business account profiles and requires 
   assert.equal(b.account_type, 'business');
   assert.equal(b.business_name, 'Acme Studio');
 });
+
+
+test('smoke registration on example.test skips external email delivery', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  const email = 'smoke+123456789@example.test';
+  const result = await call(env, 'register', { name: 'Smoke Test', email, password: 'SmokePass1234!', confirm: 'SmokePass1234!', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory' });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.testMode, true);
+  assert.equal(t.mailCalls.length, 0);
+  assert.equal(env.sqlite.prepare('SELECT verified FROM users WHERE email=?').get(email).verified, 0);
+});
