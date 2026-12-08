@@ -335,3 +335,27 @@ test("auth failures expose request and reason diagnostics",async({request})=>{
   expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/i);
   expect(body.reasonCode).toBe("HTTP_400");
 });
+
+
+test("versioned Workers-compatible password hash supports API registration and login",async({request})=>{
+ const email="password-hash-"+Date.now()+"@example.test";
+ const password="SecurePass123";
+ const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
+ const register=await request.post("/api/auth/register",{data:{...regional,email,name:"Password Hash API",password,confirm:password,account_type:"personal",website:"",startedAt:Date.now()-4000}});
+ expect(register.status()).toBe(200);
+ expect((await register.json()).success).toBe(true);
+ const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
+ const code=(await mailbox.json()).code;
+ expect(code).toMatch(/^\\d{6}$/);
+ const verify=await request.post("/api/auth/verify",{data:{email,code,website:"",startedAt:Date.now()-4000}});
+ expect(verify.status()).toBe(200);
+ expect((await verify.json()).user.email).toBe(email);
+ await request.post("/api/auth/logout",{data:{website:"",startedAt:Date.now()-1000}});
+ const wrong=await request.post("/api/auth/login",{data:{email,password:"WrongPassword123",website:"",startedAt:Date.now()-1000}});
+ expect(wrong.status()).toBe(401);
+ const login=await request.post("/api/auth/login",{data:{email,password,website:"",startedAt:Date.now()-1000}});
+ expect(login.status()).toBe(200);
+ expect((await login.json()).user.email).toBe(email);
+ const me=await request.get("/api/auth/me");
+ expect(me.status()).toBe(200);
+});
