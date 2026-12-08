@@ -274,3 +274,30 @@ test("all country flags load as local SVG assets for 20 random countries",async(
     await expect(flag).toHaveAttribute("src","/flags/"+code.toLowerCase()+".svg");
   }
 });
+
+
+test("20 random country flags load locally on canonical production", async ({ page }, testInfo) => {
+  if(testInfo.project.name!=="desktop") test.skip();
+  test.setTimeout(120000);
+  await installStartupDiagnostics(page);
+  await page.goto("https://homa-accounting-4as.pages.dev/");
+  await waitForAppReady(page);
+  await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Flag Asset Check");
+  await page.locator("#reg-email").fill("flags-"+Date.now()+"@example.test");
+  await page.locator("#regpass").fill("SecurePass123");
+  await page.locator("#regconfirm").fill("SecurePass123");
+  await page.locator("#register-step1 button[type=submit]").click();
+  await page.locator("#country-open").click();
+  const countries=await page.locator("#country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean));
+  expect(countries.length).toBeGreaterThanOrEqual(249);
+  const shuffled=[...countries].sort(()=>Math.random()-0.5).slice(0,20);
+  for(const code of shuffled){
+    await page.locator("#country-filter").fill(code);
+    const option=page.locator('#country-results .country-option[data-country="'+code+'"]');
+    await expect(option).toHaveCount(1);
+    const flag=option.locator("img.country-flag");
+    await expect(flag).toHaveCount(1);
+    await expect.poll(()=>flag.evaluate(img=>img.naturalWidth),{timeout:10000,message:"Flag did not load for "+code}).toBeGreaterThan(0);
+  }
+});
