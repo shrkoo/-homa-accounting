@@ -361,12 +361,10 @@ test("versioned Workers-compatible password hash supports API registration and l
 });
 
 
-test("Wrangler runtime accepts 100000 PBKDF2 iterations and reports legacy 210000 support",async({request})=>{
+test("Wrangler runtime supports 100000 and legacy 210000 PBKDF2 iterations",async({request})=>{
  const response=await request.get("/api/auth/test-password-hash-cap");
  expect(response.status()).toBe(200);
  const result=await response.json();
  expect(result.iterations100000.ok).toBe(true);
- expect(result.iterations210000.ok).toBe(false);
- expect(result.iterations210000.name).toBe("NotSupportedError");
- expect(result.iterations210000.message).toMatch(/iteration|support|100000/i);
+ expect(result.iterations210000.ok).toBe(true);
 });
