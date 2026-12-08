@@ -1,5 +1,4 @@
 name: production-smoke
-# Runs on successful GitHub deployment status, main pushes, repository dispatch, or manual dispatch.
 on:
   workflow_dispatch:
   deployment_status:
@@ -23,7 +22,7 @@ jobs:
         run: sleep 90
       - name: Run production smoke checks
         env:
-          BASE_URL: https://homa-accounting.pages.dev
+          BASE_URL: https://homa-accounting-4as.pages.dev
           SMOKE_CLEANUP_SECRET: ${{ secrets.SMOKE_CLEANUP_SECRET }}
         run: |
           node --input-type=module <<'NODE'
@@ -43,7 +42,6 @@ jobs:
             return JSON.stringify(copy).slice(0, 1200);
           };
           let smokeEmail = '';
-          let registered = false;
           try {
             const healthRes = await fetch(base + '/api/health', { headers: { accept: 'application/json' } });
             const healthText = await healthRes.text();
@@ -75,7 +73,7 @@ jobs:
               record('GET ' + path, r.status === 200, `HTTP ${r.status}`);
             }
             if (!secret) {
-              record('smoke registration + cleanup', false, 'GitHub Secret SMOKE_CLEANUP_SECRET is missing; signup skipped to prevent orphan accounts');
+              record('cleanup secret preflight', false, 'GitHub Secret SMOKE_CLEANUP_SECRET is missing; signup skipped to prevent orphan accounts');
             } else {
               const stamp = Date.now();
               smokeEmail = `smoke+${stamp}@example.test`;
@@ -87,32 +85,24 @@ jobs:
               const preflightBody = await preflight.json().catch(() => ({}));
               const cleanupReady = preflight.status === 200 && preflightBody.success === true && preflightBody.deleted === false;
               record('cleanup secret preflight', cleanupReady, `HTTP ${preflight.status}; requestId=${preflightBody.requestId || 'none'}; reason=${preflightBody.reasonCode || 'none'}`);
-              if (!cleanupReady) {
-                smokeEmail = '';
-              } else {
+              if (cleanupReady) {
                 const password = `SmokeOnly${stamp}A9!`;
                 const r = await fetch(base + '/api/auth/register', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
+                  method: 'POST', headers: { 'content-type': 'application/json' },
                   body: JSON.stringify({ name: 'Production Smoke', email: smokeEmail, password, confirm: password, country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', account_type: 'personal' })
                 });
                 const body = await r.json().catch(() => ({}));
-                registered = r.status === 200 && body.success === true;
+                const registered = r.status === 200 && body.success === true;
                 console.log('[REGISTER]', JSON.stringify({ httpStatus: r.status, success: registered, testMode: body.testMode === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null, error: body.error || null }));
                 record('POST /api/auth/register (.test)', registered && body.testMode === true, `HTTP ${r.status}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}; response=${safeBody(body)}`);
-
-              }
+              } else smokeEmail = '';
             }
-            const probeStamp = Date.now();
-            const missingEmail = `smoke-missing+${probeStamp}@example.test`;
+            const missingEmail = `smoke-missing+${Date.now()}@example.test`;
             const login = await fetch(base + '/api/auth/login', {
-              method: 'POST',
-              headers: { 'content-type': 'application/json' },
+              method: 'POST', headers: { 'content-type': 'application/json' },
               body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
             });
-            const loginText = await login.text();
-            let loginBody = {};
-            try { loginBody = JSON.parse(loginText); } catch {}
+            const loginBody = await login.json().catch(() => ({}));
             const loginContentType = login.headers.get('content-type') || 'unknown';
             const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
             record('POST /api/auth/login (unknown email)', login.status === 401 && loginContentType.includes('application/json') && suitableMessage, `HTTP ${login.status}; contentType=${loginContentType}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
@@ -122,19 +112,16 @@ jobs:
             if (smokeEmail && secret) {
               try {
                 const r = await fetch(base + '/api/smoke-cleanup', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
+                  method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
                   body: JSON.stringify({ email: smokeEmail })
                 });
                 const body = await r.json().catch(() => ({}));
                 const ok = r.status === 200 && body.success === true && (body.deleted === true || body.deleted === false);
                 console.log('[CLEANUP]', JSON.stringify({ httpStatus: r.status, success: ok, deleted: body.deleted === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null }));
                 record('cleanup smoke account', ok, `HTTP ${r.status}; deleted=${body.deleted === true}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}`);
-              } catch (error) {
-                record('cleanup smoke account', false, String(error?.message || error).slice(0, 500));
-              }
+              } catch (error) { record('cleanup smoke account', false, String(error?.message || error).slice(0, 500)); }
             }
           }
           lines.push('', `Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`);
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\\n') + '\\n');
           NODE
