@@ -56,6 +56,9 @@ async function route(req,env,path,requestId){
   const t=await session(env,u,true);return json({user:safe(u)},200,{'set-cookie':cookie(t,2592000)});
  }
  if(path==='login'){
+   if(!email)return fail('ایمیل را وارد کنید.','EMAIL_REQUIRED',400);
+   if(!/^\S+@\S+\.\S+$/.test(email))return fail('ایمیل معتبر وارد کنید.','INVALID_EMAIL',400);
+   if(!String(b.password||''))return fail('رمز عبور را وارد کنید.','PASSWORD_REQUIRED',400);
   const loginKey=await sha('login:'+email);
   const lock=await env.DB.prepare('SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?').bind(loginKey).first();
   if(lock?.locked_until>Date.now())return fail('به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','LOGIN_LOCKED',429);
