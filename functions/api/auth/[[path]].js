@@ -41,7 +41,7 @@ async function route(req,env,path,requestId){
   if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:String(b.country||'US'),language:String(b.language||'en'),currency:String(b.currency||'USD'),calendar:String(b.calendar||'gregory'),account_type:accountType,business_name:accountType==='business'?businessName:''},salt=randomHex();
   await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at,account_type,business_name) VALUES(?,?,?,?,?,?,?,?,?,0,?,?,?)').bind(u.id,u.name,email,await hash(b.password,salt),salt,u.country,u.language,u.currency,u.calendar,Date.now(),u.account_type,u.business_name).run();
-  try{const delivery=await issue(env,u,'verify',requestId,path);return json({success:true,testMode:delivery?.testMode===true})}catch(e){logFailure(path,e,requestId,env);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.',reasonCode:reasonCode(e,env),requestId},502)}
+  try{const delivery=await issue(env,u,'verify',requestId,path);return json({success:true,testMode:delivery?.testMode===true,requestId})}catch(e){logFailure(path,e,requestId,env);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.',reasonCode:reasonCode(e,env),requestId},502)}
  }
  if(path==='verify'||path==='resend'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(!u)return json({error:'Invalid request'},400);
@@ -53,7 +53,7 @@ async function route(req,env,path,requestId){
  }
  if(path==='login'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
-  if(!u||u.password_hash!==await hash(String(b.password||''),u.password_salt))return json({error:'Email or password is incorrect'},401);
+  if(!u||u.password_hash!==await hash(String(b.password||''),u.password_salt))return json({error:'Email or password is incorrect',requestId},401);
   if(!u.verified)return json({error:'Verify your email first'},403);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
  }
