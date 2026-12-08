@@ -81,7 +81,7 @@ test("registration UI completes country selection and creates a session without 
   await expect(page.locator("#verify")).toHaveCount(0);
   const me=await page.request.get("/api/auth/me");
   expect(me.status()).toBe(200);
-  expect((await authenticatedSession.json()).user.email).toBe(email);
+ expect((await me.json()).user.email).toBe(email);
 });
 
 test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }, testInfo) => {
@@ -357,7 +357,7 @@ test("versioned Workers-compatible password hash supports API registration and l
  expect(elapsed).toBeLessThan(1500);
  const authenticatedSession=await request.get("/api/auth/me");
  expect(authenticatedSession.status()).toBe(200);
- expect((await me.json()).user.email).toBe(email);
+ expect((await authenticatedSession.json()).user.email).toBe(email);
  await request.post("/api/auth/logout",{data:{website:"",startedAt:Date.now()-1000}});
  const wrong=await request.post("/api/auth/login",{data:{email,password:"WrongPassword123",website:"",startedAt:Date.now()-1000}});
  expect(wrong.status()).toBe(401);
