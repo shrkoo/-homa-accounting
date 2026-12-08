@@ -44,3 +44,99 @@ test("no-lock choice persists without creating or changing a PIN hash",async({re
  const status=await request.get("/api/auth/security");
  expect(await status.json()).toMatchObject({configured:true,method:"none"});
 });
+
+async function signInPageForSecurity(page){
+ const email="ci-security-ui-"+randomUUID()+"@example.test",password="SecurePass123";
+ const response=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Security UI Test",password,confirm:password,account_type:"personal"}});
+ expect(response.status()).toBe(200);
+ const cookie=response.headers()["set-cookie"]||"";
+ const token=cookie.match(/homa_session=([^;]+)/)?.[1];
+ expect(token).toBeTruthy();
+ await page.context().addCookies([{name:"homa_session",value:token,url:"http://127.0.0.1:8788",httpOnly:true,secure:true,sameSite:"Lax"}]);
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#onboarding-security")).toBeVisible();
+ return email;
+}
+async function pressPin(page,id,value){
+ for(const digit of value) await page.locator("#"+id+" [data-key='"+digit+"']").click();
+}
+async function drawPattern(page,id,nodes){
+ const grid=page.locator("#"+id);
+ const first=await grid.locator("[data-pattern-node='"+nodes[0]+"']").boundingBox();
+ await page.mouse.move(first.x+first.width/2,first.y+first.height/2);
+ await page.mouse.down();
+ for(const n of nodes.slice(1)){
+  const box=await grid.locator("[data-pattern-node='"+n+"']").boundingBox();
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:4});
+ }
+ await page.mouse.up();
+}
+test("premium onboarding: personal PIN, confirmation, reload lock and keypad controls",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await signInPageForSecurity(page);
+ await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='pin']").click();
+ await page.locator("#security-step-next").click();
+ await pressPin(page,"security-pin-keypad","482916");
+ await expect(page.locator("#security-pin-hint")).toContainText("دوباره");
+ await pressPin(page,"security-pin-keypad","482916");
+ await expect(page.locator("#security-pin-hint")).toContainText("موفقیت");
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-review")).toBeVisible();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ const status=await page.request.get("/api/auth/security");
+ expect(await status.json()).toMatchObject({configured:true,method:"pin",accountType:"personal"});
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await pressPin(page,"security-unlock-keypad","482916");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
+test("premium onboarding: business name is required and no-lock choice persists",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await signInPageForSecurity(page);
+ await page.locator("[data-account-choice='business']").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
+ await page.locator("#onboarding-business-name").fill("Homa Test Studio");
+ await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='none']").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-review")).toBeVisible();
+ await page.locator("#security-step-next").click();
+ const status=await page.request.get("/api/auth/security");
+ expect(await status.json()).toMatchObject({configured:true,method:"none",accountType:"business",businessName:"Homa Test Studio"});
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
+test("premium onboarding: mismatched PIN is rejected and pattern is drawn and confirmed",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await signInPageForSecurity(page);
+ await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='pin']").click();
+ await page.locator("#security-step-next").click();
+ await pressPin(page,"security-pin-keypad","482916");
+ await pressPin(page,"security-pin-keypad","111111");
+ await expect(page.locator("#security-credential-error")).toContainText("یکسان نیستند");
+ await expect(page.locator("#security-stage-credential")).toBeVisible();
+ await page.locator("#security-step-back").click();
+ await page.locator("[data-security-method='pattern']").click();
+ await page.locator("#security-step-next").click();
+ await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
+ await expect(page.locator("#pattern-setup-hint")).toContainText("دوباره");
+ await drawPattern(page,"pattern-setup-grid",[1,4,7,8]);
+ await expect(page.locator("#security-credential-error")).toContainText("یکسان نیست");
+ await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
+ await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
+ await expect(page.locator("#pattern-setup-hint")).toContainText("موفقیت");
+ await page.locator("#security-step-next").click();
+ await page.locator("#security-step-next").click();
+ const status=await page.request.get("/api/auth/security");
+ expect(await status.json()).toMatchObject({configured:true,method:"pattern"});
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await drawPattern(page,"security-unlock-grid",[1,2,3,6]);
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
