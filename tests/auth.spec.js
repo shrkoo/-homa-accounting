@@ -87,3 +87,25 @@ test('country selection applies regional defaults', async ({ page }) => {
   await expect(page.locator('#currency')).toHaveValue('EUR');
   await expect(page.locator('#calendar')).toHaveValue('gregory');
 });
+
+
+test('business account onboarding requires and submits business name', async ({ page }) => {
+  let registrationBody;
+  page.on('request', request => {
+    if (request.url().endsWith('/api/auth/register')) registrationBody = JSON.parse(request.postData() || '{}');
+  });
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('business@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#account-type').selectOption('business');
+  await expect(page.locator('#business-name-field')).toBeVisible();
+  await page.locator('#business-name').fill('Acme Studio');
+  await page.locator('#country-search').fill('🇩🇪 آلمان');
+  await page.locator('#register-step2 button[type=submit]').click();
+  await expect(page.locator('#verify')).toBeVisible();
+  expect(registrationBody.account_type).toBe('business');
+  expect(registrationBody.business_name).toBe('Acme Studio');
+});
