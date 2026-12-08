@@ -206,7 +206,8 @@ test("password recovery UI accepts the emailed link and replaces the password",a
  await page.locator("#loginpass").fill("NewSecurePass456");
  await page.locator("#login button[type=submit]").click();
  await expect(page.locator("#welcome")).toBeVisible();
- await page.locator("#logout").click();
+ await Promise.all([page.waitForResponse(response=>response.url().includes("/api/auth/logout")&&response.request().method()==="POST"),page.locator("#logout").click()]);
+ await expect(page.locator("#login")).toBeVisible();
  await page.goto("/reset-password?token="+encodeURIComponent(token));
  await waitForAppReady(page);
  await expect(page.locator("#reset-link-invalid")).toBeVisible();
