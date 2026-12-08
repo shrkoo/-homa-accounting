@@ -189,3 +189,19 @@ test('Google sign-in still verifies the ID token and marks a new account as Goog
   assert.equal(env.sqlite.prepare('SELECT auth_provider FROM users WHERE email=?').get('google-only@gmail.com').auth_provider, 'google');
   assert.ok(result.headers.get('set-cookie'));
 });
+
+
+test('registration persists personal and business account profiles and requires a business name', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  const base = { name: 'Test User', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory' };
+  const missingName = await call(env, 'register', { ...base, email: 'missing-name@example.com', account_type: 'business' });
+  assert.equal(missingName.status, 400);
+  const personal = await call(env, 'register', { ...base, email: 'personal@example.com', account_type: 'personal' });
+  assert.equal(personal.status, 200);
+  const business = await call(env, 'register', { ...base, email: 'business@example.com', account_type: 'business', business_name: 'Acme Studio' });
+  assert.equal(business.status, 200);
+  const p = env.sqlite.prepare('SELECT account_type,business_name FROM users WHERE email=?').get('personal@example.com');
+  const b = env.sqlite.prepare('SELECT account_type,business_name FROM users WHERE email=?').get('business@example.com');
+  assert.deepEqual(p, { account_type: 'personal', business_name: '' });
+  assert.deepEqual(b, { account_type: 'business', business_name: 'Acme Studio' });
+});
