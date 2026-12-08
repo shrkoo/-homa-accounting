@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
-async function waitForAppReady(page){
+async function installStartupDiagnostics(page){
   await page.addInitScript(()=>{window.__homaStartupErrors=[];window.addEventListener("error",e=>window.__homaStartupErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__homaStartupErrors.push(String(e.reason?.stack||e.reason)));});
+}
+async function waitForAppReady(page){
   try { await waitForAppReady(page); }
   catch(error) {
     const state=await page.evaluate(()=>({HomaReady:window.HomaReady,HomaRegionalReady:window.HomaRegionalReady,hasI18n:!!window.HomaI18n,supportedLocales:window.HomaI18n?.supported?.length,scripts:[...document.scripts].map(s=>s.src),errors:window.__homaStartupErrors||[]}));
