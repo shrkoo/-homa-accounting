@@ -165,3 +165,15 @@ body.sheet-open{overflow:hidden}
 .pattern-grid{width:min(100%,300px)!important;aspect-ratio:1!important;position:relative!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;grid-template-rows:repeat(3,1fr)!important;gap:0!important;padding:0!important;margin:20px auto!important;border:0!important;border-radius:0!important;background:transparent!important;touch-action:none!important;user-select:none!important}.pattern-grid .pattern-lines{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}.pattern-grid polyline{fill:none;stroke:#c6f135;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.pattern-grid [data-pattern-node]{position:relative;z-index:2;justify-self:center;align-self:center;width:25px;height:25px;border:2px solid #66806c;border-radius:50%;background:#102118;padding:0;pointer-events:auto}.pattern-grid [data-pattern-node]::after{content:"";position:absolute;inset:6px;border-radius:50%;background:#9dbb9f}.pattern-grid [data-pattern-node].selected{border-color:#c6f135;background:#355333;box-shadow:0 0 0 6px #c6f13522}
 .security-review-mark,.security-lock-symbol{width:62px;height:62px;display:grid;place-items:center;margin:15px auto;border:1px solid #c6f13566;border-radius:50%;background:#c6f13516;color:#c6f135;font-size:28px}.security-error{min-height:22px;color:#ff7474;font-size:12px;text-align:center}.security-lock-overlay{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:20px;background:#030805f5;backdrop-filter:blur(18px)}.security-lock-card{width:min(100%,390px);max-height:calc(100dvh - 40px);overflow:auto;padding:28px 22px;border:1px solid #2d593b;border-radius:27px;background:linear-gradient(155deg,#112219,#08110b);color:#eff7ef;text-align:center;box-shadow:0 24px 80px #0009}.security-lock-card h2{margin:0 0 8px}.security-lock-card>p{color:#9eafa2;font-size:12px}#security-unlock-error{min-height:24px;color:#ff7474;font-size:12px}#security-stage-credential.shake{animation:shake 260ms ease}
 @media(max-width:390px){.account-choice{min-height:130px;padding:12px 7px}.account-choice-grid{gap:9px}.security-method-grid{gap:6px}.security-method-choice{min-height:110px}.pin-keypad{gap:8px}.pin-keypad button{width:64px;height:55px}}
+
+/* Platform biometric controls */
+.biometric-settings{margin-top:20px;padding:17px;border:1px solid #2a4733;border-radius:18px;background:#0c1911}
+.biometric-toggle{display:flex;align-items:center;gap:12px;color:#e8f1e9;cursor:pointer}
+.biometric-toggle input{width:20px;height:20px;accent-color:#c6f135}
+.biometric-toggle span{display:flex;flex-direction:column;gap:4px}
+.biometric-toggle b{font-size:13px}.biometric-toggle small{font-size:10px;color:#8ea194}
+.biometric-settings .field-hint{margin:12px 0;color:#9bad9e}
+.biometric-settings button{width:100%;margin-top:8px}
+#security-unlock-biometric-wrap{display:grid;gap:10px;margin:20px 0}
+#security-unlock-biometric-wrap button{width:100%}
+.security-lock-card #security-unlock-fallback{border-color:#49634d;background:#13251a;color:#c6f135}
