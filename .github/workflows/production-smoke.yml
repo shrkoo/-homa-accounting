@@ -1,9 +1,6 @@
 name: production-smoke
 on:
   workflow_dispatch:
-  deployment_status:
-  repository_dispatch:
-    types: [cloudflare-pages-deployed]
   push:
     branches: [main]
 permissions:
@@ -13,7 +10,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
-    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
