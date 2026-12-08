@@ -10,7 +10,7 @@ function showWelcome(u,restored=false){currentUser=u;$('#auth').classList.add('h
 
 // Local device lock: PIN and pattern hashes stay on this device; WebAuthn private keys stay in the platform authenticator.
 function randomLockBytes(length){const bytes=new Uint8Array(length);crypto.getRandomValues(bytes);return bytes}
-function lockB64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,'').replace(/\\+/g,'-').replace(/\\//g,'_')}
+function lockB64(bytes){let s='';for(const b of bytes)s+=String.fromCharCode(b);return btoa(s).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_')}
 function lockUnB64(value){const s=String(value).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 async function deriveDeviceSecret(secret,salt){const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(secret),'PBKDF2',false,['deriveBits']);const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:lockUnB64(salt),iterations:120000,hash:'SHA-256'},key,256);return lockB64(new Uint8Array(bits))}
 function equalLockValue(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a.charCodeAt(i)^b.charCodeAt(i);return diff===0}
@@ -22,7 +22,7 @@ function showDeviceLock(){if(!currentUser||deviceSecurity.autoLock===false||!has
 function hideDeviceLock(){shouldLockOnReturn=false;lockFailCount=0;lockBlockedUntil=0;$('#lock-screen').classList.add('hidden');document.body.classList.remove('app-locked');$('#lock-pin').value='';lockPatternSequence=[];renderPatternGrid($('#pattern-grid-unlock'),lockPatternSequence)}
 function lockFailure(message){lockFailCount++;if(lockFailCount>=5){lockBlockedUntil=Date.now()+30000;$('#lock-error').textContent='تلاش‌های زیاد؛ ۳۰ ثانیه صبر کنید.'}else $('#lock-error').textContent=message}
 function lockAttemptAllowed(){if(Date.now()<lockBlockedUntil){$('#lock-error').textContent='تلاش‌های زیاد؛ کمی صبر کنید.';return false}return true}
-function renderPatternGrid(grid,sequence){if(!grid)return;grid.querySelectorAll('.pattern-dot').forEach(button=>button.classList.toggle('selected',sequence.includes(Number(button.dataset.dot))));const points=sequence.map(i=>\u0060${(i%3)*100+50},${Math.floor(i/3)*100+50}\u0060).join(' ');grid.querySelector('polyline')?.setAttribute('points',points)}
+function renderPatternGrid(grid,sequence){if(!grid)return;grid.querySelectorAll('.pattern-dot').forEach(button=>button.classList.toggle('selected',sequence.includes(Number(button.dataset.dot))));const points=sequence.map(i=>String((i%3)*100+50)+','+String(Math.floor(i/3)*100+50)).join(' ');grid.querySelector('polyline')?.setAttribute('points',points)}
 function addPatternDot(grid,sequence,event){const button=event.target.closest('[data-dot]');if(!button)return;const dot=Number(button.dataset.dot);if(sequence.includes(dot))return;sequence.push(dot);renderPatternGrid(grid,sequence)}
 function clearPatternGrid(grid,sequence){sequence.splice(0,sequence.length);renderPatternGrid(grid,sequence)}
 function patternSecret(sequence){return sequence.join('-')}
