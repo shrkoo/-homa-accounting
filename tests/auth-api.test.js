@@ -202,6 +202,8 @@ test('registration persists personal and business account profiles and requires 
   assert.equal(business.status, 200);
   const p = env.sqlite.prepare('SELECT account_type,business_name FROM users WHERE email=?').get('personal@example.com');
   const b = env.sqlite.prepare('SELECT account_type,business_name FROM users WHERE email=?').get('business@example.com');
-  assert.deepEqual(p, { account_type: 'personal', business_name: '' });
-  assert.deepEqual(b, { account_type: 'business', business_name: 'Acme Studio' });
+  assert.equal(p.account_type, 'personal');
+  assert.equal(p.business_name, '');
+  assert.equal(b.account_type, 'business');
+  assert.equal(b.business_name, 'Acme Studio');
 });
