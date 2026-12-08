@@ -313,7 +313,8 @@ test("login and Google errors are Persian and release the loading button",async(
   });
   await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
   await page.route("**/api/auth/login",route=>route.fulfill({status:500,contentType:"application/json",body:JSON.stringify({error:"خطای داخلی سامانه رخ داد.",errorCode:"generic",requestId:"login-request-123",reasonCode:"UNHANDLED_EXCEPTION"})}));
-  await page.route("**/api/auth/google",route=>route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({error:"origin_mismatch",errorCode:"GOOGLE_ORIGIN_MISMATCH",requestId:"google-request-456",reasonCode:"GOOGLE_ORIGIN_MISMATCH"})}));
+  let googleRequests=0;
+  await page.route("**/api/auth/google",route=>{googleRequests++;return route.fulfill({status:403,contentType:"application/json",body:JSON.stringify({error:"origin_mismatch",errorCode:"GOOGLE_ORIGIN_MISMATCH",requestId:"google-request-456",reasonCode:"GOOGLE_ORIGIN_MISMATCH"})})});
   await page.goto("/");
   await waitForAppReady(page);
   const submit=page.locator("#login button[type=submit]");
@@ -324,7 +325,9 @@ test("login and Google errors are Persian and release the loading button",async(
   await expect(page.locator("#notice")).toContainText("خطای داخلی سامانه");
   await expect(page.locator("#notice-details")).toContainText("login-request-123");
   await expect(submit).toBeEnabled();
-  await page.locator("#mock-google-error").click();
+  await page.waitForFunction(()=>typeof window.__homaGoogleCallback==="function");
+  await page.evaluate(async()=>await window.__homaGoogleCallback({credential:"mock-google-id-token-for-error-test"}));
+  expect(googleRequests).toBe(1);
   await expect(page.locator("#notice")).toContainText("دامنهٔ سایت برای ورود با گوگل مجاز نشده است");
   await expect(page.locator("#notice-details")).toContainText("google-request-456");
   await expect(submit).toBeEnabled();
