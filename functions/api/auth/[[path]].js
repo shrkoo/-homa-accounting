@@ -66,7 +66,6 @@ async function verifyPassword(password,user){
 const cookie=(v,max=86400)=>"homa_session="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(n+"="))||"").split("=").slice(1).join("=");
 const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",numbering_system:u.numbering_system||"latn",settings_updated_at:u.settings_updated_at||null});
-const code=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%1000000).padStart(6,"0");
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD=/^(?=.*\p{L})(?=.*\p{N}).{10,}$/u;
 const SUPPORTED_LOCALES=new Set(localeManifest.supportedLocales);
@@ -93,8 +92,6 @@ async function loginLocked(env,email){const key=await sha("login-lock:"+email),r
 async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("token")}catch{}if(!match&&!linkToken)throw Error("EMAIL_CAPTURE_FAILED");await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match?.[1]||"000000",linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
-function emailCopy(locale,purpose,c){const lang=String(locale||localeManifest.defaultLocale).split("-")[0];const d=EMAIL_LOCALES[lang]||EMAIL_LOCALES[localeManifest.defaultLocale];const verify=purpose==="verify";const title=verify?d.verify.title:d.forgot.title;const codeLabel=verify?d.verify.code:d.reset.code;const resetDescriptions={fa:"کد شش‌رقمی را در صفحهٔ بازیابی رمز وارد کنید.",prs:"کد شش‌رقمی را در صفحهٔ بازیابی رمز وارد کنید.",en:"Enter this six-digit code on the password recovery page.",ar:"أدخل هذا الرمز المكوّن من ستة أرقام في صفحة استعادة كلمة المرور.",tr:"Bu altı haneli kodu parola kurtarma sayfasına girin."};const description=verify?d.verify.description:(resetDescriptions[lang]||"Enter this six-digit code on the password recovery page.");return {subject:title,html:'<div dir="'+d._meta.direction+'" style="font-family:Arial,sans-serif;padding:24px;color:#18213b"><h2>HomaAi</h2><h3>'+title+'</h3><p>'+codeLabel+':</p><strong style="font-size:30px;letter-spacing:7px">'+c+'</strong><p>'+description+'</p></div>'}}
-async function issue(env,u,purpose){const c=code(),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN (?,?)").bind(u.id,purpose,purpose==="reset"?"reset_verified":"__none__").run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,?,?,?,NULL)").bind(id,u.id,await sha(c),purpose,now+600000,now).run();const copy=emailCopy(u.language,purpose,c);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 function resetLinkEmail(tokenValue){const href="https://homa-accounting-4as.pages.dev/reset-password?token="+encodeURIComponent(tokenValue);return {subject:"لینک بازیابی رمز عبور HomaAi",html:'<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;max-width:560px;margin:24px auto;padding:32px;background:#10251b;color:#f2f7f2;border:1px solid #284b38;border-radius:18px"><h2 style="margin:0 0 20px;color:#d9f3df">HomaAi</h2><h3 style="margin:0 0 14px">بازیابی رمز عبور</h3><p style="line-height:1.9">برای تعیین رمز جدید حساب خود، روی دکمهٔ زیر بزنید. این لینک فقط یک‌بار و تا ۳۰ دقیقه معتبر است.</p><p style="margin:28px 0"><a href="'+href+'" style="display:inline-block;background:#2e6a49;color:#fff;text-decoration:none;padding:14px 26px;border-radius:10px;font-weight:bold">تعیین رمز جدید</a></p><p style="color:#b8cdbd;font-size:12px;line-height:1.8">اگر این درخواست از طرف شما نبوده است، این ایمیل را نادیده بگیرید.</p></div>'}}
 async function issueResetLink(env,u){const raw=token(),tokenHash=await sha(raw),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_verified','reset_link','reset_consumed')").bind(u.id).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,'reset_link',?,?,?)").bind(id,u.id,tokenHash,now+1800000,now,tokenHash).run();const copy=resetLinkEmail(raw);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function googleOnlyEmail(env,u){const html='<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:28px;background:#10251b;color:#f2f7f2;border-radius:16px"><h2>HomaAi</h2><h3>ورود به حساب</h3><p>این حساب با Google ساخته شده است. برای ورود، از گزینهٔ «ورود با Google» استفاده کنید. برای این حساب نیازی به رمز جداگانه نیست.</p></div>';await mail(env,u.email,"راهنمای ورود به HomaAi",html)}
@@ -173,7 +170,7 @@ async function route(req,env,path,ctx){
  diagnosticStage="pending_cleanup";
  schedulePendingCleanup(env,ctx);
  diagnosticStage="rate_limit";
- if(["register","verify","resend","login","forgot","resend-reset","verify-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
+ if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
  if(path==="register"){
   diagnosticStage="register_human_validation";
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
@@ -196,16 +193,6 @@ async function route(req,env,path,ctx){
   const created=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
   const t=await session(env,created,true);
   return json({success:true,user:safe(created)},200,{"set-cookie":cookie(t,2592000)});
- }
- if(path==="verify"||path==="resend"){
-  if(!EMAIL.test(email))return fail("ایمیل معتبر وارد کنید.",400,"email");
-  if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
-  const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();if(!u)return fail("حسابی با این ایمیل پیدا نشد.",404);
-  if(path==="resend"){if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);if(u.verified)return fail("ایمیل این حساب قبلاً تأیید شده است.");try{await issue(env,u,"verify");return json({success:true})}catch(e){return fail(e.message==="EMAIL_NOT_CONFIGURED"?"سرویس ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET.":"ارسال ایمیل انجام نشد. تنظیمات ایمیل را بررسی کنید و دوباره تلاش کنید.",502,null,e.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}}
-  const c=await env.DB.prepare("SELECT id,code_hash FROM auth_codes WHERE user_id=? AND purpose=? AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(u.id,"verify",Date.now()).first();
-  if(!c||c.code_hash!==await sha(String(b.code||"")))return fail("کد تأیید اشتباه است یا اعتبار آن تمام شده است.");
-  await env.DB.batch([env.DB.prepare("UPDATE users SET verified=1 WHERE id=?").bind(u.id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose=?").bind(u.id,"verify")]);
-  const t=await session(env,u,true);return json({user:safe(u)},200,{"set-cookie":cookie(t,2592000)});
  }
  if(path==="google"){
   const credential=String(b.credential||"");
@@ -262,28 +249,6 @@ async function route(req,env,path,ctx){
    catch(e){console.error("Password recovery email delivery failed",JSON.stringify({reason:String(e?.message||"EMAIL_DELIVERY_FAILED")}));return fail("ارسال لینک بازیابی انجام نشد. سرویس ایمیل سامانه را بررسی کنید و دوباره تلاش کنید.",502,null,e?.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}
   }
   return json({success:true});
- }
- if(path==="verify-reset"){
-  if(!EMAIL.test(email))return fail("کد یا ایمیل معتبر نیست.");
-  const emailHash=await sha("reset-code:"+email);
-  const lock=await env.DB.prepare("SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
-  if(Number(lock?.locked_until||0)>Date.now())return fail("۵ تلاش ناموفق انجام شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
-  const u=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
-  const c=u?await env.DB.prepare("SELECT id,code_hash,expires_at FROM auth_codes WHERE user_id=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(u.id).first():null;
-  const supplied=String(b.code||"");
-  if(!c||Number(c.expires_at)<=Date.now()||!/^\d{6}$/.test(supplied)||c.code_hash!==await sha(supplied)){
-   const now=Date.now(),windowStart=now-900000;
-   await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(emailHash,now,windowStart,windowStart,windowStart,now+900000).run();
-   const state=await env.DB.prepare("SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
-   const attempts=Number(state?.failed_count||1);
-   if(attempts>=5){if(u)await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose='reset'").bind(u.id).run();return fail("۵ بار کد اشتباه وارد شد؛ بازیابی برای ۱۵ دقیقه قفل شد.",429)}
-   return fail("کد واردشده درست نیست یا اعتبار آن تمام شده است. "+(5-attempts)+" تلاش باقی مانده.");
-  }
-  const resetToken=token(),tokenHash=await sha(resetToken);
-  const promoted=await env.DB.prepare("UPDATE auth_codes SET purpose='reset_verified',link_hash=?,expires_at=? WHERE id=? AND purpose='reset' AND expires_at>? RETURNING id").bind(tokenHash,Date.now()+300000,c.id,Date.now()).first();
-  if(!promoted)return fail("کد بازیابی منقضی شده است. کد تازه درخواست کنید.");
-  await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(emailHash).run();
-  return json({success:true,resetToken});
  }
  if(path==="reset"){
   const resetToken=String(b.token||b.resetToken||"");
