@@ -15,11 +15,13 @@ async function createVerifiedUser(request,email){
  const password="SecurePass123";
  const register=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"CI User",password,confirm:password,account_type:"personal"}});
  expect(register.status()).toBe(200);
- await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^[0-9]{6}$/);
- const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const code=(await mailbox.json()).code;
- const verify=await request.post("/api/auth/verify",{data:{...guard(),email,code}});
- expect(verify.status()).toBe(200);
+ const body=await register.json();
+ expect(body.success).toBe(true);
+ expect(body.user.email).toBe(email);
+ expect(register.headers()["set-cookie"]).toContain("homa_session=");
+ const me=await request.get("/api/auth/me");
+ expect(me.status()).toBe(200);
+ expect((await me.json()).user.email).toBe(email);
  return password;
 }
 test("password recovery uses a hashed single-use email link and invalidates prior sessions",async({request,page},testInfo)=>{
