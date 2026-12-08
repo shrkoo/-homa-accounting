@@ -1,3 +1,1 @@
 /reset-password / 200
-# Keep secure password-reset links routed to the application shell
-/reset-password / 200
