@@ -224,3 +224,13 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await expect(page.locator(".regional-picker-option").first()).toContainText("EUR");
  await expect(page.locator(".security-progress")).toHaveCount(0);
 });
+
+test("PIN keypad keeps the 1-2-3 layout and uses a separate accessible biometric action",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");
+ await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
+ await expect(page.locator("#security-unlock-keypad [data-key=fingerprint]")).toHaveCount(0);
+ await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
+ await expect(page.locator("#security-unlock-keypad [data-key='1']")).toBeVisible();
+ await expect(page.locator("#security-unlock-keypad [data-key='0']")).toBeVisible();
+});
