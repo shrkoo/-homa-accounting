@@ -1,8 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
 async function newUser(request,label){
- const email="ci-security-"+label+"-"+Date.now()+"@example.test",password="SecurePass123";
+ const email="ci-security-"+label+"-"+randomUUID()+"@example.test",password="SecurePass123";
  const r=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Security Test",password,confirm:password,account_type:"personal"}});
  expect(r.status()).toBe(200);
  return email;
