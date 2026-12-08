@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split('/').pop();
     if (path === 'me' && route.request().method() === 'GET') {
-      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Unauthorized' }) });
+      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'برای ادامه وارد حساب خود شوید.', reasonCode: 'UNAUTHORIZED', requestId: 'test-request-id' }) });
     }
     const responses = {
       register: { success: true },
