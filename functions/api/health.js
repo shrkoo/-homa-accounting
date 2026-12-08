@@ -1,7 +1,7 @@
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 
 const REQUIRED_COLUMNS={
- users:["id","name","email","password_hash","password_salt","country","language","currency","currency_unit","calendar","timezone","week_start","date_locale","number_locale","numbering_system","settings_updated_at","verified","created_at","auth_provider","account_type","business_name"],
+ users:["id","name","email","password_hash","password_salt","country","language","currency","currency_unit","calendar","timezone","week_start","date_locale","number_locale","numbering_system","security_disabled","settings_updated_at","verified","created_at","auth_provider","account_type","business_name"],
  auth_codes:["id","user_id","code_hash","purpose","expires_at","created_at","link_hash"],
  sessions:["id","user_id","token_hash","expires_at","created_at"],
  rate_limits:["rate_key","window_start","count"],
@@ -38,5 +38,5 @@ export async function onRequestGet({request,env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0007_account_types",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0008_security_optional",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
