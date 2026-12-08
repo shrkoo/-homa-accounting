@@ -30,7 +30,7 @@ $('#go-register').onclick=()=>{registration={};showView('register-step1')};
 $('#register-login-link').onclick=()=>showView('login');
 $('#register-back-login').onclick=()=>showView('login');
 $('#register-back-step1').onclick=()=>showView('register-step1');
-const accountType=$('#account-type'),businessName=$('#business-name'),businessNameField=$('#business-name-field');
+const accountType=$('#account-type'),businessName=$('#business-name'),businessNameField=$('#business-name-field');$('#register-step2').noValidate=true;
 accountType.addEventListener('change',()=>{const business=accountType.value==='business';businessNameField.classList.toggle('hidden',!business);businessName.disabled=!business;businessName.required=business;if(!business){businessName.value='';const e=document.querySelector('[data-error-for="business-name"]');if(e)e.textContent=''}});
 $('#change-email').onclick=()=>{resetToken='';showView('forgot')};
 $('#login').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const data=Object.fromEntries(new FormData(form));setBusy(form,true);try{const r=await api('login',data);showWelcome(r.user)}catch(x){msg(x.message,'error')}finally{setBusy(form,false,'ورود')}};
