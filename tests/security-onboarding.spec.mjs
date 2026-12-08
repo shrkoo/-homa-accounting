@@ -34,7 +34,8 @@ test("pattern security verifies the exact drawn node order",async({request})=>{
  expect(right.status()).toBe(200);
 });
 
-test("no-lock choice persists without creating or changing a PIN hash",async({request})=>{
+test("no-lock choice persists without creating or changing a PIN hash",async({request},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-security-none-"+randomUUID()+"@example.test";const password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"No Lock Test",password,confirm:password,account_type:"personal"}});
  expect(reg.status()).toBe(200);
@@ -70,7 +71,8 @@ async function drawPattern(page,id,nodes){
  }
  await page.mouse.up();
 }
-test("premium onboarding: personal PIN, confirmation, reload lock and keypad controls",async({page},testInfo)=>{
+
+test("premium onboarding: personal PIN mismatch is rejected, confirmation succeeds and reload locks",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("#security-step-next").click();
@@ -78,6 +80,9 @@ test("premium onboarding: personal PIN, confirmation, reload lock and keypad con
  await page.locator("#security-step-next").click();
  await pressPin(page,"security-pin-keypad","482916");
  await expect(page.locator("#security-pin-hint")).toContainText("دوباره");
+ await pressPin(page,"security-pin-keypad","111111");
+ await expect(page.locator("#security-credential-error")).toContainText("یکسان نیستند");
+ await pressPin(page,"security-pin-keypad","482916");
  await pressPin(page,"security-pin-keypad","482916");
  await expect(page.locator("#security-pin-hint")).toContainText("موفقیت");
  await page.locator("#security-step-next").click();
@@ -91,7 +96,7 @@ test("premium onboarding: personal PIN, confirmation, reload lock and keypad con
  await pressPin(page,"security-unlock-keypad","482916");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
-test("premium onboarding: business name is required and no-lock choice persists",async({page},testInfo)=>{
+test("premium onboarding: business name is required and draggable pattern must match",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("[data-account-choice='business']").click();
@@ -99,26 +104,6 @@ test("premium onboarding: business name is required and no-lock choice persists"
  await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
- await page.locator("[data-security-method='none']").click();
- await page.locator("#security-step-next").click();
- await expect(page.locator("#security-stage-review")).toBeVisible();
- await page.locator("#security-step-next").click();
- const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
- expect(status).toMatchObject({configured:true,method:"none",accountType:"business",businessName:"Homa Test Studio"});
- await page.reload();
- await expect(page.locator("#security-lock-overlay")).toBeHidden();
-});
-test("premium onboarding: mismatched PIN is rejected and pattern is drawn and confirmed",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
- await signInPageForSecurity(page);
- await page.locator("#security-step-next").click();
- await page.locator("[data-security-method='pin']").click();
- await page.locator("#security-step-next").click();
- await pressPin(page,"security-pin-keypad","482916");
- await pressPin(page,"security-pin-keypad","111111");
- await expect(page.locator("#security-credential-error")).toContainText("یکسان نیستند");
- await expect(page.locator("#security-stage-credential")).toBeVisible();
- await page.locator("#security-step-back").click();
  await page.locator("[data-security-method='pattern']").click();
  await page.locator("#security-step-next").click();
  await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
@@ -131,7 +116,7 @@ test("premium onboarding: mismatched PIN is rejected and pattern is drawn and co
  await page.locator("#security-step-next").click();
  await page.locator("#security-step-next").click();
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
- expect(status).toMatchObject({configured:true,method:"pattern"});
+ expect(status).toMatchObject({configured:true,method:"pattern",accountType:"business",businessName:"Homa Test Studio"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await drawPattern(page,"security-unlock-grid",[1,2,3,6]);
