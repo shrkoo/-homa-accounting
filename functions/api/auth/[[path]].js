@@ -8,6 +8,54 @@ const PASSWORD_HASH_ITERATIONS=100000;
 function decodeB64Url(value){const raw=String(value||"").replace(/-/g,"+").replace(/_/g,"/");const padded=raw+"=".repeat((4-raw.length%4)%4);const binary=atob(padded);return Uint8Array.from(binary,c=>c.charCodeAt(0))}
 async function derivePasswordBits(password,salt,iterations){const key=await crypto.subtle.importKey("raw",enc(password),"PBKDF2",false,["deriveBits"]);return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations,hash:"SHA-256"},key,256))}
 function equalBytes(a,b){if(a.length!==b.length)return false;let diff=0;for(let i=0;i<a.length;i++)diff|=a[i]^b[i];return diff===0}
+function readCbor(data,state={offset:0}){
+ const first=data[state.offset++];if(first===undefined)throw new Error("WEBAUTHN_CBOR_TRUNCATED");
+ const major=first>>5,ai=first&31;let length;
+ if(ai<24)length=ai;else if(ai===24)length=data[state.offset++];else if(ai===25){length=(data[state.offset++]<<8)|data[state.offset++]}else if(ai===26){length=(data[state.offset++]<<24)|(data[state.offset++]<<16)|(data[state.offset++]<<8)|data[state.offset++]}else throw new Error("WEBAUTHN_CBOR_LENGTH");
+ if(major===0)return length;
+ if(major===1)return -1-length;
+ if(major===2){const out=data.slice(state.offset,state.offset+length);state.offset+=length;return out}
+ if(major===3){const out=new TextDecoder().decode(data.slice(state.offset,state.offset+length));state.offset+=length;return out}
+ if(major===4){const out=[];for(let i=0;i<length;i++)out.push(readCbor(data,state));return out}
+ if(major===5){const out=new Map();for(let i=0;i<length;i++){const k=readCbor(data,state),v=readCbor(data,state);out.set(k,v)}return out}
+ if(major===6)return readCbor(data,state);
+ if(major===7){if(ai===20)return false;if(ai===21)return true;if(ai===22)return null}
+ throw new Error("WEBAUTHN_CBOR_TYPE");
+}
+function derEcdsaToRaw(signature){
+ const b=signature instanceof Uint8Array?signature:new Uint8Array(signature);if(b.length===64)return b;
+ let i=0;if(b[i++]!==0x30)throw new Error("WEBAUTHN_SIGNATURE_FORMAT");let seqLen=b[i++];if(seqLen&0x80){const n=seqLen&0x7f;seqLen=0;for(let j=0;j<n;j++)seqLen=(seqLen<<8)|b[i++]}
+ if(b[i++]!==0x02)throw new Error("WEBAUTHN_SIGNATURE_FORMAT");let rl=b[i++];if(rl&0x80){const n=rl&0x7f;rl=0;for(let j=0;j<n;j++)rl=(rl<<8)|b[i++]};let r=b.slice(i,i+rl);i+=rl;
+ if(b[i++]!==0x02)throw new Error("WEBAUTHN_SIGNATURE_FORMAT");let sl=b[i++];if(sl&0x80){const n=sl&0x7f;sl=0;for(let j=0;j<n;j++)sl=(sl<<8)|b[i++]};let ss=b.slice(i,i+sl);
+ while(r.length>32&&r[0]===0)r=r.slice(1);while(ss.length>32&&ss[0]===0)ss=ss.slice(1);
+ if(r.length>32||ss.length>32)throw new Error("WEBAUTHN_SIGNATURE_FORMAT");
+ const out=new Uint8Array(64);out.set(r,32-r.length);out.set(ss,64-ss.length);return out;
+}
+async function issueWebauthnChallenge(env,userId,purpose){
+ const value=token(),now=Date.now(),id=crypto.randomUUID();
+ await env.DB.prepare("DELETE FROM user_webauthn_challenges WHERE expires_at<? OR user_id=?").bind(now,userId).run();
+ await env.DB.prepare("INSERT INTO user_webauthn_challenges(id,user_id,purpose,challenge_hash,expires_at,created_at) VALUES(?,?,?,?,?,?)").bind(id,userId,purpose,await sha(value),now+300000,now).run();
+ return value;
+}
+async function hasWebauthnChallenge(env,userId,purpose,value){
+ return env.DB.prepare("SELECT id FROM user_webauthn_challenges WHERE user_id=? AND purpose=? AND challenge_hash=? AND expires_at>?").bind(userId,purpose,await sha(value),Date.now()).first();
+}
+async function consumeWebauthnChallenge(env,id){await env.DB.prepare("DELETE FROM user_webauthn_challenges WHERE id=?").bind(id).run()}
+function validWebauthnClientData(encoded,type,challenge,origin){
+ let data;try{data=JSON.parse(new TextDecoder().decode(decodeB64Url(encoded)))}catch{return null}
+ if(data.type!==type||data.challenge!==challenge||data.origin!==origin||data.crossOrigin===true)return null;
+ return new TextEncoder().encode(JSON.stringify(data));
+}
+function webauthnAuthData(bytes,rpId,requireAttested=false){
+ if(!(bytes instanceof Uint8Array)||bytes.length<37)return null;
+ const expected=crypto.subtle.digest("SHA-256",enc(rpId));
+ return expected.then(hash=>{
+  if(!equalBytes(bytes.slice(0,32),new Uint8Array(hash)))return null;
+  const flags=bytes[32],counter=((bytes[33]<<24)|(bytes[34]<<16)|(bytes[35]<<8)|bytes[36])>>>0;
+  if((flags&1)===0||(flags&4)===0||(requireAttested&&(flags&0x40)===0))return null;
+  return {flags,counter};
+ });
+}
 async function hashPassword(password){const salt=crypto.getRandomValues(new Uint8Array(16));const derived=await derivePasswordBits(password,salt,PASSWORD_HASH_ITERATIONS);const saltText=b64(salt),hashText=b64(derived);return {passwordHash:"pbkdf2$"+PASSWORD_HASH_ITERATIONS+"$"+saltText+"$"+hashText,passwordSalt:saltText}}
 async function verifyPassword(password,user){
  const stored=String(user?.password_hash||"");
@@ -126,8 +174,9 @@ async function route(req,env,path,ctx){
  if(path==="security"&&req.method==="GET"){
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+ const credential=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=? LIMIT 1").bind(u.id).first();
  const disabled=Number(u.security_disabled||0)===1,configured=disabled||!!(state&&Number(state.onboarding_complete)===1);
- return json({configured,method:disabled?"none":configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||""});
+ return json({configured,method:disabled?"none":configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||"",biometricEnabled:!!credential});
 }
 if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return json({success:true},200,{"set-cookie":cookie("",0)})}
  if(req.method!=="POST")return fail("روش ارسال درخواست معتبر نیست.",405);
@@ -158,6 +207,70 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
    env.DB.prepare("UPDATE users SET account_type=?,business_name=?,security_disabled=0 WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id)
   ]);
   return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:""});
+ }
+ if(action==="biometric-register-options"){
+  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||Number(state.onboarding_complete)!==1)return fail("ابتدا PIN یا الگوی امنیتی را فعال کنید.",409);
+  const challenge=await issueWebauthnChallenge(env,u.id,"register"),rpId=new URL(req.url).hostname;
+  const existing=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
+  return json({publicKey:{challenge,rp:{id:rpId,name:"HomaAi"},user:{id:b64(enc(u.id)),name:u.email,displayName:u.name},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:(existing.results||[]).map(x=>({type:"public-key",id:x.credential_id}))}});
+ }
+ if(action==="biometric-register-verify"){
+  const challenge=String(b.challenge||""),credentialId=String(b.credentialId||"");
+  if(!/^[A-Za-z0-9_-]{20,}$/.test(credentialId)||!challenge)return fail("اطلاعات ثبت بیومتریک معتبر نیست.",400);
+  const challengeRow=await hasWebauthnChallenge(env,u.id,"register",challenge);if(!challengeRow)return fail("درخواست ثبت بیومتریک منقضی یا نامعتبر است.",400);
+  const client=validWebauthnClientData(b.clientDataJSON,"webauthn.create",challenge,new URL(req.url).origin);
+  if(!client)return fail("مبدأ یا درخواست WebAuthn معتبر نیست.",400);
+  let attestation,authData;
+  try{attestation=readCbor(decodeB64Url(b.attestationObject));authData=attestation.get("authData")}catch{return fail("داده ثبت WebAuthn قابل خواندن نیست.",400)}
+  const rpId=new URL(req.url).hostname,auth=await webauthnAuthData(authData,rpId,true);
+  if(!auth)return fail("تأیید هویت دستگاه یا دامنه انجام نشد.",401);
+  const credentialLength=(authData[53]<<8)|authData[54],idStart=55,idEnd=idStart+credentialLength;
+  if(credentialLength<16||idEnd>=authData.length)return fail("شناسه اعتبارنامه WebAuthn معتبر نیست.",400);
+  const rawId=authData.slice(idStart,idEnd);
+  if(b64(rawId)!==credentialId)return fail("شناسه اعتبارنامه با دستگاه یکسان نیست.",400);
+  let cose;try{cose=readCbor(authData.slice(idEnd))}catch{return fail("کلید عمومی WebAuthn قابل خواندن نیست.",400)}
+  if(!(cose instanceof Map)||cose.get(1)!==2||cose.get(3)!==-7||cose.get(-1)!==1)return fail("این دستگاه از کلید ES256 پشتیبانی نمی‌کند.",400);
+  const x=cose.get(-2),y=cose.get(-3);if(!(x instanceof Uint8Array)||!(y instanceof Uint8Array)||x.length!==32||y.length!==32)return fail("کلید عمومی WebAuthn ناقص است.",400);
+  const publicKey=JSON.stringify({kty:"EC",crv:"P-256",x:b64(x),y:b64(y)});
+  await env.DB.prepare("INSERT INTO user_webauthn_credentials(credential_id,user_id,public_key,sign_count,transports,created_at,last_used_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(credential_id) DO UPDATE SET user_id=excluded.user_id,public_key=excluded.public_key,sign_count=excluded.sign_count,transports=excluded.transports,last_used_at=NULL").bind(credentialId,u.id,publicKey,auth.counter,JSON.stringify(Array.isArray(b.transports)?b.transports:[]),now,now).run();
+  await consumeWebauthnChallenge(env,challengeRow.id);
+  return json({success:true,biometricEnabled:true});
+ }
+ if(action==="biometric-auth-options"){
+  const rows=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
+  if(!rows.results?.length)return fail("برای این حساب اثر انگشتی ثبت نشده است.",404);
+  const challenge=await issueWebauthnChallenge(env,u.id,"authenticate");
+  return json({publicKey:{challenge,rpId:new URL(req.url).hostname,timeout:60000,userVerification:"required",allowCredentials:rows.results.map(x=>({type:"public-key",id:x.credential_id}))}});
+ }
+ if(action==="biometric-auth-verify"){
+  const challenge=String(b.challenge||""),credentialId=String(b.credentialId||"");
+  const challengeRow=await hasWebauthnChallenge(env,u.id,"authenticate",challenge);
+  if(!challengeRow)return fail("درخواست تأیید بیومتریک منقضی یا نامعتبر است.",400);
+  const credential=await env.DB.prepare("SELECT public_key,sign_count FROM user_webauthn_credentials WHERE user_id=? AND credential_id=?").bind(u.id,credentialId).first();
+  if(!credential)return fail("اعتبارنامه این دستگاه ثبت نشده است.",404);
+  const client=validWebauthnClientData(b.clientDataJSON,"webauthn.get",challenge,new URL(req.url).origin);
+  if(!client)return fail("مبدأ یا درخواست WebAuthn معتبر نیست.",400);
+  let authData,signature;
+  try{authData=decodeB64Url(b.authenticatorData);signature=decodeB64Url(b.signature)}catch{return fail("داده تأیید WebAuthn ناقص است.",400)}
+  const auth=await webauthnAuthData(authData,new URL(req.url).hostname,false);
+  if(!auth)return fail("تأیید حضور و هویت دستگاه انجام نشد.",401);
+  const prior=Number(credential.sign_count||0);if(auth.counter>0&&prior>0&&auth.counter<=prior)return fail("شمارنده اعتبارنامه WebAuthn معتبر نیست.",401);
+  let jwk;try{jwk=JSON.parse(credential.public_key)}catch{return fail("کلید عمومی ثبت‌شده معتبر نیست.",500)}
+  let key;try{key=await crypto.subtle.importKey("jwk",jwk,{name:"ECDSA",namedCurve:"P-256"},false,["verify"])}catch{return fail("کلید عمومی دستگاه قابل استفاده نیست.",500)}
+  const clientHash=new Uint8Array(await crypto.subtle.digest("SHA-256",client)),signedData=new Uint8Array(authData.length+clientHash.length);signedData.set(authData);signedData.set(clientHash,authData.length);
+  let verified=false;try{verified=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,derEcdsaToRaw(signature),signedData)}catch{}
+  if(!verified)return fail("امضای WebAuthn معتبر نیست.",401);
+  await env.DB.batch([
+   env.DB.prepare("UPDATE user_webauthn_credentials SET sign_count=?,last_used_at=? WHERE user_id=? AND credential_id=?").bind(Math.max(auth.counter,prior),now,u.id,credentialId),
+   env.DB.prepare("UPDATE user_security SET failed_count=0,locked_until=0,updated_at=? WHERE user_id=?").bind(now,u.id)
+  ]);
+  await consumeWebauthnChallenge(env,challengeRow.id);
+  return json({unlocked:true,biometricVerified:true});
+ }
+ if(action==="biometric-remove"){
+  await env.DB.prepare("DELETE FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).run();
+  return json({success:true,biometricEnabled:false});
  }
  if(action==="verify"){
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
