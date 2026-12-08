@@ -122,6 +122,8 @@ test("premium onboarding: business name is required and draggable pattern must m
  await signInPageForSecurity(page);
  await page.locator("[data-account-choice='business']").click();
  await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-business")).toBeVisible();
+ await page.locator("#security-step-next").click();
  await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
@@ -189,4 +191,36 @@ test("WebAuthn challenge, platform key registration and assertion are verified s
  expect(replay.status()).toBe(400);
  await request.post("/api/auth/security",{data:{action:"biometric-remove"}});
  expect(await (await request.get("/api/auth/security")).json()).toMatchObject({biometricEnabled:false});
+});
+
+
+test("regional onboarding uses one Persian counter, collapsed defaults and searchable bottom sheets",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.locator("#go-register").click();
+ await page.locator("#reg-name").fill("Regional Test");
+ await page.locator("#reg-email").fill("regional-"+randomUUID()+"@example.test");
+ await page.locator("#regpass").fill("SecurePass123");
+ await page.locator("#regconfirm").fill("SecurePass123");
+ await page.locator("#register-step1 button[type=submit]").click();
+ await expect(page.locator("#onboarding-global-progress")).toBeVisible();
+ await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۶");
+ await expect(page.locator("#register-step2 .progress-wrap")).toHaveCount(0);
+ await page.locator("#country-open").click();
+ await page.locator("#country-filter").fill("United States");
+ await page.locator("#country-results [data-country='US']").click();
+ await expect(page.locator("#regional-advanced")).toBeHidden();
+ for(const id of ["#language","#currency","#calendar","#timezone","#date-locale","#number-locale","#week-start","#numbering-system"]) await expect(page.locator(id)).not.toHaveValue("");
+ await page.locator("#regional-advanced-toggle").click();
+ await expect(page.locator("#regional-advanced")).toBeVisible();
+ await page.locator("#regional-advanced-toggle").click();
+ await expect(page.locator("#regional-advanced")).toBeHidden();
+ await expect(page.locator("#numbering-system option")).toHaveCount(3);
+ await expect(page.locator("#numbering-system")).toContainText("فارسی ۱۲۳");
+ await page.locator("[data-regional-picker-for='currency']").click();
+ await expect(page.locator(".regional-picker-sheet")).toBeVisible();
+ await page.locator(".regional-picker-search").fill("Euro");
+ await expect(page.locator(".regional-picker-option").first()).toContainText("EUR");
+ await expect(page.locator(".security-progress")).toHaveCount(0);
 });
