@@ -73,7 +73,7 @@ jobs:
           if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || health.build?.branch !== "work/global-auth-redesign") {
             throw new Error("Canonical Production read-only health check failed");
           }
-          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit}));
+          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,bindings:health.bindings}));
           NODE
       - name: Diagnostic logs
         if: failure()
