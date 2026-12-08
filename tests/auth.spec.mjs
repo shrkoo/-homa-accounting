@@ -346,7 +346,7 @@ test("versioned Workers-compatible password hash supports API registration and l
  expect((await register.json()).success).toBe(true);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
  const code=(await mailbox.json()).code;
- expect(code).toMatch(/^\\d{6}$/);
+ expect(code).toMatch(/^\d{6}$/);
  const verify=await request.post("/api/auth/verify",{data:{email,code,website:"",startedAt:Date.now()-4000}});
  expect(verify.status()).toBe(200);
  expect((await verify.json()).user.email).toBe(email);
