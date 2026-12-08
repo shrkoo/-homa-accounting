@@ -257,7 +257,12 @@ test("all country flags load as local SVG assets for 20 random countries",async(
   await page.goto("/");
   await waitForAppReady(page);
   await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Flag Test");
+  await page.locator("#reg-email").fill("flags-"+Date.now()+"@example.test");
+  await page.locator("#regpass").fill("SecurePass123");
+  await page.locator("#regconfirm").fill("SecurePass123");
   await page.locator("#register-step1 button[type=submit]").click();
+  await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
   const available=await page.locator("#country-results .country-option").evaluateAll(nodes=>nodes.map(n=>n.dataset.country).filter(Boolean));
   expect(available.length).toBeGreaterThanOrEqual(20);
