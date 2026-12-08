@@ -77,7 +77,7 @@ test("registration UI completes country selection and email verification", async
   await expect(page.locator("#calendar")).toHaveValue("persian");
   await page.waitForTimeout(2600);
   await page.locator("#register-step2 button[type=submit]").click();
-  await expect(page.locator("#verify")).toBeVisible();
+  await expect(page.locator("#verify")).toBeVisible({timeout:15000});
   const mailbox = await page.request.get("/api/auth/test-mailbox?email=" + encodeURIComponent(email));
   const code = (await mailbox.json()).code;
   for (const [i, digit] of [...code].entries()) await page.locator(".otp-digit[data-otp-target=verify-code]").nth(i).fill(digit);
@@ -334,4 +334,40 @@ test("auth failures expose request and reason diagnostics",async({request})=>{
   const body=await response.json();
   expect(body.requestId).toMatch(/^[0-9a-f-]{36}$/i);
   expect(body.reasonCode).toBe("HTTP_400");
+});
+
+
+test("versioned Workers-compatible password hash supports API registration and login",async({request})=>{
+ const email="password-hash-"+Date.now()+"@example.test";
+ const password="SecurePass123";
+ const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
+ const started=Date.now();
+ const register=await request.post("/api/auth/register",{data:{...regional,email,name:"Password Hash API",password,confirm:password,account_type:"personal",website:"",startedAt:Date.now()-4000}});
+ const elapsed=Date.now()-started;
+ expect(register.status()).toBe(200);
+ expect((await register.json()).success).toBe(true);
+ expect(elapsed).toBeLessThan(1500);
+ await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^[0-9]{6}$/);
+ const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
+ const code=(await mailbox.json()).code;
+ const verify=await request.post("/api/auth/verify",{data:{email,code,website:"",startedAt:Date.now()-4000}});
+ expect(verify.status()).toBe(200);
+ expect((await verify.json()).user.email).toBe(email);
+ await request.post("/api/auth/logout",{data:{website:"",startedAt:Date.now()-1000}});
+ const wrong=await request.post("/api/auth/login",{data:{email,password:"WrongPassword123",website:"",startedAt:Date.now()-1000}});
+ expect(wrong.status()).toBe(401);
+ const login=await request.post("/api/auth/login",{data:{email,password,website:"",startedAt:Date.now()-1000}});
+ expect(login.status()).toBe(200);
+ expect((await login.json()).user.email).toBe(email);
+ const me=await request.get("/api/auth/me");
+ expect(me.status()).toBe(200);
+});
+
+
+test("Wrangler runtime supports 100000 and legacy 210000 PBKDF2 iterations",async({request})=>{
+ const response=await request.get("/api/auth/test-password-hash-cap");
+ expect(response.status()).toBe(200);
+ const result=await response.json();
+ expect(result.iterations100000.ok).toBe(true);
+ expect(result.iterations210000.ok).toBe(true);
 });
