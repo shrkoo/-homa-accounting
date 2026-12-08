@@ -336,3 +336,23 @@ test('verification and Google setup errors use Persian messages and stable reaso
   assert.equal(noGoogle.body.reasonCode, 'GOOGLE_NOT_CONFIGURED');
   assert.ok(noGoogle.body.requestId);
 });
+
+
+test('duplicate registration and request throttling return Persian messages with trace fields', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  const duplicate = await call(env, 'register', { ...base, email: 'sample@gmail.com' }, '198.51.100.51');
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error, 'با این ایمیل قبلاً حسابی ساخته شده است. وارد شوید یا از ایمیل دیگری استفاده کنید.');
+  assert.equal(duplicate.body.reasonCode, 'EMAIL_ALREADY_REGISTERED');
+  assert.ok(duplicate.body.requestId);
+  for (let i = 0; i < 8; i++) {
+    const result = await call(env, 'login', { email: 'missing-' + i + '@example.com', password: 'StrongPass123' }, '198.51.100.52');
+    assert.equal(result.status, 404);
+  }
+  const limited = await call(env, 'login', { email: 'another-missing@example.com', password: 'StrongPass123' }, '198.51.100.52');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.error, 'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.');
+  assert.equal(limited.body.reasonCode, 'LOGIN_RATE_LIMITED');
+  assert.ok(limited.body.requestId);
+});
