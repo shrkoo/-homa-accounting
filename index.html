@@ -107,7 +107,58 @@
   </section>
   <footer class="auth-footer"><span class="footer-shield">✓</span><span>ورود امن و محافظت از اطلاعات حساب شما</span></footer>
 
-  <section id="welcome" class="panel hidden"><div class="success-mark">✓</div><h2>خوش آمدید</h2><p id="profile"></p><button id="logout" class="primary">خروج از حساب</button></section>
+  <section id="welcome" class="panel hidden"><div class="success-mark">✓</div><h2>خوش آمدید</h2><p id="profile"></p><button id="security-open" class="secondary">امنیت دستگاه</button><button id="logout" class="primary">خروج از حساب</button></section>
+<section id="security-settings" class="panel hidden">
+  <button id="security-back" class="secondary">بازگشت</button>
+  <h2>امنیت دستگاه</h2>
+  <p class="security-note">PIN، الگو و تأیید زیستی فقط برای قفل محلی همین دستگاه هستند و جایگزین ورود به حساب نیستند.</p>
+  <label class="security-toggle"><input id="auto-lock" type="checkbox" checked> قفل خودکار هنگام بازگشت به برنامه</label>
+  <div class="security-card">
+    <h3>قفل با PIN</h3>
+    <p>یک رمز ۴ تا ۶ رقمی انتخاب کنید.</p>
+    <input id="pin-setup" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="PIN جدید" autocomplete="new-password">
+    <input id="pin-confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="تکرار PIN" autocomplete="new-password">
+    <div class="security-actions"><button id="pin-save" class="primary">ذخیره PIN</button><button id="pin-remove" class="secondary">حذف PIN</button></div>
+  </div>
+  <div class="security-card">
+    <h3>قفل الگویی</h3>
+    <p>حداقل ۴ نقطه را به ترتیب انتخاب کنید؛ سپس همان الگو را دوباره وارد کنید.</p>
+    <div id="pattern-grid-setup" class="pattern-grid" aria-label="الگوی ۳ در ۳">
+      <svg class="pattern-lines" viewBox="0 0 300 300" aria-hidden="true"><polyline></polyline></svg>
+      <button type="button" class="pattern-dot" data-dot="0" aria-label="نقطه 1"></button><button type="button" class="pattern-dot" data-dot="1" aria-label="نقطه 2"></button><button type="button" class="pattern-dot" data-dot="2" aria-label="نقطه 3"></button><button type="button" class="pattern-dot" data-dot="3" aria-label="نقطه 4"></button><button type="button" class="pattern-dot" data-dot="4" aria-label="نقطه 5"></button><button type="button" class="pattern-dot" data-dot="5" aria-label="نقطه 6"></button><button type="button" class="pattern-dot" data-dot="6" aria-label="نقطه 7"></button><button type="button" class="pattern-dot" data-dot="7" aria-label="نقطه 8"></button><button type="button" class="pattern-dot" data-dot="8" aria-label="نقطه 9"></button>
+    </div>
+    <p id="pattern-setup-hint" class="security-hint">الگوی اول را رسم کنید.</p>
+    <div class="security-actions"><button id="pattern-save" class="primary">ثبت الگو</button><button id="pattern-remove" class="secondary">حذف الگو</button></div>
+  </div>
+  <div class="security-card">
+    <h3>اثر انگشت / تأیید زیستی دستگاه</h3>
+    <p>با WebAuthn و احراز هویت داخلی دستگاه فعال می‌شود؛ روش نمایش‌داده‌شده به قابلیت گوشی یا مرورگر بستگی دارد.</p>
+    <div class="security-actions"><button id="biometric-enable" class="primary">فعال‌سازی</button><button id="biometric-remove" class="secondary">حذف</button></div>
+  </div>
+  <p id="security-status" class="security-hint" role="status" aria-live="polite"></p>
+</section>
+<div id="lock-screen" class="lock-screen hidden" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+  <div class="lock-card">
+    <div class="success-mark">⌑</div>
+    <h2 id="lock-title">قفل دستگاه</h2>
+    <p>برای ادامه، یکی از روش‌های قفل را باز کنید.</p>
+    <div id="lock-pin-panel" class="security-card hidden">
+      <input id="lock-pin" type="password" inputmode="numeric" maxlength="6" placeholder="PIN" autocomplete="off">
+      <button id="unlock-pin" class="primary">باز کردن با PIN</button>
+    </div>
+    <div id="lock-pattern-panel" class="security-card hidden">
+      <div id="pattern-grid-unlock" class="pattern-grid" aria-label="الگوی باز کردن قفل">
+        <svg class="pattern-lines" viewBox="0 0 300 300" aria-hidden="true"><polyline></polyline></svg>
+        <button type="button" class="pattern-dot" data-dot="0" aria-label="نقطه 1"></button><button type="button" class="pattern-dot" data-dot="1" aria-label="نقطه 2"></button><button type="button" class="pattern-dot" data-dot="2" aria-label="نقطه 3"></button><button type="button" class="pattern-dot" data-dot="3" aria-label="نقطه 4"></button><button type="button" class="pattern-dot" data-dot="4" aria-label="نقطه 5"></button><button type="button" class="pattern-dot" data-dot="5" aria-label="نقطه 6"></button><button type="button" class="pattern-dot" data-dot="6" aria-label="نقطه 7"></button><button type="button" class="pattern-dot" data-dot="7" aria-label="نقطه 8"></button><button type="button" class="pattern-dot" data-dot="8" aria-label="نقطه 9"></button>
+      </div>
+      <button id="unlock-pattern" class="primary">باز کردن با الگو</button>
+    </div>
+    <div id="lock-biometric-panel" class="security-card hidden">
+      <button id="unlock-biometric" class="primary">تأیید با اثر انگشت / دستگاه</button>
+    </div>
+    <p id="lock-error" class="field-error" role="alert"></p>
+  </div>
+</div>
 </main>
 <script src="/regional-settings.js"></script>
 <script src="/app.js"></script>
