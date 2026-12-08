@@ -42,9 +42,9 @@ async function hasWebauthnChallenge(env,userId,purpose,value){
 }
 async function consumeWebauthnChallenge(env,id){await env.DB.prepare("DELETE FROM user_webauthn_challenges WHERE id=?").bind(id).run()}
 function validWebauthnClientData(encoded,type,challenge,origin){
- let data;try{data=JSON.parse(new TextDecoder().decode(decodeB64Url(encoded)))}catch{return null}
+ let raw,data;try{raw=decodeB64Url(encoded);data=JSON.parse(new TextDecoder().decode(raw))}catch{return null}
  if(data.type!==type||data.challenge!==challenge||data.origin!==origin||data.crossOrigin===true)return null;
- return new TextEncoder().encode(JSON.stringify(data));
+ return raw;
 }
 function webauthnAuthData(bytes,rpId,requireAttested=false){
  if(!(bytes instanceof Uint8Array)||bytes.length<37)return null;
