@@ -77,7 +77,12 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await signInPageForSecurity(page);
  await page.locator("#security-step-next").click();
  await page.locator("[data-security-method='pin']").click();
+ await page.locator("#security-step-back").click();
  await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='pin']").click();
+ await page.locator("#security-step-next").click();
+ await page.locator("#security-pin-keypad [data-key='4']").click();
+ await page.locator("#security-pin-keypad [data-key='delete']").click();
  await pressPin(page,"security-pin-keypad","482916");
  await expect(page.locator("#security-pin-hint")).toContainText("دوباره");
  await pressPin(page,"security-pin-keypad","111111");
@@ -120,5 +125,23 @@ test("premium onboarding: business name is required and draggable pattern must m
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await drawPattern(page,"security-unlock-grid",[1,2,3,6]);
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
+
+test("premium onboarding: no-lock option completes without showing a lock after reload",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await signInPageForSecurity(page);
+ await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='none']").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-review")).toBeVisible();
+ await page.locator("#security-step-back").click();
+ await expect(page.locator("#security-stage-method")).toBeVisible();
+ await page.locator("[data-security-method='none']").click();
+ await page.locator("#security-step-next").click();
+ await page.locator("#security-step-next").click();
+ const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
+ expect(status).toMatchObject({configured:true,method:"none",accountType:"personal"});
+ await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
