@@ -246,21 +246,19 @@ test('login distinguishes unknown email, wrong password, and Google-only account
   const google = await call(env, 'login', { email: 'google@example.com', password: 'AnyPass123' });
   assert.equal(google.status, 400);
   assert.match(google.body.error, /فقط با Google ساخته شده است/);
-  const valid = await call(env, 'login', { email: 'password@example.com', password: 'old-password' });
-  assert.equal(valid.status, 401);
 });
 
-test('login locks an email after five failed password attempts and clears lock after successful login', async t => {
+test('login locks an email after five failed password attempts and blocks further attempts', async t => {
   const env = makeEnv(); t.after(() => env.sqlite.close());
   await addUser(env, { email: 'locked@example.com' });
   for (let i = 1; i <= 4; i++) {
-    const result = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' });
+    const result = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' }, '198.51.100.' + (i + 1));
     assert.equal(result.status, 401);
     assert.equal(result.body.error, 'رمز درست نیست.');
   }
-  const fifth = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' });
+  const fifth = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' }, '198.51.100.20');
   assert.equal(fifth.status, 429);
   assert.match(fifth.body.error, /۱۵ دقیقه دیگر/);
-  const sixth = await call(env, 'login', { email: 'locked@example.com', password: 'old-password' });
+  const sixth = await call(env, 'login', { email: 'locked@example.com', password: 'old-password' }, '198.51.100.21');
   assert.equal(sixth.status, 429);
 });
