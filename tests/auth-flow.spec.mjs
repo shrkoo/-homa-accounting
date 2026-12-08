@@ -1,4 +1,14 @@
 import { test, expect } from "@playwright/test";
+async function installStartupDiagnostics(page){
+  await page.addInitScript(()=>{window.__homaStartupErrors=[];window.addEventListener("error",e=>window.__homaStartupErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__homaStartupErrors.push(String(e.reason?.stack||e.reason)));});
+}
+async function waitForAppReady(page){
+  try { await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true); }
+  catch(error) {
+    const state=await page.evaluate(()=>({HomaReady:window.HomaReady,HomaRegionalReady:window.HomaRegionalReady,hasI18n:!!window.HomaI18n,supportedLocales:window.HomaI18n?.supported?.length,scripts:[...document.scripts].map(s=>s.src),errors:window.__homaStartupErrors||[]}));
+    throw new Error("Homa startup readiness failed: "+JSON.stringify(state)+"; "+error.message);
+  }
+}
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = { country:"US", language:"en", currency:"USD", currency_unit:"standard", calendar:"gregory", timezone:"America/New_York", week_start:1, date_locale:"en", number_locale:"en", numbering_system:"latn" };
 async function createVerifiedUser(request,email){
@@ -60,6 +70,7 @@ test("password recovery requires separate code verification and a one-time reset
   }
 
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-forgot").click();
   await page.locator("#forgot-email").fill(email);
   await page.waitForTimeout(2600);
@@ -73,7 +84,8 @@ test("password recovery requires separate code verification and a one-time reset
   for(let i=0;i<6;i++)await digits.nth(i).fill(uiCode[i]);
   await page.locator("#verify-reset button[type=submit]").click();
   await expect(page.locator("#reset")).toBeVisible();
-  await expect(page.locator("#reset-code")).toHaveCount(0);
+  await expect(page.locator("#verify-reset")).toBeHidden();
+  await expect(page.locator("#reset #reset-code")).toHaveCount(0);
   await page.locator("#reset-password").fill("BrowserPass456");
   await page.locator("#reset-confirm").fill("BrowserPass456");
   await page.waitForTimeout(2600);
