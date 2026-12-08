@@ -81,7 +81,7 @@ test("registration UI completes country selection and creates a session without 
   await expect(page.locator("#verify")).toHaveCount(0);
   const me=await page.request.get("/api/auth/me");
   expect(me.status()).toBe(200);
-  expect((await me.json()).user.email).toBe(email);
+  expect((await authenticatedSession.json()).user.email).toBe(email);
 });
 
 test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }, testInfo) => {
