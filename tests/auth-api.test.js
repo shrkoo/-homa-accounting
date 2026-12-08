@@ -199,6 +199,8 @@ test('registration persists personal and business account profiles and requires 
   const base = { name: 'Test User', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', locale: 'en-US', date_format: 'M/d/yy', number_format: '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}', week_start: 0, numbering_system: 'latn' };
   const missingName = await call(env, 'register', { ...base, email: 'missing-name@example.com', account_type: 'business' });
   assert.equal(missingName.status, 400);
+  const blankName = await call(env, 'register', { ...base, email: 'blank-name@example.com', account_type: 'business', business_name: '   ' });
+  assert.equal(blankName.status, 400);
   const personal = await call(env, 'register', { ...base, email: 'personal@example.com', account_type: 'personal' });
   assert.equal(personal.status, 200);
   const business = await call(env, 'register', { ...base, email: 'business@example.com', account_type: 'business', business_name: 'Acme Studio' });
