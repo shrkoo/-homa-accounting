@@ -246,45 +246,50 @@ test("Google first-time account requires country setup before entering the app",
 });
 
 
-test("all country flags load as local SVG assets for 20 random countries",async({page},testInfo)=>{
+test("all 249 country flag SVG assets exist locally",async({page,request},testInfo)=>{
   if(testInfo.project.name!=="desktop")test.skip();
   await page.goto("/");
   await waitForAppReady(page);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Flag Test");
-  await page.locator("#reg-email").fill("flags-"+Date.now()+"@example.test");
+  await page.locator("#reg-email").fill("flags-local-"+Date.now()+"@example.test");
   await page.locator("#regpass").fill("SecurePass123");
   await page.locator("#regconfirm").fill("SecurePass123");
   await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
-  const available=await page.locator("#country-results .country-option").evaluateAll(nodes=>nodes.map(n=>n.dataset.country).filter(Boolean));
-  expect(available.length).toBeGreaterThanOrEqual(20);
-  const selected=available.sort(()=>Math.random()-.5).slice(0,20);
-  for(const code of selected){
-    const flag=page.locator('#country-results [data-country="'+code+'"] img.country-flag');
-    await flag.scrollIntoViewIfNeeded();
-    await expect.poll(()=>flag.evaluate(img=>img.complete&&img.naturalWidth>0),{message:"Local flag failed to load: "+code,timeout:10000}).toBe(true);
-    await expect(flag).toHaveAttribute("src","/flags/"+code.toLowerCase()+".svg");
-  }
+  const countries=[...new Set(await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean)))];
+  expect(countries).toHaveLength(249);
+  const checks=await Promise.all(countries.map(async code=>{
+    const response=await request.get("/flags/"+code.toLowerCase()+".svg");
+    const body=await response.text();
+    return {code,status:response.status(),isSvg:body.includes("<svg")};
+  }));
+  expect(checks.filter(item=>item.status!==200||!item.isSvg)).toEqual([]);
 });
 
 
-test("20 random country flags load locally on canonical production", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="desktop") test.skip();
+test("all 249 country flags load on canonical Production",async({page,request},testInfo)=>{
+  if(testInfo.project.name!=="desktop")test.skip();
   test.setTimeout(120000);
   await installStartupDiagnostics(page);
   await page.goto("https://homa-accounting-4as.pages.dev/");
   await waitForAppReady(page);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Flag Asset Check");
-  await page.locator("#reg-email").fill("flags-"+Date.now()+"@example.test");
+  await page.locator("#reg-email").fill("flags-production-"+Date.now()+"@example.test");
   await page.locator("#regpass").fill("SecurePass123");
   await page.locator("#regconfirm").fill("SecurePass123");
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#country-open").click();
-  const countries=await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean));
-  expect(countries.length).toBeGreaterThanOrEqual(249);
+  const countries=[...new Set(await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean)))];
+  expect(countries).toHaveLength(249);
+  const checks=await Promise.all(countries.map(async code=>{
+    const response=await request.get("https://homa-accounting-4as.pages.dev/flags/"+code.toLowerCase()+".svg");
+    const body=await response.text();
+    return {code,status:response.status(),isSvg:body.includes("<svg")};
+  }));
+  expect(checks.filter(item=>item.status!==200||!item.isSvg)).toEqual([]);
   const shuffled=[...countries].sort(()=>Math.random()-0.5).slice(0,20);
   for(const code of shuffled){
     await page.locator("#country-filter").fill(code);
