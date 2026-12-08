@@ -204,16 +204,19 @@ test('registration persists personal and business account profiles and requires 
   const business = await call(env, 'register', { ...base, email: 'business@example.com', account_type: 'business', business_name: 'Acme Studio' });
   assert.equal(business.status, 200);
   const p = env.sqlite.prepare('SELECT account_type,business_name,locale,date_format,number_format,week_start,numbering_system FROM users WHERE email=?').get('personal@example.com');
-  const b = env.sqlite.prepare('SELECT account_type,business_name FROM users WHERE email=?').get('business@example.com');
+  const b = env.sqlite.prepare('SELECT account_type,business_name,locale,date_format,number_format,week_start,numbering_system FROM users WHERE email=?').get('business@example.com');
   assert.equal(p.account_type, 'personal');
   assert.equal(p.business_name, '');
   assert.equal(p.locale, 'en-US');
   assert.equal(p.date_format, 'M/d/yy');
+  assert.equal(p.number_format, '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}');
   assert.equal(p.week_start, 0);
   assert.equal(p.numbering_system, 'latn');
   assert.equal(b.account_type, 'business');
   assert.equal(b.business_name, 'Acme Studio');
   assert.equal(b.locale, 'en-US');
+  assert.equal(b.date_format, 'M/d/yy');
+  assert.equal(b.week_start, 0);
 });
 
 
