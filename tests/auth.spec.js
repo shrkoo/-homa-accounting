@@ -87,8 +87,11 @@ test('country selection applies regional defaults', async ({ page }) => {
   await page.locator('#country-search').fill('Germany');
   await page.locator('#country-options [data-country="DE"]').click();
   await expect(page.locator('#country')).toHaveValue('DE');
+  await expect(page.locator('#language')).toHaveValue('de');
   await expect(page.locator('#currency')).toHaveValue('EUR');
   await expect(page.locator('#calendar')).toHaveValue('gregory');
+  await expect(page.locator('#week-start')).toHaveValue('1');
+  await expect(page.locator('#numbering-system')).toHaveValue('latn');
 });
 
 
@@ -123,6 +126,10 @@ test('country directory contains all 249 ISO countries with local SVG flag refer
   expect(result.count).toBe(249);
   expect(result.unique).toBe(249);
   expect(result.flags).toBe(true);
+  const sprites = await Promise.all(Array.from({ length: 21 }, (_, i) => page.request.get('/assets/flags/flags-' + String(i + 1).padStart(2, '0') + '.svg')));
+  expect(sprites.every(response => response.status() === 200)).toBe(true);
+  const symbols = await Promise.all(sprites.map(response => response.text()));
+  expect(symbols.reduce((sum, svg) => sum + (svg.match(/<symbol id=/g) || []).length, 0)).toBe(249);
 });
 
 test('Iran defaults to toman, Persian calendar, Saturday and Persian digits', async ({ page }) => {
