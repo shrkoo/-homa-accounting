@@ -27,46 +27,47 @@ async function ensureAuthSchema(env){
  for(const [name,type] of [['account_type',"TEXT NOT NULL DEFAULT 'personal'"],['business_name','TEXT'],['locale','TEXT'],['date_format','TEXT'],['number_format','TEXT'],['week_start','INTEGER'],['numbering_system','TEXT']]){try{await env.DB.prepare(`ALTER TABLE users ADD COLUMN ${name} ${type}`).bind().run()}catch(e){if(!/duplicate column name|already exists/i.test(String(e?.message||e))){throw e}}}
 }
 async function route(req,env,path,requestId){
+ const fail=(message,reasonCode,status)=>json({error:message,reasonCode,requestId},status);
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path))await ensureAuthSchema(env);
- if(req.method==='GET'&&path==='me'){const u=await current(req,env);return u?json({user:u}):json({error:'Unauthorized'},401)}
+ if(req.method==='GET'&&path==='me'){const u=await current(req,env);return u?json({user:u}):fail('برای ادامه وارد حساب خود شوید.','UNAUTHORIZED',401)}
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
- if(req.method!=='POST')return json({error:'Method not allowed'},405);
- let b;try{b=await req.json()}catch(error){logFailure(path+' request-body',error,requestId,env);return json({error:'Invalid request body',requestId},400)}const email=String(b.email||'').trim().toLowerCase();
+ if(req.method!=='POST')return fail('روش ارسال درخواست پشتیبانی نمی‌شود.','METHOD_NOT_ALLOWED',405);
+ let b;try{b=await req.json()}catch(error){logFailure(path+' request-body',error,requestId,env);return fail('درخواست ارسالی معتبر نیست.','INVALID_REQUEST_BODY',400)}if(!b||typeof b!=='object'||Array.isArray(b))return fail('ساختار درخواست معتبر نیست.','INVALID_REQUEST_BODY',400);const email=String(b.email||'').trim().toLowerCase();
  if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return json({error:path==='login'?'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.':'Too many attempts. Please wait 15 minutes.',requestId},429);
  if(path==='register'){
   if(!email||!String(b.name||'').trim()||!/^\S+@\S+\.\S+$/.test(email)||! /^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'Enter your name, a valid email, and a password of at least 10 characters with letters and numbers.'},400);
   if(b.password!==b.confirm)return json({error:'Passwords do not match'},400);
   const accountType=b.account_type==='business'?'business':'personal',businessName=String(b.business_name||'').trim().slice(0,120);
-  if(accountType==='business'&&!businessName)return json({error:'Business name is required for a business account.'},400);
-  if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return json({error:'An account with this email already exists.'},409);
+  if(accountType==='business'&&!businessName)return fail('برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.','BUSINESS_NAME_REQUIRED',400);
+  if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return fail('با این ایمیل قبلاً حسابی ساخته شده است. وارد شوید یا از ایمیل دیگری استفاده کنید.','EMAIL_ALREADY_REGISTERED',409);
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:String(b.country||'US'),language:String(b.language||'en'),currency:String(b.currency??'USD'),calendar:String(b.calendar||'gregory'),account_type:accountType,business_name:accountType==='business'?businessName:'',locale:String(b.locale||String(b.language||'en')+'-'+String(b.country||'US')),date_format:String(b.date_format||''),number_format:String(b.number_format||''),week_start:Number.isInteger(Number(b.week_start))?Number(b.week_start):1,numbering_system:String(b.numbering_system||'latn')},salt=randomHex();
   await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at,account_type,business_name,locale,date_format,number_format,week_start,numbering_system) VALUES(?,?,?,?,?,?,?,?,?,0,?,?,?,?,?,?,?,?)').bind(u.id,u.name,email,await hash(b.password,salt),salt,u.country,u.language,u.currency,u.calendar,Date.now(),u.account_type,u.business_name,u.locale,u.date_format,u.number_format,u.week_start,u.numbering_system).run();
-  try{const delivery=await issue(env,u,'verify',requestId,path);return json({success:true,testMode:delivery?.testMode===true,requestId})}catch(e){logFailure(path,e,requestId,env);return json({error:'Your account was created, but the verification email could not be sent. Please try resend later.',reasonCode:reasonCode(e,env),requestId},502)}
+  try{const delivery=await issue(env,u,'verify',requestId,path);return json({success:true,testMode:delivery?.testMode===true,requestId})}catch(e){logFailure(path,e,requestId,env);return fail('حساب ایجاد شد، اما ایمیل تأیید ارسال نشد. کمی بعد دوباره درخواست ارسال کد بدهید.','EMAIL_DELIVERY_'+reasonCode(e,env),502)}
  }
  if(path==='verify'||path==='resend'){
-  const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(!u)return json({error:'Invalid request'},400);
-  if(path==='resend'){if(u.verified)return json({error:'Email is already verified'},400);await issue(env,u,'verify',requestId,path);return json({success:true})}
+  const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();if(!u)return fail('درخواست تأیید معتبر نیست. ثبت‌نام را بررسی کنید و دوباره تلاش کنید.','VERIFICATION_ACCOUNT_NOT_FOUND',400);
+  if(path==='resend'){if(u.verified)return fail('این ایمیل قبلاً تأیید شده است. اکنون می‌توانید وارد شوید.','EMAIL_ALREADY_VERIFIED',400);try{await issue(env,u,'verify',requestId,path);return json({success:true,requestId})}catch(e){logFailure(path,e,requestId,env);return fail('ارسال کد تأیید انجام نشد. کمی بعد دوباره تلاش کنید.','EMAIL_DELIVERY_'+reasonCode(e,env),502)}}
   const c=await env.DB.prepare('SELECT id,code_hash FROM auth_codes WHERE user_id=? AND purpose=? AND expires_at>? ORDER BY created_at DESC LIMIT 1').bind(u.id,'verify',Date.now()).first();
-  if(!c||c.code_hash!==await sha(String(b.code||'')))return json({error:'Invalid or expired code'},400);
+  if(!c||c.code_hash!==await sha(String(b.code||'')))return fail('کد تأیید نادرست است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.','INVALID_OR_EXPIRED_VERIFICATION_CODE',400);
   await env.DB.batch([env.DB.prepare('UPDATE users SET verified=1 WHERE id=?').bind(u.id),env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,'verify')]);
   const t=await session(env,u,true);return json({user:safe(u)},200,{'set-cookie':cookie(t,2592000)});
  }
  if(path==='login'){
   const loginKey=await sha('login:'+email);
   const lock=await env.DB.prepare('SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?').bind(loginKey).first();
-  if(lock?.locked_until>Date.now())return json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429);
+  if(lock?.locked_until>Date.now())return fail('به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','LOGIN_LOCKED',429);
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
   if(!u){
    const now=Date.now(),count=lock&&now-lock.window_start<900000?lock.failed_count+1:1,until=count>=5?now+900000:0;
    await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(loginKey,count,now,until).run();
-   return count>=5?json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429):json({error:'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.',requestId},404);
+   return count>=5?fail('به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','LOGIN_LOCKED',429):fail('حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.','EMAIL_NOT_FOUND',404);
   }
-  if(u.auth_provider==='google')return json({error:'این حساب فقط با Google ساخته شده است. برای ورود، گزینه «ادامه با گوگل» را انتخاب کنید.',requestId},400);
-  if(!u.verified)return json({error:'ایمیل حساب هنوز تأیید نشده است. ابتدا ایمیل خود را تأیید کنید.',requestId},403);
+  if(u.auth_provider==='google')return fail('این حساب فقط با Google ساخته شده است. برای ورود، گزینه «ادامه با گوگل» را انتخاب کنید.','GOOGLE_ONLY_ACCOUNT',400);
+  if(!u.verified)return fail('ایمیل حساب هنوز تأیید نشده است. ابتدا کد تأیید ایمیل را وارد کنید.','EMAIL_NOT_VERIFIED',403);
   if(u.password_hash!==await hash(String(b.password||''),u.password_salt)){
    const now=Date.now(),count=lock&&now-lock.window_start<900000?lock.failed_count+1:1,until=count>=5?now+900000:0;
    await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(loginKey,count,now,until).run();
-   return count>=5?json({error:'به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.',requestId},429):json({error:'رمز درست نیست.',requestId},401);
+   return count>=5?fail('به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','LOGIN_LOCKED',429):fail('رمز درست نیست.','WRONG_PASSWORD',401);
   }
   await env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(loginKey).run();
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
@@ -75,30 +76,30 @@ async function route(req,env,path,requestId){
  if(path==='verify-reset'){
   const u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(email).first();
   const emailHash=await sha(email);const lock=await env.DB.prepare('SELECT failed_count,locked_until FROM auth_locks WHERE email_hash=?').bind(emailHash).first();
-  if(lock?.locked_until>Date.now())return json({error:'تعداد تلاش‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.'},429);
+  if(lock?.locked_until>Date.now())return fail('به‌دلیل تلاش‌های ناموفق، بررسی کد بازیابی موقتاً قفل شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','RESET_CODE_LOCKED',429);
   const c=u?await env.DB.prepare('SELECT id,code_hash,expires_at FROM auth_codes WHERE user_id=? AND purpose=? ORDER BY created_at DESC LIMIT 1').bind(u.id,'reset').first():null;
-  if(!c||c.expires_at<=Date.now())return json({error:'کد منقضی شده یا معتبر نیست. کد تازه درخواست کنید.'},400);
-  if(c.code_hash!==await sha(String(b.code||''))){const count=(lock?.failed_count||0)+1;const until=count>=5?Date.now()+900000:0;await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(emailHash,count,Date.now(),until).run();if(count>=5)await env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,'reset').run();return json({error:count>=5?'۵ بار کد اشتباه وارد شد؛ کد باطل شد. ۱۵ دقیقه دیگر کد تازه درخواست کنید.':'کد واردشده درست نیست. '+(5-count)+' تلاش باقی مانده است.'},400)}
+  if(!c||c.expires_at<=Date.now())return fail('کد بازیابی نامعتبر است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.','INVALID_OR_EXPIRED_RESET_CODE',400);
+  if(c.code_hash!==await sha(String(b.code||''))){const count=(lock?.failed_count||0)+1;const until=count>=5?Date.now()+900000:0;await env.DB.prepare('INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,?,?,?) ON CONFLICT(email_hash) DO UPDATE SET failed_count=excluded.failed_count,window_start=excluded.window_start,locked_until=excluded.locked_until').bind(emailHash,count,Date.now(),until).run();if(count>=5)await env.DB.prepare('DELETE FROM auth_codes WHERE user_id=? AND purpose=?').bind(u.id,'reset').run();return fail(count>=5?'۵ بار کد اشتباه وارد شد؛ کد باطل شد. ۱۵ دقیقه دیگر کد تازه درخواست کنید.':'کد واردشده درست نیست. '+(5-count)+' تلاش باقی مانده است.',count>=5?'RESET_CODE_LOCKED':'INVALID_RESET_CODE',400)}
   const resetToken=token();await env.DB.batch([env.DB.prepare('UPDATE auth_codes SET purpose=?,link_hash=?,expires_at=? WHERE id=?').bind('reset_verified',await sha(resetToken),Date.now()+300000,c.id),env.DB.prepare('DELETE FROM auth_locks WHERE email_hash=?').bind(emailHash)]);return json({success:true,resetToken});
  }
  if(path==='reset'){
   const resetToken=String(b.resetToken||'');const c=resetToken?await env.DB.prepare('SELECT id,user_id FROM auth_codes WHERE purpose=? AND link_hash=? AND expires_at>?').bind('reset_verified',await sha(resetToken),Date.now()).first():null;
-  if(!c)return json({error:'نشست تأیید منقضی یا مصرف شده است. دوباره کد بازیابی بگیرید.'},400);
-  if(!/^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.'},400);
-  if(String(b.password||'')!==String(b.confirm||''))return json({error:'رمز جدید و تکرار آن یکسان نیستند. لطفاً دوباره بررسی کنید.'},400);
+  if(!c)return fail('تأیید کد منقضی شده یا قبلاً استفاده شده است. دوباره کد بازیابی بگیرید.','RESET_TOKEN_INVALID',400);
+  if(!/^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return fail('رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.','WEAK_PASSWORD',400);
+  if(String(b.password||'')!==String(b.confirm||''))return fail('رمز جدید و تکرار آن یکسان نیستند. لطفاً دوباره بررسی کنید.','PASSWORD_MISMATCH',400);
   
   const salt=randomHex();await env.DB.batch([env.DB.prepare('UPDATE users SET password_hash=?,password_salt=? WHERE id=?').bind(await hash(b.password,salt),salt,c.user_id),env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(c.user_id),env.DB.prepare('DELETE FROM auth_codes WHERE id=?').bind(c.id)]);return json({success:true});
  }
  if(path==='google'){
-  if(!env.GOOGLE_CLIENT_ID)return json({error:'Google sign-in is not configured'},503);
-  const credential=String(b.credential||'');if(!credential)return json({error:'Google credential is missing'},400);
-  const verify=await fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(credential));if(!verify.ok)return json({error:'Google token could not be verified'},401);
-  const g=await verify.json();if(g.aud!==env.GOOGLE_CLIENT_ID||g.email_verified!=='true'||!g.email)return json({error:'Google account verification failed'},401);
+  if(!env.GOOGLE_CLIENT_ID)return fail('ورود با گوگل در حال حاضر فعال نیست. لطفاً با ایمیل و رمز وارد شوید.','GOOGLE_NOT_CONFIGURED',503);
+  const credential=String(b.credential||'');if(!credential)return fail('اطلاعات ورود گوگل دریافت نشد. دوباره تلاش کنید.','GOOGLE_CREDENTIAL_MISSING',400);
+  const verify=await fetch('https://oauth2.googleapis.com/tokeninfo?id_token='+encodeURIComponent(credential));if(!verify.ok)return fail('اعتبار ورود گوگل تأیید نشد. دوباره وارد شوید.','GOOGLE_TOKEN_INVALID',401);
+  const g=await verify.json();if(g.aud!==env.GOOGLE_CLIENT_ID||g.email_verified!=='true'||!g.email)return fail('تأیید حساب گوگل ناموفق بود. از حساب معتبر استفاده کنید.','GOOGLE_ACCOUNT_UNVERIFIED',401);
   let u=await env.DB.prepare('SELECT * FROM users WHERE email=?').bind(String(g.email).toLowerCase()).first();
-  if(u){if(!u.verified)return json({error:'This email has an unfinished registration. Verify it using email first.'},409)}
-  else{if(!b.country||!b.language||!b.currency||!b.calendar)return json({error:'Choose your country, language, currency and calendar first.'},400);const salt=randomHex();u={id:crypto.randomUUID(),name:String(g.name||g.given_name||'Google user').slice(0,100),email:String(g.email).toLowerCase(),country:String(b.country),language:String(b.language),currency:String(b.currency),calendar:String(b.calendar),account_type:'personal',business_name:'',locale:String(b.locale||String(b.language)+'-'+String(b.country)),date_format:String(b.date_format||''),number_format:String(b.number_format||''),week_start:Number.isInteger(Number(b.week_start))?Number(b.week_start):1,numbering_system:String(b.numbering_system||'latn'),verified:1};await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at,auth_provider,account_type,business_name,locale,date_format,number_format,week_start,numbering_system) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?)').bind(u.id,u.name,u.email,await hash(randomHex(32),salt),salt,u.country,u.language,u.currency,u.calendar,Date.now(),'google',u.account_type,u.business_name,u.locale,u.date_format,u.number_format,u.week_start,u.numbering_system).run()}
+  if(u){if(!u.verified)return fail('برای این ایمیل ثبت‌نام ناتمام وجود دارد. ابتدا کد تأیید ایمیل را وارد کنید.','REGISTRATION_INCOMPLETE',409)}
+  else{if(!b.country||!b.language||!b.currency||!b.calendar)return fail('ابتدا کشور، زبان، ارز و تقویم را انتخاب کنید.','REGIONAL_SETTINGS_REQUIRED',400);const salt=randomHex();u={id:crypto.randomUUID(),name:String(g.name||g.given_name||'Google user').slice(0,100),email:String(g.email).toLowerCase(),country:String(b.country),language:String(b.language),currency:String(b.currency),calendar:String(b.calendar),account_type:'personal',business_name:'',locale:String(b.locale||String(b.language)+'-'+String(b.country)),date_format:String(b.date_format||''),number_format:String(b.number_format||''),week_start:Number.isInteger(Number(b.week_start))?Number(b.week_start):1,numbering_system:String(b.numbering_system||'latn'),verified:1};await env.DB.prepare('INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,calendar,verified,created_at,auth_provider,account_type,business_name,locale,date_format,number_format,week_start,numbering_system) VALUES(?,?,?,?,?,?,?,?,?,1,?,?,?,?,?,?,?,?,?)').bind(u.id,u.name,u.email,await hash(randomHex(32),salt),salt,u.country,u.language,u.currency,u.calendar,Date.now(),'google',u.account_type,u.business_name,u.locale,u.date_format,u.number_format,u.week_start,u.numbering_system).run()}
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{'set-cookie':cookie(t,b.remember?2592000:86400)});
  }
- return json({error:'Not found'},404)
+ return fail('مسیر درخواستی پیدا نشد.','ROUTE_NOT_FOUND',404)
 }
-export async function onRequest({request,env,params}){const requestId=shortId(),path=Array.isArray(params.path)?params.path.join('/'):String(params.path||'');try{if(!env?.DB)throw Object.assign(new Error('D1 binding DB is unavailable'),{code:'DB_BINDING_MISSING'});return await route(request,env,path,requestId)}catch(e){logFailure(path,e,requestId,env);return json({error:'Internal server error',reasonCode:reasonCode(e,env),requestId},500)}}
+export async function onRequest({request,env,params}){const requestId=shortId(),path=Array.isArray(params.path)?params.path.join('/'):String(params.path||'');try{if(!env?.DB)throw Object.assign(new Error('D1 binding DB is unavailable'),{code:'DB_BINDING_MISSING'});return await route(request,env,path,requestId)}catch(e){logFailure(path,e,requestId,env);return json({error:'خطای داخلی رخ داد. دوباره تلاش کنید. اگر مشکل ادامه داشت، شناسه پیگیری را به پشتیبانی ارائه دهید.',reasonCode:reasonCode(e,env),requestId},500)}}
