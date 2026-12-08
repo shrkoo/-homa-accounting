@@ -83,7 +83,29 @@
       <div id="notice" role="status" aria-live="polite"></div><small id="notice-details" class="notice-details hidden" dir="ltr" aria-live="polite"></small>
     </section>
 
-    <section id="welcome" class="form-card hidden">
+    <section id="welcome" class="form-card hidden">\n<section id="onboarding-security" class="settings-box hidden" aria-labelledby="security-setup-title">
+ <div class="form-heading"><h2 id="security-setup-title">راه‌اندازی حساب و قفل امنیتی</h2><p>برای ادامه، نوع حساب و قفل اصلی برنامه را تنظیم کنید. این مرحله قابل رد کردن نیست.</p></div>
+ <div class="field"><label for="onboarding-account-type">نوع حساب</label><div class="input-wrap"><select id="onboarding-account-type"><option value="personal">شخصی</option><option value="business">کسب‌وکار</option></select></div></div>
+ <div class="field hidden" id="onboarding-business-wrap"><label for="onboarding-business-name">نام کسب‌وکار</label><div class="input-wrap"><input id="onboarding-business-name" maxlength="160" placeholder="نام کسب‌وکار"></div></div>
+ <div class="field"><label for="security-method">روش قفل اصلی</label><div class="input-wrap"><select id="security-method"><option value="pin">رمز عددی (PIN)</option><option value="pattern">الگوی ترسیمی</option></select></div></div>
+ <div id="security-pin-fields"><div class="field"><label for="security-pin">رمز عددی ۶ تا ۱۲ رقمی</label><div class="input-wrap"><input id="security-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="رمز عددی"></div></div><div class="field"><label for="security-pin-confirm">تکرار رمز عددی</label><div class="input-wrap"><input id="security-pin-confirm" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12" placeholder="تکرار رمز"></div></div></div>
+ <div id="security-pattern-fields" class="hidden"><p class="field-hint" id="pattern-setup-hint">حداقل چهار نقطهٔ متفاوت را به‌ترتیب لمس کن.</p><div class="pattern-grid" id="pattern-setup-grid"><button type="button" data-pattern-node="1" aria-label="نقطه 1"></button><button type="button" data-pattern-node="2" aria-label="نقطه 2"></button><button type="button" data-pattern-node="3" aria-label="نقطه 3"></button><button type="button" data-pattern-node="4" aria-label="نقطه 4"></button><button type="button" data-pattern-node="5" aria-label="نقطه 5"></button><button type="button" data-pattern-node="6" aria-label="نقطه 6"></button><button type="button" data-pattern-node="7" aria-label="نقطه 7"></button><button type="button" data-pattern-node="8" aria-label="نقطه 8"></button><button type="button" data-pattern-node="9" aria-label="نقطه 9"></button></div><div class="pattern-actions"><button type="button" class="secondary" id="pattern-setup-reset">پاک کردن الگو</button><button type="button" class="secondary" id="pattern-setup-confirm">ثبت الگوی اول</button></div></div>
+ <button type="button" class="primary" id="finish-security-setup"><span>تکمیل راه‌اندازی و ورود به خانه</span></button>
+ <p class="field-hint">قفل روی سرور به‌صورت هش رمزنگاری‌شده ذخیره می‌شود؛ PIN و الگوی خام ذخیره نمی‌شوند.</p>
+</section>
+<section id="account-dashboard" class="settings-box hidden">
+ <div class="form-heading"><h2>خانهٔ حسابداری HomaAi</h2><p>حساب شما با موفقیت راه‌اندازی شده است.</p></div>
+ <div class="regional-preview"><span>نوع حساب</span><b id="dashboard-account-type">حساب شخصی</b></div>
+ <div class="regional-preview" id="dashboard-business-row"><span>نام کسب‌وکار</span><b id="dashboard-business-name"></b></div>
+ <p class="field-hint">تنظیمات حساب و امنیت از همین صفحه قابل مدیریت است. بخش‌های عملیاتی حسابداری را می‌توانی در مرحلهٔ بعد ویرایش و تکمیل کنی.</p>
+</section>
+<div id="security-lock-overlay" class="security-lock-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="security-lock-title">
+ <section class="security-lock-card"><h2 id="security-lock-title">قفل امنیتی HomaAi</h2><p>برای ادامه، قفل برنامه را باز کن.</p>
+  <div id="security-unlock-pin-wrap"><input id="security-unlock-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="رمز عددی"></div>
+  <div id="security-unlock-pattern-wrap" class="hidden"><div class="pattern-grid" id="security-unlock-grid"><button type="button" data-pattern-node="1" aria-label="نقطه 1"></button><button type="button" data-pattern-node="2" aria-label="نقطه 2"></button><button type="button" data-pattern-node="3" aria-label="نقطه 3"></button><button type="button" data-pattern-node="4" aria-label="نقطه 4"></button><button type="button" data-pattern-node="5" aria-label="نقطه 5"></button><button type="button" data-pattern-node="6" aria-label="نقطه 6"></button><button type="button" data-pattern-node="7" aria-label="نقطه 7"></button><button type="button" data-pattern-node="8" aria-label="نقطه 8"></button><button type="button" data-pattern-node="9" aria-label="نقطه 9"></button></div><button type="button" class="secondary" id="pattern-unlock-reset">پاک کردن الگو</button></div>
+  <button type="button" class="primary" id="security-unlock-submit">باز کردن قفل</button><p id="security-unlock-error" role="status"></p>
+ </section>
+</div>
       <div class="form-heading"><h1>خوش آمدید</h1><p id="profile"></p></div><div id="welcome-notice" role="status" aria-live="polite"></div>
       <div class="settings-box"><h3>تنظیمات منطقه‌ای</h3><p>زبان، واحد پول و تقویم را جداگانه تغییر دهید.</p><div class="field"><label for="settings-country">کشور</label><div class="input-wrap"><select id="settings-country"></select></div></div>
         <button id="confirm-country-defaults" class="secondary hidden" type="button">تأیید کشور و اعمال تنظیمات پیش‌فرض</button><div class="field"><label for="settings-language-open">زبان</label><input type="hidden" id="settings-language" value="fa"><button type="button" class="language-trigger language-trigger-wide" data-language-for="settings-language" id="settings-language-open"><span id="language-label-settings-language">فارسی</span><span aria-hidden="true">⌄</span></button></div>

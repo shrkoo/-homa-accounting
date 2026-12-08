@@ -143,3 +143,15 @@ body.sheet-open{overflow:hidden}
 .resend-area{width:100%}
 #resend-reset{font-size:12px}
 #change-reset-email,#change-reset-email-verify{align-self:center}
+
+.pattern-grid{display:grid;grid-template-columns:repeat(3,56px);gap:16px;justify-content:center;align-items:center;padding:18px;margin:12px auto;width:max-content;border:1px solid var(--green-line);border-radius:18px;background:#08110b;touch-action:manipulation}
+.pattern-grid button{width:56px;height:56px;border:2px solid #477a57;border-radius:50%;background:#102318;position:relative;cursor:pointer}
+.pattern-grid button:after{content:"";position:absolute;inset:17px;border-radius:50%;background:#9bd36c}
+.pattern-grid button.selected{border-color:var(--lime);background:#294b31;box-shadow:0 0 0 4px #c6f13520}
+.pattern-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.security-lock-overlay{position:fixed;z-index:10000;inset:0;display:grid;place-items:center;padding:22px;background:#030805f5;backdrop-filter:blur(18px)}
+.security-lock-card{width:min(100%,390px);padding:28px;border:1px solid #2d593b;border-radius:22px;background:#0b160f;text-align:center;box-shadow:0 24px 80px #0009}
+.security-lock-card h2{margin:0 0 10px}.security-lock-card p{color:var(--muted)}
+.security-lock-card input{width:100%;padding:15px;border:1px solid #31533b;border-radius:12px;background:#07100a;color:var(--text);font:inherit;text-align:center;margin:14px 0}
+#security-unlock-error{min-height:22px;color:var(--danger);font-size:12px}
+#onboarding-security,#account-dashboard{margin-bottom:20px}
