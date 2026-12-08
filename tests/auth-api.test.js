@@ -118,6 +118,9 @@ test('valid code issues a short-lived one-time token; reset invalidates sessions
   assert.equal(verified.status, 200);
   assert.ok(verified.body.resetToken);
   const token = verified.body.resetToken;
+  const mismatch = await call(env, 'reset', { resetToken: token, password: 'StrongPass123', confirm: 'DifferentPass123' });
+  assert.equal(mismatch.status, 400);
+  assert.match(mismatch.body.error, /یکسان نیستند/);
   const saved = await call(env, 'reset', { resetToken: token, password: 'StrongPass123', confirm: 'StrongPass123' });
   assert.equal(saved.status, 200);
   assert.equal(env.sqlite.prepare('SELECT COUNT(*) AS n FROM sessions').get().n, 0);
