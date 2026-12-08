@@ -75,8 +75,18 @@ function validCurrency(v){try{new Intl.NumberFormat("en",{style:"currency",curre
 function validLocale(v){try{const a=Intl.getCanonicalLocales(v);new Intl.NumberFormat(a[0]);return !!a.length}catch{return false}}
 function validTimezone(v){try{new Intl.DateTimeFormat("en",{timeZone:v});return true}catch{return false}}
 function validNumbering(locale,system){try{return new Intl.NumberFormat(locale,{numberingSystem:system}).resolvedOptions().numberingSystem===system&&/^[a-z0-9]{3,8}$/i.test(system)}catch{return false}}
-async function limitKey(env,key,max=8,minutes=15){const now=Date.now(),windowStart=now-minutes*60000,k=await sha(key);await env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(k,now,windowStart,windowStart).run();const r=await env.DB.prepare("SELECT count FROM rate_limits WHERE rate_key=?").bind(k).first();return (r?.count||0)>max}
-async function enforceRate(req,env,path,email){const ip=String(req.headers.get("CF-Connecting-IP")||"unknown");const [ipBlocked,emailBlocked]=await Promise.all([limitKey(env,"ip:"+ip+":"+path,20),limitKey(env,"email:"+email+":"+path,8)]);return ipBlocked||emailBlocked}
+async function enforceRate(req,env,path,email){
+ const ip=String(req.headers.get("CF-Connecting-IP")||"unknown"),now=Date.now(),windowStart=now-900000;
+ const [ipKey,emailKey]=await Promise.all([sha("ip:"+ip+":"+path),sha("email:"+email+":"+path)]);
+ const results=await env.DB.batch([
+  env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(ipKey,now,windowStart,windowStart),
+  env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(emailKey,now,windowStart,windowStart),
+  env.DB.prepare("SELECT rate_key,count FROM rate_limits WHERE rate_key IN (?,?)").bind(ipKey,emailKey)
+ ]);
+ const rows=results[2]?.results||[];
+ const ipCount=Number(rows.find(row=>row.rate_key===ipKey)?.count||0),emailCount=Number(rows.find(row=>row.rate_key===emailKey)?.count||0);
+ return ipCount>20||emailCount>8;
+}
 function validHumanForm(b,minWait=2500){const started=Number(b.startedAt||0);return !String(b.website||"").trim()&&Number.isFinite(started)&&started>0&&Date.now()-started>=minWait&&Date.now()-started<86400000}
 async function cleanupPending(env){const cutoff=Date.now()-86400000;await env.DB.batch([env.DB.prepare("DELETE FROM auth_codes WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE verified=0 AND created_at<?)").bind(cutoff),env.DB.prepare("DELETE FROM users WHERE verified=0 AND created_at<?").bind(cutoff)])}
 async function loginLocked(env,email){const key=await sha("login-lock:"+email),row=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(key).first();return Number(row?.locked_until||0)>Date.now()}
@@ -137,7 +147,14 @@ async function verifyGoogleCredential(credential,clientId){
  return claims;
 }
 function validRegional(b){const country=String(b.country||"");const language=String(b.language||"en");const currency=String(b.currency||"");const calendar=String(b.calendar||"gregory");const timezone=String(b.timezone||"UTC");const week=Number(b.week_start);const dateLocale=String(b.date_locale||language);const numberLocale=String(b.number_locale||language);const numbering=String(b.numbering_system||"latn");if(!ISO_REGIONS.has(country))return {error:"کشور معتبر انتخاب نشده است.",field:"country"};if(!SUPPORTED_LOCALES.has(language)||!validLocale(language))return {error:"زبان برنامه معتبر نیست.",field:"language"};if(!validCurrency(currency))return {error:"واحد پول معتبر نیست.",field:"currency"};if(!["gregory","persian","islamic-umalqura","islamic"].includes(calendar))return {error:"تقویم انتخاب‌شده معتبر نیست.",field:"calendar"};if(b.currency_unit==="IRT"&&(country!=="IR"||currency!=="IRR"))return {error:"تومان فقط همراه با ریال ایران قابل استفاده است.",field:"currency_unit"};if(!validTimezone(timezone))return {error:"منطقه زمانی معتبر نیست.",field:"timezone"};if(!Number.isInteger(week)||week<0||week>6)return {error:"روز آغاز هفته معتبر نیست.",field:"week_start"};if(!validLocale(dateLocale)||!validLocale(numberLocale))return {error:"قالب زبان و اعداد معتبر نیست.",field:"locale"};if(!validNumbering(numberLocale,numbering))return {error:"سیستم ارقام معتبر نیست.",field:"numbering_system"};return null}
-async function route(req,env,path){
+let lastPendingCleanupAt=0;
+function schedulePendingCleanup(env,ctx){
+ const now=Date.now();
+ if(!ctx?.waitUntil||now-lastPendingCleanupAt<900000)return;
+ lastPendingCleanupAt=now;
+ ctx.waitUntil(cleanupPending(env).catch(error=>console.error("AUTH_PENDING_CLEANUP_FAILED",String(error?.message||error))));
+}
+async function route(req,env,path,ctx){
  let diagnosticStage="route";
  try{
  if(req.method==="GET"&&path==="config")return json({emailEnabled:env.TEST_EMAIL_CAPTURE==="1"||!!(env.EMAIL_BRIDGE_URL&&env.EMAIL_BRIDGE_SECRET),googleEnabled:!!env.GOOGLE_CLIENT_ID,googleClientId:env.GOOGLE_CLIENT_ID||""});
@@ -154,7 +171,7 @@ async function route(req,env,path){
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
  diagnosticStage="pending_cleanup";
- await cleanupPending(env);
+ schedulePendingCleanup(env,ctx);
  diagnosticStage="rate_limit";
  if(["register","verify","resend","login","forgot","resend-reset","verify-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
  if(path==="register"){
@@ -169,15 +186,25 @@ async function route(req,env,path){
   if(b.password!==b.confirm)return fail("تکرار رمز عبور با رمز اصلی یکسان نیست.",400,"confirm");
   diagnosticStage="register_regional_validation";
   const regional=validRegional(b);if(regional)return fail(regional.error,400,regional.field);
-  diagnosticStage="register_duplicate_check";
-  if(await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first())return fail("با این ایمیل قبلاً حساب ساخته شده است. وارد شوید یا رمز را بازیابی کنید.",409,"email");
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:b.country,language:b.language,currency:b.currency,currency_unit:b.currency_unit||"standard",calendar:b.calendar,timezone:b.timezone,week_start:Number(b.week_start),date_locale:b.date_locale,number_locale:b.number_locale,numbering_system:b.numbering_system||"latn",account_type:accountType,business_name:accountType==="business"?businessName:null};
   diagnosticStage="register_password_hash";
   const passwordRecord=await hashPassword(b.password);
-  diagnosticStage="register_user_insert";
-  await env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,auth_provider,account_type,business_name,settings_updated_at,verified,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,?)").bind(u.id,u.name,email,passwordRecord.passwordHash,passwordRecord.passwordSalt,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,"password",u.account_type,u.business_name,Date.now(),Date.now()).run();
-  diagnosticStage="register_verification_issue";
-  try{await issue(env,u,"verify",new URL(req.url).origin)}catch(e){await env.DB.batch([env.DB.prepare("DELETE FROM auth_codes WHERE user_id=?").bind(u.id),env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id)]);return fail(e.message==="EMAIL_NOT_CONFIGURED"?"سامانه ایمیل پیکربندی نشده است: EMAIL_BRIDGE_URL و EMAIL_BRIDGE_SECRET. حساب ساخته نشد.":"ارسال ایمیل تأیید ناموفق بود؛ حساب موقت پاک‌سازی شد. کمی بعد دوباره تلاش کنید.",502,null,e.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}
+  diagnosticStage="register_verification_prepare";
+  const verificationCode=code(),authCodeId=crypto.randomUUID(),now=Date.now(),verificationHash=await sha(verificationCode);
+  const copy=emailCopy(u.language,"verify",verificationCode);
+  diagnosticStage="register_atomic_insert";
+  const results=await env.DB.batch([
+   env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,auth_provider,account_type,business_name,settings_updated_at,verified,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)").bind(u.id,u.name,email,passwordRecord.passwordHash,passwordRecord.passwordSalt,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,"password",u.account_type,u.business_name,now,now,email),
+   env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('verify','__none__')").bind(u.id),
+   env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) SELECT ?,?,?,?, ?,?,NULL WHERE EXISTS (SELECT 1 FROM users WHERE id=?)").bind(authCodeId,u.id,verificationHash,"verify",now+600000,now,u.id)
+  ]);
+  if(Number(results[0]?.meta?.changes||0)!==1)return fail("با این ایمیل قبلاً حساب ساخته شده است. وارد شوید یا رمز را بازیابی کنید.",409,"email");
+  diagnosticStage="register_email_schedule";
+  const delivery=mail(env,u.email,copy.subject,copy.html).catch(async error=>{
+   console.error("AUTH_EMAIL_BACKGROUND_FAILURE",JSON.stringify({stage:"register_verify",reason:String(error?.message||"EMAIL_DELIVERY_FAILED")}));
+   await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(authCodeId).run().catch(cleanupError=>console.error("AUTH_EMAIL_CODE_CLEANUP_FAILED",String(cleanupError?.message||cleanupError)));
+  });
+  if(ctx?.waitUntil)ctx.waitUntil(delivery);else await delivery;
   return json({success:true});
  }
  if(path==="verify"||path==="resend"){
@@ -294,4 +321,4 @@ async function route(req,env,path){
  return fail("این مسیر در سامانه وجود ندارد.",404);
  }catch(error){try{error.authStage=diagnosticStage}catch{}throw error}
 }
-export async function onRequest({request,env,params}){const path=Array.isArray(params.path)?params.path.join("/"):String(params.path||"");try{return await route(request,env,path)}catch(error){const raw=String(error?.message||"");const databaseError=/D1|SQLITE|database|no such table|no such column|constraint failed/i.test(raw);const requestId=crypto.randomUUID();const stage=String(error?.authStage||"unknown");const classified=/PASSWORD_HASH_LEGACY_UNSUPPORTED/i.test(raw)?"PASSWORD_HASH_LEGACY_UNSUPPORTED":/NotSupportedError/i.test(String(error?.name||"")+" "+raw)?"PASSWORD_HASH_NOT_SUPPORTED":/no such table/i.test(raw)?"D1_TABLE_MISSING":/no such column/i.test(raw)?"D1_COLUMN_MISSING":/constraint failed/i.test(raw)?"D1_CONSTRAINT":/database is locked|database busy/i.test(raw)?"D1_BUSY":/EMAIL_NOT_CONFIGURED|email.*not configured/i.test(raw)?"EMAIL_BRIDGE_CONFIG":/EMAIL_SEND_FAILED|email.*delivery/i.test(raw)?"EMAIL_BRIDGE_FAILURE":databaseError?"D1_ERROR":"AUTH_INTERNAL";const reasonCode=path==="register"?"REGISTER_"+stage.replace(/[^a-z0-9]+/gi,"_").toUpperCase():classified;const errorCode=databaseError?"databaseUnavailable":"generic";const safeDetail=raw.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,"[email]").slice(0,240);console.error("AUTH_HANDLER_ERROR",JSON.stringify({requestId,path,reasonCode,stage,errorName:String(error?.name||"Error"),detail:safeDetail}));return json({error:databaseError?"پایگاه داده موقتاً در دسترس نیست. وضعیت اتصال و ساختار داده را بررسی کنید.":"خطای داخلی سامانه رخ داد. کمی بعد دوباره تلاش کنید.",errorCode,requestId,reasonCode,diagnosticStage:stage},500)}}
+export async function onRequest(context){const {request,env,params}=context;const path=Array.isArray(params.path)?params.path.join("/"):String(params.path||"");try{return await route(request,env,path,context)}catch(error){const raw=String(error?.message||"");const databaseError=/D1|SQLITE|database|no such table|no such column|constraint failed/i.test(raw);const requestId=crypto.randomUUID();const stage=String(error?.authStage||"unknown");const classified=/PASSWORD_HASH_LEGACY_UNSUPPORTED/i.test(raw)?"PASSWORD_HASH_LEGACY_UNSUPPORTED":/NotSupportedError/i.test(String(error?.name||"")+" "+raw)?"PASSWORD_HASH_NOT_SUPPORTED":/no such table/i.test(raw)?"D1_TABLE_MISSING":/no such column/i.test(raw)?"D1_COLUMN_MISSING":/constraint failed/i.test(raw)?"D1_CONSTRAINT":/database is locked|database busy/i.test(raw)?"D1_BUSY":/EMAIL_NOT_CONFIGURED|email.*not configured/i.test(raw)?"EMAIL_BRIDGE_CONFIG":/EMAIL_SEND_FAILED|email.*delivery/i.test(raw)?"EMAIL_BRIDGE_FAILURE":databaseError?"D1_ERROR":"AUTH_INTERNAL";const reasonCode=path==="register"?"REGISTER_"+stage.replace(/[^a-z0-9]+/gi,"_").toUpperCase():classified;const errorCode=databaseError?"databaseUnavailable":"generic";const safeDetail=raw.replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi,"[email]").slice(0,240);console.error("AUTH_HANDLER_ERROR",JSON.stringify({requestId,path,reasonCode,stage,errorName:String(error?.name||"Error"),detail:safeDetail}));return json({error:databaseError?"پایگاه داده موقتاً در دسترس نیست. وضعیت اتصال و ساختار داده را بررسی کنید.":"خطای داخلی سامانه رخ داد. کمی بعد دوباره تلاش کنید.",errorCode,requestId,reasonCode,diagnosticStage:stage},500)}}
