@@ -250,12 +250,18 @@ test('login distinguishes unknown email, wrong password, and Google-only account
   const missing = await call(env, 'login', { email: 'missing@example.com', password: 'AnyPass123' });
   assert.equal(missing.status, 404);
   assert.equal(missing.body.error, 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.');
+  assert.equal(missing.body.reasonCode, 'EMAIL_NOT_FOUND');
+  assert.ok(missing.body.requestId);
   const wrong = await call(env, 'login', { email: 'password@example.com', password: 'WrongPass123' });
   assert.equal(wrong.status, 401);
   assert.equal(wrong.body.error, 'رمز درست نیست.');
+  assert.equal(wrong.body.reasonCode, 'WRONG_PASSWORD');
+  assert.ok(wrong.body.requestId);
   const google = await call(env, 'login', { email: 'google@example.com', password: 'AnyPass123' });
   assert.equal(google.status, 400);
   assert.match(google.body.error, /فقط با Google ساخته شده است/);
+  assert.equal(google.body.reasonCode, 'GOOGLE_ONLY_ACCOUNT');
+  assert.ok(google.body.requestId);
 });
 
 test('login locks an email after five failed password attempts and blocks further attempts', async t => {
@@ -269,6 +275,34 @@ test('login locks an email after five failed password attempts and blocks furthe
   const fifth = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' }, '198.51.100.20');
   assert.equal(fifth.status, 429);
   assert.match(fifth.body.error, /۱۵ دقیقه دیگر/);
+  assert.equal(fifth.body.reasonCode, 'LOGIN_LOCKED');
+  assert.ok(fifth.body.requestId);
   const sixth = await call(env, 'login', { email: 'locked@example.com', password: 'old-password' }, '198.51.100.21');
   assert.equal(sixth.status, 429);
+});
+
+
+test('authentication validation errors are Persian and carry request ids and reason codes', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  const invalidEmail = await call(env, 'register', { name: 'Test', email: 'not-an-email', password: 'StrongPass123', confirm: 'StrongPass123' }, '198.51.100.31');
+  assert.equal(invalidEmail.status, 400);
+  assert.equal(invalidEmail.body.error, 'ایمیل معتبر وارد کنید.');
+  assert.equal(invalidEmail.body.reasonCode, 'INVALID_EMAIL');
+  assert.ok(invalidEmail.body.requestId);
+  const mismatch = await call(env, 'register', { name: 'Test', email: 'mismatch@example.com', password: 'StrongPass123', confirm: 'Different123' }, '198.51.100.32');
+  assert.equal(mismatch.body.error, 'تکرار رمز با رمز عبور یکسان نیست.');
+  assert.equal(mismatch.body.reasonCode, 'PASSWORD_MISMATCH');
+  assert.ok(mismatch.body.requestId);
+  const business = await call(env, 'register', { ...base, email: 'business-no-name@example.com', account_type: 'business', business_name: '   ' }, '198.51.100.33');
+  assert.equal(business.body.error, 'برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.');
+  assert.equal(business.body.reasonCode, 'BUSINESS_NAME_REQUIRED');
+  assert.ok(business.body.requestId);
+  const missingEmail = await call(env, 'login', { password: 'StrongPass123' }, '198.51.100.34');
+  assert.equal(missingEmail.body.error, 'ایمیل را وارد کنید.');
+  assert.equal(missingEmail.body.reasonCode, 'EMAIL_REQUIRED');
+  assert.ok(missingEmail.body.requestId);
+  const missingPassword = await call(env, 'login', { email: 'test@example.com' }, '198.51.100.35');
+  assert.equal(missingPassword.body.error, 'رمز عبور را وارد کنید.');
+  assert.equal(missingPassword.body.reasonCode, 'PASSWORD_REQUIRED');
+  assert.ok(missingPassword.body.requestId);
 });
