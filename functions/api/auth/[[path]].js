@@ -34,7 +34,7 @@ async function verifyPassword(password,user){
 }
 const cookie=(v,max=86400)=>"homa_session="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(n+"="))||"").split("=").slice(1).join("=");
-const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",numbering_system:u.numbering_system||"latn",settings_updated_at:u.settings_updated_at||null});
+const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",numbering_system:u.numbering_system||"latn",settings_updated_at:u.settings_updated_at||null,account_type:u.account_type||"personal",business_name:u.business_name||null});
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD=/^(?=.*\p{L})(?=.*\p{N}).{10,}$/u;
 const SUPPORTED_LOCALES=new Set(localeManifest.supportedLocales);
@@ -123,14 +123,57 @@ async function route(req,env,path,ctx){
  }
  if(req.method==="GET"&&path==="reset-link"){const linkToken=new URL(req.url).searchParams.get("token")||"";if(!/^[A-Za-z0-9_-]{30,}$/.test(linkToken))return json({valid:false},400);const row=await env.DB.prepare("SELECT id FROM auth_codes WHERE purpose=? AND link_hash=? AND expires_at>?").bind("reset_link",await sha(linkToken),Date.now()).first();return json({valid:!!row},row?200:400)}
  if(req.method==="GET"&&path==="me"){const u=await current(req,env);return u?json({user:safe(u)}):fail("برای ادامه وارد حساب خود شوید.",401)}
- if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return json({success:true},200,{"set-cookie":cookie("",0)})}
+ if(path==="security"&&req.method==="GET"){
+ const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
+ const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+ const configured=!!(state&&Number(state.onboarding_complete)===1);
+ return json({configured,method:configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||""});
+}
+if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return json({success:true},200,{"set-cookie":cookie("",0)})}
  if(req.method!=="POST")return fail("روش ارسال درخواست معتبر نیست.",405);
  diagnosticStage="request_parse";
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
  diagnosticStage="rate_limit";
  if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
- if(path==="register"){
+ if(path==="security"){
+ const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
+ const action=String(b.action||"");
+ const now=Date.now();
+ if(action==="setup"){
+  const method=String(b.method||""),secret=String(b.secret||""),confirm=String(b.confirm||"");
+  const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
+  if(!["pin","pattern"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
+  if(secret!==confirm)return fail("تکرار قفل یکسان نیست.",400,"confirm");
+  if(method==="pin"&&!/^\\d{6,12}$/.test(secret))return fail("PIN باید ۶ تا ۱۲ رقم باشد.",400,"secret");
+  if(method==="pattern"&&(!/^[1-9](?:-[1-9]){3,8}$/.test(secret)||new Set(secret.split("-")).size!==secret.split("-").length))return fail("الگو باید ۴ تا ۹ نقطهٔ متفاوت داشته باشد.",400,"secret");
+  if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
+  if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
+  const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(prior?.onboarding_complete)return fail("راه‌اندازی امنیتی قبلاً انجام شده است.",409,"alreadyConfigured");
+  const record=await hashPassword(secret);
+  await env.DB.batch([
+   env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,?,?,?,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method=excluded.method,secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,method,record.passwordSalt,record.passwordHash,now,now),
+   env.DB.prepare("UPDATE users SET account_type=?,business_name=? WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id)
+  ]);
+  return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:""});
+ }
+ if(action==="verify"){
+  const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||Number(state.onboarding_complete)!==1)return fail("قفل امنیتی تنظیم نشده است.",409);
+  if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429);
+  const check=await verifyPassword(String(b.secret||""),{password_hash:state.secret_hash,password_salt:state.secret_salt});
+  if(!check.valid){
+   const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;
+   await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=?").bind(failures,lockedUntil,now,u.id).run();
+   return fail("قفل واردشده صحیح نیست.",401);
+  }
+  await env.DB.prepare("UPDATE user_security SET failed_count=0,locked_until=0,updated_at=? WHERE user_id=?").bind(now,u.id).run();
+  return json({unlocked:true});
+ }
+ return fail("عملیات امنیتی معتبر نیست.",400);
+}
+if(path==="register"){
   diagnosticStage="register_human_validation";
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   if(!String(b.name||"").trim())return fail("نام کامل را وارد کنید.",400,"name");
