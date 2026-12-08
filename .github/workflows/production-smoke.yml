@@ -69,25 +69,37 @@ jobs:
             } else {
               const stamp = Date.now();
               smokeEmail = `smoke+${stamp}@example.test`;
-              const password = `SmokeOnly${stamp}A9!`;
-              const r = await fetch(base + '/api/auth/register', {
+              const preflight = await fetch(base + '/api/smoke-cleanup', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ name: 'Production Smoke', email: smokeEmail, password, confirm: password, country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', account_type: 'personal' })
+                headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
+                body: JSON.stringify({ email: smokeEmail })
               });
-              const body = await r.json().catch(() => ({}));
-              registered = r.status === 200 && body.success === true;
-              console.log('[REGISTER]', JSON.stringify({ httpStatus: r.status, success: registered, testMode: body.testMode === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null, error: body.error || null }));
-              record('POST /api/auth/register (.test)', registered && body.testMode === true, `HTTP ${r.status}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}; response=${safeBody(body)}`);
-              const missingEmail = `smoke-missing+${stamp}@example.test`;
-              const login = await fetch(base + '/api/auth/login', {
-                method: 'POST',
-                headers: { 'content-type': 'application/json' },
-                body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
-              });
-              const loginBody = await login.json().catch(() => ({}));
-              const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
-              record('POST /api/auth/login (unknown email)', login.status === 401 && suitableMessage, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
+              const preflightBody = await preflight.json().catch(() => ({}));
+              const cleanupReady = preflight.status === 200 && preflightBody.success === true && preflightBody.deleted === false;
+              record('cleanup secret preflight', cleanupReady, `HTTP ${preflight.status}; requestId=${preflightBody.requestId || 'none'}; reason=${preflightBody.reasonCode || 'none'}`);
+              if (!cleanupReady) {
+                smokeEmail = '';
+              } else {
+                const password = `SmokeOnly${stamp}A9!`;
+                const r = await fetch(base + '/api/auth/register', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ name: 'Production Smoke', email: smokeEmail, password, confirm: password, country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', account_type: 'personal' })
+                });
+                const body = await r.json().catch(() => ({}));
+                registered = r.status === 200 && body.success === true;
+                console.log('[REGISTER]', JSON.stringify({ httpStatus: r.status, success: registered, testMode: body.testMode === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null, error: body.error || null }));
+                record('POST /api/auth/register (.test)', registered && body.testMode === true, `HTTP ${r.status}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}; response=${safeBody(body)}`);
+                const missingEmail = `smoke-missing+${stamp}@example.test`;
+                const login = await fetch(base + '/api/auth/login', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
+                });
+                const loginBody = await login.json().catch(() => ({}));
+                const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
+                record('POST /api/auth/login (unknown email)', login.status === 401 && suitableMessage, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
+              }
             }
           } catch (error) {
             record('smoke execution', false, String(error?.message || error).slice(0, 500));
