@@ -33,10 +33,13 @@ async function route(req,env,path,requestId){
  if(path==='logout'){const t=getCookie(req,'homa_session');if(t)await env.DB.prepare('DELETE FROM sessions WHERE token_hash=?').bind(await sha(t)).run();return json({success:true},200,{'set-cookie':cookie('',0)})}
  if(req.method!=='POST')return fail('روش ارسال درخواست پشتیبانی نمی‌شود.','METHOD_NOT_ALLOWED',405);
  let b;try{b=await req.json()}catch(error){logFailure(path+' request-body',error,requestId,env);return fail('درخواست ارسالی معتبر نیست.','INVALID_REQUEST_BODY',400)}if(!b||typeof b!=='object'||Array.isArray(b))return fail('ساختار درخواست معتبر نیست.','INVALID_REQUEST_BODY',400);const email=String(b.email||'').trim().toLowerCase();
- if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return json({error:path==='login'?'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.':'Too many attempts. Please wait 15 minutes.',requestId},429);
+ if(['register','verify','resend','login','forgot','resend-reset','verify-reset','reset','google'].includes(path)&&await limited(req,env,path+':'+(email||'anonymous')))return path==='login'?fail('تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.','LOGIN_RATE_LIMITED',429):fail('تعداد درخواست‌ها بیش از حد مجاز است. کمی بعد دوباره تلاش کنید.','RATE_LIMITED',429);
  if(path==='register'){
-  if(!email||!String(b.name||'').trim()||!/^\S+@\S+\.\S+$/.test(email)||! /^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'Enter your name, a valid email, and a password of at least 10 characters with letters and numbers.'},400);
-  if(b.password!==b.confirm)return json({error:'Passwords do not match'},400);
+   if(!String(b.name||'').trim())return fail('نام را وارد کنید.','NAME_REQUIRED',400);
+   if(!email)return fail('ایمیل را وارد کنید.','EMAIL_REQUIRED',400);
+   if(!/^\\S+@\\S+\\.\\S+$/.test(email))return fail('ایمیل معتبر وارد کنید.','INVALID_EMAIL',400);
+   if(!/^(?=.*[A-Za-z])(?=.*\\d).{10,}$/.test(String(b.password||'')))return fail('رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.','WEAK_PASSWORD',400);
+   if(b.password!==b.confirm)return fail('تکرار رمز با رمز عبور یکسان نیست.','PASSWORD_MISMATCH',400);
   const accountType=b.account_type==='business'?'business':'personal',businessName=String(b.business_name||'').trim().slice(0,120);
   if(accountType==='business'&&!businessName)return fail('برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.','BUSINESS_NAME_REQUIRED',400);
   if(await env.DB.prepare('SELECT id FROM users WHERE email=?').bind(email).first())return fail('با این ایمیل قبلاً حسابی ساخته شده است. وارد شوید یا از ایمیل دیگری استفاده کنید.','EMAIL_ALREADY_REGISTERED',409);
