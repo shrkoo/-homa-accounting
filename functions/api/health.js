@@ -5,6 +5,7 @@ export async function onRequest({request,env}) {
   const requestId=id();
   if(request.method!=='GET')return new Response(JSON.stringify({error:'Method not allowed',requestId}),{status:405,headers:{'content-type':'application/json'}});
   let database={connected:false,tables:Object.fromEntries(requiredTables.map(x=>[x,false]))};
+  let reasonCode=env.DB?null:'DB_BINDING_MISSING';
   try {
     if(env.DB) {
       const result=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name IN ('users','sessions','auth_codes','rate_limits','auth_locks')").all();
@@ -12,9 +13,12 @@ export async function onRequest({request,env}) {
       database={connected:true,tables:Object.fromEntries(requiredTables.map(x=>[x,names.has(x)]))};
     }
   } catch(error) {
+    reasonCode=/no such table|table .* does not exist|unknown table/i.test(String(error?.message||''))?'TABLE_MISSING':(!env.DB?'DB_BINDING_MISSING':'UNKNOWN');
     console.error(JSON.stringify({event:'homa_health_error',requestId,path:'/api/health',errorName:safe(error?.name||'Error',env),message:safe(error?.message||'',env),stack:safe(error?.stack||'',env)}));
   }
   const secrets={emailBridgeUrl:!!env.EMAIL_BRIDGE_URL,emailBridgeSecret:!!env.EMAIL_BRIDGE_SECRET,googleClientId:!!env.GOOGLE_CLIENT_ID};
   const ok=database.connected&&Object.values(database.tables).every(Boolean);
-  return new Response(JSON.stringify({ok,requestId,database,secrets}),{status:200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
+  if(!reasonCode&&!Object.values(database.tables).every(Boolean))reasonCode='TABLE_MISSING';
+  if(!reasonCode&&!secrets.emailBridgeUrl||!reasonCode&&!secrets.emailBridgeSecret)reasonCode='SECRET_MISSING';
+  return new Response(JSON.stringify({ok,requestId,reasonCode,database,secrets}),{status:200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 }
