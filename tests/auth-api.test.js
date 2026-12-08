@@ -311,3 +311,28 @@ test('authentication validation errors are Persian and carry request ids and rea
   assert.equal(missingPassword.body.reasonCode, 'PASSWORD_REQUIRED');
   assert.ok(missingPassword.body.requestId);
 });
+
+
+test('verification and Google setup errors use Persian messages and stable reason codes', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  const invalidCode = await call(env, 'verify', { email: 'sample@gmail.com', code: '000000' }, '198.51.100.41');
+  assert.equal(invalidCode.body.error, 'کد تأیید نادرست است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.');
+  assert.equal(invalidCode.body.reasonCode, 'INVALID_OR_EXPIRED_VERIFICATION_CODE');
+  assert.ok(invalidCode.body.requestId);
+  const alreadyVerified = await call(env, 'resend', { email: 'sample@gmail.com' }, '198.51.100.42');
+  assert.equal(alreadyVerified.body.error, 'این ایمیل قبلاً تأیید شده است. اکنون می‌توانید وارد شوید.');
+  assert.equal(alreadyVerified.body.reasonCode, 'EMAIL_ALREADY_VERIFIED');
+  assert.ok(alreadyVerified.body.requestId);
+  const missingCredential = await call(env, 'google', {}, '198.51.100.43');
+  assert.equal(missingCredential.body.error, 'اطلاعات ورود گوگل دریافت نشد. دوباره تلاش کنید.');
+  assert.equal(missingCredential.body.reasonCode, 'GOOGLE_CREDENTIAL_MISSING');
+  assert.ok(missingCredential.body.requestId);
+  const unconfigured = makeEnv(); t.after(() => unconfigured.sqlite.close());
+  delete unconfigured.GOOGLE_CLIENT_ID;
+  const noGoogle = await call(unconfigured, 'google', { credential: 'not-used' }, '198.51.100.44');
+  assert.equal(noGoogle.status, 503);
+  assert.equal(noGoogle.body.error, 'ورود با گوگل در حال حاضر فعال نیست. لطفاً با ایمیل و رمز وارد شوید.');
+  assert.equal(noGoogle.body.reasonCode, 'GOOGLE_NOT_CONFIGURED');
+  assert.ok(noGoogle.body.requestId);
+});
