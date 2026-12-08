@@ -350,6 +350,10 @@ test("versioned Workers-compatible password hash supports API registration and l
  expect(body.success).toBe(true);
  expect(body.user.email).toBe(email);
  expect(register.headers()["set-cookie"]).toContain("homa_session=");
+ const verificationMailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
+ expect(await verificationMailbox.json()).toEqual({});
+ const legacyOtp=await request.post("/api/auth/verify",{data:{email,code:"123456",website:"",startedAt:Date.now()-4000}});
+ expect(legacyOtp.status()).toBe(404);
  expect(elapsed).toBeLessThan(1500);
  const authenticatedSession=await request.get("/api/auth/me");
  expect(authenticatedSession.status()).toBe(200);
