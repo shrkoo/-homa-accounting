@@ -205,7 +205,8 @@ test("password recovery verifies email code before showing new-password fields",
   for(const [i,d] of [...resetCode].entries())await page.locator(".otp-digit[data-otp-target=reset-code]").nth(i).fill(d);
   await page.locator("#verify-reset button[type=submit]").click();
   await expect(page.locator("#reset")).toBeVisible();
-  await expect(page.locator("#reset-code")).toHaveCount(0);
+  await expect(page.locator("#verify-reset")).toBeHidden();
+  await expect(page.locator("#reset-code")).toBeHidden();
   await page.locator("#reset-password").fill("NewSecurePass456");
   await page.locator("#reset-confirm").fill("NewSecurePass456");
   await page.waitForTimeout(2600);
