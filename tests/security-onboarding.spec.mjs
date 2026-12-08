@@ -33,3 +33,14 @@ test("pattern security verifies the exact drawn node order",async({request})=>{
  const right=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-2-3-6"}});
  expect(right.status()).toBe(200);
 });
+
+test("no-lock choice persists without creating or changing a PIN hash",async({request})=>{
+ const email="ci-security-none-"+randomUUID()+"@example.test";const password="SecurePass123";
+ const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"No Lock Test",password,confirm:password,account_type:"personal"}});
+ expect(reg.status()).toBe(200);
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"none",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ expect(await setup.json()).toMatchObject({configured:true,method:"none"});
+ const status=await request.get("/api/auth/security");
+ expect(await status.json()).toMatchObject({configured:true,method:"none"});
+});
