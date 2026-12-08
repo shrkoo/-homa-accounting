@@ -21,7 +21,7 @@ function validateField(input,force=false){if(!input)return false;const id=input.
 document.addEventListener("blur",e=>{if(e.target.matches("input[required]")){e.target.dataset.touched="true";validateField(e.target,true)}},true);
 document.addEventListener("input",e=>{if(e.target.matches("input[required]")&&e.target.dataset.touched==="true")validateField(e.target,true)});
 function formGuard(form){return {website:form?.querySelector('[name="website"]')?.value||"",startedAt:Number(form?.dataset.startedAt||Date.now())}}
-async function api(path,data={},method="POST"){const r=await fetch("/api/auth/"+path,{method,headers:method==="GET"?{}:{"content-type":"application/json"},body:method==="GET"?undefined:JSON.stringify(data),credentials:"include"});const j=await r.json().catch(()=>({error:""}));if(!r.ok){const err=j.error||window.HomaI18n?.errorText(j.error,j.field)||$t("errors.generic");const codes={emailConfig:"E-MAIL-01",emailFailed:"E-MAIL-02",googleConfig:"E-GOOGLE-01",GOOGLE_KEYS_UNAVAILABLE:"E-GOOGLE-02",INVALID_GOOGLE_TOKEN:"E-GOOGLE-03",GOOGLE_SIGNING_KEY_NOT_FOUND:"E-GOOGLE-04",GOOGLE_SIGNING_KEY_INVALID:"E-GOOGLE-05",INVALID_GOOGLE_SIGNATURE:"E-GOOGLE-06",INVALID_GOOGLE_CLAIMS:"E-GOOGLE-07",generic:"E-SRV-01",databaseUnavailable:"E-DB-01"};const short=codes[j.errorCode]||(r.status===429?"E-RATE-01":r.status>=500?"E-SRV-01":r.status===401?"E-AUTH-01":"E-FORM-01");throw Object.assign(new Error(short+": "+err),{status:r.status,field:j.field,code:j.errorCode||short,requestId:j.requestId,reasonCode:j.reasonCode||j.errorCode||short})}return j}
+async function api(path,data={},method="POST"){const r=await fetch("/api/auth/"+path,{method,headers:method==="GET"?{}:{"content-type":"application/json"},body:method==="GET"?undefined:JSON.stringify(data),credentials:"include"});const j=await r.json().catch(()=>({error:""}));if(!r.ok){const err=j.error||window.HomaI18n?.errorText(j.error,j.field)||$t("errors.generic");const codes={emailConfig:"E-MAIL-01",emailFailed:"E-MAIL-02",googleConfig:"E-GOOGLE-01",GOOGLE_KEYS_UNAVAILABLE:"E-GOOGLE-02",INVALID_GOOGLE_TOKEN:"E-GOOGLE-03",GOOGLE_SIGNING_KEY_NOT_FOUND:"E-GOOGLE-04",GOOGLE_SIGNING_KEY_INVALID:"E-GOOGLE-05",INVALID_GOOGLE_SIGNATURE:"E-GOOGLE-06",INVALID_GOOGLE_CLAIMS:"E-GOOGLE-07",generic:"E-SRV-01",databaseUnavailable:"E-DB-01",ORIGIN_MISMATCH:"E-GOOGLE-09",GOOGLE_VERIFICATION_FAILED:"E-GOOGLE-10"};const short=codes[j.errorCode]||(r.status===429?"E-RATE-01":r.status>=500?"E-SRV-01":r.status===401?"E-AUTH-01":"E-FORM-01");throw Object.assign(new Error(short+": "+err),{status:r.status,field:j.field,code:j.errorCode||short,requestId:j.requestId,reasonCode:j.reasonCode||j.errorCode||short})}return j}
 function safeJSON(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function normalizeSearch(value){return String(value||"").toLocaleLowerCase().replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/ێ/g,"ی").replace(/ۆ/g,"و").replace(/ڵ/g,"ل").replace(/ڕ/g,"ر").replace(/ە/g,"ه").replace(/[\u200c\u200d\u0640]/g,"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim()}
 function countryName(code,locale=document.documentElement.lang||"en"){const fallbacks=locale==="prs"?["fa-AF","fa"]:locale==="kmr"?["ku-Latn","tr"]:locale==="ckb"?["ku-Arab","ar"]:[];for(const candidate of [locale,...fallbacks,"en"]){try{const display=new Intl.DisplayNames([candidate],{type:"region"}),name=display.of(code);if(name&&(candidate==="en"||display.resolvedOptions().locale.split("-")[0]===candidate.split("-")[0]))return name}catch{}}return code}
@@ -75,6 +75,10 @@ function refreshGoogleButton(){
  box.replaceChildren();
  window.google.accounts.id.renderButton(box,{theme:"filled_black",size:"large",shape:"pill",text:"continue_with",locale:document.documentElement.lang||"fa",width:Math.max(240,box.clientWidth||320)});
 }
+function googleFriendlyMessage(error){const detail=String(error?.reasonCode||error?.code||error?.message||"");if(/origin_mismatch/i.test(detail))return "ورود با Google انجام نشد: دامنهٔ نسخهٔ اصلی HomaAi در Google Cloud Console ثبت نشده است. آدرس https://homa-accounting-4as.pages.dev را در بخش Authorized JavaScript origins اضافه کنید و دوباره تلاش کنید.";if(/GOOGLE_KEYS_UNAVAILABLE/i.test(detail))return "اتصال به سرویس تأیید Google برقرار نشد. چند لحظه بعد دوباره تلاش کنید.";if(/INVALID_GOOGLE/i.test(detail))return "Google اطلاعات ورود معتبری برنگرداند. دوباره تلاش کنید.";if(error?.status===504||/GOOGLE_TIMEOUT/i.test(detail))return "پاسخ Google بیش از حد طول کشید. وضعیت ورود پاک شد؛ دوباره تلاش کنید.";return "ورود با Google انجام نشد. دوباره تلاش کنید. اگر خطای origin_mismatch می‌بینید، دامنهٔ اصلی HomaAi را در Google Cloud Console ثبت کنید."}
+function showGoogleOriginHelp(){const help=$("#google-origin-help");if(help){help.textContent="اگر خطای 400 origin_mismatch می‌بینید، https://homa-accounting-4as.pages.dev را در Google Cloud Console → Authorized JavaScript origins ثبت کنید.";help.classList.remove("hidden")}}
+window.addEventListener("error",event=>{const detail=String(event.message||event.error?.message||"");if(/origin_mismatch/i.test(detail)){showGoogleOriginHelp();message(googleFriendlyMessage({message:detail,reasonCode:"ORIGIN_MISMATCH"}))}});
+window.addEventListener("unhandledrejection",event=>{const detail=String(event.reason?.message||event.reason||"");if(/origin_mismatch/i.test(detail)){showGoogleOriginHelp();message(googleFriendlyMessage({message:detail,reasonCode:"ORIGIN_MISMATCH"}))}});
 async function setupGoogleSignIn(){
  const box=$("#google-signin"),form=$("#login");
  if(!box||!form)return;
@@ -97,9 +101,10 @@ async function setupGoogleSignIn(){
   window.google.accounts.id.initialize({client_id:config.googleClientId,callback:async response=>{
    if(!response?.credential){message("گوگل اطلاعات ورود را برنگرداند.");return}
    busy(form,true);
-   try{const result=await api("google",{credential:response.credential,...formGuard(form)});if(result.isNewUser){startCountryOnboarding(result.user)}else showWelcome(result.user)}
-   catch(error){message(error.message)}
-   finally{busy(form,false)}
+   let timeoutId;
+   try{const result=await Promise.race([api("google",{credential:response.credential,...formGuard(form)}),new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(Object.assign(new Error("GOOGLE_TIMEOUT"),{status:504,reasonCode:"GOOGLE_TIMEOUT"})),15000)})]);if(result.isNewUser){startCountryOnboarding(result.user)}else showWelcome(result.user)}
+   catch(error){const detail=String(error?.reasonCode||error?.code||error?.message||"");if(/origin_mismatch/i.test(detail))showGoogleOriginHelp();message(googleFriendlyMessage(error),{requestId:error.requestId,reasonCode:error.reasonCode||error.code})}
+   finally{clearTimeout(timeoutId);busy(form,false)}
   }});
   googleClientId=config.googleClientId;
   $(".auth-divider")?.classList.remove("hidden");
@@ -110,7 +115,7 @@ async function setupGoogleSignIn(){
   box.classList.add("fa-overlay");
   box.innerHTML='<div class="google-visual" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.34 7.07-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.27-3.14.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.89.93 7.56 2.57 10.78l7.96-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.96 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ادامه با گوگل</span></div>';
   box.onclick=()=>{box.onclick=null;void setupGoogleSignIn()};
-  message("E-GOOGLE-08: اتصال گوگل بارگذاری نشد. برای تلاش دوباره روی دکمه بزنید.");
+  message(googleFriendlyMessage(error));if(/origin_mismatch/i.test(String(error?.message||"")))showGoogleOriginHelp();
  }
 }
 $("#register-step1").onsubmit=async e=>{e.preventDefault();clearErrors();let ok=true;for(const id of ["reg-name","reg-email","regpass","regconfirm"])if(!validateField($("#"+id),true))ok=false;if(!ok)return;registration=Object.fromEntries(new FormData(e.target));showView("register-step2")};

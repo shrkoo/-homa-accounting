@@ -210,6 +210,32 @@ test("password recovery UI accepts the emailed link and replaces the password",a
  await waitForAppReady(page);
  await expect(page.locator("#reset-link-invalid")).toBeVisible();
 });
+test("Google origin mismatch is shown in Persian and never leaves login loading",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.addInitScript(()=>{window.google={accounts:{id:{initialize(options){window.__googleCallback=options.callback},renderButton(element){const button=document.createElement("button");button.id="mock-google-origin";button.textContent="Google";button.style.cssText="position:absolute;inset:0;z-index:2;opacity:0";button.addEventListener("click",()=>window.__googleCallback({credential:"mock-google-token"}));element.append(button)}}}}});
+ await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
+ await page.route("**/api/auth/me",route=>route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})}));
+ await page.route("**/api/auth/google",route=>route.fulfill({status:400,contentType:"application/json",body:JSON.stringify({error:"origin_mismatch",errorCode:"ORIGIN_MISMATCH",reasonCode:"ORIGIN_MISMATCH",requestId:"google-origin-test"})}));
+ await page.goto("/");
+ await waitForAppReady(page);
+ await page.locator("#mock-google-origin").click();
+ await expect(page.locator("#notice")).toContainText("Google Cloud Console");
+ await expect(page.locator("#google-origin-help")).toBeVisible();
+ await expect(page.locator("#login button[type=submit]")).toBeEnabled();
+ await expect(page.locator("#notice small.auth-diagnostic")).toContainText("google-origin-test");
+});
+test("Google sign-in for an existing account opens the account without country onboarding",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.addInitScript(()=>{window.google={accounts:{id:{initialize(options){window.__googleCallback=options.callback},renderButton(element){const button=document.createElement("button");button.id="mock-google-existing";button.textContent="Google";button.style.cssText="position:absolute;inset:0;z-index:2;opacity:0";button.addEventListener("click",()=>window.__googleCallback({credential:"mock-google-existing-token"}));element.append(button)}}}}});
+ await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
+ await page.route("**/api/auth/me",route=>route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})}));
+ await page.route("**/api/auth/google",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:false,user:{id:"google-existing",name:"Existing User",email:"existing@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:Date.now()}})}));
+ await page.goto("/");
+ await waitForAppReady(page);
+ await page.locator("#mock-google-existing").click();
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#register-step2")).toBeHidden();
+});
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
   if(testInfo.project.name!=="desktop") test.skip();
   await page.addInitScript(()=>{
