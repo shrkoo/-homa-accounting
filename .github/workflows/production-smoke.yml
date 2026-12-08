@@ -100,17 +100,22 @@ jobs:
                 registered = r.status === 200 && body.success === true;
                 console.log('[REGISTER]', JSON.stringify({ httpStatus: r.status, success: registered, testMode: body.testMode === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null, error: body.error || null }));
                 record('POST /api/auth/register (.test)', registered && body.testMode === true, `HTTP ${r.status}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}; response=${safeBody(body)}`);
-                const missingEmail = `smoke-missing+${stamp}@example.test`;
-                const login = await fetch(base + '/api/auth/login', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
-                });
-                const loginBody = await login.json().catch(() => ({}));
-                const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
-                record('POST /api/auth/login (unknown email)', login.status === 401 && suitableMessage, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
+
               }
             }
+            const probeStamp = Date.now();
+            const missingEmail = `smoke-missing+${probeStamp}@example.test`;
+            const login = await fetch(base + '/api/auth/login', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
+            });
+            const loginText = await login.text();
+            let loginBody = {};
+            try { loginBody = JSON.parse(loginText); } catch {}
+            const loginContentType = login.headers.get('content-type') || 'unknown';
+            const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
+            record('POST /api/auth/login (unknown email)', login.status === 401 && loginContentType.includes('application/json') && suitableMessage, `HTTP ${login.status}; contentType=${loginContentType}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
           } catch (error) {
             record('smoke execution', false, String(error?.message || error).slice(0, 500));
           } finally {
