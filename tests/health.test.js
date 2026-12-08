@@ -35,5 +35,6 @@ test('health returns a safe SECRET_MISSING reason when D1 tables exist but mail 
   const response = await onRequest({ request: new Request('https://homa.test/api/health'), env });
   const body = await response.json();
   assert.equal(body.reasonCode, 'SECRET_MISSING');
+  assert.equal(body.ok, false);
   assert.deepEqual(body.secrets, { emailBridgeUrl: false, emailBridgeSecret: false, googleClientId: false });
 });
