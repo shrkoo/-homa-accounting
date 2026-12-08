@@ -209,7 +209,7 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await expect(page.locator("#register-step2 .progress-wrap")).toHaveCount(0);
  await page.locator("#country-open").click();
  await page.locator("#country-filter").fill("United States");
- await page.locator("#country-results [data-country='US']").click();
+ await page.locator("#country-suggested [data-country='US'], #country-results [data-country='US']").click();
  await expect(page.locator("#regional-advanced")).toBeHidden();
  for(const id of ["#language","#currency","#calendar","#timezone","#date-locale","#number-locale","#week-start","#numbering-system"]) await expect(page.locator(id)).not.toHaveValue("");
  await page.locator("#regional-advanced-toggle").click();
