@@ -60,14 +60,6 @@
         <button class="primary" type="submit"><span>ساخت حساب</span></button>
       </form>
 
-      <form id="verify" class="view hidden" novalidate>
-        <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="form-heading"><h1>تأیید ایمیل</h1><p>کد شش‌رقمی ارسال‌شده به ایمیل خود را وارد کنید.</p><p id="verify-sent-email" dir="ltr" class="masked-email"></p></div>
-        <div class="field"><label>کد شش‌رقمی</label><div class="otp-grid" dir="ltr" role="group" aria-label="کد شش رقمی تأیید ایمیل"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" data-otp-target="verify-code" aria-label="رقم 1"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 2"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 3"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 4"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 5"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="verify-code" aria-label="رقم 6"></div><input id="verify-code" name="code" type="hidden"><small class="field-error" data-error-for="verify-code"></small></div>
-        <button class="primary" type="submit"><span>تأیید ایمیل</span><b>←</b></button>
-        <button type="button" class="secondary" id="resend">ارسال دوباره کد</button>
-      </form>
-
       <form id="forgot" class="view hidden" novalidate><input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-heading"><h1>فراموشی رمز عبور</h1><p>لینک امن بازیابی رمز به ایمیل شما ارسال می‌شود.</p></div>
         <div class="field"><label for="forgot-email">آدرس ایمیل</label><div class="input-wrap"><span class="field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><input id="forgot-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></div><small class="field-error" data-error-for="forgot-email"></small></div>
@@ -82,15 +74,6 @@
         <div class="form-heading"><h1>لینک بازیابی معتبر نیست</h1><p class="notice-neutral">این لینک منقضی شده یا قبلاً استفاده شده است. برای ادامه، لینک تازه درخواست کن.</p></div>
         <button class="primary" type="button" id="request-reset-link">درخواست لینک جدید</button>
       </div>
-      <form id="verify-reset" class="view hidden" novalidate aria-hidden="true">
-        <input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="form-heading"><h1>ایمیلت را بررسی کن</h1><p class="notice-neutral">اگر حسابی با این ایمیل وجود داشته باشد، کد تأیید برایت ارسال شده است. صندوق ورودی و پوشهٔ هرزنامه یا Spam را بررسی کن.</p><p id="forgot-sent-email" dir="ltr" class="masked-email"></p></div>
-        <div class="field"><label>کد شش‌رقمی</label><div class="otp-grid" dir="ltr" role="group" aria-label="کد شش رقمی بازیابی"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="one-time-code" data-otp-target="reset-code" aria-label="رقم 1"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="reset-code" aria-label="رقم 2"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="reset-code" aria-label="رقم 3"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="reset-code" aria-label="رقم 4"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="reset-code" aria-label="رقم 5"><input class="otp-digit" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="1" autocomplete="off" data-otp-target="reset-code" aria-label="رقم 6"></div><input id="reset-code" name="code" type="hidden"><small class="field-error" data-error-for="reset-code"></small></div>
-        <button class="primary" type="submit"><span>تأیید کد</span><b>←</b></button>
-        <button type="button" class="secondary" id="resend-reset" disabled>ارسال دوباره <span id="reset-countdown">۶۰</span> ثانیه</button>
-        <button type="button" class="text-link" id="change-reset-email">تغییر ایمیل</button>
-      </form>
-
       <form id="reset" class="view hidden" novalidate><input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-heading"><h1>تعیین رمز جدید</h1><p>لینک بازیابی تأیید شد. رمز جدیدت را وارد کن.</p></div>
         <div class="field"><label for="reset-password">رمز عبور جدید</label><div class="input-wrap"><span class="field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span><input id="reset-password" name="password" type="password" autocomplete="new-password" minlength="10" required><button type="button" class="toggle-pass" data-target="reset-password" aria-label="نمایش رمز" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10 10 0 0 1 12 6c6.1 0 9.5 6 9.5 6s-3.4 6-9.5 6-9.5-6-9.5-6Z"/></svg></button></div><small class="field-error" data-error-for="reset-password"></small></div>
