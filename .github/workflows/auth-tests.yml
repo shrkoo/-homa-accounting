@@ -52,6 +52,19 @@ jobs:
         run: |
           curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0007_account_types") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
+      - name: Verify PBKDF2 limit in deployed Cloudflare Workers preview
+        run: |
+          node --input-type=module <<'NODE'
+          const url = "https://c7c2d76e.homa-accounting-4as.pages.dev/api/auth/runtime-diagnostic";
+          const response = await fetch(url, { headers: { accept: "application/json" } });
+          if (!response.ok) throw new Error("Preview runtime diagnostic HTTP " + response.status);
+          const result = await response.json();
+          if (!result.cryptoSubtle || !result.iterations100000?.ok) throw new Error("PBKDF2 100000 failed in Cloudflare preview: " + JSON.stringify(result));
+          if (result.iterations210000?.ok || result.iterations210000?.name !== "NotSupportedError" || !/100000/.test(result.iterations210000?.message || "")) {
+            throw new Error("Expected Workers NotSupportedError above 100000 iterations; received " + JSON.stringify(result.iterations210000));
+          }
+          console.log(JSON.stringify({ runtime: "Cloudflare Pages preview", iterations100000: "supported", iterations210000: result.iterations210000 }));
+          NODE
       - name: Run responsive and authentication browser tests
         run: npx playwright test
       - name: Smoke test canonical Production (read-only)
