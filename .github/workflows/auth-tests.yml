@@ -60,6 +60,17 @@ jobs:
           node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0009_webauthn") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run responsive and authentication browser tests
         run: npx playwright test
+      - name: Verify email bridge secret is available to Actions (presence only)
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          EMAIL_BRIDGE_SECRET: ${{ secrets.EMAIL_BRIDGE_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          if (!process.env.EMAIL_BRIDGE_SECRET || !process.env.EMAIL_BRIDGE_SECRET.trim()) {
+            throw new Error("GitHub Actions secret EMAIL_BRIDGE_SECRET is missing");
+          }
+          console.log("GitHub Actions email bridge secret: configured (value hidden)");
+          NODE
       - name: Smoke test canonical Production (read-only)
         run: |
           node --input-type=module <<'NODE'
@@ -79,7 +90,7 @@ jobs:
             } catch {}
             await sleep(1000);
           }
-          if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || health.build?.branch !== "work/global-auth-redesign" || health.build?.commit !== process.env.GITHUB_SHA) {
+          if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || !health.bindings?.EMAIL_BRIDGE_URL || !health.bindings?.EMAIL_BRIDGE_SECRET || health.build?.branch !== "work/global-auth-redesign" || health.build?.commit !== process.env.GITHUB_SHA) {
             throw new Error("Canonical Production read-only health check did not confirm the exact workflow commit");
           }
           console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,bindings:health.bindings}));
