@@ -1,7 +1,23 @@
 import { test, expect } from "@playwright/test";
-import { randomUUID } from "node:crypto";
+import { randomUUID, createHash, generateKeyPairSync, sign as signBytes } from "node:crypto";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
+
+function cborLength(major,n){
+ if(n<24)return Buffer.from([(major<<5)|n]);
+ if(n<256)return Buffer.from([(major<<5)|24,n]);
+ if(n<65536)return Buffer.from([(major<<5)|25,n>>8,n&255]);
+ return Buffer.from([(major<<5)|26,(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255]);
+}
+function cborEncode(value){
+ if(value instanceof Uint8Array||Buffer.isBuffer(value)){const b=Buffer.from(value);return Buffer.concat([cborLength(2,b.length),b])}
+ if(typeof value==="string"){const b=Buffer.from(value);return Buffer.concat([cborLength(3,b.length),b])}
+ if(typeof value==="number"&&Number.isInteger(value))return value>=0?cborLength(0,value):cborLength(1,-1-value);
+ if(value instanceof Map){const parts=[cborLength(5,value.size)];for(const [k,v] of value){parts.push(cborEncode(k),cborEncode(v))}return Buffer.concat(parts)}
+ throw new Error("Unsupported CBOR test value");
+}
+const b64url=value=>Buffer.from(value).toString("base64url");
+const sha256=value=>createHash("sha256").update(value).digest();
 async function newUser(request,label){
  const email="ci-security-"+label+"-"+randomUUID()+"@example.test",password="SecurePass123";
  const r=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Security Test",password,confirm:password,account_type:"personal"}});
@@ -144,4 +160,44 @@ test("premium onboarding: no-lock option completes without showing a lock after 
  expect(status).toMatchObject({configured:true,method:"none",accountType:"personal"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
+
+test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request})=>{
+ await newUser(request,"webauthn");
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"482916",confirm:"482916",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ const baseURL="http://127.0.0.1:8788",origin=new URL(baseURL).origin,rpId=new URL(baseURL).hostname;
+ const optionsResponse=await request.post("/api/auth/security",{data:{action:"biometric-register-options"}});
+ expect(optionsResponse.status()).toBe(200);
+ const {publicKey:registrationOptions}=await optionsResponse.json();
+ const challenge=registrationOptions.challenge;
+ const {publicKey,privateKey}=generateKeyPairSync("ec",{namedCurve:"prime256v1"});
+ const jwk=publicKey.export({format:"jwk"});
+ const credentialId=Buffer.from(randomUUID().replace(/-/g,""),"hex");
+ const cose=new Map([[1,2],[3,-7],[-1,1],[-2,Buffer.from(jwk.x,"base64url")],[-3,Buffer.from(jwk.y,"base64url")]]);
+ const rpHash=sha256(rpId);
+ const registrationAuthData=Buffer.concat([rpHash,Buffer.from([0x45,0,0,0,0]),Buffer.alloc(16),Buffer.from([credentialId.length>>8,credentialId.length&255]),credentialId,cborEncode(cose)]);
+ const registrationClientData=Buffer.from(JSON.stringify({type:"webauthn.create",challenge,origin,crossOrigin:false}));
+ const attestationObject=cborEncode(new Map([["fmt","none"],["attStmt",new Map()],["authData",registrationAuthData]]));
+ const credential=b64url(credentialId);
+ const registered=await request.post("/api/auth/security",{data:{action:"biometric-register-verify",challenge,credentialId:credential,clientDataJSON:b64url(registrationClientData),attestationObject:b64url(attestationObject),transports:["internal"]}});
+ expect(registered.status()).toBe(200);
+ expect(await registered.json()).toMatchObject({success:true,biometricEnabled:true});
+ const status=await request.get("/api/auth/security");
+ expect(await status.json()).toMatchObject({configured:true,method:"pin",biometricEnabled:true});
+ const authOptionsResponse=await request.post("/api/auth/security",{data:{action:"biometric-auth-options"}});
+ expect(authOptionsResponse.status()).toBe(200);
+ const {publicKey:authOptions}=await authOptionsResponse.json();
+ const authClientData=Buffer.from(JSON.stringify({type:"webauthn.get",challenge:authOptions.challenge,origin,crossOrigin:false}));
+ const authData=Buffer.concat([rpHash,Buffer.from([0x05,0,0,0,1])]);
+ const clientHash=sha256(authClientData),signedData=Buffer.concat([authData,clientHash]);
+ const signature=signBytes("sha256",signedData,{key:privateKey,dsaEncoding:"ieee-p1363"});
+ const assertion={action:"biometric-auth-verify",challenge:authOptions.challenge,credentialId:credential,clientDataJSON:b64url(authClientData),authenticatorData:b64url(authData),signature:b64url(signature)};
+ const verified=await request.post("/api/auth/security",{data:assertion});
+ expect(verified.status()).toBe(200);
+ expect(await verified.json()).toMatchObject({unlocked:true,biometricVerified:true});
+ const replay=await request.post("/api/auth/security",{data:assertion});
+ expect(replay.status()).toBe(400);
+ await request.post("/api/auth/security",{data:{action:"biometric-remove"}});
+ expect(await (await request.get("/api/auth/security")).json()).toMatchObject({biometricEnabled:false});
 });
