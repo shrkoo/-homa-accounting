@@ -34,7 +34,7 @@ export async function onRequest({request,env}){try{
   if(!existing)return json({error:"ابتدا قفل امنیتی را تنظیم کنید."},409);
   if(Number(existing.locked_until||0)>now)return json({error:"به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است."},429,{ "retry-after":String(Math.ceil((Number(existing.locked_until)-now)/1000))});
   const secret=String(b.secret||"");if(!validSecret(existing.method,secret))return json({error:"قفل واردشده معتبر نیست."},400);
-  const actual=await hashSecret(secret,from64(existing.secret_salt)),expected=from64(existing.secret_hash);
+  const actual=from64(await hashSecret(secret,from64(existing.secret_salt))),expected=from64(existing.secret_hash);
   if(!equal(actual,expected)){
    const count=Number(existing.failed_count||0)+1,locked=count>=5?now+900000:0;
    await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=?").bind(locked?0:count,locked,now,u.id).run();
