@@ -2,7 +2,7 @@ const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{stat
 const shortId=()=>crypto.randomUUID().replace(/-/g,'').slice(0,10);
 function redact(value,env){let s=String(value??'');for(const secret of [env?.EMAIL_BRIDGE_SECRET,env?.GOOGLE_CLIENT_SECRET,env?.SESSION_SECRET])if(secret&&secret.length>3)s=s.split(secret).join('[REDACTED]');return s.replace(/(password|passwd|secret|token|credential|authorization|cookie|code)(["'\\s:=]+)[^"'\\s,;}]+/gi,'$1$2[REDACTED]').slice(0,4000)}
 function logFailure(path,error,requestId,env){console.error(JSON.stringify({event:'homa_api_error',requestId,path,errorName:redact(error?.name||'Error',env),message:redact(error?.message||error,env),stack:redact(error?.stack||'',env)}))}
-function reasonCode(error,env){const m=String(error?.message||error||'');if(!env?.DB||error?.code==='DB_BINDING_MISSING')return 'DB_BINDING_MISSING';if(/no such table|table .* does not exist|unknown table/i.test(m))return 'TABLE_MISSING';if(!env?.EMAIL_BRIDGE_URL||!env?.EMAIL_BRIDGE_SECRET||/email service is not configured/i.test(m))return 'SECRET_MISSING';return 'UNKNOWN'}
+function reasonCode(error,env){const m=String(error?.message||error||'');if(!env?.DB||error?.code==='DB_BINDING_MISSING')return 'DB_BINDING_MISSING';if(/no such table|table .* does not exist|unknown table/i.test(m))return 'TABLE_MISSING';if(!env?.EMAIL_BRIDGE_URL||!env?.EMAIL_BRIDGE_SECRET||/email service is not configured/i.test(m))return 'SECRET_MISSING';if(/email delivery failed/i.test(m))return 'EMAIL_DELIVERY_FAILED';return 'UNKNOWN'}
 const enc=s=>new TextEncoder().encode(s);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,'');
