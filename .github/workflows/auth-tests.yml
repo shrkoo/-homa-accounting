@@ -25,7 +25,9 @@ jobs:
           node --check regional-settings.js
           cp 'functions/api/auth/[[path]].js' /tmp/auth-handler.mjs
           node --check /tmp/auth-handler.mjs
-          cp 'functions/api/auth/security.js' /tmp/security-handler.mjs\n          node --check /tmp/security-handler.mjs\n          node --check tests/security-onboarding.spec.mjs
+          cp 'functions/api/auth/security.js' /tmp/security-handler.mjs
+          node --check /tmp/security-handler.mjs
+          node --check tests/security-onboarding.spec.mjs
           node --check playwright.config.mjs
           node --check tests/auth.spec.mjs
           node --check tests/auth-flow.spec.mjs
