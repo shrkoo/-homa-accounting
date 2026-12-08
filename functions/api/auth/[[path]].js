@@ -99,7 +99,7 @@ function resetLinkEmail(tokenValue){const href="https://homa-accounting-4as.page
 async function issueResetLink(env,u){const raw=token(),tokenHash=await sha(raw),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_verified','reset_link','reset_consumed')").bind(u.id).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,'reset_link',?,?,?)").bind(id,u.id,tokenHash,now+1800000,now,tokenHash).run();const copy=resetLinkEmail(raw);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function googleOnlyEmail(env,u){const html='<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:28px;background:#10251b;color:#f2f7f2;border-radius:16px"><h2>HomaAi</h2><h3>ورود به حساب</h3><p>این حساب با Google ساخته شده است. برای ورود، از گزینهٔ «ورود با Google» استفاده کنید. برای این حساب نیازی به رمز جداگانه نیست.</p></div>';await mail(env,u.email,"راهنمای ورود به HomaAi",html)}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
-async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.verified=1").bind(await sha(t),Date.now()).first()}
+async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? ").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field,errorCode)=>{const requestId=crypto.randomUUID();return json({error,field,errorCode,requestId,reasonCode:errorCode||`HTTP_${status}`},status)};
 let googleJwksCache=null,googleJwksExpires=0;
 function decodeJwtPart(part){const normalized=part.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
@@ -189,23 +189,13 @@ async function route(req,env,path,ctx){
   const u={id:crypto.randomUUID(),name:String(b.name).trim().slice(0,100),email,country:b.country,language:b.language,currency:b.currency,currency_unit:b.currency_unit||"standard",calendar:b.calendar,timezone:b.timezone,week_start:Number(b.week_start),date_locale:b.date_locale,number_locale:b.number_locale,numbering_system:b.numbering_system||"latn",account_type:accountType,business_name:accountType==="business"?businessName:null};
   diagnosticStage="register_password_hash";
   const passwordRecord=await hashPassword(b.password);
-  diagnosticStage="register_verification_prepare";
-  const verificationCode=code(),authCodeId=crypto.randomUUID(),now=Date.now(),verificationHash=await sha(verificationCode);
-  const copy=emailCopy(u.language,"verify",verificationCode);
+  const now=Date.now();
   diagnosticStage="register_atomic_insert";
-  const results=await env.DB.batch([
-   env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,auth_provider,account_type,business_name,settings_updated_at,verified,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)").bind(u.id,u.name,email,passwordRecord.passwordHash,passwordRecord.passwordSalt,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,"password",u.account_type,u.business_name,now,now,email),
-   env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('verify','__none__')").bind(u.id),
-   env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) SELECT ?,?,?,?, ?,?,NULL WHERE EXISTS (SELECT 1 FROM users WHERE id=?)").bind(authCodeId,u.id,verificationHash,"verify",now+600000,now,u.id)
-  ]);
-  if(Number(results[0]?.meta?.changes||0)!==1)return fail("با این ایمیل قبلاً حساب ساخته شده است. وارد شوید یا رمز را بازیابی کنید.",409,"email");
-  diagnosticStage="register_email_schedule";
-  const delivery=mail(env,u.email,copy.subject,copy.html).catch(async error=>{
-   console.error("AUTH_EMAIL_BACKGROUND_FAILURE",JSON.stringify({stage:"register_verify",reason:String(error?.message||"EMAIL_DELIVERY_FAILED")}));
-   await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(authCodeId).run().catch(cleanupError=>console.error("AUTH_EMAIL_CODE_CLEANUP_FAILED",String(cleanupError?.message||cleanupError)));
-  });
-  if(ctx?.waitUntil)ctx.waitUntil(delivery);else await delivery;
-  return json({success:true});
+  const result=await env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,auth_provider,account_type,business_name,settings_updated_at,verified,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)").bind(u.id,u.name,email,passwordRecord.passwordHash,passwordRecord.passwordSalt,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,"password",u.account_type,u.business_name,now,now,email).run();
+  if(Number(result?.meta?.changes||0)!==1)return fail("این ایمیل قبلاً ثبت شده است؛ وارد حساب شوید یا رمز خود را بازیابی کنید.",409,"email");
+  const created=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+  const t=await session(env,created,true);
+  return json({success:true,user:safe(created)},200,{"set-cookie":cookie(t,2592000)});
  }
  if(path==="verify"||path==="resend"){
   if(!EMAIL.test(email))return fail("ایمیل معتبر وارد کنید.",400,"email");
@@ -260,17 +250,16 @@ async function route(req,env,path,ctx){
    u.password_hash=upgraded.passwordHash;u.password_salt=upgraded.passwordSalt;
   }
   await clearLoginFailures(env,email);
-  if(!u.verified)return fail("ابتدا ایمیل خود را تأیید کنید. در صورت نیاز کد را دوباره ارسال کنید.",403);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{"set-cookie":cookie(t,b.remember?2592000:86400)});
  }
  if(path==="forgot"||path==="resend-reset"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   if(path==="forgot"&&!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
-  const u=await env.DB.prepare("SELECT * FROM users WHERE email=? AND verified=1").bind(email).first();
+  const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
   if(u){
-   const lock=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(await sha("reset-code:"+email)).first();
-   if(Number(lock?.locked_until||0)>Date.now())return json({success:true});
-   try{if(u.auth_provider==="google")await googleOnlyEmail(env,u);else await issueResetLink(env,u)}catch(e){console.error("Password recovery email delivery failed",e?.message)}
+   if(u.auth_provider==="google")return json({success:true,message:"این حساب با Google ساخته شده است؛ با Google وارد شوید."});
+   try{await issueResetLink(env,u)}
+   catch(e){console.error("Password recovery email delivery failed",JSON.stringify({reason:String(e?.message||"EMAIL_DELIVERY_FAILED")}));return fail("ارسال لینک بازیابی انجام نشد. سرویس ایمیل سامانه را بررسی کنید و دوباره تلاش کنید.",502,null,e?.message==="EMAIL_NOT_CONFIGURED"?"emailConfig":"emailFailed")}
   }
   return json({success:true});
  }
@@ -279,7 +268,7 @@ async function route(req,env,path,ctx){
   const emailHash=await sha("reset-code:"+email);
   const lock=await env.DB.prepare("SELECT failed_count,window_start,locked_until FROM auth_locks WHERE email_hash=?").bind(emailHash).first();
   if(Number(lock?.locked_until||0)>Date.now())return fail("۵ تلاش ناموفق انجام شده است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
-  const u=await env.DB.prepare("SELECT id FROM users WHERE email=? AND verified=1").bind(email).first();
+  const u=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
   const c=u?await env.DB.prepare("SELECT id,code_hash,expires_at FROM auth_codes WHERE user_id=? AND purpose='reset' ORDER BY created_at DESC LIMIT 1").bind(u.id).first():null;
   const supplied=String(b.code||"");
   if(!c||Number(c.expires_at)<=Date.now()||!/^\d{6}$/.test(supplied)||c.code_hash!==await sha(supplied)){
@@ -307,7 +296,7 @@ async function route(req,env,path,ctx){
   if(!claimed)return fail("لینک بازیابی منقضی یا قبلاً استفاده شده است. لینک تازه درخواست کنید.");
   diagnosticStage="reset_password_hash";
   const passwordRecord=await hashPassword(b.password);
-  await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=? AND verified=1").bind(passwordRecord.passwordHash,passwordRecord.passwordSalt,claimed.user_id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(claimed.user_id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_link','reset_verified','reset_consumed')").bind(claimed.user_id)]);
+  await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=?").bind(passwordRecord.passwordHash,passwordRecord.passwordSalt,claimed.user_id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(claimed.user_id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_link','reset_verified','reset_consumed')").bind(claimed.user_id)]);
   return json({success:true});
  }
  if(path==="settings"){
