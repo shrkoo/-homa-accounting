@@ -186,3 +186,12 @@ test('business account blocks registration with an empty business name and perso
   expect(registrationBody.account_type).toBe('personal');
   expect(registrationBody.business_name).toBe('');
 });
+
+
+test('network failures show a Persian retry message instead of browser English', async ({ page }) => {
+  await page.route('**/api/auth/login', route => route.abort());
+  await page.locator('#login-email').fill('offline@example.com');
+  await page.locator('#loginpass').fill('StrongPass123');
+  await page.locator('#login button[type=submit]').click();
+  await expect(page.locator('#notice')).toContainText('ارتباط با سرور برقرار نشد.');
+});
