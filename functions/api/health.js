@@ -17,8 +17,10 @@ export async function onRequest({request,env}) {
     console.error(JSON.stringify({event:'homa_health_error',requestId,path:'/api/health',errorName:safe(error?.name||'Error',env),message:safe(error?.message||'',env),stack:safe(error?.stack||'',env)}));
   }
   const secrets={emailBridgeUrl:!!env.EMAIL_BRIDGE_URL,emailBridgeSecret:!!env.EMAIL_BRIDGE_SECRET,googleClientId:!!env.GOOGLE_CLIENT_ID};
-  const ok=database.connected&&Object.values(database.tables).every(Boolean);
-  if(!reasonCode&&!Object.values(database.tables).every(Boolean))reasonCode='TABLE_MISSING';
-  if(!reasonCode&&!secrets.emailBridgeUrl||!reasonCode&&!secrets.emailBridgeSecret)reasonCode='SECRET_MISSING';
+  const allTablesPresent=Object.values(database.tables).every(Boolean);
+  const mailSecretsPresent=secrets.emailBridgeUrl&&secrets.emailBridgeSecret;
+  const ok=database.connected&&allTablesPresent&&mailSecretsPresent;
+  if(!reasonCode&&!allTablesPresent)reasonCode='TABLE_MISSING';
+  if(!reasonCode&&!mailSecretsPresent)reasonCode='SECRET_MISSING';
   return new Response(JSON.stringify({ok,requestId,reasonCode,database,secrets}),{status:200,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
 }
