@@ -1,15 +1,18 @@
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 
 const REQUIRED_COLUMNS={
- users:["id","name","email","password_hash","password_salt","country","language","currency","currency_unit","calendar","timezone","week_start","date_locale","number_locale","numbering_system","settings_updated_at","verified","created_at"],
+ users:["id","name","email","password_hash","password_salt","country","language","currency","currency_unit","calendar","timezone","week_start","date_locale","number_locale","numbering_system","settings_updated_at","verified","created_at","auth_provider","account_type","business_name"],
  auth_codes:["id","user_id","code_hash","purpose","expires_at","created_at","link_hash"],
  sessions:["id","user_id","token_hash","expires_at","created_at"],
  rate_limits:["rate_key","window_start","count"],
  auth_locks:["email_hash","failed_count","window_start","locked_until"]
 };
 
-export async function onRequestGet({env}){
+export async function onRequestGet({request,env}){
  const branch=String(env.CF_PAGES_BRANCH||"");
+ const hostname=new URL(request.url).hostname.toLowerCase();
+ const productionHost=hostname==="homa-accounting-4as.pages.dev";
+ const environment=productionHost?"production":"preview";
  if((!branch&&env.TEST_EMAIL_CAPTURE!=="1")||branch==="main")return new Response("Not Found",{status:404,headers:{"cache-control":"no-store"}});
  const vars={
   DB:!!env.DB,
@@ -34,5 +37,5 @@ export async function onRequestGet({env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment:"preview",schemaVersion:"0006_password_reset_links",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0007_account_types",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
