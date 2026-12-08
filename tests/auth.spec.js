@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split('/').pop();
     if (path === 'me' && route.request().method() === 'GET') {
-      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'Unauthorized' }) });
+      return route.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ error: 'برای ادامه وارد حساب خود شوید.', reasonCode: 'UNAUTHORIZED', requestId: 'test-request-id' }) });
     }
     const responses = {
       register: { success: true },
@@ -185,4 +185,13 @@ test('business account blocks registration with an empty business name and perso
   expect(registerCalls).toBe(1);
   expect(registrationBody.account_type).toBe('personal');
   expect(registrationBody.business_name).toBe('');
+});
+
+
+test('network failures show a Persian retry message instead of browser English', async ({ page }) => {
+  await page.route('**/api/auth/login', route => route.abort());
+  await page.locator('#login-email').fill('offline@example.com');
+  await page.locator('#loginpass').fill('StrongPass123');
+  await page.locator('#login button[type=submit]').click();
+  await expect(page.locator('#notice')).toContainText('ارتباط با سرور برقرار نشد.');
 });

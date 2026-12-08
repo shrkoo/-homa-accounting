@@ -94,7 +94,9 @@ test('five wrong codes invalidate the code; the sixth attempt cannot verify it',
   assert.equal(env.sqlite.prepare('SELECT failed_count FROM auth_locks').get().failed_count, 5);
   const sixth = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '654321' });
   assert.equal(sixth.status, 429);
-  assert.match(sixth.body.error, /تلاش‌ها بیش از حد مجاز/);
+  assert.match(sixth.body.error, /بررسی کد بازیابی موقتاً قفل شده/);
+  assert.equal(sixth.body.reasonCode, 'RESET_CODE_LOCKED');
+  assert.ok(sixth.body.requestId);
 });
 
 test('expired code cannot issue a reset token', async t => {
@@ -104,6 +106,9 @@ test('expired code cannot issue a reset token', async t => {
     .bind('expired', 'user-1', await sha('123456'), 'reset', Date.now() - 1, Date.now() - 700000).run();
   const result = await call(env, 'verify-reset', { email: 'sample@gmail.com', code: '123456' });
   assert.equal(result.status, 400);
+  assert.equal(result.body.error, 'کد بازیابی نامعتبر است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.');
+  assert.equal(result.body.reasonCode, 'INVALID_OR_EXPIRED_RESET_CODE');
+  assert.ok(result.body.requestId);
   assert.equal(result.body.resetToken, undefined);
 });
 
@@ -250,12 +255,18 @@ test('login distinguishes unknown email, wrong password, and Google-only account
   const missing = await call(env, 'login', { email: 'missing@example.com', password: 'AnyPass123' });
   assert.equal(missing.status, 404);
   assert.equal(missing.body.error, 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.');
+  assert.equal(missing.body.reasonCode, 'EMAIL_NOT_FOUND');
+  assert.ok(missing.body.requestId);
   const wrong = await call(env, 'login', { email: 'password@example.com', password: 'WrongPass123' });
   assert.equal(wrong.status, 401);
   assert.equal(wrong.body.error, 'رمز درست نیست.');
+  assert.equal(wrong.body.reasonCode, 'WRONG_PASSWORD');
+  assert.ok(wrong.body.requestId);
   const google = await call(env, 'login', { email: 'google@example.com', password: 'AnyPass123' });
   assert.equal(google.status, 400);
   assert.match(google.body.error, /فقط با Google ساخته شده است/);
+  assert.equal(google.body.reasonCode, 'GOOGLE_ONLY_ACCOUNT');
+  assert.ok(google.body.requestId);
 });
 
 test('login locks an email after five failed password attempts and blocks further attempts', async t => {
@@ -269,6 +280,79 @@ test('login locks an email after five failed password attempts and blocks furthe
   const fifth = await call(env, 'login', { email: 'locked@example.com', password: 'WrongPass123' }, '198.51.100.20');
   assert.equal(fifth.status, 429);
   assert.match(fifth.body.error, /۱۵ دقیقه دیگر/);
+  assert.equal(fifth.body.reasonCode, 'LOGIN_LOCKED');
+  assert.ok(fifth.body.requestId);
   const sixth = await call(env, 'login', { email: 'locked@example.com', password: 'old-password' }, '198.51.100.21');
   assert.equal(sixth.status, 429);
+});
+
+
+test('authentication validation errors are Persian and carry request ids and reason codes', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  const invalidEmail = await call(env, 'register', { name: 'Test', email: 'not-an-email', password: 'StrongPass123', confirm: 'StrongPass123' }, '198.51.100.31');
+  assert.equal(invalidEmail.status, 400);
+  assert.equal(invalidEmail.body.error, 'ایمیل معتبر وارد کنید.');
+  assert.equal(invalidEmail.body.reasonCode, 'INVALID_EMAIL');
+  assert.ok(invalidEmail.body.requestId);
+  const mismatch = await call(env, 'register', { name: 'Test', email: 'mismatch@example.com', password: 'StrongPass123', confirm: 'Different123' }, '198.51.100.32');
+  assert.equal(mismatch.body.error, 'تکرار رمز با رمز عبور یکسان نیست.');
+  assert.equal(mismatch.body.reasonCode, 'PASSWORD_MISMATCH');
+  assert.ok(mismatch.body.requestId);
+  const business = await call(env, 'register', { name: 'Test User', email: 'business-no-name@example.com', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', locale: 'en-US', date_format: 'M/d/yy', number_format: '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}', week_start: 0, numbering_system: 'latn', account_type: 'business', business_name: '   ' }, '198.51.100.33');
+  assert.equal(business.body.error, 'برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.');
+  assert.equal(business.body.reasonCode, 'BUSINESS_NAME_REQUIRED');
+  assert.ok(business.body.requestId);
+  const missingEmail = await call(env, 'login', { password: 'StrongPass123' }, '198.51.100.34');
+  assert.equal(missingEmail.body.error, 'ایمیل را وارد کنید.');
+  assert.equal(missingEmail.body.reasonCode, 'EMAIL_REQUIRED');
+  assert.ok(missingEmail.body.requestId);
+  const missingPassword = await call(env, 'login', { email: 'test@example.com' }, '198.51.100.35');
+  assert.equal(missingPassword.body.error, 'رمز عبور را وارد کنید.');
+  assert.equal(missingPassword.body.reasonCode, 'PASSWORD_REQUIRED');
+  assert.ok(missingPassword.body.requestId);
+});
+
+
+test('verification and Google setup errors use Persian messages and stable reason codes', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  const invalidCode = await call(env, 'verify', { email: 'sample@gmail.com', code: '000000' }, '198.51.100.41');
+  assert.equal(invalidCode.body.error, 'کد تأیید نادرست است یا اعتبار آن پایان یافته است. کد تازه درخواست کنید.');
+  assert.equal(invalidCode.body.reasonCode, 'INVALID_OR_EXPIRED_VERIFICATION_CODE');
+  assert.ok(invalidCode.body.requestId);
+  const alreadyVerified = await call(env, 'resend', { email: 'sample@gmail.com' }, '198.51.100.42');
+  assert.equal(alreadyVerified.body.error, 'این ایمیل قبلاً تأیید شده است. اکنون می‌توانید وارد شوید.');
+  assert.equal(alreadyVerified.body.reasonCode, 'EMAIL_ALREADY_VERIFIED');
+  assert.ok(alreadyVerified.body.requestId);
+  const missingCredential = await call(env, 'google', {}, '198.51.100.43');
+  assert.equal(missingCredential.body.error, 'اطلاعات ورود گوگل دریافت نشد. دوباره تلاش کنید.');
+  assert.equal(missingCredential.body.reasonCode, 'GOOGLE_CREDENTIAL_MISSING');
+  assert.ok(missingCredential.body.requestId);
+  const unconfigured = makeEnv(); t.after(() => unconfigured.sqlite.close());
+  delete unconfigured.GOOGLE_CLIENT_ID;
+  const noGoogle = await call(unconfigured, 'google', { credential: 'not-used' }, '198.51.100.44');
+  assert.equal(noGoogle.status, 503);
+  assert.equal(noGoogle.body.error, 'ورود با گوگل در حال حاضر فعال نیست. لطفاً با ایمیل و رمز وارد شوید.');
+  assert.equal(noGoogle.body.reasonCode, 'GOOGLE_NOT_CONFIGURED');
+  assert.ok(noGoogle.body.requestId);
+});
+
+
+test('duplicate registration and request throttling return Persian messages with trace fields', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close());
+  await addUser(env);
+  const duplicate = await call(env, 'register', { name: 'Test User', email: 'sample@gmail.com', password: 'StrongPass123', confirm: 'StrongPass123', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', locale: 'en-US', date_format: 'M/d/yy', number_format: '{\"group\":\",\",\"decimal\":\".\",\"numberingSystem\":\"latn\"}', week_start: 0, numbering_system: 'latn' }, '198.51.100.51');
+  assert.equal(duplicate.status, 409);
+  assert.equal(duplicate.body.error, 'با این ایمیل قبلاً حسابی ساخته شده است. وارد شوید یا از ایمیل دیگری استفاده کنید.');
+  assert.equal(duplicate.body.reasonCode, 'EMAIL_ALREADY_REGISTERED');
+  assert.ok(duplicate.body.requestId);
+  for (let i = 0; i < 8; i++) {
+    const result = await call(env, 'login', { email: 'missing-' + i + '@example.com', password: 'StrongPass123' }, '198.51.100.52');
+    assert.equal(result.status, 404);
+  }
+  const limited = await call(env, 'login', { email: 'another-missing@example.com', password: 'StrongPass123' }, '198.51.100.52');
+  assert.equal(limited.status, 429);
+  assert.equal(limited.body.error, 'تعداد تلاش‌های ورود بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.');
+  assert.equal(limited.body.reasonCode, 'LOGIN_RATE_LIMITED');
+  assert.ok(limited.body.requestId);
 });
