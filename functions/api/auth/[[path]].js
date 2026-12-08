@@ -159,6 +159,10 @@ async function route(req,env,path,ctx){
  try{
  if(req.method==="GET"&&path==="config")return json({emailEnabled:env.TEST_EMAIL_CAPTURE==="1"||!!(env.EMAIL_BRIDGE_URL&&env.EMAIL_BRIDGE_SECRET),googleEnabled:!!env.GOOGLE_CLIENT_ID,googleClientId:env.GOOGLE_CLIENT_ID||""});
  if(req.method==="GET"&&path==="test-mailbox"&&env.TEST_EMAIL_CAPTURE==="1"){const recipient=new URL(req.url).searchParams.get("email")||"";const row=await env.DB.prepare("SELECT code,link_token FROM test_mailbox WHERE recipient=? ORDER BY created_at DESC LIMIT 1").bind(recipient).first();return json(row||{})}
+ if(req.method==="GET"&&path==="runtime-diagnostic"){
+  const probe=async iterations=>{try{if(!crypto?.subtle)throw new Error("CRYPTO_SUBTLE_UNAVAILABLE");const key=await crypto.subtle.importKey("raw",enc("HomaAi runtime diagnostic"),"PBKDF2",false,["deriveBits"]);await crypto.subtle.deriveBits({name:"PBKDF2",salt:new Uint8Array(16),iterations,hash:"SHA-256"},key,256);return {ok:true}}catch(error){return {ok:false,name:String(error?.name||"Error"),message:String(error?.message||"")}}};
+  return json({cryptoSubtle:!!crypto?.subtle,iterations100000:await probe(100000),iterations210000:await probe(210000)});
+ }
  if(req.method==="GET"&&path==="test-password-hash-cap"&&env.TEST_EMAIL_CAPTURE==="1"){
   const probe=async iterations=>{try{const key=await crypto.subtle.importKey("raw",enc("Workers probe password"),"PBKDF2",false,["deriveBits"]);await crypto.subtle.deriveBits({name:"PBKDF2",salt:new Uint8Array(16),iterations,hash:"SHA-256"},key,256);return {ok:true}}catch(error){return {ok:false,name:String(error?.name||"Error"),message:String(error?.message||"")}}};
   return json({iterations100000:await probe(100000),iterations210000:await probe(210000)});
