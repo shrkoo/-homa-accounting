@@ -53,7 +53,7 @@ jobs:
               body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
             });
             const loginBody = await login.json().catch(() => ({}));
-            const loginOk = login.status === 404 && loginBody.error === 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.' && typeof loginBody.requestId === 'string';
+            const loginOk = login.status === 404 && loginBody.error === 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.' && loginBody.reasonCode === 'EMAIL_NOT_FOUND' && typeof loginBody.requestId === 'string';
             record('POST /api/auth/login (unknown email)', loginOk, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; reasonCode=${loginBody.reasonCode || 'none'}; messageExact=${loginBody.error === 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.'}`);
           } catch (error) {
             record('smoke execution', false, String(error?.message || error).slice(0, 500));
