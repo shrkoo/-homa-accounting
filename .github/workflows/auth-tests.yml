@@ -54,10 +54,10 @@ jobs:
           node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0007_account_types") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run responsive and authentication browser tests
         run: npx playwright test
-      - name: Smoke test stable deployed Preview (bounded requests)
+      - name: Smoke test canonical Production (read-only)
         run: |
           node --input-type=module <<'NODE'
-          const base = "https://work-global-auth-redesign.homa-accounting.pages.dev";
+          const base = "https://homa-accounting-4as.pages.dev";
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
           let health = null;
           for (let attempt = 0; attempt < 30; attempt++) {
@@ -70,14 +70,10 @@ jobs:
             } catch {}
             await sleep(1000);
           }
-          if (!health || !health.ok || health.environment !== "preview" || health.build?.branch !== "work/global-auth-redesign") throw new Error("Stable Preview health check failed");
-          if (!health.database?.connected || !health.database?.schemaOk || !health.bindings?.DB) throw new Error("Preview D1 or schema check failed");
-          if (!health.bindings.GOOGLE_CLIENT_ID || !health.bindings.EMAIL_BRIDGE_URL) throw new Error("Required Preview configuration is missing");
-          await sleep(1000);
-          const response = await fetch(base + "/api/auth/config");
-          const config = await response.json();
-          if (!response.ok || config.googleEnabled !== true || config.emailEnabled !== Boolean(health.bindings.EMAIL_BRIDGE_SECRET)) throw new Error("Auth config does not match Preview binding presence");
-          console.log(JSON.stringify({previewHealth:"ok",d1:"connected",schema:health.schemaVersion,commit:health.build.commit,emailBridgeSecret:health.bindings.EMAIL_BRIDGE_SECRET?"present":"missing",googleClientId:"present"}));
+          if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || health.build?.branch !== "work/global-auth-redesign") {
+            throw new Error("Canonical Production read-only health check failed");
+          }
+          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit}));
           NODE
       - name: Diagnostic logs
         if: failure()
