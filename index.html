@@ -100,6 +100,7 @@
     <form id="reset" class="view hidden">
       <div class="step-heading"><div><h2>رمز جدید</h2><p>برای حسابت یک رمز امن انتخاب کن.</p></div></div>
       <div class="field"><label for="reset-password">رمز جدید</label><div class="input-wrap"><span class="field-icon">⌑</span><input id="reset-password" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="حداقل ۱۰ نویسه، شامل حرف و عدد" required><button type="button" class="toggle-pass" data-target="reset-password">نمایش</button></div><small id="password-strength" class="muted-note">حداقل ۱۰ نویسه، شامل حرف و عدد</small></div>
+      <div class="field"><label for="reset-confirm">تکرار رمز جدید</label><div class="input-wrap"><span class="field-icon">⌑</span><input id="reset-confirm" name="confirm" type="password" minlength="10" autocomplete="new-password" placeholder="رمز جدید را دوباره وارد کنید" required><button type="button" class="toggle-pass" data-target="reset-confirm">نمایش</button></div><small class="field-error" data-error-for="reset-confirm"></small></div>
       <button class="primary" type="submit">ذخیره رمز جدید</button>
     </form>
     <div id="notice" role="status" aria-live="polite"></div>
