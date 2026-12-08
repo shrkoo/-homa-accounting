@@ -14,6 +14,12 @@ const ids=new Set();
 for(let i=1;i<=16;i++){const file=path.join("flags","flags-"+String(i).padStart(2,"0")+".svg");if(!fs.existsSync(file))throw Error("Missing flag sprite "+file);const svg=fs.readFileSync(file,"utf8");for(const m of svg.matchAll(/id="flag-([a-z]{2})"/g))ids.add(m[1].toUpperCase());}
 const missing=countries.filter(c=>!ids.has(c));
 const extra=[...ids].filter(c=>!countries.includes(c));
+for(const code of countries){
+ const file=path.join("flags",code.toLowerCase()+".svg");
+ if(!fs.existsSync(file))throw Error("Missing local flag asset "+file);
+ const svg=fs.readFileSync(file,"utf8");
+ if(!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'))throw Error("Invalid standalone SVG flag "+file);
+}
 if(missing.length||extra.length)throw Error("Flag mismatch; missing="+missing.join(",")+" extra="+extra.join(","));
 for(const code of countries){const name=new Intl.DisplayNames(["en"],{type:"region"}).of(code);if(!name||name===code)throw Error("Intl.DisplayNames missing "+code);}
 const auth=fs.readFileSync("functions/api/auth/[[path]].js","utf8");
