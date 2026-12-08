@@ -84,7 +84,8 @@ test("password recovery requires separate code verification and a one-time reset
   for(let i=0;i<6;i++)await digits.nth(i).fill(uiCode[i]);
   await page.locator("#verify-reset button[type=submit]").click();
   await expect(page.locator("#reset")).toBeVisible();
-  await expect(page.locator("#reset-code")).toHaveCount(0);
+  await expect(page.locator("#verify-reset")).toBeHidden();
+  await expect(page.locator("#reset #reset-code")).toHaveCount(0);
   await page.locator("#reset-password").fill("BrowserPass456");
   await page.locator("#reset-confirm").fill("BrowserPass456");
   await page.waitForTimeout(2600);
