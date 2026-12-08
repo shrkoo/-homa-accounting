@@ -178,6 +178,7 @@ test("password recovery UI accepts the emailed link and replaces the password",a
  const verifyCode=(await verifyMail.json()).code;
  expect(verifyCode).toMatch(/^\d{6}$/);
  await page.request.post("/api/auth/verify",{data:{...guard,email,code:verifyCode}});
+ await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");
  await waitForAppReady(page);
  await page.locator("#go-forgot").click();
