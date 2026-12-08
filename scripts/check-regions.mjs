@@ -18,7 +18,7 @@ for(const code of countries){
  const file=path.join("flags",code.toLowerCase()+".svg");
  if(!fs.existsSync(file))throw Error("Missing local flag asset "+file);
  const svg=fs.readFileSync(file,"utf8");
- if(!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="'))throw Error("Invalid standalone SVG flag "+file);
+ if(!/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"(?: xmlns:xlink="http:\/\/www\.w3\.org\/1999\/xlink")? viewBox="/.test(svg))throw Error("Invalid standalone SVG flag "+file);
 }
 if(missing.length||extra.length)throw Error("Flag mismatch; missing="+missing.join(",")+" extra="+extra.join(","));
 for(const code of countries){const name=new Intl.DisplayNames(["en"],{type:"region"}).of(code);if(!name||name===code)throw Error("Intl.DisplayNames missing "+code);}
