@@ -33,7 +33,8 @@ test('registration reaches the email verification screen', async ({ page }) => {
   await page.locator('#regpass').fill('StrongPass123');
   await page.locator('#regconfirm').fill('StrongPass123');
   await page.locator('#register-step1 button[type=submit]').click();
-  await page.locator('#country-search').fill('🇮🇷 ایران');
+  await page.locator('#country-search').fill('ایران');
+  await page.locator('#country-options [data-country="IR"]').click();
   await page.locator('#register-step2 button[type=submit]').click();
   await expect(page.locator('#verify')).toBeVisible();
   await expect(page.locator('#verify-code')).toBeVisible();
@@ -46,7 +47,8 @@ test('email verification submits the six digit code', async ({ page }) => {
   await page.locator('#regpass').fill('StrongPass123');
   await page.locator('#regconfirm').fill('StrongPass123');
   await page.locator('#register-step1 button[type=submit]').click();
-  await page.locator('#country-search').fill('🇮🇷 ایران');
+  await page.locator('#country-search').fill('ایران');
+  await page.locator('#country-options [data-country="IR"]').click();
   await page.locator('#register-step2 button[type=submit]').click();
   await page.locator('#verify-code').fill('123456');
   await page.locator('#verify button[type=submit]').click();
@@ -82,7 +84,8 @@ test('country selection applies regional defaults', async ({ page }) => {
   await page.locator('#regpass').fill('StrongPass123');
   await page.locator('#regconfirm').fill('StrongPass123');
   await page.locator('#register-step1 button[type=submit]').click();
-  await page.locator('#country-search').fill('🇩🇪 آلمان');
+  await page.locator('#country-search').fill('Germany');
+  await page.locator('#country-options [data-country="DE"]').click();
   await expect(page.locator('#country')).toHaveValue('DE');
   await expect(page.locator('#currency')).toHaveValue('EUR');
   await expect(page.locator('#calendar')).toHaveValue('gregory');
@@ -103,9 +106,37 @@ test('business account onboarding requires and submits business name', async ({ 
   await page.locator('#account-type').selectOption('business');
   await expect(page.locator('#business-name-field')).toBeVisible();
   await page.locator('#business-name').fill('Acme Studio');
-  await page.locator('#country-search').fill('🇩🇪 آلمان');
+  await page.locator('#country-search').fill('Germany');
+  await page.locator('#country-options [data-country="DE"]').click();
   await page.locator('#register-step2 button[type=submit]').click();
   await expect(page.locator('#verify')).toBeVisible();
   expect(registrationBody.account_type).toBe('business');
   expect(registrationBody.business_name).toBe('Acme Studio');
+});
+
+
+test('country directory contains all 249 ISO countries with local SVG flag references', async ({ page }) => {
+  const result = await page.evaluate(() => {
+    const countries = window.HomaRegional.getCountries('fa');
+    return { count: countries.length, unique: new Set(countries.map(x => x.code)).size, flags: countries.every(x => x.flagUrl.startsWith('/assets/flags/flags-') && x.flagUrl.includes('#flag-')) };
+  });
+  expect(result.count).toBe(249);
+  expect(result.unique).toBe(249);
+  expect(result.flags).toBe(true);
+});
+
+test('Iran defaults to toman, Persian calendar, Saturday and Persian digits', async ({ page }) => {
+  await page.locator('#go-register').click();
+  await page.locator('#reg-name').fill('کاربر آزمایشی');
+  await page.locator('#reg-email').fill('iran@example.com');
+  await page.locator('#regpass').fill('StrongPass123');
+  await page.locator('#regconfirm').fill('StrongPass123');
+  await page.locator('#register-step1 button[type=submit]').click();
+  await page.locator('#country-search').fill('Iran');
+  await page.locator('#country-options [data-country="IR"]').click();
+  await expect(page.locator('#currency')).toHaveValue('IRT');
+  await expect(page.locator('#language')).toHaveValue('fa');
+  await expect(page.locator('#calendar')).toHaveValue('persian');
+  await expect(page.locator('#week-start')).toHaveValue('6');
+  await expect(page.locator('#numbering-system')).toHaveValue('arabext');
 });
