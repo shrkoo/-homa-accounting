@@ -37,8 +37,8 @@ async function route(req,env,path,requestId){
  if(path==='register'){
    if(!String(b.name||'').trim())return fail('نام را وارد کنید.','NAME_REQUIRED',400);
    if(!email)return fail('ایمیل را وارد کنید.','EMAIL_REQUIRED',400);
-   if(!/^\\S+@\\S+\\.\\S+$/.test(email))return fail('ایمیل معتبر وارد کنید.','INVALID_EMAIL',400);
-   if(!/^(?=.*[A-Za-z])(?=.*\\d).{10,}$/.test(String(b.password||'')))return fail('رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.','WEAK_PASSWORD',400);
+   if(!/^\S+@\S+\.\S+$/.test(email))return fail('ایمیل معتبر وارد کنید.','INVALID_EMAIL',400);
+   if(!/^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return fail('رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.','WEAK_PASSWORD',400);
    if(b.password!==b.confirm)return fail('تکرار رمز با رمز عبور یکسان نیست.','PASSWORD_MISMATCH',400);
   const accountType=b.account_type==='business'?'business':'personal',businessName=String(b.business_name||'').trim().slice(0,120);
   if(accountType==='business'&&!businessName)return fail('برای حساب کسب‌وکار، وارد کردن نام کسب‌وکار الزامی است.','BUSINESS_NAME_REQUIRED',400);
