@@ -60,6 +60,7 @@ test("password recovery requires separate code verification and a one-time reset
   }
 
   await page.goto("/");
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await page.locator("#go-forgot").click();
   await page.locator("#forgot-email").fill(email);
   await page.waitForTimeout(2600);
