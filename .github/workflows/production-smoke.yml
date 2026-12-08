@@ -1,4 +1,5 @@
 name: production-smoke
+# Runs on successful GitHub deployment status, main pushes, repository dispatch, or manual dispatch.
 on:
   workflow_dispatch:
   deployment_status:
