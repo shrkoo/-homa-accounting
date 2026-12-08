@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
-async function waitForAppReady(page){
+async function installStartupDiagnostics(page){
   await page.addInitScript(()=>{window.__homaStartupErrors=[];window.addEventListener("error",e=>window.__homaStartupErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__homaStartupErrors.push(String(e.reason?.stack||e.reason)));});
+}
+async function waitForAppReady(page){
   try { await waitForAppReady(page); }
   catch(error) {
     const state=await page.evaluate(()=>({HomaReady:window.HomaReady,HomaRegionalReady:window.HomaRegionalReady,hasI18n:!!window.HomaI18n,supportedLocales:window.HomaI18n?.supported?.length,scripts:[...document.scripts].map(s=>s.src),errors:window.__homaStartupErrors||[]}));
@@ -35,6 +37,7 @@ test("all 30 translations apply instantly with correct native labels and text di
   test.setTimeout(240000);
   const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
   const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
+  await installStartupDiagnostics(page);
   await page.goto("/");
   await waitForAppReady(page);
   await page.waitForFunction(()=>window.HomaI18n?.supported?.length===30);
