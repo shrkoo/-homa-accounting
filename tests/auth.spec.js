@@ -124,11 +124,13 @@ test('business account onboarding requires and submits business name', async ({ 
 test('country directory contains all 249 ISO countries with local SVG flag references', async ({ page }) => {
   const result = await page.evaluate(() => {
     const countries = window.HomaRegional.getCountries('fa');
-    return { count: countries.length, unique: new Set(countries.map(x => x.code)).size, flags: countries.every(x => x.flagUrl.startsWith('/assets/flags/flags-') && x.flagUrl.includes('#flag-')) };
+    const failures = countries.filter(country => { try { return window.HomaRegional.resolveCountry(country.code).country !== country.code; } catch { return true; } });
+    return { count: countries.length, unique: new Set(countries.map(x => x.code)).size, flags: countries.every(x => x.flagUrl.startsWith('/assets/flags/flags-') && x.flagUrl.includes('#flag-')), failures: failures.map(x => x.code) };
   });
   expect(result.count).toBe(249);
   expect(result.unique).toBe(249);
   expect(result.flags).toBe(true);
+  expect(result.failures).toEqual([]);
   const sprites = await Promise.all(Array.from({ length: 21 }, (_, i) => page.request.get('/assets/flags/flags-' + String(i + 1).padStart(2, '0') + '.svg')));
   expect(sprites.every(response => response.status() === 200)).toBe(true);
   const symbols = await Promise.all(sprites.map(response => response.text()));
