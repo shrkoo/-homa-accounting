@@ -15,7 +15,7 @@ async function createVerifiedUser(request,email){
  const password="SecurePass123";
  const register=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"CI User",password,confirm:password,account_type:"personal"}});
  expect(register.status()).toBe(200);
- await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^\\d{6}$/);
+ await expect.poll(async()=>{const response=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));return (await response.json()).code||""},{timeout:10000}).toMatch(/^[0-9]{6}$/);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
  const code=(await mailbox.json()).code;
  const verify=await request.post("/api/auth/verify",{data:{...guard(),email,code}});
