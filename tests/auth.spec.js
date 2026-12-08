@@ -90,6 +90,9 @@ test('country selection applies regional defaults', async ({ page }) => {
   await expect(page.locator('#language')).toHaveValue('de');
   await expect(page.locator('#currency')).toHaveValue('EUR');
   await expect(page.locator('#calendar')).toHaveValue('gregory');
+  await expect(page.locator('#locale')).toHaveValue('de-DE');
+  await expect(page.locator('#date-format')).not.toHaveValue('');
+  await expect(page.locator('#number-format')).not.toHaveValue('');
   await expect(page.locator('#week-start')).toHaveValue('1');
   await expect(page.locator('#numbering-system')).toHaveValue('latn');
 });
@@ -144,6 +147,9 @@ test('Iran defaults to toman, Persian calendar, Saturday and Persian digits', as
   await expect(page.locator('#currency')).toHaveValue('IRT');
   await expect(page.locator('#language')).toHaveValue('fa');
   await expect(page.locator('#calendar')).toHaveValue('persian');
+  await expect(page.locator('#locale')).toHaveValue('fa-IR');
+  await expect(page.locator('#date-format')).not.toHaveValue('');
+  await expect(page.locator('#number-format')).not.toHaveValue('');
   await expect(page.locator('#week-start')).toHaveValue('6');
   await expect(page.locator('#numbering-system')).toHaveValue('arabext');
 });
