@@ -3,6 +3,20 @@ let pendingEmail="",pendingResetToken="",resetCountdownTimer=null,registration={
 const ISO_REGIONS="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 const RTL_SCRIPTS=new Set(["Arab","Hebr","Thaa","Nkoo","Adlm","Syrc","Mand","Rohg"]);
 const $t=(key)=>window.HomaI18n?.t(key)||key;
+function refreshGoogleButton(){
+ const box=$("#google-signin");
+ if(!box||!googleClientId||!window.google?.accounts?.id)return;
+ box.replaceChildren();
+ box.classList.remove("hidden","fa-overlay");
+ window.google.accounts.id.renderButton(box,{
+  type:"standard",
+  theme:"filled_black",
+  size:"large",
+  shape:"pill",
+  text:"continue_with",
+  width:Math.max(240,Math.min(360,Math.floor(box.getBoundingClientRect().width||320)))
+ });
+}
 async function lang(locale){let l=String(locale||window.HomaI18n?.defaultLocale||"").replace("_","-");const supported=window.HomaI18n?.supported||[];if(!supported.includes(l))l=window.HomaI18n?.defaultLocale;if(!l||!supported.includes(l))throw Error("Unsupported interface language");await window.HomaI18n.apply(l);try{localStorage.setItem("homa-locale",l)}catch{}document.documentElement.lang=l;document.documentElement.dir=window.HomaI18n.dirOf(l)||"ltr";document.documentElement.style.setProperty("--page-direction",document.documentElement.dir);document.querySelectorAll("#uiLang").forEach(x=>x.value=l);syncLanguageButton($("#uiLang"));refreshCountrySelect();fillWeekStartSelect($("#week-start"),$("#week-start")?.value,l);fillWeekStartSelect($("#settings-week-start"),$("#settings-week-start")?.value,l);refreshGoogleButton();return l}
 function localizedAuthError(value){const raw=String(value||"");if(!raw)return "";if(/origin[_ -]?mismatch/i.test(raw))return "دامنهٔ سایت برای ورود با گوگل مجاز نشده است. نشانی اصلی سایت را در Google Cloud Console و بخش Authorized JavaScript origins ثبت کنید.";if(/Google Identity Services timed out|could not load|did not initialize/i.test(raw))return "بارگذاری سرویس ورود گوگل ناموفق بود. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";if(/Failed to fetch|NetworkError|Load failed/i.test(raw))return "ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.";if(/GOOGLE_VERIFICATION_FAILED/i.test(raw))return "تأیید هویت گوگل ناموفق بود. دوباره تلاش کنید.";return raw}
 function message(s,diagnostics){const display=localizedAuthError(s);$("#notice").textContent=display;const details=$("#notice-details");if(details){const requestId=String(diagnostics?.requestId||"").trim(),reasonCode=String(diagnostics?.reasonCode||diagnostics?.code||"").trim();details.textContent=requestId||reasonCode?`شناسه خطا: ${requestId||"—"} | کد خطا: ${reasonCode||"—"}`:"";details.classList.toggle("hidden",!details.textContent)}if(display&&/(ناموفق|معتبر|اشتباه|خطا|نشد|نیست|محدود|منقضی|وارد کنید|مجاز نشده)/.test(display)){const card=$("#auth");card.classList.remove("shake");void card.offsetWidth;card.classList.add("shake")}}
