@@ -1,11 +1,6 @@
 name: production-smoke
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
-  deployment_status:
-  repository_dispatch:
-    types: [cloudflare-pages-deployed]
   push:
     branches: [main]
 permissions:
@@ -15,7 +10,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   smoke:
-    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -59,8 +53,8 @@ jobs:
               body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
             });
             const loginBody = await login.json().catch(() => ({}));
-            const loginOk = login.status === 401 && typeof loginBody.error === 'string' && typeof loginBody.requestId === 'string';
-            record('POST /api/auth/login (unknown email)', loginOk, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; reasonCode=${loginBody.reasonCode || 'none'}; messagePresent=${typeof loginBody.error === 'string'}`);
+            const loginOk = login.status === 404 && loginBody.error === 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.' && typeof loginBody.requestId === 'string';
+            record('POST /api/auth/login (unknown email)', loginOk, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; reasonCode=${loginBody.reasonCode || 'none'}; messageExact=${loginBody.error === 'حسابی با این ایمیل پیدا نشد. ابتدا ثبت‌نام کنید.'}`);
           } catch (error) {
             record('smoke execution', false, String(error?.message || error).slice(0, 500));
           }

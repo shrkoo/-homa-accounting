@@ -1,0 +1,6 @@
+Country and regional data notice
+
+- Country identifiers: ISO 3166-1 alpha-2 officially assigned entries (249 codes).
+- Locale, language, currency and week-start defaults: Unicode CLDR 49 data. See assets/CLDR-LICENSE.txt.
+- Local SVG flag artwork: flag-icons by Panayiotis Lipiridis, MIT licensed. See assets/flags/FLAG-ICONS-LICENSE.txt.
+- Locale-specific date and number patterns, calendar and numbering-system details are resolved at runtime with the browser Intl APIs.
