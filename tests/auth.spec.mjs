@@ -1,4 +1,14 @@
 import { test, expect } from "@playwright/test";
+async function installStartupDiagnostics(page){
+  await page.addInitScript(()=>{window.__homaStartupErrors=[];window.addEventListener("error",e=>window.__homaStartupErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__homaStartupErrors.push(String(e.reason?.stack||e.reason)));});
+}
+async function waitForAppReady(page){
+  try { await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true); }
+  catch(error) {
+    const state=await page.evaluate(()=>({HomaReady:window.HomaReady,HomaRegionalReady:window.HomaRegionalReady,hasI18n:!!window.HomaI18n,supportedLocales:window.HomaI18n?.supported?.length,scripts:[...document.scripts].map(s=>s.src),errors:window.__homaStartupErrors||[]}));
+    throw new Error("Homa startup readiness failed: "+JSON.stringify(state)+"; "+error.message);
+  }
+}
 test("authentication page is responsive", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
@@ -27,8 +37,9 @@ test("all 30 translations apply instantly with correct native labels and text di
   test.setTimeout(240000);
   const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
   const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
+  await installStartupDiagnostics(page);
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await page.waitForFunction(()=>window.HomaI18n?.supported?.length===30);
   for(const code of locales){
     await page.locator("#language-open").click();
@@ -50,7 +61,7 @@ test("registration UI completes country selection and email verification", async
   if(testInfo.project.name!=="mobile-390") test.skip();
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Regional Test");
   await page.locator("#reg-email").fill(email);
@@ -79,7 +90,7 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(120000);
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Country Defaults");
   await page.locator("#reg-email").fill("country-"+Date.now()+"@example.test");
@@ -135,7 +146,7 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   if(testInfo.project.name!=="mobile-390") test.skip();
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await expect(page.locator("#login")).toBeVisible();
   await expect(page.locator("#login h1")).toHaveText("خوش برگشتید");
   await expect(page.locator("#login button[type=submit] span")).toHaveText("ورود");
@@ -162,7 +173,7 @@ test("password recovery verifies email code before showing new-password fields",
   const email="forgot-ui-"+Date.now()+"@example.test";
   const oldPassword="SecurePass123";
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Recovery User");
   await page.locator("#reg-email").fill(email);
@@ -221,14 +232,14 @@ test("Google first-time account requires country setup before entering the app",
   await page.route("**/api/auth/me",route=>{meRequests++;if(meRequests===1)return route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})});return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:null}})})});
   await page.route("**/api/auth/settings",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",settings_updated_at:Date.now()}})}));
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await expect(page.locator("#mock-google")).toBeVisible();
   expect(await page.evaluate(()=>window.__homaGoogleOptions.theme)).toBe("filled_black");
   await page.locator("#mock-google").click();
   await expect(page.locator("#register-step2")).toBeVisible();
   await expect(page.locator("#welcome")).toBeHidden();
   await page.reload();
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await waitForAppReady(page);
   await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
   await page.locator("#country-filter").fill("Iran");
