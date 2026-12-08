@@ -71,6 +71,7 @@ async function route(req,env,path,requestId){
   const resetToken=String(b.resetToken||'');const c=resetToken?await env.DB.prepare('SELECT id,user_id FROM auth_codes WHERE purpose=? AND link_hash=? AND expires_at>?').bind('reset_verified',await sha(resetToken),Date.now()).first():null;
   if(!c)return json({error:'نشست تأیید منقضی یا مصرف شده است. دوباره کد بازیابی بگیرید.'},400);
   if(!/^(?=.*[A-Za-z])(?=.*\d).{10,}$/.test(String(b.password||'')))return json({error:'رمز باید حداقل ۱۰ نویسه و شامل حرف و عدد باشد.'},400);
+  if(String(b.password||'')!==String(b.confirm||''))return json({error:'رمز جدید و تکرار آن یکسان نیستند. لطفاً دوباره بررسی کنید.'},400);
   
   const salt=randomHex();await env.DB.batch([env.DB.prepare('UPDATE users SET password_hash=?,password_salt=? WHERE id=?').bind(await hash(b.password,salt),salt,c.user_id),env.DB.prepare('DELETE FROM sessions WHERE user_id=?').bind(c.user_id),env.DB.prepare('DELETE FROM auth_codes WHERE id=?').bind(c.id)]);return json({success:true});
  }
