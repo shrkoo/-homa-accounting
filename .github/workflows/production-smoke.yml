@@ -46,20 +46,30 @@ jobs:
           let registered = false;
           try {
             const healthRes = await fetch(base + '/api/health', { headers: { accept: 'application/json' } });
-            const health = await healthRes.json().catch(() => ({}));
+            const healthText = await healthRes.text();
+            let health = {};
+            try { health = JSON.parse(healthText); } catch {}
             const db = health.database || {};
             const tables = db.tables || {};
             const secrets = health.secrets || {};
+            const requiredTables = ['users','sessions','auth_codes','rate_limits','auth_locks'];
+            const allTablesPresent = requiredTables.every(k => tables[k] === true);
+            const mailSecretsPresent = secrets.emailBridgeUrl === true && secrets.emailBridgeSecret === true;
+            const healthSchemaValid = typeof health.ok === 'boolean' && typeof health.requestId === 'string' && !!health.database && !!health.secrets;
+            const healthOk = healthRes.status === 200 && healthSchemaValid && health.ok === true && db.connected === true && allTablesPresent && mailSecretsPresent;
             console.log('[HEALTH]', JSON.stringify({
               httpStatus: healthRes.status,
+              contentType: healthRes.headers.get('content-type') || 'unknown',
+              bodyKeys: Object.keys(health),
+              schemaValid: healthSchemaValid,
               ok: health.ok === true,
               requestId: health.requestId || null,
               reasonCode: health.reasonCode || null,
               d1Connected: db.connected === true,
-              tables: Object.fromEntries(['users','sessions','auth_codes','rate_limits','auth_locks'].map(k => [k, tables[k] === true])),
+              tables: Object.fromEntries(requiredTables.map(k => [k, tables[k] === true])),
               secrets: Object.fromEntries(['emailBridgeUrl','emailBridgeSecret','googleClientId'].map(k => [k, secrets[k] === true]))
             }));
-            record('GET /api/health', healthRes.status === 200 && healthRes.ok, `HTTP ${healthRes.status}; requestId=${health.requestId || 'none'}; D1=${db.connected === true ? 'yes' : 'no'}; tables=${Object.entries(tables).map(([k,v])=>k+':' +(v===true?'yes':'no')).join(',')}; secrets=${Object.entries(secrets).map(([k,v])=>k+':' +(v===true?'yes':'no')).join(',')}; reason=${health.reasonCode || 'none'}`);
+            record('GET /api/health', healthOk, `HTTP ${healthRes.status}; contentType=${healthRes.headers.get('content-type') || 'unknown'}; schemaValid=${healthSchemaValid}; bodyKeys=${Object.keys(health).join(',') || 'none'}; requestId=${health.requestId || 'none'}; D1=${db.connected === true ? 'yes' : 'no'}; tables=${requiredTables.map(k=>k+':' +(tables[k]===true?'yes':'no')).join(',')}; secrets=${['emailBridgeUrl','emailBridgeSecret','googleClientId'].map(k=>k+':' +(secrets[k]===true?'yes':'no')).join(',')}; reason=${health.reasonCode || 'none'}`);
             for (const path of ['/', '/forgot-password']) {
               const r = await fetch(base + path, { redirect: 'manual' });
               record('GET ' + path, r.status === 200, `HTTP ${r.status}`);
