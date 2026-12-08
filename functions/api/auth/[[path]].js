@@ -126,8 +126,8 @@ async function route(req,env,path,ctx){
  if(path==="security"&&req.method==="GET"){
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
- const configured=!!(state&&Number(state.onboarding_complete)===1);
- return json({configured,method:configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||""});
+ const disabled=Number(u.security_disabled||0)===1,configured=disabled||!!(state&&Number(state.onboarding_complete)===1);
+ return json({configured,method:disabled?"none":configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||""});
 }
 if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return json({success:true},200,{"set-cookie":cookie("",0)})}
  if(req.method!=="POST")return fail("روش ارسال درخواست معتبر نیست.",405);
@@ -150,11 +150,12 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
   if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
   const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(prior?.onboarding_complete)return fail("راه‌اندازی امنیتی قبلاً انجام شده است.",409,"alreadyConfigured");
+  if(prior?.onboarding_complete||Number(u.security_disabled||0)===1)return fail("راه‌اندازی امنیتی قبلاً انجام شده است.",409,"alreadyConfigured");
+  if(method==="none"){await env.DB.prepare("UPDATE users SET account_type=?,business_name=?,security_disabled=1 WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id).run();return json({success:true,configured:true,method:"none",accountType,businessName:accountType==="business"?businessName:""});}
   const record=await hashPassword(secret);
   await env.DB.batch([
    env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,?,?,?,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method=excluded.method,secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,method,record.passwordSalt,record.passwordHash,now,now),
-   env.DB.prepare("UPDATE users SET account_type=?,business_name=? WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id)
+   env.DB.prepare("UPDATE users SET account_type=?,business_name=?,security_disabled=0 WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id)
   ]);
   return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:""});
  }
