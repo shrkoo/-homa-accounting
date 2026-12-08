@@ -5,7 +5,8 @@ const REQUIRED_COLUMNS={
  auth_codes:["id","user_id","code_hash","purpose","expires_at","created_at","link_hash"],
  sessions:["id","user_id","token_hash","expires_at","created_at"],
  rate_limits:["rate_key","window_start","count"],
- auth_locks:["email_hash","failed_count","window_start","locked_until"]
+ auth_locks:["email_hash","failed_count","window_start","locked_until"],
+ user_security:["user_id","method","secret_salt","secret_hash","failed_count","locked_until","onboarding_complete","created_at","updated_at"]
 };
 
 export async function onRequestGet({request,env}){
