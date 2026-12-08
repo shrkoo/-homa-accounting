@@ -125,6 +125,11 @@ test("premium onboarding: business name is required and draggable pattern must m
  await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
+ await page.locator("[data-security-method='none']").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-review")).toBeVisible();
+ await page.locator("#security-step-back").click();
+ await expect(page.locator("#security-stage-method")).toBeVisible();
  await page.locator("[data-security-method='pattern']").click();
  await page.locator("#security-step-next").click();
  await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
