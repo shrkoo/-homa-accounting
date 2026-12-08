@@ -116,8 +116,8 @@ async function setupGoogleSignIn(){
  }
 }
 
-function patternValue(grid){return [...grid.querySelectorAll("button.selected")].map(b=>b.dataset.patternNode).join("-")}
-function bindPatternGrid(id){const grid=$("#"+id);if(!grid)return;grid.querySelectorAll("[data-pattern-node]").forEach(b=>b.addEventListener("click",()=>{if(b.classList.contains("selected"))return;b.classList.add("selected");grid.dataset.sequence=patternValue(grid)}))}
+function patternValue(grid){return grid.dataset.sequence||""}
+function bindPatternGrid(id){const grid=$("#"+id);if(!grid)return;grid.querySelectorAll("[data-pattern-node]").forEach(b=>b.addEventListener("click",()=>{if(b.classList.contains("selected"))return;b.classList.add("selected");grid.dataset.sequence=grid.dataset.sequence?(grid.dataset.sequence+"-"+b.dataset.patternNode):b.dataset.patternNode}))}
 function clearPattern(id){const grid=$("#"+id);if(!grid)return;grid.querySelectorAll(".selected").forEach(b=>b.classList.remove("selected"));grid.dataset.sequence=""}
 function lockApplication(method){securityMethod=method||securityMethod;$("#security-lock-overlay").classList.remove("hidden");$("#security-unlock-pin-wrap").classList.toggle("hidden",securityMethod!=="pin");$("#security-unlock-pattern-wrap").classList.toggle("hidden",securityMethod!=="pattern");$("#security-unlock-error").textContent="";$("#security-unlock-pin").value="";clearPattern("security-unlock-grid");if(securityMethod==="pin")setTimeout(()=>$("#security-unlock-pin").focus(),80)}
 $("#onboarding-account-type").addEventListener("change",e=>$("#onboarding-business-wrap").classList.toggle("hidden",e.target.value!=="business"));
