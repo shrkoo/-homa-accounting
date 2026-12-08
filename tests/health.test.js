@@ -28,3 +28,13 @@ test('health endpoint reports missing tables and missing secrets without leaking
   assert.equal(body.database.tables.sessions, false);
   assert.deepEqual(body.secrets, { emailBridgeUrl: false, emailBridgeSecret: false, googleClientId: false });
 });
+
+
+test('health returns a safe SECRET_MISSING reason when D1 tables exist but mail secrets do not', async () => {
+  const env = { DB: { prepare: () => ({ all: async () => ({ results: ['users','sessions','auth_codes','rate_limits','auth_locks'].map(name=>({name})) }) }) } };
+  const response = await onRequest({ request: new Request('https://homa.test/api/health'), env });
+  const body = await response.json();
+  assert.equal(body.reasonCode, 'SECRET_MISSING');
+  assert.equal(body.ok, false);
+  assert.deepEqual(body.secrets, { emailBridgeUrl: false, emailBridgeSecret: false, googleClientId: false });
+});

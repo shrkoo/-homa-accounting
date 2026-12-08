@@ -207,3 +207,25 @@ test('registration persists personal and business account profiles and requires 
   assert.equal(b.account_type, 'business');
   assert.equal(b.business_name, 'Acme Studio');
 });
+
+
+test('smoke registration on example.test skips external email delivery', async t => {
+  const env = makeEnv(); t.after(() => env.sqlite.close()); mockMail(t);
+  const email = 'smoke+123456789@example.test';
+  const result = await call(env, 'register', { name: 'Smoke Test', email, password: 'SmokePass1234!', confirm: 'SmokePass1234!', country: 'US', language: 'en', currency: 'USD', calendar: 'gregory' });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.testMode, true);
+  assert.equal(t.mailCalls.length, 0);
+  assert.equal(env.sqlite.prepare('SELECT verified FROM users WHERE email=?').get(email).verified, 0);
+});
+
+
+test('server failures return a safe reason code and requestId when D1 is missing', async () => {
+  const request = new Request('https://homa.test/api/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({}) });
+  const response = await onRequest({ request, env: {}, params: { path: 'register' } });
+  const body = await response.json();
+  assert.equal(response.status, 500);
+  assert.equal(body.reasonCode, 'DB_BINDING_MISSING');
+  assert.match(body.requestId, /^[a-f0-9]{10}$/);
+  assert.equal(body.stack, undefined);
+});
