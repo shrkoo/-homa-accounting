@@ -59,8 +59,9 @@ async function verifyPassword(password,user){
  let actual;
  try{actual=hex(await derivePasswordBits(password,enc(legacySalt),210000))}
  catch(error){if(error?.name==="NotSupportedError")throw new Error("PASSWORD_HASH_LEGACY_UNSUPPORTED");throw error}
+ const actualBytes=Uint8Array.from(actual.match(/.{2}/g)||[],part=>parseInt(part,16));
  const expected=Uint8Array.from(stored.match(/.{2}/g)||[],part=>parseInt(part,16));
- return {valid:equalBytes(enc(actual),enc(stored.toLowerCase())),needsUpgrade:true};
+ return {valid:equalBytes(actualBytes,expected),needsUpgrade:true};
 }
 const cookie=(v,max=86400)=>"homa_session="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(n+"="))||"").split("=").slice(1).join("=");
