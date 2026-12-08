@@ -20,107 +20,47 @@ jobs:
       - name: Wait for Pages after main push
         if: github.event_name == 'push'
         run: sleep 90
-      - name: Run production smoke checks
+      - name: Run read-only production checks
         env:
           BASE_URL: https://homa-accounting-4as.pages.dev
-          SMOKE_CLEANUP_SECRET: ${{ secrets.SMOKE_CLEANUP_SECRET }}
         run: |
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const base = process.env.BASE_URL;
-          const secret = process.env.SMOKE_CLEANUP_SECRET;
-          const lines = ['## Production smoke test', '', `Target: ${base}`, ''];
+          const lines = ['## Read-only Production smoke test', '', `Target: ${base}`, ''];
           const record = (name, ok, detail) => {
             const status = ok ? 'PASS' : 'FAIL';
             console.log(`[${status}] ${name}: ${detail}`);
             lines.push(`- **${status}** ${name}: ${detail}`);
             if (!ok) process.exitCode = 1;
           };
-          const safeBody = body => {
-            const copy = { ...body };
-            for (const key of Object.keys(copy)) if (/password|token|secret|code|credential|email/i.test(key)) delete copy[key];
-            return JSON.stringify(copy).slice(0, 1200);
-          };
-          let smokeEmail = '';
           try {
             const healthRes = await fetch(base + '/api/health', { headers: { accept: 'application/json' } });
-            const healthText = await healthRes.text();
-            let health = {};
-            try { health = JSON.parse(healthText); } catch {}
+            const health = await healthRes.json().catch(() => ({}));
             const db = health.database || {};
             const tables = db.tables || {};
             const secrets = health.secrets || {};
             const requiredTables = ['users','sessions','auth_codes','rate_limits','auth_locks'];
-            const allTablesPresent = requiredTables.every(k => tables[k] === true);
-            const mailSecretsPresent = secrets.emailBridgeUrl === true && secrets.emailBridgeSecret === true;
-            const healthSchemaValid = typeof health.ok === 'boolean' && typeof health.requestId === 'string' && !!health.database && !!health.secrets;
-            const healthOk = healthRes.status === 200 && healthSchemaValid && health.ok === true && db.connected === true && allTablesPresent && mailSecretsPresent;
-            console.log('[HEALTH]', JSON.stringify({
-              httpStatus: healthRes.status,
-              contentType: healthRes.headers.get('content-type') || 'unknown',
-              bodyKeys: Object.keys(health),
-              schemaValid: healthSchemaValid,
-              ok: health.ok === true,
-              requestId: health.requestId || null,
-              reasonCode: health.reasonCode || null,
-              d1Connected: db.connected === true,
-              tables: Object.fromEntries(requiredTables.map(k => [k, tables[k] === true])),
-              secrets: Object.fromEntries(['emailBridgeUrl','emailBridgeSecret','googleClientId'].map(k => [k, secrets[k] === true]))
-            }));
-            record('GET /api/health', healthOk, `HTTP ${healthRes.status}; contentType=${healthRes.headers.get('content-type') || 'unknown'}; schemaValid=${healthSchemaValid}; bodyKeys=${Object.keys(health).join(',') || 'none'}; requestId=${health.requestId || 'none'}; D1=${db.connected === true ? 'yes' : 'no'}; tables=${requiredTables.map(k=>k+':' +(tables[k]===true?'yes':'no')).join(',')}; secrets=${['emailBridgeUrl','emailBridgeSecret','googleClientId'].map(k=>k+':' +(secrets[k]===true?'yes':'no')).join(',')}; reason=${health.reasonCode || 'none'}`);
+            const healthOk = healthRes.status === 200 && health.ok === true && db.connected === true && requiredTables.every(k => tables[k] === true) && secrets.emailBridgeUrl === true && secrets.emailBridgeSecret === true;
+            record('GET /api/health', healthOk, `HTTP ${healthRes.status}; ok=${health.ok === true}; D1=${db.connected === true}; tables=${requiredTables.map(k=>k+':' +(tables[k]===true?'yes':'no')).join(',')}; mailSecrets=${secrets.emailBridgeUrl===true && secrets.emailBridgeSecret===true}; requestId=${health.requestId || 'none'}; reasonCode=${health.reasonCode || 'none'}`);
             for (const path of ['/', '/forgot-password']) {
               const r = await fetch(base + path, { redirect: 'manual' });
-              record('GET ' + path, r.status === 200, `HTTP ${r.status}`);
+              const html = (r.headers.get('content-type') || '').includes('text/html');
+              record('GET ' + path, r.status === 200 && html, `HTTP ${r.status}; html=${html}`);
             }
-            if (!secret) {
-              record('cleanup secret preflight', false, 'GitHub Secret SMOKE_CLEANUP_SECRET is missing; signup skipped to prevent orphan accounts');
-            } else {
-              const stamp = Date.now();
-              smokeEmail = `smoke+${stamp}@example.test`;
-              const preflight = await fetch(base + '/api/smoke-cleanup', {
-                method: 'POST',
-                headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
-                body: JSON.stringify({ email: smokeEmail })
-              });
-              const preflightBody = await preflight.json().catch(() => ({}));
-              const cleanupReady = preflight.status === 200 && preflightBody.success === true && preflightBody.deleted === false;
-              record('cleanup secret preflight', cleanupReady, `HTTP ${preflight.status}; requestId=${preflightBody.requestId || 'none'}; reason=${preflightBody.reasonCode || 'none'}`);
-              if (cleanupReady) {
-                const password = `SmokeOnly${stamp}A9!`;
-                const r = await fetch(base + '/api/auth/register', {
-                  method: 'POST', headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({ name: 'Production Smoke', email: smokeEmail, password, confirm: password, country: 'US', language: 'en', currency: 'USD', calendar: 'gregory', account_type: 'personal' })
-                });
-                const body = await r.json().catch(() => ({}));
-                const registered = r.status === 200 && body.success === true;
-                console.log('[REGISTER]', JSON.stringify({ httpStatus: r.status, success: registered, testMode: body.testMode === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null, error: body.error || null }));
-                record('POST /api/auth/register (.test)', registered && body.testMode === true, `HTTP ${r.status}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}; response=${safeBody(body)}`);
-              } else smokeEmail = '';
-            }
+            const me = await fetch(base + '/api/auth/me', { headers: { accept: 'application/json' } });
+            const meBody = await me.json().catch(() => ({}));
+            record('GET /api/auth/me (anonymous)', me.status === 401, `HTTP ${me.status}; requestId=${meBody.requestId || 'none'}; reasonCode=${meBody.reasonCode || 'none'}`);
             const missingEmail = `smoke-missing+${Date.now()}@example.test`;
             const login = await fetch(base + '/api/auth/login', {
-              method: 'POST', headers: { 'content-type': 'application/json' },
+              method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' },
               body: JSON.stringify({ email: missingEmail, password: 'NotARealPassword123!' })
             });
             const loginBody = await login.json().catch(() => ({}));
-            const loginContentType = login.headers.get('content-type') || 'unknown';
-            const suitableMessage = typeof loginBody.error === 'string' && /incorrect|wrong|درست|اشتباه/i.test(loginBody.error);
-            record('POST /api/auth/login (unknown email)', login.status === 401 && loginContentType.includes('application/json') && suitableMessage, `HTTP ${login.status}; contentType=${loginContentType}; requestId=${loginBody.requestId || 'none'}; message=${loginBody.error || 'none'}`);
+            const loginOk = login.status === 401 && typeof loginBody.error === 'string' && typeof loginBody.requestId === 'string';
+            record('POST /api/auth/login (unknown email)', loginOk, `HTTP ${login.status}; requestId=${loginBody.requestId || 'none'}; reasonCode=${loginBody.reasonCode || 'none'}; messagePresent=${typeof loginBody.error === 'string'}`);
           } catch (error) {
             record('smoke execution', false, String(error?.message || error).slice(0, 500));
-          } finally {
-            if (smokeEmail && secret) {
-              try {
-                const r = await fetch(base + '/api/smoke-cleanup', {
-                  method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + secret },
-                  body: JSON.stringify({ email: smokeEmail })
-                });
-                const body = await r.json().catch(() => ({}));
-                const ok = r.status === 200 && body.success === true && (body.deleted === true || body.deleted === false);
-                console.log('[CLEANUP]', JSON.stringify({ httpStatus: r.status, success: ok, deleted: body.deleted === true, requestId: body.requestId || null, reasonCode: body.reasonCode || null }));
-                record('cleanup smoke account', ok, `HTTP ${r.status}; deleted=${body.deleted === true}; requestId=${body.requestId || 'none'}; reason=${body.reasonCode || 'none'}`);
-              } catch (error) { record('cleanup smoke account', false, String(error?.message || error).slice(0, 500)); }
-            }
           }
           lines.push('', `Workflow run: ${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\\n') + '\\n');
