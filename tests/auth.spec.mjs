@@ -289,12 +289,12 @@ test("20 random country flags load locally on canonical production", async ({ pa
   await page.locator("#regconfirm").fill("SecurePass123");
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#country-open").click();
-  const countries=await page.locator("#country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean));
+  const countries=await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean));
   expect(countries.length).toBeGreaterThanOrEqual(249);
   const shuffled=[...countries].sort(()=>Math.random()-0.5).slice(0,20);
   for(const code of shuffled){
     await page.locator("#country-filter").fill(code);
-    const option=page.locator('#country-results .country-option[data-country="'+code+'"]');
+    const option=page.locator('.country-option[data-country="'+code+'"]');
     await expect(option).toHaveCount(1);
     const flag=option.locator("img.country-flag");
     await expect(flag).toHaveCount(1);
