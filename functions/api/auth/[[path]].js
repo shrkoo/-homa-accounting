@@ -157,7 +157,7 @@ const socialLink=(label,mark,url)=>'<td width="25%" align="center" style="width:
   <div style="padding-top:5px;color:#a5b9a8;font-size:11px">هوشمندی در تصمیم مالی</div>
   <div style="padding:18px 0 12px;color:#829486;font-size:10px">ما را دنبال کنید</div>
   <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr>
-   ${socialLink("X","X","https://x.com/Homa AI2026")}
+   ${socialLink("X","X","https://x.com/HomaAi2026")}
    ${socialLink("TikTok","♪","https://www.tiktok.com/@homaai8")}
    ${socialLink("YouTube","▶","https://www.youtube.com/@homaai2026")}
    ${socialLink("Instagram","◎","https://www.instagram.com/homaai2026")}
