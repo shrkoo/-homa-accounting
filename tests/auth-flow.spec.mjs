@@ -1,4 +1,12 @@
 import { test, expect } from "@playwright/test";
+async function waitForAppReady(page){
+  await page.addInitScript(()=>{window.__homaStartupErrors=[];window.addEventListener("error",e=>window.__homaStartupErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__homaStartupErrors.push(String(e.reason?.stack||e.reason)));});
+  try { await waitForAppReady(page); }
+  catch(error) {
+    const state=await page.evaluate(()=>({HomaReady:window.HomaReady,HomaRegionalReady:window.HomaRegionalReady,hasI18n:!!window.HomaI18n,supportedLocales:window.HomaI18n?.supported?.length,scripts:[...document.scripts].map(s=>s.src),errors:window.__homaStartupErrors||[]}));
+    throw new Error("Homa startup readiness failed: "+JSON.stringify(state)+"; "+error.message);
+  }
+}
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = { country:"US", language:"en", currency:"USD", currency_unit:"standard", calendar:"gregory", timezone:"America/New_York", week_start:1, date_locale:"en", number_locale:"en", numbering_system:"latn" };
 async function createVerifiedUser(request,email){
