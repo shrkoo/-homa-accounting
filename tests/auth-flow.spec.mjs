@@ -137,3 +137,16 @@ test("duplicate email is rejected on signup step one with login and recovery act
  await expect(page.locator('[data-error-for="reg-email"]')).toContainText("ایمیل");
  await page.locator('[data-reg-email-action="login"]').click();await expect(page.locator("#login")).toBeVisible();await expect(page.locator("#login-email")).toHaveValue(email);
 });
+
+
+test("expired or invalid recovery token opens the Persian request-new-link screen directly",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/?token="+("A".repeat(40)));
+ await expect(page.locator("#reset-link-invalid")).toBeVisible();
+ await expect(page.locator("#login")).toBeHidden();
+ await expect(page.locator("#reset-link-invalid h1")).toContainText("معتبر نیست");
+ await expect(page.locator("#request-reset-link")).toContainText("درخواست لینک جدید");
+ expect(new URL(page.url()).search).toBe("");
+ await page.locator("#request-reset-link").click();
+ await expect(page.locator("#forgot")).toBeVisible();
+});
