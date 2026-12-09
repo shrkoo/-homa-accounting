@@ -91,7 +91,13 @@
     <section id="welcome" class="form-card hidden">
 <div class="welcome-topbar"><div class="welcome-brand-mark" aria-hidden="true">H</div><button id="logout" class="secondary" type="button" aria-label="خروج از حساب">خروج</button></div>
 <div id="dashboard-loading-skeleton" class="dashboard-skeleton hidden" role="status" aria-label="در حال بارگذاری خانه"><span></span><span></span><span></span></div>
-<section id="onboarding-security" class="settings-box hidden premium-security" aria-labelledby="security-setup-title">
+<section id="onboarding-security" class="hidden premium-security security-shell" aria-labelledby="security-setup-title">
+ <header class="security-shell-header">
+  <span class="security-shell-mark" aria-hidden="true">H</span>
+  <div class="security-shell-heading"><strong>راه‌اندازی حساب</strong><span id="security-shell-step">مرحله ۲ از ۵</span></div>
+  <div class="security-shell-progress" aria-hidden="true"><i id="security-shell-progress-fill"></i></div>
+ </header>
+ <div class="security-shell-content">
  <div class="form-heading"><span class="security-eyebrow">HOMAAI SECURITY</span><h2 id="security-setup-title">راه‌اندازی حساب شما</h2><p id="security-step-description">نوع حساب خود را انتخاب کنید.</p></div>
  <section class="security-stage" id="security-stage-account">
   <div class="account-choice-grid">
@@ -112,7 +118,8 @@
   <p id="security-credential-error" class="security-error" role="alert"></p>
  </section>
  <section class="security-stage hidden" id="security-stage-review"><div class="security-review-mark">✓</div><h3>تنظیمات آمادهٔ تأیید است</h3><p id="security-review-summary">حساب شخصی با قفل انتخابی شما</p><p class="field-hint">PIN شما به‌صورت هش‌شده و همراه salt در سرور ذخیره می‌شود.</p></section>
- <div class="security-navigation"><button type="button" class="secondary hidden" id="security-step-back">بازگشت</button><button type="button" class="primary" id="security-step-next">ادامه</button></div>
+  </div>
+ <footer class="security-shell-footer"><button type="button" class="secondary hidden" id="security-step-back">بازگشت</button><button type="button" class="primary" id="security-step-next">ادامه</button></footer>
 </section>
 <section id="account-dashboard" class="settings-box hidden"><div class="form-heading"><h2>خانهٔ حسابداری HomaAi</h2></div><div class="dashboard-meta-grid"><article class="dashboard-meta-card"><span class="dashboard-meta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.5 3-5.5 7-5.5s6.4 2 7 5.5"/></svg></span><div class="dashboard-meta-copy"><span>نوع حساب</span><b id="dashboard-account-type">حساب شخصی</b></div></article><article class="dashboard-meta-card" id="dashboard-business-row"><span class="dashboard-meta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12M2 20h20M9 20v-5h6v5M8 9h.01M12 9h.01M16 9h.01"/></svg></span><div class="dashboard-meta-copy"><span>نام کسب‌وکار</span><b id="dashboard-business-name"></b></div></article></div><div id="security-biometric-settings" class="biometric-settings hidden">
  <label class="biometric-toggle"><input type="checkbox" id="security-biometric-toggle"><span><b>ورود با اثر انگشت</b><small>تأیید هویت با حسگر داخلی دستگاه</small></span></label>
