@@ -16,6 +16,7 @@ export default defineConfig({
   outputDir: "test-results",
   timeout: 30000,
   expect: { timeout: 10000 },
+  workers: 1,
   use: {
     baseURL: "http://127.0.0.1:8788",
     browserName: "chromium",
@@ -25,8 +26,8 @@ export default defineConfig({
   projects: [
     mobile("mobile-360", 360, 640, "fa-IR"),
     mobile("mobile-360-en", 360, 640, "en-US"),
-    mobile("mobile-390", 390, 844, "fa-IR"),
-    mobile("mobile-390-en", 390, 844, "en-US"),
+    mobile("mobile-390", 390, 844, "en-US"),
+    mobile("mobile-390-fa", 390, 844, "fa-IR"),
     mobile("mobile-412", 412, 915, "fa-IR"),
     mobile("mobile-412-en", 412, 915, "en-US"),
     { name: "desktop", use: { viewport: { width: 1440, height: 1000 }, locale: "en-US" } }
