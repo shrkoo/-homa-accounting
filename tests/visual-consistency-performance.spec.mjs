@@ -189,6 +189,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
     await page.locator("#go-register").click();
     await expect(page.locator("#register-step1")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("02-register.png"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: reducedHeight });
     const registerEmail = page.locator("#reg-email");
     await registerEmail.focus();
     await registerEmail.scrollIntoViewIfNeeded();
@@ -200,6 +201,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
     await page.locator("#go-forgot").click();
     await expect(page.locator("#forgot")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("03-forgot-password.png"), fullPage: true });
+    await page.setViewportSize({ width: 390, height: reducedHeight });
     const forgotEmail = page.locator("#forgot-email");
     await forgotEmail.focus();
     await forgotEmail.scrollIntoViewIfNeeded();
