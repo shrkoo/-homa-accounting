@@ -510,7 +510,7 @@ if(path==="check-email"){
  if(path==="verify-reset-code"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   const code=String(b.code||"").replace(/[۰-۹]/g,c=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(c))).replace(/[٠-٩]/g,c=>String("٠١٢٣٤٥٦٧٨٩".indexOf(c)));
-  if(!/^\\d{6}$/.test(code))return fail("کد باید شش رقم باشد.",400,"code");
+  if(!/^\d{6}$/.test(code))return fail("کد باید شش رقم باشد.",400,"code");
   const u=await env.DB.prepare("SELECT id FROM users WHERE email=?").bind(email).first();
   if(!u)return fail("کد نامعتبر یا منقضی شده است.",400,"code");
   const row=await env.DB.prepare("SELECT * FROM password_reset_codes WHERE user_id=? AND expires_at>? AND consumed_at IS NULL ORDER BY created_at DESC LIMIT 1").bind(u.id,Date.now()).first();
