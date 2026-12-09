@@ -422,7 +422,7 @@ if(path==="check-email"){
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
   diagnosticStage="login_password_verify";
   const verification=await verifyPassword(String(b.password),u||{password_hash:"pbkdf2$100000$MDEyMzQ1Njc4OWFiY2RlZg$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",password_salt:""});
-  if(!u||!verification.valid){await failedLogin(env,email,ip);console.warn("auth_diagnostic",JSON.stringify({requestId,path:"login",reason:u?"password_mismatch":"user_not_found",stage:diagnosticStage}));return fail("ایمیل یا رمز عبور صحیح نیست.",401);}
+  if(!u||!verification.valid){await failedLogin(env,email,ip);console.warn("auth_diagnostic",JSON.stringify({requestId,path:"login",reason:u?"password_mismatch":"user_not_found",stage:diagnosticStage}));if(await loginLocked(env,email,ip))return json({error:"تلاش زیاد است. لطفاً ۱۵ دقیقه صبر کنید.",errorCode:"TOO_MANY_ATTEMPTS",retryAfter:900},429,{"retry-after":"900"});return fail("ایمیل یا رمز عبور صحیح نیست.",401);}
   if(verification.needsUpgrade){
    diagnosticStage="login_password_upgrade";
    const upgraded=await hashPassword(String(b.password));

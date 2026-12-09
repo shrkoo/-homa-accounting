@@ -103,3 +103,23 @@ test("passwords preserve punctuation and Persian characters; signup normalizes e
  expect(login.status()).toBe(200);
  expect((await login.json()).user.email).toBe(email.toLowerCase());
 });
+
+
+test("fifth failed password attempt returns a timed Persian rate-limit response",async({request},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="CI-LOCK-"+Date.now()+"@example.test",password="CorrectPass123";
+ const register=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Login Lock Test",password,confirm:password,account_type:"personal"}});
+ expect(register.status()).toBe(200);
+ await request.post("/api/auth/logout",{data:guard()});
+ for(let attempt=1;attempt<=5;attempt++){
+  const response=await request.post("/api/auth/login",{data:{...guard(),email,password:"WrongPassword123",remember:true}});
+  if(attempt<5)expect(response.status()).toBe(401);
+  else{
+   expect(response.status()).toBe(429);
+   expect(response.headers()["retry-after"]).toBe("900");
+   expect(await response.json()).toMatchObject({error:"تلاش زیاد است. لطفاً ۱۵ دقیقه صبر کنید.",retryAfter:900});
+  }
+ }
+ const blocked=await request.post("/api/auth/login",{data:{...guard(),email,password,remember:true}});
+ expect(blocked.status()).toBe(429);
+});
