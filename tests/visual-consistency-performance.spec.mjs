@@ -3,6 +3,8 @@ import { test, expect } from "@playwright/test";
 test("all HomaAi views use the same layered 3D visual system", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
+  await expect(page.locator("#go-register")).toBeEnabled();
 
   const surfaces = await page.evaluate(() => {
     const selectors = [
@@ -52,6 +54,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
 test("animation frame pacing stays close to 60 FPS", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
   const metrics = await page.evaluate(async () => {
     const intervals = [];
     let first = 0;
