@@ -392,3 +392,16 @@ test("installable PWA shell is declared and service worker activates",async({pag
  const registrationScript=await page.locator("body").innerText();
  expect(await page.locator("body").evaluate(el=>el.innerHTML.includes("navigator.serviceWorker.register"))).toBeTruthy();
 });
+
+
+test("canonical Production serves the current authentication UI and PWA assets",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
+ await page.goto("https://homa-accounting-4as.pages.dev/");
+ await expect(page.locator("#login")).toBeVisible();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href","/manifest.webmanifest");
+ const assets=await page.evaluate(async()=>{const [m,w]=await Promise.all([fetch("/manifest.webmanifest"),fetch("/sw.js")]);const manifest=await m.json();const worker=await w.text();return {manifestOk:m.ok,workerOk:w.ok,standalone:manifest.display==="standalone",workerHasFetch:worker.includes('addEventListener("fetch"')}});
+ expect(assets).toEqual({manifestOk:true,workerOk:true,standalone:true,workerHasFetch:true});
+ expect(pageErrors).toEqual([]);
+});
