@@ -25,6 +25,8 @@ jobs:
           cp functions/api/health.js /tmp/health-handler.mjs
           node --check /tmp/health-handler.mjs
           node --check tests/finance.spec.mjs
+          node --check finance-ui.js
+          node --check tests/finance-ui.spec.mjs
           node --check app.js
           node --check i18n.js
           node --check regional-settings.js
