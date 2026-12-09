@@ -839,3 +839,81 @@ body {
   #welcome { max-width: 680px !important; }
   #onboarding-security { padding: 32px !important; }
 }
+
+
+/* Final responsive guard for onboarding stages 4 and 5. */
+#welcome,
+#onboarding-security,
+#onboarding-security * {
+  box-sizing: border-box;
+}
+#welcome,
+#onboarding-security,
+#onboarding-security .security-stage:not(.hidden),
+#onboarding-security .form-heading,
+#onboarding-security .security-navigation {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+#onboarding-security,
+#onboarding-security .security-stage:not(.hidden) {
+  overflow: visible !important;
+  contain: none !important;
+}
+#onboarding-security .security-navigation {
+  position: sticky !important;
+  inset-block-end: 0 !important;
+  align-self: stretch !important;
+  z-index: 50 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) !important;
+  gap: clamp(8px, 2vw, 12px) !important;
+  padding: 12px 0 calc(10px + env(safe-area-inset-bottom)) !important;
+  margin-top: 8px !important;
+  background: linear-gradient(180deg, rgba(8, 18, 12, 0), #08120c 30%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#onboarding-security .security-navigation:has(#security-step-back.hidden) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#onboarding-security .security-navigation button {
+  min-width: 0 !important;
+  min-height: 48px !important;
+  height: auto !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+#onboarding-security .pin-keypad {
+  width: min(100%, 252px) !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  grid-template-rows: repeat(4, clamp(48px, 8.5dvh, 60px)) !important;
+}
+#onboarding-security .pin-keypad button {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+.logo-mark,
+.welcome-brand-mark {
+  color: #050806 !important;
+  -webkit-text-fill-color: #050806 !important;
+  text-shadow: none !important;
+}
+@media (max-width: 360px) {
+  #welcome { padding-inline: 6px !important; }
+  #onboarding-security { padding: 12px !important; }
+  #onboarding-security .form-heading h2 {
+    font-size: clamp(18px, 5.6vw, 22px) !important;
+    overflow-wrap: anywhere !important;
+  }
+  #onboarding-security .security-navigation button {
+    padding-inline: 8px !important;
+    font-size: 11px !important;
+  }
+}
+@media (min-width: 700px) {
+  #welcome { width: min(100%, 680px) !important; }
+  #onboarding-security { width: 100% !important; }
+}
