@@ -1128,3 +1128,31 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 
 /* Keep the auth back-navigation slot measurable on short mobile viewports. */
 .form-top{flex:0 0 34px!important;min-height:34px!important}
+
+
+/* Security lock is a top-level viewport surface, never a child of the clipped welcome card. */
+#security-lock-overlay{
+ position:fixed!important;inset:0!important;width:100vw!important;
+ height:100dvh!important;min-height:100dvh!important;box-sizing:border-box!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:calc(16px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;
+}
+#security-lock-overlay.hidden{display:none!important}
+#security-lock-overlay:not(.hidden){display:flex!important}
+#security-lock-overlay .security-lock-card{
+ flex:0 0 auto!important;width:min(100%,390px)!important;max-height:none!important;
+ overflow:visible!important;margin:auto!important;padding:clamp(18px,4vw,28px)!important;
+}
+#security-unlock-pin-wrap{direction:ltr!important}
+#security-unlock-keypad{
+ direction:ltr!important;display:grid!important;
+ grid-template-columns:repeat(3,minmax(0,68px))!important;
+ grid-auto-flow:row!important;justify-content:center!important;gap:10px!important;
+ width:max-content!important;max-width:100%!important;margin:18px auto!important;
+}
+#security-unlock-keypad button,#security-unlock-keypad .key-spacer{width:68px!important;height:58px!important;min-width:0!important}
+@media(max-width:390px){
+ #security-unlock-keypad{grid-template-columns:repeat(3,minmax(0,64px))!important;gap:8px!important}
+ #security-unlock-keypad button,#security-unlock-keypad .key-spacer{width:64px!important;height:54px!important}
+}
