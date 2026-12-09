@@ -43,6 +43,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   await page.locator("#language-open").click();
   await expect(page.locator("#language-sheet")).toBeVisible();
 
+  await page.addScriptTag({ url: "/regional-picker.js" });
   await page.evaluate(() => {
     document.querySelector("#welcome").classList.remove("hidden");
     document.querySelector("#account-dashboard").classList.remove("hidden");
