@@ -4,7 +4,7 @@ A Persian-first account and regional-preferences application built on Cloudflare
 
 ## Authentication
 
-- Email/password registration, verification, login, remember-me, logout and email-code plus single-use-link password recovery.
+- Email/password registration, verification, login, remember-me, logout and email-code password recovery with a short-lived one-time reset ticket; legacy single-use links remain supported for previously issued emails.
 - Google sign-in uses Google Identity Services ID tokens. The Pages Function verifies the token with Google's tokeninfo endpoint, checks the configured audience and verified email, and creates or links the account by verified email. No Google client secret is exposed to the browser.
 - No Turnstile widget, Siteverify request, or Turnstile environment variable is required.
 - Server-side protections include hashed IP/email rate-limit keys, temporary login lockout, honeypot and minimum-form-age checks, email verification, and cleanup of unverified accounts older than 24 hours.
@@ -70,3 +70,11 @@ The app currently contains authentication, account preferences, and the additive
 - Complete runtime environment inventory read by Pages Functions: `DB` (D1 binding), `EMAIL_BRIDGE_URL`, `EMAIL_BRIDGE_SECRET`, `GOOGLE_CLIENT_ID`, and `TEST_EMAIL_CAPTURE` (local automated tests only). Cloudflare Pages supplies `CF_PAGES_BRANCH` and `CF_PAGES_COMMIT_SHA` as platform metadata. No Turnstile, CORS secret, or Google client secret is read by this code.
 - Required production and preview configuration is intentionally separate. The Preview environment needs its own `EMAIL_BRIDGE_SECRET`; a Production secret does not populate Preview.
 - API failures are surfaced with short diagnostic codes such as `E-MAIL-01`, `E-MAIL-02`, `E-GOOGLE-03`, `E-DB-01` and `E-SRV-01`, alongside the Persian error text.
+
+
+## Password recovery v0013
+
+- New recovery path: request a six-digit email code, verify it with a five-attempt limit, then use a short-lived single-use reset ticket to set a new password.
+- Codes are stored only as salted SHA-256 hashes, expire after 10 minutes, and resend is throttled to one per 60 seconds.
+- Existing single-use reset links and their auth_codes records remain supported during rollout; successful reset invalidates sessions and removes old recovery artifacts.
+- Apply `migrations/0013_password_reset_codes.sql`; rollback with `migrations/rollback/0013_password_reset_codes.sql` (drops only the new OTP table).

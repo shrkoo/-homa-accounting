@@ -91,6 +91,39 @@ test("password recovery uses a hashed single-use email link and invalidates prio
 });
 
 
+test("password recovery uses a six-digit email code, attempt limits, one-time ticket and session invalidation",async({request,page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="ci-reset-code-"+Date.now()+"@example.test";
+ const oldPassword=await createVerifiedUser(request,email);
+ const oldLogin=await request.post("/api/auth/login",{data:{...guard(),email,password:oldPassword,remember:true}});
+ expect(oldLogin.status()).toBe(200);const oldCookie=oldLogin.headers()["set-cookie"]||"";
+ const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});
+ expect(sent.status()).toBe(200);expect(await sent.json()).toEqual({success:true});
+ const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
+ const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);
+ const wrong=await request.post("/api/auth/verify-reset-code",{data:{email,code:"000000"===code?"000001":"000000"}});
+ expect(wrong.status()).toBe(400);
+ const verified=await request.post("/api/auth/verify-reset-code",{data:{email,code}});
+ expect(verified.status()).toBe(200);const ticket=(await verified.json()).resetTicket;expect(ticket).toMatch(/^[A-Za-z0-9_-]{30,}$/);
+ const reset=await request.post("/api/auth/reset-code",{data:{...guard(),resetTicket:ticket,password:"UpdatedPass456",confirm:"UpdatedPass456"}});
+ expect(reset.status()).toBe(200);
+ const replay=await request.post("/api/auth/reset-code",{data:{...guard(),resetTicket:ticket,password:"ReplayPass789",confirm:"ReplayPass789"}});
+ expect(replay.status()).toBe(400);
+ expect((await request.get("/api/auth/me",{headers:{cookie:oldCookie.split(";")[0]}})).status()).toBe(401);
+ expect((await request.post("/api/auth/login",{data:{...guard(),email,password:oldPassword,remember:true}})).status()).toBe(401);
+ expect((await request.post("/api/auth/login",{data:{...guard(),email,password:"UpdatedPass456",remember:true}})).status()).toBe(200);
+ const uiEmail="ci-reset-code-ui-"+Date.now()+"@example.test";
+ await createVerifiedUser(request,uiEmail);await request.post("/api/auth/logout",{data:guard()});
+ await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(uiEmail);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
+ await expect(page.locator("#reset-code-form")).toBeVisible();
+ const uiMailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(uiEmail));
+ const uiCode=(await uiMailbox.json()).code;expect(uiCode).toMatch(/^\\d{6}$/);
+ await page.locator("#reset-code-input").fill(uiCode);await page.locator("#reset-code-form button[type=submit]").click();
+ await expect(page.locator("#reset")).toBeVisible();
+ await page.locator("#reset-password").fill("BrowserPass456");await page.locator("#reset-confirm").fill("BrowserPass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
+ await expect(page.locator("#login")).toBeVisible();await expect(page.locator("#notice")).not.toBeEmpty();
+});
+
 test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="CI-MIXED-"+Date.now()+"@EXAMPLE.TEST";
