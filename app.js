@@ -259,7 +259,7 @@ async function unlockWithBiometric(){
   const assertion=await navigator.credentials.get({publicKey:{...pk,challenge:webauthnBytes(pk.challenge),allowCredentials:pk.allowCredentials.map(x=>({...x,id:webauthnBytes(x.id)}))}});
   if(!assertion)throw Error("تأیید اثر انگشت لغو شد.");
   await api("security",{action:"biometric-auth-verify",challenge:pk.challenge,credentialId:webauthnBase64(assertion.rawId),clientDataJSON:webauthnBase64(assertion.response.clientDataJSON),authenticatorData:webauthnBase64(assertion.response.authenticatorData),signature:webauthnBase64(assertion.response.signature)});
-  $("#security-lock-overlay").classList.add("hidden");$("#security-unlock-error").textContent="";securityWasHidden=false;unlockPin="";
+  setAuthState("app");$("#security-unlock-error").textContent="";securityWasHidden=false;unlockPin="";
  }catch(err){
   $("#security-unlock-error").textContent=friendlyWebAuthnError(err);
   $("#security-unlock-biometric").classList.add("hidden");
