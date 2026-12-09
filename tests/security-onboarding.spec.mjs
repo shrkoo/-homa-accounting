@@ -216,14 +216,22 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await expect(page.locator(".security-progress")).toHaveCount(0);
 });
 
-test("PIN keypad keeps the 1-2-3 layout and uses a separate accessible biometric action",async({page},testInfo)=>{
+test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the fourth row",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
- await expect(page.locator("#security-unlock-keypad [data-key=fingerprint]")).toHaveCount(0);
  await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
+ await expect(page.locator("#security-unlock-biometric")).toHaveAttribute("aria-label","ورود با اثر انگشت");
+ await expect(page.locator("#security-unlock-fallback,#security-unlock-submit,#security-unlock-biometric-wrap")).toHaveCount(0);
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
+ await page.evaluate(()=>{document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
+ await expect(page.locator("#security-unlock-biometric")).toBeVisible();
+ const bottomRow=await page.locator("#security-unlock-keypad").evaluate(el=>Array.from(el.children).filter(x=>!x.classList.contains("hidden")).slice(-3).map(x=>x.id||x.dataset.key));
+ expect(bottomRow).toEqual(["security-unlock-biometric","0","delete"]);
+ const errors=await page.evaluate(()=>["NotAllowedError","SecurityError","InvalidStateError","NotSupportedError","AbortError"].map(name=>friendlyWebAuthnError({name,message:"Raw WebAuthn error"})));
+ expect(errors.every(x=>/[آ-ی]/.test(x))).toBe(true);
+ expect(errors.join(" ")).not.toMatch(/WebAuthn|NotAllowedError|SecurityError|InvalidStateError/);
 });
 
 
@@ -248,6 +256,16 @@ test("legacy pattern account is asked to reauthenticate and create a PIN; no pat
  await expect(page.locator("#pattern-migration-overlay")).toBeVisible();
  await expect(page.locator("#pattern-migration-title")).toHaveText("قفل الگو دیگر پشتیبانی نمی‌شود");
  await expect(page.locator("#pattern-migration-email")).toHaveValue(email);
+ await page.locator("#pattern-migration-password").fill("SecurePass123");
+ await page.locator("#pattern-migration-login button[type=submit]").click();
+ await expect(page.locator("#pattern-migration-pin")).toBeVisible();
+ const expiredSession=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"seed-legacy-pattern"})});return r.status});
+ expect(expiredSession).toBe(200);
+ await page.locator("#pattern-migration-pin-value").fill("4829");
+ await page.locator("#pattern-migration-pin-confirm").fill("4829");
+ await page.locator("#pattern-migration-pin button[type=submit]").click();
+ await expect(page.locator("#pattern-migration-login")).toBeVisible();
+ await expect(page.locator("#pattern-migration-login-error")).toContainText("دوباره با ایمیل و رمز عبور");
  await page.locator("#pattern-migration-password").fill("SecurePass123");
  await page.locator("#pattern-migration-login button[type=submit]").click();
  await expect(page.locator("#pattern-migration-pin")).toBeVisible();
