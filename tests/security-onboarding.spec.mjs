@@ -356,3 +356,21 @@ test("welcome logout header and onboarding navigation remain inside the viewport
   expect(layout.viewport.scrollHeight).toBeLessThanOrEqual(layout.viewport.height+2);
  }
 });
+
+
+test("security status failure never opens the authenticated home",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");
+ const email="ci-security-fail-closed-"+randomUUID()+"@example.test",password="SecurePass123";
+ const reg=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});return r.status},{...guard(),...regional,email,name:"Fail Closed Test",password,confirm:password,account_type:"personal"});
+ expect(reg).toBe(200);
+ await page.route("**/api/auth/security",route=>route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({error:"temporary unavailable"})}));
+ await page.reload();
+ await expect(page.locator("#security-error-overlay")).toBeVisible();
+ await expect(page.locator("#welcome")).toBeHidden();
+ await expect(page.locator("#account-dashboard")).toBeHidden();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ expect(await page.locator("body").getAttribute("data-app-state")).toBe("security-error");
+ await page.unrouteAll();
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
