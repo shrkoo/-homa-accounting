@@ -84,3 +84,22 @@ test("password recovery uses a hashed single-use email link and invalidates prio
  await page.locator("#reset button[type=submit]").click();
  await expect(page.locator("#login")).toBeVisible();
 });
+
+
+test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="CI-MIXED-"+Date.now()+"@EXAMPLE.TEST";
+ const password="گذرواژه# $ % & @123";
+ const registration=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Mixed Password Test",password,confirm:password,account_type:"personal"}});
+ expect(registration.status()).toBe(200);
+ expect((await registration.json()).user.email).toBe(email.toLowerCase());
+ await request.post("/api/auth/logout",{data:guard()});
+ const duplicate=await request.post("/api/auth/check-email",{data:{email:email.toLowerCase()}});
+ expect(duplicate.status()).toBe(200);
+ expect(await duplicate.json()).toEqual({available:false});
+ const duplicateRegistration=await request.post("/api/auth/register",{data:{...guard(),...regional,email:email.toLowerCase(),name:"Duplicate Test",password,confirm:password,account_type:"personal"}});
+ expect(duplicateRegistration.status()).toBe(409);
+ const login=await request.post("/api/auth/login",{data:{...guard(),email,password,remember:true}});
+ expect(login.status()).toBe(200);
+ expect((await login.json()).user.email).toBe(email.toLowerCase());
+});
