@@ -20,7 +20,12 @@ jobs:
           node-version: 22
       - name: Syntax checks
         run: |
-          cp 'functions/api/finance/[[path]].js' /tmp/finance-handler.mjs\n          node --check /tmp/finance-handler.mjs\n          cp functions/api/health.js /tmp/health-handler.mjs\n          node --check /tmp/health-handler.mjs\n          node --check tests/finance.spec.mjs\n          node --check app.js
+          cp 'functions/api/finance/[[path]].js' /tmp/finance-handler.mjs
+          node --check /tmp/finance-handler.mjs
+          cp functions/api/health.js /tmp/health-handler.mjs
+          node --check /tmp/health-handler.mjs
+          node --check tests/finance.spec.mjs
+          node --check app.js
           node --check i18n.js
           node --check regional-settings.js
           cp 'functions/api/auth/[[path]].js' /tmp/auth-handler.mjs
@@ -46,7 +51,8 @@ jobs:
           npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0008_security_optional.sql
           npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0009_webauthn.sql
           npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0010_pin_length.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0011_password_reauth.sql\n          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0012_financial_core.sql
+          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0011_password_reauth.sql
+          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0012_financial_core.sql
       - name: Initialize test mailbox
         run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=tests/schema-test.sql
       - name: Start Pages locally
