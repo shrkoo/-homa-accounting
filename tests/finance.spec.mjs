@@ -40,13 +40,23 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const from=await request.get("/api/finance/accounts/"+accountId),to=await request.get("/api/finance/accounts/"+secondId);
  expect((await from.json()).item.balance_minor).toBe(7500);expect((await to.json()).item.balance_minor).toBe(5000);
  const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
- const emailB=await register(request,"owner-b");
- expect(emailB).not.toBe(emailA);
+ const activeTx=await request.post("/api/finance/transactions",{data:{account_id:accountId,category_id:categoryId,kind:"expense",amount_minor:123,occurred_on:"2026-12-10"}});
+ expect(activeTx.status()).toBe(201);const activeTransactionId=(await activeTx.json()).item.id;
+ const emailB=await register(request,"owner-b");expect(emailB).not.toBe(emailA);
  for(const url of ["/api/finance/accounts/"+accountId,"/api/finance/categories/"+categoryId,"/api/finance/transactions/"+activeTransactionId,"/api/finance/transfers/"+transferId]){
   const response=await request.get(url);expect(response.status()).toBe(404);
  }
  const crossWrite=await request.post("/api/finance/transactions",{data:{account_id:accountId,kind:"expense",amount_minor:1,occurred_on:"2026-12-10"}});
  expect(crossWrite.status()).toBe(400);
  const own=await request.get("/api/finance/accounts");expect((await own.json()).items).toEqual([]);
- const catDelete=await request.delete("/api/finance/categories/"+categoryId);expect(catDelete.status()).toBe(404);
+ const settings=await request.get("/api/finance/settings");expect(settings.status()).toBe(200);
+ expect((await settings.json()).item.user_id).toBeTruthy();
+ const savedSettings=await request.patch("/api/finance/settings",{data:{default_currency:"USD",week_start:1,calendar:"gregory",locale:"en"}});
+ expect(savedSettings.status()).toBe(200);expect((await savedSettings.json()).item.locale).toBe("en");
+ const ownerLogin=await request.post("/api/auth/login",{data:{...guard(),email:emailA,password:"SecurePass123",remember:true}});
+ expect(ownerLogin.status()).toBe(200);
+ expect((await request.delete("/api/finance/transactions/"+activeTransactionId)).status()).toBe(200);
+ expect((await request.delete("/api/finance/categories/"+categoryId)).status()).toBe(200);
+ expect((await request.delete("/api/finance/accounts/"+accountId)).status()).toBe(200);
+ expect((await request.delete("/api/finance/accounts/"+secondId)).status()).toBe(200);
 });
