@@ -47,7 +47,7 @@ html[lang^="fa"] body,html[lang^="ku"] body{font-family:Vazirmatn,Inter,Tahoma,s
  color:var(--text)!important;
  border:1px solid rgba(255,255,255,.9)!important;
  background:rgba(255,255,255,.76)!important;
- -webkit-backdrop-filter:blur(22px) saturate(145%)!important;
+ -webkit-backdrop-filter:blur(18px) saturate(135%)!important;
  backdrop-filter:blur(22px) saturate(145%)!important;
  box-shadow:0 18px 52px rgba(38,68,94,.11),inset 0 1px 0 rgba(255,255,255,.96)!important;
 }
@@ -83,6 +83,10 @@ html[lang^="fa"] body,html[lang^="ku"] body{font-family:Vazirmatn,Inter,Tahoma,s
  min-height:56px!important;border-radius:999px!important;border:1px solid #111820!important;
  background:#111820!important;color:#fff!important;
  box-shadow:0 8px 20px rgba(17,24,32,.16),inset 0 1px rgba(255,255,255,.1)!important;
+}
+button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,.security-navigation button.primary{
+ background-color:#111820!important;background-image:none!important;color:#fff!important;
+ border:1px solid #111820!important;box-shadow:0 8px 20px rgba(17,24,32,.16),inset 0 1px rgba(255,255,255,.1)!important
 }
 .primary:hover{background:#202a35!important;box-shadow:0 10px 24px rgba(17,24,32,.19)!important}
 .primary:active{transform:scale(.985)!important;box-shadow:0 3px 10px rgba(17,24,32,.14)!important}
@@ -188,7 +192,7 @@ html[lang^="fa"] body,html[lang^="ku"] body{font-family:Vazirmatn,Inter,Tahoma,s
 ::selection{background:rgba(113,163,201,.24);color:#111820}
 @media(max-width:700px){
  #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.country-sheet,.regional-picker-sheet{
-  -webkit-backdrop-filter:blur(18px) saturate(140%)!important;backdrop-filter:blur(18px) saturate(140%)!important
+  -webkit-backdrop-filter:blur(14px) saturate(130%)!important;backdrop-filter:blur(18px) saturate(140%)!important
  }
 }
 @media(prefers-reduced-motion:reduce){

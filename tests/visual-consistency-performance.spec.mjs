@@ -137,7 +137,7 @@ test("global sky-glass theme is active on the auth and shared app surfaces", asy
   const theme = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const card = getComputedStyle(document.querySelector("#auth.form-card"));
-    const primary = getComputedStyle(document.querySelector("#login .primary"));
+    const primary = getComputedStyle(document.querySelector("#login button.primary"));
     const field = getComputedStyle(document.querySelector("#login .input-wrap"));
     return {
       colorScheme: root.colorScheme,
