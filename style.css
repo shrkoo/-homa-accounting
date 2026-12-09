@@ -327,5 +327,3 @@ html.boot-reset,html.boot-reset body{min-height:100%;background:#050806}html.boo
 @keyframes fingerprint-scan-line{from{transform:translateY(-13px);opacity:.2}to{transform:translateY(13px);opacity:1}}
 @media(max-width:480px){.form-card{backdrop-filter:blur(9px)}.premium-security,.security-lock-card{backdrop-filter:blur(9px)}}
 @media(prefers-reduced-motion:reduce){.form-card,.premium-security,.security-lock-card,.account-choice,.security-method-choice,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
-
-.pin-keypad .key-biometric{display:grid;place-items:center;border-color:#b9e63b88;background:linear-gradient(145deg,#243b1d,#0c1a0e);color:#c6f135;box-shadow:0 7px 18px #0007,0 0 18px #c6f13525,inset 0 1px #ffffff30}.pin-keypad .key-biometric .fingerprint-icon{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.security-lock-card.shake{animation:shake 260ms ease}

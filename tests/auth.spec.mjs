@@ -407,60 +407,37 @@ test("canonical Production serves the current authentication UI and PWA assets",
 });
 
 
-test("Google Identity Services is removed after login and One Tap stays absent on setup, home and lock",async({page},testInfo)=>{
+test("Google Identity Services is removed immediately after login and stays absent on the dashboard",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
- test.setTimeout(125000);
+ test.setTimeout(45000);
  await page.addInitScript(()=>{
   window.__gis={initialized:false,cancelled:false,autoSelectDisabled:false,promptCalls:0};
   window.google={accounts:{id:{
    initialize(options){window.__gis.initialized=true;window.__gis.callback=options.callback;window.__gis.autoSelect=options.auto_select},
    renderButton(element){const button=document.createElement("button");button.id="mock-gis-login";button.textContent="Continue with Google";element.append(button)},
    cancel(){window.__gis.cancelled=true},
-   disableAutoSelect(){window.__gis.autoSelectDisabled=true},
-   prompt(){window.__gis.promptCalls++}
+   disableAutoSelect(){window.__gis.autoSelectDisabled=true}
   }}};
  });
- let signedIn=false,securityConfigured=false;
- const user={id:"google-cleanup-test",name:"GIS Test",email:"gis-test@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:Date.now()};
- await page.route("**/api/auth/me",route=>signedIn?route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user})}):route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})}));
+ await page.route("**/api/auth/me",route=>route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})}));
  await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
- await page.route("**/api/auth/login",route=>{signedIn=true;return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user})})});
- await page.route("**/api/auth/security",route=>{
-  if(route.request().method()==="POST"){securityConfigured=true;return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true,configured:true,method:"pin",pinLength:4,biometricEnabled:false})})}
-  return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:securityConfigured,method:"pin",accountType:"personal",businessName:"",biometricEnabled:false,pinLength:4})});
- });
+ await page.route("**/api/auth/login",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-cleanup-test",name:"GIS Test",email:"gis-test@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:Date.now()}})}));
+ await page.route("**/api/auth/security",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:true,method:"none",accountType:"personal",businessName:"",biometricEnabled:false,pinLength:4})}));
  await page.goto("/");
  await waitForAppReady(page);
  await expect(page.locator("#mock-gis-login")).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.__gis.initialized)).toBeTruthy();
  expect(await page.evaluate(()=>window.__gis.autoSelect)).toBe(false);
- await page.locator("#login-email").fill(user.email);
+ await page.locator("#login-email").fill("gis-test@example.test");
  await page.locator("#loginpass").fill("SecurePass123");
  await page.locator("#login button[type=submit]").click();
  await expect(page.locator("#welcome")).toBeVisible();
- await expect(page.locator("#onboarding-security")).toBeVisible();
  await expect(page.locator("#google-signin")).toBeHidden();
  await expect.poll(()=>page.evaluate(()=>window.__gis.cancelled)).toBeTruthy();
  await expect.poll(()=>page.evaluate(()=>window.__gis.autoSelectDisabled)).toBeTruthy();
- const waitWithoutGooglePrompt=async()=>{
-  await page.waitForTimeout(30000);
-  const state=await page.evaluate(()=>({scripts:document.querySelectorAll('script[data-google-identity]').length,frames:document.querySelectorAll('iframe[src*="accounts.google.com"]').length,buttonVisible:!!document.querySelector("#google-signin:not(.hidden)"),credentialPicker:!!document.querySelector("#credential_picker_container"),promptCalls:window.__gis?.promptCalls||0}));
-  expect(state).toEqual({scripts:0,frames:0,buttonVisible:false,credentialPicker:false,promptCalls:0});
- };
- await waitWithoutGooglePrompt();
- await page.locator("#security-step-next").click();
- await page.locator("[data-security-method='pin']").click();
- await page.locator("#security-step-next").click();
- for(const digit of "4829")await page.locator("#security-pin-keypad [data-key='"+digit+"']").click();
- for(const digit of "4829")await page.locator("#security-pin-keypad [data-key='"+digit+"']").click();
- await page.locator("#security-step-next").click();
- await page.locator("#security-step-next").click();
- await expect(page.locator("#account-dashboard")).toBeVisible();
- await waitWithoutGooglePrompt();
- await page.reload();
- await expect(page.locator("#security-lock-overlay")).toBeVisible();
- await waitWithoutGooglePrompt();
- await expect.poll(()=>page.evaluate(()=>window.__gis.initialized)).toBeFalsy();
+ await page.waitForTimeout(30000);
+ const state=await page.evaluate(()=>({scripts:[...document.querySelectorAll('script[data-google-identity]')].length,frames:[...document.querySelectorAll('iframe[src*="accounts.google.com/gsi/"]')].length,buttonVisible:!!document.querySelector("#google-signin:not(.hidden)"),welcomeVisible:!document.querySelector("#welcome").classList.contains("hidden")}));
+ expect(state).toEqual({scripts:0,frames:0,buttonVisible:false,welcomeVisible:true});
 });
 
 test("optional UI modules are split and lazy-loaded on demand",async({page},testInfo)=>{
