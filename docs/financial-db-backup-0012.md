@@ -1,11 +1,11 @@
-# HomaAi D1 backup and rollback record — v0012_financial_core
+# HomaAi Accounting D1 backup and rollback record — v0012_financial_core
 
-- Database: `homa-ai-db`
-- D1 database UUID: `8b44a446-8a82-4a42-a43b-737c54358228`
-- Pre-migration export completed: 2026-12-09
-- Export format: Cloudflare D1 SQL export (`compatibility=d1`)
-- Export filename: `8b44a446-8a82-4a42-a43b-737c54358228-00000a8a-00000000-0000513c-150a3536a1aa220f7a31c21c435ed40a.sql`
-- Export bookmark: `00000a8a-00000000-0000513c-150a3536a1aa220f7a31c21c435ed40a`
+- Cloudflare Pages project: `homa-accounting`
+- Bound Production D1 database: `homa-accounting-db`
+- D1 database UUID: `577d06eb-f0f9-43f0-9e0b-f7a44505b047`
+- Pre-migration SQL export: completed, Cloudflare D1 `compatibility=d1`
+- Export filename: `577d06eb-f0f9-43f0-9e0b-f7a44505b047-000000c4-00000000-0000513c-ca9878c8e15533fcc2683fff53d05e83.sql`
+- Export bookmark: `000000c4-00000000-0000513c-ca9878c8e15533fcc2683fff53d05e83`
 - Export status: `complete`
 
 ## Recovery
@@ -15,3 +15,7 @@
 3. For a selective restore with post-backup writes to preserve, import the exported SQL into a separate recovery database first; validate it there before any production restore.
 
 Never run a full-database restore casually: it rewinds authentication sessions and all user data to the backup bookmark.
+
+## Safety note
+
+The Pages project's actual D1 binding was read directly from the `homa-accounting` Production configuration and verified against its existing `users` and `sessions` tables before applying the migration. A separate D1 database with a similar name was briefly selected during discovery; five empty tables matching this migration were created there, verified to contain zero rows, and immediately dropped. No user or financial records were written to that unrelated database.
