@@ -63,7 +63,7 @@ async function verifyPassword(password,user){
   const parts=stored.split("$");
   if(parts.length!==4||parts[0]!=="pbkdf2")return {valid:false,needsUpgrade:false};
   const iterations=Number(parts[1]);
-  if(!Number.isInteger(iterations)||iterations<1||iterations>PASSWORD_HASH_ITERATIONS)return {valid:false,needsUpgrade:false};
+  if(!Number.isSafeInteger(iterations)||iterations<1||iterations>1000000)return {valid:false,needsUpgrade:false};
   let salt,expected;
   try{salt=decodeB64Url(parts[2]);expected=decodeB64Url(parts[3])}catch{return {valid:false,needsUpgrade:false}}
   if(salt.length!==16||expected.length!==32)return {valid:false,needsUpgrade:false};
@@ -254,7 +254,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
  diagnosticStage="rate_limit";
- if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous")){const requestId=crypto.randomUUID();console.warn("auth_diagnostic",JSON.stringify({requestId,path,reason:"ip_rate_limit",stage:"rate_limit"}));return json({error:"تلاش زیاد است. لطفاً کمی صبر کنید و دوباره تلاش کنید.",errorCode:"TOO_MANY_ATTEMPTS",retryAfter:900},429,{"retry-after":"900"})}
+ if(["register","check-email","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous")){const requestId=crypto.randomUUID();console.warn("auth_diagnostic",JSON.stringify({requestId,path,reason:"ip_rate_limit",stage:"rate_limit"}));return json({error:"تلاش زیاد است. لطفاً کمی صبر کنید و دوباره تلاش کنید.",errorCode:"TOO_MANY_ATTEMPTS",retryAfter:900},429,{"retry-after":"900"})}
  if(path==="security"){
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const action=String(b.action||"");
@@ -358,7 +358,12 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  }
  return fail("عملیات امنیتی معتبر نیست.",400);
 }
-if(path==="register"){
+if(path==="check-email"){
+  if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
+  const existing=await env.DB.prepare("SELECT id FROM users WHERE email=? LIMIT 1").bind(email).first();
+  return json({available:!existing});
+ }
+ if(path==="register"){
   diagnosticStage="register_human_validation";
   if(!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   if(!String(b.name||"").trim())return fail("نام کامل را وارد کنید.",400,"name");
