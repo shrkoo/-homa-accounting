@@ -77,7 +77,7 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
  expect(sent.status()).toBe(200);expect(await sent.json()).toEqual({success:true});
  const tooSoon=await request.post("/api/auth/resend-reset-code",{data:{email}});expect(tooSoon.status()).toBe(429);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);
+ const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);
  const wrong=await request.post("/api/auth/verify-reset-code",{data:{email,code:"000000"===code?"000001":"000000"}});
  expect(wrong.status()).toBe(400);
  const verified=await request.post("/api/auth/verify-reset-code",{data:{email,code}});
@@ -94,7 +94,7 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(uiEmail);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
  await expect(page.locator("#reset-code-form")).toBeVisible();
  const uiMailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(uiEmail));
- const uiCode=(await uiMailbox.json()).code;expect(uiCode).toMatch(/^\\d{6}$/);
+ const uiCode=(await uiMailbox.json()).code;expect(uiCode).toMatch(/^\d{6}$/);
  await page.locator("#reset-code-input").fill(uiCode);await page.locator("#reset-code-form button[type=submit]").click();
  await expect(page.locator("#reset")).toBeVisible();
  await page.locator("#reset-password").fill("BrowserPass456");await page.locator("#reset-confirm").fill("BrowserPass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
@@ -104,7 +104,7 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
 test("password recovery code stops after five attempts",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();const email=await register(request,"code-attempts");
  const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});expect(sent.status()).toBe(200);
- const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);const wrong=code==="000000"?"000001":"000000";
+ const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);const wrong=code==="000000"?"000001":"000000";
  for(let attempt=0;attempt<5;attempt++){const response=await request.post("/api/auth/verify-reset-code",{data:{email,code:wrong}});expect(response.status()).toBe(400)}
  const exhausted=await request.post("/api/auth/verify-reset-code",{data:{email,code}});expect(exhausted.status()).toBe(400);
 });

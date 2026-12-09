@@ -497,7 +497,10 @@ if(path==="check-email"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   if(path==="forgot-code"&&!validHumanForm(b))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
-  if(u&&u.auth_provider!=="google"){
+  if(u&&u.auth_provider==="google"){
+   try{await googleOnlyEmail(env,u)}
+   catch(e){console.error("Google recovery guidance email failed",JSON.stringify({reason:String(e?.message||"EMAIL_DELIVERY_FAILED")}));return fail("ارسال راهنمای ورود انجام نشد. سرویس ایمیل را بررسی کنید.",502,null,"emailFailed")}
+  }else if(u){
    try{await issueResetCode(env,u)}
    catch(e){
     if(e?.message==="RESET_CODE_COOLDOWN")return json({error:"برای ارسال کد تازه، کمی صبر کنید.",retryAfter:60},429,{"retry-after":"60"});
