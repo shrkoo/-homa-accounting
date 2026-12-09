@@ -327,3 +327,98 @@ html.boot-reset,html.boot-reset body{min-height:100%;background:#050806}html.boo
 @keyframes fingerprint-scan-line{from{transform:translateY(-13px);opacity:.2}to{transform:translateY(13px);opacity:1}}
 @media(max-width:480px){.form-card{backdrop-filter:blur(9px)}.premium-security,.security-lock-card{backdrop-filter:blur(9px)}}
 @media(prefers-reduced-motion:reduce){.form-card,.premium-security,.security-lock-card,.account-choice,.security-method-choice,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
+
+
+/* HomaAi visual system: shared depth, glass edge and tactile controls across every view. */
+:root{
+ --homa-surface-border:#426447;
+ --homa-surface-top:#172d20;
+ --homa-surface-bottom:#09130d;
+ --homa-elevation:0 20px 48px #0008,inset 0 1px #ffffff20,inset 0 -2px 8px #0007,0 0 24px #a5e8490b;
+}
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
+#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
+ border-color:var(--homa-surface-border);
+}
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard{
+ background:linear-gradient(148deg,var(--homa-surface-top) 0%,#0d1b12 48%,var(--homa-surface-bottom) 100%);
+ box-shadow:var(--homa-elevation);
+}
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard{
+ border-radius:24px;
+}
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,#account-dashboard{
+ transform-style:preserve-3d;
+}
+#auth.form-card:after,#welcome.form-card:after,.settings-box:after,.premium-security:after,#account-dashboard:before{
+ content:"";
+ position:absolute;
+ inset:1px;
+ border-radius:inherit;
+ pointer-events:none;
+ background:linear-gradient(118deg,#ffffff10,transparent 30%,transparent 72%,#c6f13508);
+}
+.input-wrap,.country-trigger,.language-trigger,.regional-picker-trigger,.regional-preview,
+.regional-advanced-toggle,.app-settings,.sheet-search,.regional-picker-search{
+ border-color:#35553d;
+ border-radius:15px;
+}
+.primary,.secondary,.language-trigger,.country-trigger,.regional-advanced-toggle,
+.pin-keypad button,.account-choice,.security-method-choice{
+ -webkit-tap-highlight-color:transparent;
+}
+.primary,.secondary{
+ box-shadow:0 5px 0 #102719,0 12px 22px #0006,inset 0 1px #ffffff24;
+}
+.primary:active,.secondary:active{
+ transform:translateY(3px) scale(.995);
+ box-shadow:0 2px 0 #102719,0 6px 12px #0006,inset 0 1px #ffffff18;
+}
+.country-sheet,.regional-picker-sheet{
+ background:linear-gradient(155deg,#172b1e,#0a150e 70%,#08110b);
+ box-shadow:0 -18px 56px #0009,inset 0 1px #ffffff18;
+}
+.app-settings{
+ box-shadow:0 10px 24px #0005,inset 0 1px #ffffff12,inset 0 -2px 7px #0005;
+}
+.dashboard-meta-card,.regional-preview{
+ border-color:#426447;
+ box-shadow:0 12px 24px #0006,inset 0 1px #ffffff18,inset 0 -2px 7px #0006;
+}
+@media(max-width:700px){
+ /* Keep the layered 3D finish, but avoid continuously compositing large blurred surfaces on phones. */
+ body:before{animation:none!important;transform:none!important;will-change:auto!important}
+ .logo-mark{animation:none!important}
+ #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
+ #account-dashboard,.country-sheet,.regional-picker-sheet{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+ .view,.view>*{animation:none!important}
+ .account-choice,.security-method-choice,.dashboard-meta-card,.form-card.ui-tilting,
+ .security-lock-card.ui-tilting,#account-dashboard.ui-tilting,.settings-box.ui-tilting{
+  transform:none!important;
+  transform-style:flat;
+  perspective:none;
+  will-change:auto!important;
+ }
+ .choice-icon,.dashboard-meta-icon{transform:none!important}
+ .onboarding-global-progress .progress span:after,.security-progress-track i:after,
+ .dashboard-skeleton span:after,.security-review-mark,
+ .security-lock-symbol:before,.security-lock-symbol:after,
+ .security-lock-card.is-scanning .security-lock-symbol,
+ .security-lock-card.is-scanning #security-unlock-biometric:before,
+ .security-lock-card.is-scanning #security-unlock-biometric:after{
+  animation:none!important;
+ }
+ .primary,.secondary,.language-trigger,.country-trigger,.regional-advanced-toggle,
+ .pin-keypad button,.account-choice,.security-method-choice{
+  transition:transform 140ms ease,box-shadow 140ms ease,border-color 140ms ease!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
+ #account-dashboard,.country-sheet,.regional-picker-sheet,.app-settings{
+  animation:none!important;transition:none!important;
+ }
+}
