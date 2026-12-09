@@ -17,14 +17,14 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-account-form input[name=name]").fill("Primary wallet");
  await page.locator("#finance-account-form input[name=currency]").fill("USD");
  await page.locator("#finance-account-form input[name=opening]").fill("1000");
- await page.locator("#finance-account-form button[type=submit]").click();
+ await page.locator("#finance-account-form button[data-form-submit]").click();
  await expect(page.locator(".finance-account-card")).toContainText("1,000");
  await page.locator("[data-tab=home]").click();
  await page.locator('[data-action="expense"]').click();
  await expect(page.locator("#finance-transaction-form")).toBeVisible();
  await page.locator('#finance-transaction-form input[name=amount]').fill("10.25");
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
- await page.locator('#finance-transaction-form button[type=submit]').click();
+ await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator(".finance-balance-card strong")).toContainText("989");
  await expect(page.locator(".finance-tx-row")).toContainText("−");
  await page.locator("[data-tab=stats]").click();
@@ -38,6 +38,6 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("[data-tab=settings]").click();
  await expect(page.locator("#finance-settings-form")).toBeVisible();
  await page.locator("#finance-settings-form input[name=default_currency]").fill("USD");
- await page.locator("#finance-settings-form button[type=submit]").click();
+ await page.locator("#finance-settings-form button[data-form-submit]").click();
  await expect(page.locator("#welcome-notice")).toContainText("ذخیره");
 });
