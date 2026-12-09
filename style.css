@@ -1417,3 +1417,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
   font-family:Arial,Helvetica,sans-serif!important;
   font-weight:900!important;
 }
+
+/* Existing accounts: a focused PIN setup, without repeating registration or account profiling. */
+#legacy-pin-setup{width:min(calc(100% - 32px),480px)!important;margin:24px auto!important;padding:24px!important;border:1px solid #294331!important;border-radius:26px!important;background:linear-gradient(155deg,#102017,#09120d 72%)!important;color:#eff7ef!important}
+#legacy-pin-setup .legacy-pin-form{display:grid;gap:12px;margin-top:20px}
+#legacy-pin-setup .field input{width:100%;min-height:52px;padding:12px 14px;border:1px solid #31523a;border-radius:14px;background:#0b1710;color:#f3f8f2;font:600 18px Arial,sans-serif;letter-spacing:5px;text-align:center}
+#legacy-pin-setup .primary{width:100%;min-height:52px}
+@media(max-width:390px){#legacy-pin-setup{width:calc(100% - 24px)!important;margin:16px auto!important;padding:18px 15px!important}}
