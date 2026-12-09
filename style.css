@@ -1201,3 +1201,190 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 .auth-resolving-spinner{width:28px;height:28px;border:3px solid #37513d;border-top-color:#c6f135;border-radius:50%;animation:spin .8s linear infinite}
 #auth-resolving-overlay .security-lock-card p{margin:0}
 #welcome:before{display:none!important}
+
+
+/* HomaAi final visual system — unified mobile-first dark emerald shell. */
+:root{
+ --homa-bg:#060b08;--homa-surface:#0d1711;--homa-surface-2:#111f16;
+ --homa-line:#23382a;--homa-line-soft:#1a2a20;--homa-text:#f2f7f1;
+ --homa-muted:#9aab9e;--homa-lime:#c6f135;--homa-lime-2:#a9d943;
+ --homa-danger:#ff8585;--homa-radius:22px;
+}
+*{box-sizing:border-box}
+html{background:var(--homa-bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:radial-gradient(ellipse at 50% -18%,#183522 0%,#09130d 42%,#050907 78%)!important;color:var(--homa-text);font-family:Vazirmatn,Tahoma,sans-serif}
+button,input,select{font:inherit}
+button{ -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{
+ outline:2px solid var(--homa-lime)!important;outline-offset:3px!important
+}
+.hidden{display:none!important}
+
+/* Sign-in and account recovery */
+.form-side{width:100%;padding-inline:clamp(14px,4vw,28px)}
+.auth-header{width:min(100%,440px);display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.mobile-brand{display:flex;align-items:center;gap:10px}
+.logo-mark{width:38px;height:38px;border-radius:13px;font:900 20px/1 Arial,sans-serif}
+.brand-name{font:800 19px/1 Nunito,Vazirmatn,sans-serif;letter-spacing:-.3px;color:#f5faef}
+#auth{width:min(100%,440px);padding:clamp(22px,6vw,34px);border:1px solid #2a4030;border-radius:26px;background:linear-gradient(155deg,rgba(18,34,23,.98),rgba(8,16,11,.98));box-shadow:0 28px 80px #0008,inset 0 1px #ffffff08}
+#auth .form-heading h1{color:#f4f8f2;letter-spacing:-.4px}
+#auth .form-heading p,.form-footer{color:var(--homa-muted)}
+.field label{color:#d8e4d9;font-size:12px;font-weight:600}
+.input-wrap,.country-trigger{
+ min-height:52px;border:1px solid #2b4031!important;border-radius:15px!important;
+ background:#09130d!important;box-shadow:inset 0 1px #ffffff05;transition:border-color .18s,background .18s,box-shadow .18s
+}
+.input-wrap:focus-within{border-color:#9bc52c!important;background:#0b170f!important;box-shadow:0 0 0 3px #c6f13518!important}
+.input-wrap input,.input-wrap select{color:#f2f7f1!important}
+.input-wrap input::placeholder{color:#68796d!important}
+.field-icon{color:#91a493}
+#auth .primary,.primary{
+ min-height:52px;border:1px solid #d5f66a!important;border-radius:15px!important;
+ background:linear-gradient(135deg,#d4f66a,#b8e63e)!important;color:#10190a!important;
+ box-shadow:0 8px 22px #a6d83a20,inset 0 1px #ffffff80;
+ font-weight:800;transition:transform .16s,filter .16s,box-shadow .16s
+}
+#auth .primary:active,.primary:active{transform:scale(.985);filter:brightness(.96)}
+#auth .primary:disabled,.primary:disabled{opacity:.48;box-shadow:none}
+.secondary,.google-action{min-height:48px;border-radius:15px!important;border:1px solid #2b4031!important;background:#111d15!important;color:#e8f0e8!important}
+.text-link{color:#c6f135!important}
+.form-footer{width:min(100%,440px);font-size:10px;display:flex;justify-content:space-between;gap:12px}
+#notice{border-radius:13px}
+#notice:not(:empty){padding:10px 12px;background:#321819;border:1px solid #6d3334;color:#ffb4b4}
+
+/* Authenticated app shell and onboarding */
+.auth-layout:has(#welcome:not(.hidden)){background:transparent!important}
+.form-side:has(#welcome:not(.hidden)){padding:0!important;min-height:100dvh!important}
+#welcome{
+ position:relative;width:100%!important;min-height:100dvh!important;height:auto!important;
+ padding:0 0 calc(28px + env(safe-area-inset-bottom))!important;
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(40,84,48,.26),transparent 44%),
+  linear-gradient(180deg,#07110b 0%,#050a07 100%)!important;
+ color:var(--homa-text)!important
+}
+.welcome-topbar{
+ min-height:64px!important;padding:10px max(18px,env(safe-area-inset-right)) 10px max(18px,env(safe-area-inset-left))!important;
+ border-bottom:1px solid #203327!important;background:rgba(7,17,11,.92)!important;
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ box-shadow:0 8px 28px #0003!important
+}
+.welcome-brand-mark{width:40px!important;height:40px!important;border-radius:14px!important;font:900 20px/1 Arial,sans-serif}
+#logout{min-height:40px!important;padding:0 16px!important;border-radius:13px!important;font-size:12px}
+#onboarding-security{
+ width:min(calc(100% - 32px),480px)!important;margin:24px auto!important;padding:24px!important;
+ border:1px solid #294331!important;border-radius:26px!important;
+ background:linear-gradient(155deg,rgba(17,34,23,.98),rgba(9,18,12,.98))!important;
+ box-shadow:0 24px 70px #0006,inset 0 1px #ffffff08!important;
+ gap:18px!important
+}
+#onboarding-security .form-heading{margin:0 0 8px!important}
+#onboarding-security .security-eyebrow{font-size:11px!important;color:#c6f135!important}
+#onboarding-security .form-heading h2{margin:10px 0 6px!important;font-size:24px!important;line-height:1.55!important;color:#f4f8f2!important}
+#onboarding-security .form-heading p{font-size:12px!important;line-height:1.9!important;color:#9eafa2!important}
+#onboarding-security .account-choice-grid{gap:12px!important}
+#onboarding-security .account-choice,#onboarding-security .security-method-choice{
+ min-height:126px!important;padding:18px 12px!important;border:1px solid #2a4030!important;
+ border-radius:18px!important;background:#0a150e!important;color:#f0f6ef!important;
+ box-shadow:inset 0 1px #ffffff05;transition:border-color .18s,background .18s,transform .18s
+}
+#onboarding-security .account-choice.selected,#onboarding-security .security-method-choice.selected{
+ border-color:#a9d943!important;background:linear-gradient(145deg,#17291a,#0d1b11)!important;
+ box-shadow:0 0 0 2px #c6f13516,inset 0 1px #ffffff0a!important
+}
+#onboarding-security .account-choice:active,#onboarding-security .security-method-choice:active{transform:scale(.985)}
+#onboarding-security .account-choice b,#onboarding-security .security-method-choice b{font-size:14px!important}
+#onboarding-security .account-choice small,#onboarding-security .security-method-choice small{font-size:10px!important;line-height:1.8!important;color:#9aab9e!important}
+#onboarding-security .choice-icon{width:42px!important;height:42px!important;border-radius:14px!important;background:#1a2b1c!important;color:#c6f135!important}
+#onboarding-security .pin-dots{gap:13px!important;margin:16px auto!important}
+#onboarding-security .pin-dots i{width:13px!important;height:13px!important;border:1px solid #657b69!important;background:#111e14!important}
+#onboarding-security .pin-dots i.filled{background:#c6f135!important;border-color:#c6f135!important;box-shadow:0 0 12px #c6f13555}
+#onboarding-security .pin-keypad{width:min(100%,270px)!important;gap:10px!important;margin:18px auto!important}
+#onboarding-security .pin-keypad button{
+ min-height:54px!important;border:1px solid #2b4130!important;border-radius:16px!important;
+ background:linear-gradient(160deg,#17251a,#0d1710)!important;color:#f2f7f1!important;
+ font-size:19px!important;font-weight:700!important;box-shadow:0 5px 14px #0003!important
+}
+#onboarding-security .pin-keypad button:active{background:#263b24!important;transform:scale(.96)}
+#onboarding-security .security-navigation{
+ position:static!important;display:flex!important;gap:10px!important;margin-top:8px!important;
+ padding:12px 0 0!important;background:none!important
+}
+#onboarding-security .security-navigation button{flex:1;min-height:50px!important;border-radius:15px!important}
+#onboarding-security .security-review-mark{width:58px;height:58px;display:grid;place-items:center;border-radius:50%;background:#c6f135;color:#0a1308;font-size:28px;box-shadow:0 8px 28px #c6f13525}
+.security-review-item{border:1px solid #2b4031!important;border-radius:15px!important;background:#0a150e!important;padding:13px!important}
+.security-review-item span{color:#94a797!important}
+.security-review-item strong{color:#eff7ed!important}
+
+/* Account dashboard, regional preferences and native bottom sheets */
+#account-dashboard{
+ width:min(calc(100% - 32px),760px)!important;margin:24px auto!important;padding:22px!important;
+ border:1px solid #294331!important;border-radius:26px!important;
+ background:linear-gradient(155deg,#122419,#09130d 76%)!important;
+ box-shadow:0 24px 70px #0006!important
+}
+#account-dashboard .form-heading h2{font-size:22px!important;color:#f4f8f2!important}
+.dashboard-meta-card{border:1px solid #2b4031!important;border-radius:17px!important;background:#0b160f!important;padding:14px!important}
+.dashboard-meta-copy span{color:#91a493!important}
+.dashboard-meta-copy b{color:#f0f6ef!important}
+#account-settings,.app-settings{
+ border:1px solid #263d2c!important;border-radius:18px!important;background:#0a150e!important;padding:16px!important
+}
+.app-settings summary{font-weight:700;color:#e8f0e8;padding:8px 2px}
+#account-settings h3{color:#f1f7ef}
+#account-settings p,.field-hint{color:#99ab9d!important;line-height:1.9}
+#account-settings .input-wrap{background:#07110b!important}
+.sheet-overlay{z-index:2000!important;background:#0009!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+.country-sheet{
+ border:1px solid #2b4031!important;border-radius:26px 26px 0 0!important;
+ background:#0b160f!important;color:#eff6ee!important;
+ box-shadow:0 -20px 70px #0008!important
+}
+.sheet-header h2{color:#f3f8f1!important}
+.sheet-search{border:1px solid #2a4030!important;border-radius:14px!important;background:#07110b!important}
+.sheet-search input{color:#f2f7f1!important}
+.country-list button{color:#eaf2e9!important}
+.country-list button[aria-selected=true],.country-list button.selected{background:#1b2c1d!important;border-color:#9bc52c!important}
+
+/* Standalone PIN and security states */
+.security-lock-overlay{background:rgba(3,8,5,.97)!important;-webkit-backdrop-filter:blur(18px)!important;backdrop-filter:blur(18px)!important}
+.security-lock-card{
+ width:min(100%,400px)!important;padding:28px 22px!important;border:1px solid #2b4431!important;
+ border-radius:28px!important;background:linear-gradient(155deg,#14251a,#09130d)!important;
+ box-shadow:0 28px 90px #000b,inset 0 1px #ffffff0a!important;color:#f1f7ef!important
+}
+.security-lock-card h2{color:#f4f8f2!important;font-size:21px!important}
+.security-lock-card>p{color:#9eafa2!important;line-height:1.9!important}
+.security-lock-symbol{width:54px!important;height:54px!important;border-radius:18px!important;font-size:25px!important}
+#security-lock-overlay #security-unlock-keypad{width:min(100%,270px)!important;gap:10px!important;margin:22px auto!important}
+#security-lock-overlay #security-unlock-keypad button{
+ min-height:54px!important;border:1px solid #2b4130!important;border-radius:16px!important;
+ background:linear-gradient(160deg,#17251a,#0d1710)!important;color:#f2f7f1!important;
+ font-size:19px!important;font-weight:700!important
+}
+#security-lock-overlay #security-unlock-keypad button:active{background:#263b24!important;transform:scale(.96)}
+#security-lock-overlay .pin-dots{gap:13px!important;margin:20px auto!important}
+#security-lock-overlay .pin-dots i{width:13px!important;height:13px!important;border:1px solid #657b69!important;background:#111e14!important}
+#security-lock-overlay .pin-dots i.filled{background:#c6f135!important;border-color:#c6f135!important}
+#security-unlock-error,.security-error{color:#ffaaaa!important}
+#auth-resolving-overlay .security-lock-card{background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* Small-screen ergonomics and reduced motion */
+@media(max-width:390px){
+ #onboarding-security{width:calc(100% - 24px)!important;margin:16px auto!important;padding:18px 15px!important;border-radius:22px!important}
+ #onboarding-security .form-heading h2{font-size:21px!important}
+ #onboarding-security .account-choice{min-height:116px!important;padding:14px 8px!important}
+ #onboarding-security .pin-keypad{width:min(100%,246px)!important;gap:8px!important}
+ #onboarding-security .pin-keypad button{min-height:50px!important}
+ #account-dashboard{width:calc(100% - 24px)!important;padding:17px 13px!important}
+ .security-lock-card{padding:24px 18px!important;border-radius:24px!important}
+}
+@media(max-height:680px){
+ #onboarding-security{margin-block:12px!important;padding-block:16px!important}
+ #onboarding-security .account-choice{min-height:94px!important}
+ #onboarding-security .pin-keypad{margin:10px auto!important}
+ #onboarding-security .pin-keypad button{min-height:44px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
