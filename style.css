@@ -1125,3 +1125,6 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 /* PIN is the only supported account lock method during onboarding. */
 #onboarding-security .security-method-grid{grid-template-columns:minmax(0,1fr)!important;max-width:250px;margin:12px auto}
 #onboarding-security .security-method-choice{min-height:84px!important}
+
+/* Keep the auth back-navigation slot measurable on short mobile viewports. */
+.form-top{flex:0 0 34px!important;min-height:34px!important}
