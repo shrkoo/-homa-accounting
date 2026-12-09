@@ -218,3 +218,9 @@ button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,
   backdrop-filter:blur(12px) saturate(125%)!important;
  }
 }
+
+/* The login card sits over a static sky gradient; lighter blur keeps input interactions smooth. */
+#auth.form-card{
+ -webkit-backdrop-filter:blur(8px) saturate(120%)!important;
+ backdrop-filter:blur(8px) saturate(120%)!important;
+}
