@@ -160,3 +160,59 @@ test("global sky-glass theme is active on the auth and shared app surfaces", asy
   expect(theme.field).toContain("0.84");
   expect(theme.stylesheet).toBe(true);
 });
+
+
+test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screenshots", async ({ page }, testInfo) => {
+  if (!["mobile-390", "mobile-390-fa"].includes(testInfo.project.name)) test.skip();
+  test.setTimeout(60000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  try {
+    await page.goto("/");
+    await expect(page.locator("#login")).toBeVisible();
+    await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
+    await page.screenshot({ path: testInfo.outputPath("01-login.png"), fullPage: true });
+
+    const reducedHeight = 520;
+    await page.setViewportSize({ width: 390, height: reducedHeight });
+    for (const selector of ["#login-email", "#loginpass"]) {
+      const field = page.locator(selector);
+      await field.focus();
+      await field.scrollIntoViewIfNeeded();
+      await expect(field).toBeVisible();
+      const rect = await field.boundingBox();
+      expect(rect.y + rect.height, selector + " remains above the simulated keyboard").toBeLessThanOrEqual(reducedHeight + 2);
+    }
+
+    await page.locator("#go-register").click();
+    await expect(page.locator("#register-step1")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("02-register.png"), fullPage: true });
+    const registerEmail = page.locator("#reg-email");
+    await registerEmail.focus();
+    await registerEmail.scrollIntoViewIfNeeded();
+    const registerRect = await registerEmail.boundingBox();
+    expect(registerRect.y + registerRect.height).toBeLessThanOrEqual(reducedHeight + 2);
+
+    await page.locator("#register-login-link").click();
+    await page.locator("#go-forgot").click();
+    await expect(page.locator("#forgot")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("03-forgot-password.png"), fullPage: true });
+    const forgotEmail = page.locator("#forgot-email");
+    await forgotEmail.focus();
+    await forgotEmail.scrollIntoViewIfNeeded();
+    const forgotRect = await forgotEmail.boundingBox();
+    expect(forgotRect.y + forgotRect.height).toBeLessThanOrEqual(reducedHeight + 2);
+
+    await page.locator("#language-open").click();
+    await expect(page.locator("#language-sheet")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("04-language-sheet.png"), fullPage: true });
+    const dimensions = await page.evaluate(() => ({
+      width: document.documentElement.clientWidth,
+      scrollWidth: document.documentElement.scrollWidth
+    }));
+    expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
+  } finally {
+    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await cdp.detach();
+  }
+});

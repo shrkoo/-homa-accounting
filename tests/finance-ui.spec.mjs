@@ -12,8 +12,10 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  expect(security.status).toBe(200);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#finance-app-root")).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath("finance-01-home.png"),fullPage:true});
  await expect(page.locator(".finance-empty")).toContainText("اولین حساب");
  await page.locator("[data-tab=accounts]").click();
+ await page.screenshot({path:testInfo.outputPath("finance-02-accounts.png"),fullPage:true});
  const formBinding=await page.locator("#finance-account-form button[data-form-submit]").evaluate(b=>({onclick:typeof b.onclick,hasForm:!!b.closest("form"),formId:b.closest("form")?.getAttribute("id")}));expect(formBinding).toEqual({onclick:"function",hasForm:true,formId:"finance-account-form"});
  await page.locator("#finance-account-form input[name=name]").fill("Primary wallet");
  await page.locator("#finance-account-form input[name=currency]").fill("USD");
@@ -24,6 +26,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("[data-tab=home]").click();
  await page.locator('.finance-quick-actions [data-action="expense"]').click();
  await expect(page.locator("#finance-transaction-form")).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath("finance-03-transaction-sheet.png"),fullPage:true});
  await page.locator('#finance-transaction-form input[name=amount]').fill("10.25");
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
@@ -34,13 +37,16 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.locator(".finance-stat.expense b")).toBeVisible();
  const transactions=await page.evaluate(async()=>{let r=await fetch("/api/finance/transactions?limit=100&offset=0");return (await r.json()).items});expect(transactions[0].amount_minor).toBe(1025);
  await expect(page.locator(".finance-bars")).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath("finance-04-stats.png"),fullPage:true});
  await page.locator("[data-tab=activity]").click();
  await expect(page.locator(".finance-tx-row")).toContainText("Primary wallet");
+ await page.screenshot({path:testInfo.outputPath("finance-05-activity.png"),fullPage:true});
  page.once("dialog",dialog=>dialog.accept());
  await page.locator('[data-action="delete-tx"]').click();
  await expect(page.locator(".finance-empty")).toBeVisible();
  await page.locator("[data-tab=settings]").click();
  await expect(page.locator("#finance-settings-form")).toBeVisible();
+ await page.screenshot({path:testInfo.outputPath("finance-06-settings.png"),fullPage:true});
  await page.locator("#finance-settings-form input[name=default_currency]").fill("USD");
  await page.locator("#finance-settings-form button[data-form-submit]").click();
  await expect(page.locator("#welcome-notice")).toContainText("ذخیره");
