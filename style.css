@@ -1053,3 +1053,55 @@ body{
   #welcome{width:min(100%,680px)!important;max-width:680px!important}
   #onboarding-security{padding:28px!important}
 }
+
+
+/* Step five review cards: keep every selected value readable at every width. */
+#security-stage-review .security-review-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin: 14px 0;
+}
+#security-stage-review .security-review-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 76px;
+  padding: 12px 14px;
+  border: 1px solid #35563d;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #14291b, #0a160e);
+  box-shadow: 0 8px 18px #0005, inset 0 1px #ffffff12;
+  text-align: start;
+}
+#security-stage-review .security-review-item span {
+  color: #a9bbaa;
+  font-size: 11px;
+  line-height: 1.6;
+}
+#security-stage-review .security-review-item strong {
+  color: #f0f7ef;
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+#security-stage-review .security-review-security-note {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.8;
+}
+@media (max-width: 360px) {
+  #security-stage-review .security-review-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: 10px 0;
+  }
+  #security-stage-review .security-review-item {
+    min-height: 62px;
+    padding: 10px 12px;
+  }
+}
