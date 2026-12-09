@@ -42,7 +42,7 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
  const emailB=await register(request,"owner-b");
  expect(emailB).not.toBe(emailA);
- for(const url of ["/api/finance/accounts/"+accountId,"/api/finance/categories/"+categoryId,"/api/finance/transactions/"+transactionId]){
+ for(const url of ["/api/finance/accounts/"+accountId,"/api/finance/categories/"+categoryId,"/api/finance/transactions/"+activeTransactionId,"/api/finance/transfers/"+transferId]){
   const response=await request.get(url);expect(response.status()).toBe(404);
  }
  const crossWrite=await request.post("/api/finance/transactions",{data:{account_id:accountId,kind:"expense",amount_minor:1,occurred_on:"2026-12-10"}});
