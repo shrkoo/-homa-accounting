@@ -224,3 +224,10 @@ button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,
  -webkit-backdrop-filter:blur(8px) saturate(120%)!important;
  backdrop-filter:blur(8px) saturate(120%)!important;
 }
+
+/* Avoid compositing blur over the interactive desktop sign-in canvas. */
+@media(min-width:701px){
+ #auth.form-card,.sheet-overlay,.language-sheet,#language-sheet,.language-menu,.country-sheet,.regional-picker-sheet{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+}
