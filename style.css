@@ -1166,3 +1166,31 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 
 /* Keep legacy onboarding display overrides subordinate to the exclusive state machine. */
 #onboarding-security.hidden,#account-dashboard.hidden,#auth.hidden{display:none!important}
+
+
+/* Native-app-like mobile shell: compact sign-in, edge-to-edge authenticated workspace. */
+.auth-header{max-width:420px;margin:0 auto 18px;min-height:42px}
+.brand-tagline{display:none}
+.form-top:has(+ #auth:not(.hidden)){height:0;margin:0;overflow:hidden}
+.form-side:has(#auth:not(.hidden)){min-height:100dvh;justify-content:center;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+#auth{width:min(100%,420px);padding:clamp(22px,6vw,30px);border-radius:26px}
+#auth .view{gap:14px}
+#auth .form-heading{margin-bottom:4px}
+#auth .form-heading h1{font-size:clamp(24px,6vw,28px)}
+#auth .input-wrap{min-height:52px}
+#auth .primary{min-height:52px;border-radius:16px}
+.form-footer{margin-top:16px;padding-top:10px}
+.auth-header .language-trigger{min-height:36px;padding-inline:10px}
+.auth-layout:has(#welcome:not(.hidden)){display:block;min-height:100dvh;background:#07100a}
+.form-side:has(#welcome:not(.hidden)){display:flex;align-items:stretch;justify-content:flex-start;min-height:100dvh;padding:0;overflow:visible}
+#welcome{width:100%;max-width:none;height:100dvh;min-height:100dvh;max-height:none;margin:0;padding:0 0 calc(12px + env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;border:0;border-radius:0;background:#07100a;box-shadow:none;backdrop-filter:none}
+.welcome-topbar{position:sticky;top:0;z-index:40;min-height:62px;margin:0;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));border-bottom:1px solid #1b3021;background:#09140d;box-shadow:0 8px 24px #0003}
+.welcome-brand-mark{width:38px;height:38px;border-radius:13px}
+#onboarding-security{width:min(100% - 28px,540px);max-height:none;min-height:0;margin:18px auto!important;overflow:visible}
+#onboarding-security .security-stage:not(.hidden){overflow:visible;max-height:none;padding:8px 2px 16px}
+#account-dashboard{width:min(100% - 28px,760px);max-height:none;min-height:0;margin:18px auto!important;padding:18px;border:0;border-radius:24px;background:transparent;box-shadow:none;overflow:visible}
+#security-error-overlay{z-index:1200}
+.security-error-actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin-top:20px}
+.security-error-actions button{width:100%;min-height:50px}
+@media(max-width:480px){.auth-header{margin-bottom:16px}.form-side:has(#auth:not(.hidden)){padding-inline:16px}#auth{border-radius:24px}.form-footer{margin-top:12px}.welcome-topbar{min-height:58px}#account-dashboard{padding:14px 10px}}
+@media(prefers-reduced-motion:reduce){#welcome{scroll-behavior:auto}}
