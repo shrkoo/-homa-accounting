@@ -1121,3 +1121,7 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 #onboarding-security .pin-keypad{margin:12px auto!important;gap:7px!important}
 #onboarding-security .pin-keypad button{height:clamp(42px,6.2dvh,52px)!important;min-height:42px!important}
 @media(max-height:700px){#onboarding-security{padding:10px!important}#onboarding-security .form-heading p{margin:4px 0!important}#onboarding-security .account-choice{min-height:88px!important}.security-navigation{padding-top:5px!important}}
+
+/* PIN is the only supported account lock method during onboarding. */
+#onboarding-security .security-method-grid{grid-template-columns:minmax(0,1fr)!important;max-width:250px;margin:12px auto}
+#onboarding-security .security-method-choice{min-height:84px!important}
