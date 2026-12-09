@@ -422,3 +422,18 @@ html.boot-reset,html.boot-reset body{min-height:100%;background:#050806}html.boo
   animation:none!important;transition:none!important;
  }
 }
+
+
+/* Performance pass: retain layered lighting and depth without permanent compositor work. */
+body:before{animation:none!important;will-change:auto!important}
+.logo-mark{animation:none!important}
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
+#account-dashboard,.country-sheet,.regional-picker-sheet{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+.primary,.secondary,.language-trigger,.back-button,.country-trigger,.regional-advanced-toggle,
+.sheet-close,.pin-keypad button,.security-navigation button,
+.account-choice,.security-method-choice,.dashboard-meta-card{
+ will-change:auto!important;
+}
