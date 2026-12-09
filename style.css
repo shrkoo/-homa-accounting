@@ -1129,33 +1129,40 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 /* Keep the auth back-navigation slot measurable on short mobile viewports. */
 .form-top{flex:0 0 34px!important;min-height:34px!important}
 
-
-/* Security lock is a top-level viewport surface, never a child of the clipped welcome card. */
+/* The PIN lock is a standalone viewport, never a descendant of the clipped welcome card. */
 #security-lock-overlay{
- position:fixed!important;inset:0!important;width:100vw!important;
- height:100dvh!important;min-height:100dvh!important;box-sizing:border-box!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;
- padding:calc(16px + env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;
+ overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important;
+ background:#030805f5!important;isolation:isolate!important;
 }
 #security-lock-overlay.hidden{display:none!important}
-#security-lock-overlay:not(.hidden){display:flex!important}
 #security-lock-overlay .security-lock-card{
- flex:0 0 auto!important;width:min(100%,390px)!important;max-height:none!important;
- overflow:visible!important;margin:auto!important;padding:clamp(18px,4vw,28px)!important;
+ position:relative!important;width:min(100%,390px)!important;max-height:none!important;
+ min-height:0!important;overflow:visible!important;flex:0 0 auto!important;
+ margin:auto!important;box-sizing:border-box!important;
 }
-#security-unlock-pin-wrap{direction:ltr!important}
-#security-unlock-keypad{
- direction:ltr!important;display:grid!important;
- grid-template-columns:repeat(3,minmax(0,68px))!important;
- grid-auto-flow:row!important;justify-content:center!important;gap:10px!important;
- width:max-content!important;max-width:100%!important;margin:18px auto!important;
+#security-lock-overlay #security-unlock-pin-wrap{width:100%;max-width:100%;margin-inline:auto}
+#security-lock-overlay #security-unlock-keypad{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ grid-template-rows:repeat(4,minmax(48px,auto))!important;
+ direction:ltr!important;grid-auto-flow:row!important;
+ width:min(100%,252px)!important;gap:8px!important;margin:18px auto!important;
 }
-#security-unlock-keypad button,#security-unlock-keypad .key-spacer{width:68px!important;height:58px!important;min-width:0!important}
-@media(max-width:390px){
- #security-unlock-keypad{grid-template-columns:repeat(3,minmax(0,64px))!important;gap:8px!important}
- #security-unlock-keypad button,#security-unlock-keypad .key-spacer{width:64px!important;height:54px!important}
+#security-lock-overlay #security-unlock-keypad button,
+#security-lock-overlay #security-unlock-keypad .key-spacer{
+ width:100%!important;min-width:0!important;height:clamp(48px,8dvh,60px)!important;
+ min-height:48px!important;box-sizing:border-box!important;
+}
+@media(max-height:700px){
+ #security-lock-overlay{align-items:flex-start!important}
+ #security-lock-overlay .security-lock-card{margin:auto!important;padding:20px 18px!important}
+ #security-lock-overlay .security-lock-symbol{margin:4px auto 10px!important}
+ #security-lock-overlay .pin-dots{margin:14px auto 10px!important}
+ #security-lock-overlay #security-unlock-keypad{gap:6px!important;margin:12px auto!important}
 }
 
-/* Explicit state visibility wins over legacy compact onboarding display overrides. */
+/* Keep legacy onboarding display overrides subordinate to the exclusive state machine. */
 #onboarding-security.hidden,#account-dashboard.hidden,#auth.hidden{display:none!important}
