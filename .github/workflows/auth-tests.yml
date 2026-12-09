@@ -74,6 +74,7 @@ jobs:
           console.log("GitHub Actions email bridge secret: configured (value hidden)");
           NODE
       - name: Smoke test canonical Production (read-only)
+        if: github.event_name != 'pull_request'
         run: |
           node --input-type=module <<'NODE'
           const base = "https://homa-accounting-4as.pages.dev";
