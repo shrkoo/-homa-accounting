@@ -1,0 +1,20 @@
+{
+  "name": "HomaAi | هوشمندی در تصمیم مالی",
+  "short_name": "HomaAi",
+  "description": "حسابداری هوشمند HomaAi",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050907",
+  "theme_color": "#050907",
+  "icons": [
+    {
+      "src": "/homa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
