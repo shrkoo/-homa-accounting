@@ -80,6 +80,7 @@ test("no-lock choice persists without creating or changing a PIN hash",async({re
 async function signInPageForSecurity(page){
  const email="ci-security-ui-"+randomUUID()+"@example.test",password="SecurePass123";
  await page.goto("/");
+ await expect(page.locator("#auth-resolving-overlay")).toBeHidden();
  const result=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Security UI Test",password,confirm:password,account_type:"personal"});
  expect(result.status).toBe(200);
  await page.reload();
