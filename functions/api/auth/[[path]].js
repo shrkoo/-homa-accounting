@@ -82,7 +82,7 @@ async function verifyPassword(password,user){
 }
 const cookie=(v,max=86400)=>"homa_session="+v+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+max;
 const getCookie=(r,n)=>((r.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(n+"="))||"").split("=").slice(1).join("=");
-const safe=u=>({id:u.id,name:u.name,email:u.email,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",numbering_system:u.numbering_system||"latn",settings_updated_at:u.settings_updated_at||null,account_type:u.account_type||"personal",business_name:u.business_name||null});
+const safe=u=>({id:u.id,name:u.name,email:u.email,created_at:u.created_at||null,country:u.country,language:u.language,currency:u.currency,currency_unit:u.currency_unit||"standard",calendar:u.calendar,timezone:u.timezone||"UTC",week_start:u.week_start??1,date_locale:u.date_locale||u.language||"en",number_locale:u.number_locale||u.language||"en",numbering_system:u.numbering_system||"latn",settings_updated_at:u.settings_updated_at||null,account_type:u.account_type||"personal",business_name:u.business_name||null});
 const EMAIL=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PASSWORD=/^(?=.*\p{L})(?=.*\p{N}).{10,}$/u;
 const SUPPORTED_LOCALES=new Set(localeManifest.supportedLocales);
@@ -182,7 +182,7 @@ function resetLinkEmail(tokenValue){
 async function issueResetLink(env,u){const raw=token(),tokenHash=await sha(raw),id=crypto.randomUUID(),now=Date.now();await env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_verified','reset_link','reset_consumed')").bind(u.id).run();await env.DB.prepare("INSERT INTO auth_codes(id,user_id,code_hash,purpose,expires_at,created_at,link_hash) VALUES(?,?,?,'reset_link',?,?,?)").bind(id,u.id,tokenHash,now+1800000,now,tokenHash).run();const copy=resetLinkEmail(raw);try{await mail(env,u.email,copy.subject,copy.html)}catch(e){await env.DB.prepare("DELETE FROM auth_codes WHERE id=?").bind(id).run();throw e}}
 async function googleOnlyEmail(env,u){const html='<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif;padding:28px;background:#10251b;color:#f2f7f2;border-radius:16px"><h2>Homa AI</h2><h3>ورود به حساب</h3><p>این حساب با Google ساخته شده است. برای ورود، از گزینهٔ «ورود با Google» استفاده کنید. برای این حساب نیازی به رمز جداگانه نیست.</p></div>';await mail(env,u.email,"راهنمای ورود به Homa AI",html)}
 async function session(env,u,remember){const t=token();await env.DB.prepare("INSERT INTO sessions(id,user_id,token_hash,expires_at,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),u.id,await sha(t),Date.now()+(remember?2592000000:86400000),Date.now()).run();return t}
-async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at,u.account_type,u.business_name,u.security_disabled FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? ").bind(await sha(t),Date.now()).first()}
+async function current(req,env){const t=getCookie(req,"homa_session");if(!t)return null;return env.DB.prepare("SELECT u.id,u.name,u.email,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,u.settings_updated_at,u.account_type,u.business_name,u.security_disabled,u.created_at FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? ").bind(await sha(t),Date.now()).first()}
 const fail=(error,status=400,field,errorCode)=>{const requestId=crypto.randomUUID();return json({error,field,errorCode,requestId,reasonCode:errorCode||`HTTP_${status}`},status)};
 let googleJwksCache=null,googleJwksExpires=0;
 function decodeJwtPart(part){const normalized=part.replace(/-/g,"+").replace(/_/g,"/");const binary=atob(normalized+"=".repeat((4-normalized.length%4)%4));return Uint8Array.from(binary,c=>c.charCodeAt(0))}
@@ -259,6 +259,16 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const action=String(b.action||"");
  const now=Date.now();
+ if(action==="legacy-pin-setup"){
+  const secret=String(b.secret||""),confirm=String(b.confirm||"");
+  if(!/^\d{4}$/.test(secret))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(prior?.onboarding_complete||Number(u.security_disabled||0)===1)return fail("امنیت این حساب قبلاً تنظیم شده است.",409,"alreadyConfigured");
+  const record=await hashPassword(secret);
+  if(prior){await env.DB.prepare("UPDATE user_security SET method='pin',secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=? WHERE user_id=? AND onboarding_complete=0").bind(record.passwordSalt,record.passwordHash,now,u.id).run()}else{await env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,'pin',?,?,4,0,0,1,?,?)").bind(u.id,record.passwordSalt,record.passwordHash,now,now).run();}
+  return json({success:true,configured:true,method:"pin",pinLength:4,accountType:u.account_type||"personal",businessName:u.business_name||""});
+ }
  if(action==="setup"){
   const method=String(b.method||""),secret=String(b.secret||""),confirm=String(b.confirm||"");
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
@@ -293,6 +303,10 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   await env.DB.prepare("UPDATE users SET security_disabled=0 WHERE id=?").bind(u.id).run();
   const biometric=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=? LIMIT 1").bind(u.id).first();
   return json({success:true,configured:true,method:"pin",pinLength:4,biometricEnabled:!!biometric});
+ }
+ if(action==="test-clear-legacy-settings"&&env.TEST_EMAIL_CAPTURE==="1"){
+  await env.DB.prepare("UPDATE users SET settings_updated_at=NULL,created_at=created_at-2592000000 WHERE id=?").bind(u.id).run();
+  return json({success:true});
  }
  if(action==="test-cleanup"&&env.TEST_EMAIL_CAPTURE==="1"){
   await env.DB.batch([
