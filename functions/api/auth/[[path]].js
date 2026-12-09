@@ -109,60 +109,73 @@ async function failedLogin(env,email){const key=await sha("login-lock:"+email),n
 async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("token")}catch{}if(!match&&!linkToken)throw Error("EMAIL_CAPTURE_FAILED");await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match?.[1]||"000000",linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
 function resetLinkEmail(tokenValue){
+ const base="https://homa-accounting-4as.pages.dev/email/";
  const href="https://homa-accounting-4as.pages.dev/reset-password?token="+encodeURIComponent(tokenValue);
-const socialLink=(label,mark,url)=>'<td width="25%" align="center" style="width:25%;padding:0 3px"><a href="'+url+'" target="_blank" rel="noopener" aria-label="'+label+'" style="display:block;min-width:0;padding:8px 2px;border:1px solid #294533;border-radius:12px;background:#102017;color:#dcebdd;text-decoration:none;font-family:Arial,Tahoma,sans-serif;font-size:10px;font-weight:700;text-align:center"><span style="display:inline-block;width:23px;height:23px;line-height:23px;margin:0 auto 4px;border-radius:7px;background:#1d3a27;color:#d4f59e;text-align:center;font-size:13px"> '+mark+'</span><br><span style="white-space:nowrap">'+label+'</span></a></td>';
- const html=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Homa AI | بازیابی رمز عبور</title></head>
- <body style="margin:0;padding:0;background:#050806;color:#f3f8f3;font-family:Tahoma,Arial,sans-serif">
- <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">هوشمندی در تصمیم مالی؛ برای بازگشت امن به حساب Homa AI رمز تازه‌ای تعیین کنید.</div>
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#050806" style="width:100%;background:#050806"><tr><td align="center" style="padding:30px 12px">
- <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px">
- <tr><td style="padding:4px 4px 22px">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-   <td align="right" valign="middle"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-    <td width="46" height="46" align="center" valign="middle" bgcolor="#173b25" style="width:46px;height:46px;border:1px solid #3a7549;border-radius:15px;background:#173b25;color:#d0f49b;font-family:Arial,sans-serif;font-size:27px;font-weight:800">H</td>
-    <td style="padding-right:12px"><div style="font-family:Arial,Tahoma,sans-serif;font-size:22px;font-weight:800;letter-spacing:-.4px;color:#f5faf5">Homa AI</div><div style="padding-top:4px;font-size:11px;color:#a0b8a5">هوشمندی در تصمیم مالی</div></td>
-   </tr></table></td>
-   <td align="left" valign="middle"><span style="display:inline-block;padding:8px 11px;border:1px solid #31583a;border-radius:30px;background:#102017;color:#c9f59a;font-size:10px;font-weight:700;letter-spacing:.5px">SECURE ACCOUNT</span></td>
+ const socials=[
+  ["X","social-x.png","https://x.com/HomaAi2026"],
+  ["TikTok","social-tiktok.png","https://www.tiktok.com/@homaai8"],
+  ["YouTube","social-youtube.png","https://www.youtube.com/@homaai2026"],
+  ["Instagram","social-instagram.png","https://www.instagram.com/homaai2026"],
+  ["LinkedIn","social-linkedin.png","https://www.linkedin.com/in/shirko-alizadeh-a95001447"]
+ ];
+ const socialCells=socials.map(([name,file,url])=>'<td width="20%" align="center" valign="middle" style="width:20%;padding:0 2px"><a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'" style="display:inline-block;width:48px;height:48px;text-decoration:none"><img src="'+base+file+'" width="48" height="48" alt="'+name+'" style="display:block;width:48px;height:48px;border:0;outline:none;text-decoration:none;border-radius:50%;-ms-interpolation-mode:bicubic"></a></td>').join("");
+ const html=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>Homa AI | بازیابی رمز عبور</title></head>
+ <body style="margin:0;padding:0;background:#030806;color:#f5faf5;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
+ <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">هوشمندی در تصمیم مالی؛ برای بازگشت امن به حساب Homa AI رمز تازه‌ای تعیین کنید.</div>
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#030806" style="width:100%;background:#030806;border-collapse:collapse"><tr><td align="center" style="padding:34px 12px 30px">
+ <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse">
+ <tr><td style="padding:2px 5px 24px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>
+   <td align="right" valign="middle">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>
+     <td width="48" height="48" align="center" valign="middle" style="width:48px;height:48px;padding:0"><img src="${base}logo.png" width="48" height="48" alt="لوگوی ستاره‌ای Homa AI" style="display:block;width:48px;height:48px;border:0;outline:none;text-decoration:none"></td>
+     <td style="padding-right:13px"><div style="font-family:Arial,Tahoma,sans-serif;font-size:22px;line-height:1.35;font-weight:800;letter-spacing:-.4px;color:#f5faf5">Homa AI</div><div style="padding-top:5px;font-size:11px;line-height:1.9;color:#a8bcae">هوشمندی در تصمیم مالی</div></td>
+    </tr></table>
+   </td>
+   <td align="left" valign="middle"><span style="display:inline-block;padding:8px 12px;border:1px solid #31583a;border-radius:30px;background:#0a2417;color:#bef264;font-size:9px;line-height:1.4;font-weight:700;letter-spacing:.6px">SECURE ACCOUNT</span></td>
   </tr></table>
  </td></tr>
- <tr><td style="padding:1px;border:1px solid #31533a;border-radius:26px;background:#0c1710">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-   <tr><td height="5" bgcolor="#9edb55" style="height:5px;background:#9edb55;border-radius:26px 26px 0 0;font-size:0;line-height:0">&nbsp;</td></tr>
-   <tr><td align="center" style="padding:34px 30px 18px">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="82" height="82" align="center" valign="middle" bgcolor="#183b25" style="width:82px;height:82px;border:1px solid #527c4c;border-radius:25px;background:#183b25;color:#d0f49b;font-size:38px;box-shadow:0 12px 30px #00000055">✦</td></tr></table>
-    <div style="padding-top:17px;color:#c9f59a;font-size:10px;font-weight:700;letter-spacing:1.4px">HOMA AI · ACCOUNT PROTECTION</div>
-    <h1 style="margin:12px 0 8px;color:#f5faf5;font-family:Tahoma,Arial,sans-serif;font-size:25px;line-height:1.7;font-weight:800">آینده مالی شما، از همین‌جا ادامه پیدا می‌کند.</h1>
-    <p style="margin:0;color:#b9cbbd;font-size:14px;line-height:2">درخواستی برای بازیابی رمز عبور حساب Homa AI شما ثبت شده است. برای بازگشت امن به فضای کاری خود، رمز عبور تازه‌ای انتخاب کنید.</p>
+ <tr><td style="border:1px solid #244832;border-radius:24px;background:#07130c;overflow:hidden">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse">
+   <tr><td align="center" style="padding:0;background:#030806"><img src="${base}header.png" width="600" height="300" alt="درخشش سبز و لوگوی ستاره‌ای Homa AI" style="display:block;width:100%;max-width:600px;height:auto;border:0;outline:none;text-decoration:none"></td></tr>
+   <tr><td align="center" style="padding:30px 28px 8px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate"><tr><td width="82" height="82" align="center" valign="middle" bgcolor="#030806" style="width:82px;height:82px;border:1px solid #527c4c;border-radius:22px;background:#030806"><img src="${base}logo.png" width="72" height="72" alt="لوگوی ستاره‌ای Homa AI" style="display:block;width:72px;height:72px;border:0;outline:none;text-decoration:none"></td></tr></table>
+    <div style="padding-top:18px;color:#bef264;font-size:10px;line-height:1.9;font-weight:700;letter-spacing:1.1px">HOMA AI · ACCOUNT PROTECTION</div>
+    <h1 style="margin:12px 0 8px;color:#f5faf5;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;font-size:25px;line-height:1.9;font-weight:800">آینده مالی شما، از همین‌جا ادامه پیدا می‌کند.</h1>
+    <p style="margin:0;color:#bdcbbf;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;font-size:14px;line-height:2.05">درخواستی برای بازیابی رمز عبور حساب Homa AI شما ثبت شده است. برای بازگشت امن به فضای کاری خود، رمز عبور تازه‌ای انتخاب کنید.</p>
    </td></tr>
-   <tr><td align="center" style="padding:18px 30px 10px">
-    <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" bgcolor="#c9f59a" style="border-radius:13px;background:#c9f59a;box-shadow:0 8px 22px #9bd75a22">
-     <a href="${href}" target="_blank" rel="noopener" style="display:inline-block;padding:16px 34px;border:1px solid #ddffb7;border-radius:13px;color:#102014;text-decoration:none;font-size:14px;font-weight:800">بازگشت امن به Homa AI</a>
+   <tr><td align="center" style="padding:24px 24px 10px">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate"><tr><td align="center" bgcolor="#bef264" style="border-radius:13px;background:#bef264;box-shadow:0 9px 26px #22c55e33">
+     <a href="${href}" target="_blank" rel="noopener" style="display:inline-block;padding:17px 34px;border:1px solid #d9ff9d;border-radius:13px;background:#bef264;color:#102014;text-decoration:none;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;font-size:14px;line-height:1.8;font-weight:800">بازگشت امن به Homa AI</a>
     </td></tr></table>
    </td></tr>
-   <tr><td align="center" style="padding:12px 28px 28px">
+   <tr><td align="center" style="padding:13px 26px 26px">
     <div style="color:#c6d4c8;font-size:12px;line-height:2">این پیوند امنیتی فقط یک‌بار قابل استفاده است و تا <strong style="color:#d8f6b1">۳۰ دقیقه</strong> اعتبار دارد.</div>
-    <div style="padding-top:12px;color:#84988a;font-size:11px;line-height:1.9">اگر دکمه باز نشد، این پیوند را در مرورگر خود باز کنید:<br><a href="${href}" style="color:#bce78d;text-decoration:underline;word-break:break-all">${href}</a></div>
+    <div style="padding-top:13px;color:#9bad9f;font-size:11px;line-height:1.9">اگر دکمه باز نشد، این پیوند را در مرورگر خود باز کنید:<br><a href="${href}" style="display:inline-block;max-width:100%;color:#bef264;text-decoration:underline;word-break:break-all;overflow-wrap:anywhere;line-height:1.8">${href}</a></div>
    </td></tr>
-   <tr><td style="padding:0 28px"><div style="height:1px;background:#294333;font-size:0;line-height:0">&nbsp;</div></td></tr>
-   <tr><td style="padding:22px 30px 26px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-     <td width="34" valign="top" style="width:34px;padding-left:10px;color:#c9f59a;font-size:19px">◈</td>
-     <td valign="top"><div style="color:#e6efe7;font-size:12px;font-weight:700">درخواست از طرف شما نبوده است؟</div><div style="padding-top:5px;color:#a8b9ab;font-size:11px;line-height:1.9">هیچ اقدامی لازم نیست. رمز عبور شما بدون اقدام شما تغییر نخواهد کرد؛ کافی است این ایمیل را نادیده بگیرید.</div></td>
+   <tr><td style="padding:0 25px"><div style="height:1px;background:#244832;font-size:0;line-height:0">&nbsp;</div></td></tr>
+   <tr><td style="padding:22px 24px 18px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;border-collapse:collapse"><tr>
+     <td width="34%" align="center" valign="middle" style="width:34%;padding:8px 4px;border-left:1px solid #244832"><div style="color:#bef264;font-size:12px;line-height:1.9;font-weight:700">لینک یک‌بار مصرف</div></td>
+     <td width="33%" align="center" valign="middle" style="width:33%;padding:8px 4px;border-left:1px solid #244832"><div style="color:#bef264;font-size:12px;line-height:1.9;font-weight:700">اعتبار ۳۰ دقیقه</div></td>
+     <td width="33%" align="center" valign="middle" style="width:33%;padding:8px 4px"><div style="color:#bef264;font-size:12px;line-height:1.9;font-weight:700">امنیت حساب</div></td>
+    </tr></table>
+   </td></tr>
+   <tr><td style="padding:0 25px"><div style="height:1px;background:#244832;font-size:0;line-height:0">&nbsp;</div></td></tr>
+   <tr><td style="padding:22px 28px 28px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse"><tr>
+     <td width="30" valign="top" style="width:30px;padding-left:9px;color:#bef264;font-size:18px;line-height:1.8">◈</td>
+     <td valign="top"><div style="color:#e6efe7;font-size:12px;line-height:1.9;font-weight:700">درخواست از طرف شما نبوده است؟</div><div style="padding-top:5px;color:#a8b9ab;font-size:11px;line-height:2">هیچ اقدامی لازم نیست. رمز عبور شما بدون اقدام شما تغییر نخواهد کرد؛ کافی است این ایمیل را نادیده بگیرید.</div></td>
     </tr></table>
    </td></tr>
   </table>
  </td></tr>
- <tr><td align="center" style="padding:25px 6px 0">
-  <div style="color:#e7f0e8;font-family:Arial,Tahoma,sans-serif;font-size:17px;font-weight:800">Homa AI</div>
-  <div style="padding-top:5px;color:#a5b9a8;font-size:11px">هوشمندی در تصمیم مالی</div>
-  <div style="padding:18px 0 12px;color:#829486;font-size:10px">ما را دنبال کنید</div>
-  <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0"><tr>
-   ${socialLink("X","X","https://x.com/HomaAi2026")}
-   ${socialLink("TikTok","♪","https://www.tiktok.com/@homaai8")}
-   ${socialLink("YouTube","▶","https://www.youtube.com/@homaai2026")}
-   ${socialLink("Instagram","◎","https://www.instagram.com/homaai2026")}
-  </tr></table>
-  <div style="padding-top:20px;color:#66796b;font-size:10px;line-height:1.9">این پیام به درخواست بازیابی رمز عبور حساب شما ارسال شده است.<br>© Homa AI</div>
+ <tr><td align="center" style="padding:28px 4px 0">
+  <div style="color:#e7f0e8;font-family:Arial,Tahoma,sans-serif;font-size:17px;line-height:1.7;font-weight:800">Homa AI</div>
+  <div style="padding-top:5px;color:#a5b9a8;font-size:11px;line-height:1.9">هوشمندی در تصمیم مالی</div>
+  <div style="padding:19px 0 13px;color:#829486;font-size:10px;line-height:1.8">ما را دنبال کنید</div>
+  <table role="presentation" align="center" width="280" cellpadding="0" cellspacing="0" border="0" style="width:280px;max-width:100%;border-collapse:collapse;table-layout:fixed"><tr>${socialCells}</tr></table>
+  <div style="padding-top:21px;color:#748879;font-size:10px;line-height:2">این پیام به درخواست بازیابی رمز عبور حساب شما ارسال شده است.<br>© Homa AI</div>
  </td></tr>
  </table></td></tr></table></body></html>`;
  return {subject:"Homa AI | بازیابی امن رمز عبور شما",html};
