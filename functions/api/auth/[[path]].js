@@ -243,10 +243,10 @@ async function route(req,env,path,ctx){
  if(req.method==="GET"&&path==="me"){const u=await current(req,env);return u?json({user:safe(u)}):fail("برای ادامه وارد حساب خود شوید.",401)}
  if(path==="security"&&req.method==="GET"){
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
- const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+ const state=await env.DB.prepare("SELECT method,onboarding_complete,pin_length FROM user_security WHERE user_id=?").bind(u.id).first();
  const credential=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=? LIMIT 1").bind(u.id).first();
  const disabled=Number(u.security_disabled||0)===1,configured=disabled||!!(state&&Number(state.onboarding_complete)===1);
- return json({configured,method:disabled?"none":configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||"",biometricEnabled:!!credential});
+ return json({configured,method:disabled?"none":configured?state.method:null,accountType:u.account_type||"personal",businessName:u.business_name||"",biometricEnabled:!!credential,pinLength:state?Number(state.pin_length||6):4});
 }
 if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");if(t)await env.DB.prepare("DELETE FROM sessions WHERE token_hash=?").bind(await sha(t)).run();return json({success:true},200,{"set-cookie":cookie("",0)})}
  if(req.method!=="POST")return fail("روش ارسال درخواست معتبر نیست.",405);
@@ -264,7 +264,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
   if(!["pin","pattern","none"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
   if(method!=="none"&&secret!==confirm)return fail("تکرار قفل یکسان نیست.",400,"confirm");
-  if(method==="pin"&&!/^\d{6}$/.test(secret))return fail("PIN باید دقیقاً ۶ رقم باشد.",400,"secret");
+  if(method==="pin"&&!/^\d{4}(?:\d{2})?$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
   if(method==="pattern"&&(!/^[1-9](?:-[1-9]){3,8}$/.test(secret)||new Set(secret.split("-")).size!==secret.split("-").length))return fail("الگو باید ۴ تا ۹ نقطهٔ متفاوت داشته باشد.",400,"secret");
   if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
   if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
@@ -273,10 +273,10 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(method==="none"){await env.DB.prepare("UPDATE users SET account_type=?,business_name=?,security_disabled=1 WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id).run();return json({success:true,configured:true,method:"none",accountType,businessName:accountType==="business"?businessName:""});}
   const record=await hashPassword(secret);
   await env.DB.batch([
-   env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,?,?,?,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method=excluded.method,secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,method,record.passwordSalt,record.passwordHash,now,now),
+   env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,?,?,?,?,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method=excluded.method,secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,pin_length=excluded.pin_length,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,method,record.passwordSalt,record.passwordHash,method==="pin"?secret.length:4,now,now),
    env.DB.prepare("UPDATE users SET account_type=?,business_name=?,security_disabled=0 WHERE id=?").bind(accountType,accountType==="business"?businessName:null,u.id)
   ]);
-  return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:""});
+  return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:"",pinLength:method==="pin"?secret.length:4});
  }
  if(action==="biometric-register-options"){
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
