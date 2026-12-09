@@ -244,7 +244,7 @@ test("password login enters the dashboard without immediate security lock; reope
  const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);expect(await setup.json()).toMatchObject({pinLength:4});
  await request.post("/api/auth/logout",{data:guard()});
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);const authStartedAt=Date.now();await page.locator("#login button[type=submit]").click();
+ await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});const authToDashboardMs=Date.now()-authStartedAt;console.log("AUTH_TO_DASHBOARD_MS="+authToDashboardMs);expect(authToDashboardMs).toBeLessThan(2000);await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.reload();await expect(page.locator("#security-lock-overlay")).toBeVisible();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
