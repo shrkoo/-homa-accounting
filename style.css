@@ -1194,3 +1194,10 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 .security-error-actions button{width:100%;min-height:50px}
 @media(max-width:480px){.auth-header{margin-bottom:16px}.form-side:has(#auth:not(.hidden)){padding-inline:16px}#auth{border-radius:24px}.form-footer{margin-top:12px}.welcome-topbar{min-height:58px}#account-dashboard{padding:14px 10px}}
 @media(prefers-reduced-motion:reduce){#welcome{scroll-behavior:auto}}
+
+#auth-resolving-overlay{z-index:1250;background:#050b07f5;backdrop-filter:blur(16px)}
+.auth-resolving-card{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.auth-resolving-card h2{margin:0;font-size:17px}
+.auth-resolving-spinner{width:28px;height:28px;border:3px solid #37513d;border-top-color:#c6f135;border-radius:50%;animation:spin .8s linear infinite}
+#auth-resolving-overlay .security-lock-card p{margin:0}
+#welcome:before{display:none!important}
