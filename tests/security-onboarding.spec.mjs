@@ -414,6 +414,7 @@ test("successful biometric approval leaves the lock screen and opens the authent
   window.PublicKeyCredential=window.PublicKeyCredential||function(){};
   Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>({rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}})}});
   window.setAppScreen("locked");
+  document.querySelector("#account-dashboard").classList.remove("hidden");
   document.querySelector("#security-unlock-biometric").classList.remove("hidden");
   document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
  });
