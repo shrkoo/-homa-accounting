@@ -1,0 +1,150 @@
+const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
+const fail=(message,status=400,code="FINANCE_INVALID")=>json({error:message,code},status);
+const enc=s=>new TextEncoder().encode(s);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc(s)));
+const cookie=(req,name)=>((req.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(name+"="))||"").split("=").slice(1).join("=");
+const now=()=>Date.now();
+const isoDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.trim().length<=max;
+const currencyExponent=code=>{try{if(!/^[A-Z]{3}$/.test(code))return null;return new Intl.NumberFormat("en",{style:"currency",currency:code}).resolvedOptions().maximumFractionDigits}catch{return null}};
+const defaults=[
+ ["salary","income","حقوق و دستمزد","Salary","مووچە"],
+ ["business","income","درآمد کسب‌وکار","Business income","داهاتی بازرگانی"],
+ ["gift","income","هدیه","Gift","دیاری"],
+ ["other_income","income","سایر درآمدها","Other income","داهاتی تر"],
+ ["food","expense","خوراک و مواد غذایی","Food & groceries","خواردن و پێداویستی"],
+ ["housing","expense","مسکن","Housing","نیشتەجێبوون"],
+ ["transport","expense","حمل‌ونقل","Transport","گواستنەوە"],
+ ["health","expense","سلامت و درمان","Health","تەندروستی"],
+ ["shopping","expense","خرید","Shopping","کڕین"],
+ ["bills","expense","قبوض و خدمات","Bills & utilities","پسولە و خزمەتگوزاری"],
+ ["education","expense","آموزش","Education","خوێندن"],
+ ["other_expense","expense","سایر هزینه‌ها","Other expenses","خەرجی تر"]
+];
+async function currentUser(req,env){
+ const raw=cookie(req,"homa_session");if(!raw)return null;
+ return env.DB.prepare("SELECT u.id,u.currency,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
+}
+async function account(env,userId,id,includeArchived=false){
+ return env.DB.prepare("SELECT * FROM financial_accounts WHERE id=? AND user_id=? "+(includeArchived?"":"AND archived_at IS NULL")).bind(id,userId).first();
+}
+async function category(env,userId,id){
+ return env.DB.prepare("SELECT * FROM financial_categories WHERE id=? AND user_id=? AND archived_at IS NULL").bind(id,userId).first();
+}
+function pageParams(url){const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||25));const offset=Math.max(0,Math.min(100000,Number(url.searchParams.get("offset"))||0));return {limit,offset};}
+async function rows(env,sql,params){const r=await env.DB.prepare(sql).bind(...params).all();return r.results||[];}
+async function seedCategories(env,userId){
+ const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_categories WHERE user_id=?").bind(userId).first();
+ if(Number(existing?.n||0)>0)return;
+ const t=now();
+ await env.DB.batch(defaults.map(([key,kind,fa,en,ku])=>env.DB.prepare("INSERT OR IGNORE INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?)").bind(crypto.randomUUID(),userId,key,kind,fa,en,ku,t,t)));
+}
+async function validAccountRef(env,userId,id){
+ const a=await account(env,userId,id);return a;
+}
+async function validateCategory(env,userId,id,kind){
+ if(!id)return null;
+ const c=await category(env,userId,id);if(!c||c.kind!==kind)return false;return c;
+}
+async function listAccounts(env,userId,limit,offset){
+ return rows(env,`SELECT a.*,
+ a.opening_balance_minor
+ + COALESCE((SELECT SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END) FROM financial_transactions t WHERE t.user_id=a.user_id AND t.account_id=a.id AND t.deleted_at IS NULL),0)
+ + COALESCE((SELECT SUM(x.amount_minor) FROM financial_transfers x WHERE x.user_id=a.user_id AND x.to_account_id=a.id AND x.deleted_at IS NULL),0)
+ - COALESCE((SELECT SUM(x.amount_minor) FROM financial_transfers x WHERE x.user_id=a.user_id AND x.from_account_id=a.id AND x.deleted_at IS NULL),0) AS balance_minor
+ FROM financial_accounts a WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.created_at DESC LIMIT ? OFFSET ?`,[userId,limit,offset]);
+}
+async function route(req,env,path){
+ if(!env.DB)return fail("پایگاه داده در دسترس نیست.",503,"FINANCE_DB_UNAVAILABLE");
+ const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
+ const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase();
+ let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
+ const {limit,offset}=pageParams(url),t=now();
+ if(resource==="accounts"){
+  if(method==="GET"){
+   if(id){const a=await account(env,user.id,id);if(!a)return fail("حساب پیدا نشد.",404,"NOT_FOUND");const list=await listAccounts(env,user.id,100,0);return json({item:list.find(x=>x.id===id)||a})}
+   return json({items:await listAccounts(env,user.id,limit,offset),limit,offset});
+  }
+  if(method==="POST"){
+   const name=String(body.name||"").trim(),type=String(body.account_type||"cash"),currency=String(body.currency||user.currency||"USD").toUpperCase(),exponent=currencyExponent(currency);
+   if(!text(name,100))return fail("نام حساب باید بین ۱ تا ۱۰۰ نویسه باشد.");
+   if(!["cash","bank","credit","investment","other"].includes(type))return fail("نوع حساب معتبر نیست.");
+   if(exponent===null)return fail("واحد پول معتبر نیست.");
+   const opening=body.opening_balance_minor??0;if(!int(opening,-9007199254740991,9007199254740991))return fail("موجودی اولیه باید عدد صحیح دقیق باشد.");
+   const accountId=crypto.randomUUID();await env.DB.prepare("INSERT INTO financial_accounts(id,user_id,name,account_type,currency,currency_exponent,opening_balance_minor,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(accountId,user.id,name,type,currency,exponent,opening,typeof body.note==="string"?body.note.trim().slice(0,500):null,t,t).run();
+   return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===accountId)},201);
+  }
+  if(!id)return fail("شناسه حساب لازم است.",400);
+  const old=await account(env,user.id,id);if(!old)return fail("حساب پیدا نشد.",404,"NOT_FOUND");
+  if(method==="PATCH"||method==="PUT"){
+   const name=body.name===undefined?old.name:String(body.name).trim(),type=body.account_type===undefined?old.account_type:String(body.account_type),currency=body.currency===undefined?old.currency:String(body.currency).toUpperCase(),exponent=currencyExponent(currency),opening=body.opening_balance_minor===undefined?old.opening_balance_minor:body.opening_balance_minor;
+   if(!text(name,100)||!["cash","bank","credit","investment","other"].includes(type)||exponent===null||!int(opening,-9007199254740991,9007199254740991))return fail("اطلاعات حساب معتبر نیست.");
+   if(currency!==old.currency){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
+   await env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency=?,currency_exponent=?,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,currency,exponent,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id).run();
+   return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===id)});
+  }
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_accounts SET archived_at=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+ }
+ if(resource==="categories"){
+  if(method==="GET"){
+   await seedCategories(env,user.id);
+   if(id){const c=await category(env,user.id,id);return c?json({item:c}):fail("دسته پیدا نشد.",404,"NOT_FOUND")}
+   const kind=url.searchParams.get("kind");if(kind&&!["income","expense"].includes(kind))return fail("نوع دسته معتبر نیست.");
+   const sql="SELECT * FROM financial_categories WHERE user_id=? AND archived_at IS NULL"+(kind?" AND kind=?":"")+" ORDER BY is_default DESC,created_at ASC LIMIT ? OFFSET ?";
+   return json({items:await rows(env,sql,kind?[user.id,kind,limit,offset]:[user.id,limit,offset]),limit,offset});
+  }
+  if(method==="POST"){
+   const kind=String(body.kind||""),fa=String(body.name_fa||"").trim(),en=String(body.name_en||"").trim(),ku=String(body.name_ku||"").trim();
+   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80))return fail("نوع و نام دسته در هر سه زبان الزامی است.");
+   const categoryId=crypto.randomUUID(),key="custom_"+categoryId.replace(/-/g,"");await env.DB.prepare("INSERT INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,0,?,?)").bind(categoryId,user.id,key,kind,fa,en,ku,t,t).run();return json({item:await category(env,user.id,categoryId)},201);
+  }
+  if(!id)return fail("شناسه دسته لازم است.");
+  const old=await category(env,user.id,id);if(!old)return fail("دسته پیدا نشد.",404,"NOT_FOUND");
+  if(method==="PATCH"||method==="PUT"){
+   const kind=body.kind===undefined?old.kind:String(body.kind),fa=body.name_fa===undefined?old.name_fa:String(body.name_fa).trim(),en=body.name_en===undefined?old.name_en:String(body.name_en).trim(),ku=body.name_ku===undefined?old.name_ku:String(body.name_ku).trim();
+   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80))return fail("اطلاعات دسته معتبر نیست.");
+   if(kind!==old.kind){const used=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transactions WHERE user_id=? AND category_id=? AND deleted_at IS NULL").bind(user.id,id).first();if(Number(used?.n||0)>0)return fail("نوع دسته‌ای که تراکنش دارد قابل تغییر نیست.",409)}
+   await env.DB.prepare("UPDATE financial_categories SET kind=?,name_fa=?,name_en=?,name_ku=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(kind,fa,en,ku,t,id,user.id).run();return json({item:await category(env,user.id,id)});
+  }
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_categories SET archived_at=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+ }
+ if(resource==="transactions"){
+  if(method==="GET"){
+   if(id){const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();return item?json({item}):fail("تراکنش پیدا نشد.",404,"NOT_FOUND")}
+   const filters=["user_id=?","deleted_at IS NULL"],params=[user.id];for(const [q,col] of [["kind","kind"],["account_id","account_id"],["category_id","category_id"],["from","occurred_on"],["to","occurred_on"]]){const v=url.searchParams.get(q);if(v){if(q==="kind"&&!["income","expense"].includes(v))return fail("نوع تراکنش معتبر نیست.");filters.push(col+(q==="from"?">=":q==="to"?"<=":"=")+"?");params.push(v)}}
+   const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transactions WHERE "+filters.join(" AND ")).bind(...params).first();
+   return json({items:await rows(env,"SELECT * FROM financial_transactions WHERE "+filters.join(" AND ")+" ORDER BY occurred_on DESC,created_at DESC LIMIT ? OFFSET ?",[...params,limit,offset]),total:Number(total?.n||0),limit,offset});
+  }
+  if(method==="POST"||method==="PATCH"||method==="PUT"){
+   const old=id?await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first():null;if(id&&!old)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");
+   const kind=String(body.kind??old?.kind??""),accountId=String(body.account_id??old?.account_id??""),a=await validAccountRef(env,user.id,accountId),amount=body.amount_minor??old?.amount_minor,date=String(body.occurred_on??old?.occurred_on??""),categoryId=body.category_id===undefined?(old?.category_id||null):(body.category_id||null),c=await validateCategory(env,user.id,categoryId,kind),source=String(body.source??old?.source??"manual"),note=body.note===undefined?(old?.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null);
+   if(!["income","expense"].includes(kind)||!a||!int(amount,1,9007199254740991)||!isoDate(date)||!["manual","voice","receipt","import","assistant"].includes(source)||c===false)return fail("اطلاعات تراکنش معتبر نیست.");
+   if(body.category_id&&c===null)return fail("دسته معتبر نیست.",404,"CATEGORY_NOT_FOUND");
+   const transactionId=id||crypto.randomUUID();
+   if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,note,source,t,id,user.id).run();
+   else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,note,source,t,t).run();
+   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item},id?200:201);
+  }
+  if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transactions SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
+ }
+ if(resource==="transfers"){
+  if(method==="GET"){if(id){const item=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();return item?json({item}):fail("انتقال پیدا نشد.",404,"NOT_FOUND")}return json({items:await rows(env,"SELECT * FROM financial_transfers WHERE user_id=? AND deleted_at IS NULL ORDER BY occurred_on DESC,created_at DESC LIMIT ? OFFSET ?",[user.id,limit,offset]),limit,offset})}
+  if(method==="POST"){
+   const from=String(body.from_account_id||""),to=String(body.to_account_id||""),a=await validAccountRef(env,user.id,from),b=await validAccountRef(env,user.id,to),amount=body.amount_minor,date=String(body.occurred_on||"");
+   if(!a||!b||from===to||a.currency!==b.currency||!int(amount,1,9007199254740991)||!isoDate(date))return fail("حساب‌ها، ارز، مبلغ یا تاریخ انتقال معتبر نیست.");
+   const transferId=crypto.randomUUID();await env.DB.prepare("INSERT INTO financial_transfers(id,user_id,from_account_id,to_account_id,amount_minor,currency,occurred_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(transferId,user.id,from,to,amount,a.currency,date,typeof body.note==="string"?body.note.trim().slice(0,1000):null,t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
+  }
+ }
+ if(resource==="settings"){
+  if(method==="GET"){await env.DB.prepare("INSERT OR IGNORE INTO financial_settings(user_id,default_currency,week_start,calendar,locale,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(user.id,user.currency||"USD",Number(user.week_start??1),user.calendar||"gregory",user.language||"en",t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_settings WHERE user_id=?").bind(user.id).first()})}
+  if(method==="PATCH"||method==="PUT"){
+   const currency=String(body.default_currency||user.currency||"USD").toUpperCase(),exponent=currencyExponent(currency),week=body.week_start??Number(user.week_start??1),calendar=String(body.calendar||user.calendar||"gregory"),locale=String(body.locale||user.language||"en");
+   if(exponent===null||!int(week,0,6)||!["gregory","persian","islamic","islamic-umalqura"].includes(calendar)||!["fa","en","ku"].includes(locale))return fail("تنظیمات مالی معتبر نیست.");
+   await env.DB.prepare("INSERT INTO financial_settings(user_id,default_currency,week_start,calendar,locale,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET default_currency=excluded.default_currency,week_start=excluded.week_start,calendar=excluded.calendar,locale=excluded.locale,updated_at=excluded.updated_at").bind(user.id,currency,week,calendar,locale,t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_settings WHERE user_id=?").bind(user.id).first()});
+  }
+ }
+ return fail("مسیر مالی پیدا نشد.",404,"NOT_FOUND");
+}
+export async function onRequest({request,env,params}){try{const path=Array.isArray(params.path)?params.path.join("/"):String(params.path||"");return await route(request,env,path)}catch(error){const requestId=crypto.randomUUID();console.error("FINANCE_API_ERROR",JSON.stringify({requestId,reason:String(error?.message||"FINANCE_INTERNAL").slice(0,180)}));return json({error:"خطای داخلی سامانه مالی رخ داد.",code:"FINANCE_INTERNAL",requestId},500)}}

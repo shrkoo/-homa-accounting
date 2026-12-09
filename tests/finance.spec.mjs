@@ -1,0 +1,52 @@
+import { test, expect } from "@playwright/test";
+const guard=()=>({website:"",startedAt:Date.now()-4000});
+const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
+async function register(request,label){
+ const email="finance-"+label+"-"+Date.now()+"@example.test",password="SecurePass123";
+ const r=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Finance "+label,password,confirm:password,account_type:"personal"}});
+ expect(r.status()).toBe(200);return email;
+}
+test("financial CRUD, exact balances, pagination and strict per-user isolation",async({request},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const emailA=await register(request,"owner-a");
+ const empty=await request.get("/api/finance/transactions");
+ expect(empty.status()).toBe(200);expect((await empty.json()).items).toEqual([]);
+ const defaultCats=await request.get("/api/finance/categories");
+ expect(defaultCats.status()).toBe(200);
+ const cats=(await defaultCats.json()).items;
+ expect(cats.some(x=>x.kind==="income"&&x.name_fa&&x.name_en&&x.name_ku)).toBe(true);
+ const category=await request.post("/api/finance/categories",{data:{kind:"expense",name_fa:"آزمایشی",name_en:"Test",name_ku:"تاقیکردن"}});
+ expect(category.status()).toBe(201);const categoryId=(await category.json()).item.id;
+ const catUpdate=await request.patch("/api/finance/categories/"+categoryId,{data:{name_fa:"ویرایش‌شده"}});
+ expect(catUpdate.status()).toBe(200);expect((await catUpdate.json()).item.name_fa).toBe("ویرایش‌شده");
+ const acc=await request.post("/api/finance/accounts",{data:{name:"Wallet A",account_type:"cash",currency:"USD",opening_balance_minor:12500}});
+ expect(acc.status()).toBe(201);const accountId=(await acc.json()).item.id;
+ const accUpdate=await request.patch("/api/finance/accounts/"+accountId,{data:{name:"Wallet Updated"}});
+ expect(accUpdate.status()).toBe(200);expect((await accUpdate.json()).item.name).toBe("Wallet Updated");
+ const tx=await request.post("/api/finance/transactions",{data:{account_id:accountId,category_id:categoryId,kind:"expense",amount_minor:2550,occurred_on:"2026-12-10",note:"first",source:"manual"}});
+ expect(tx.status()).toBe(201);const transactionId=(await tx.json()).item.id;
+ let account=await request.get("/api/finance/accounts/"+accountId);expect((await account.json()).item.balance_minor).toBe(9950);
+ const txUpdate=await request.patch("/api/finance/transactions/"+transactionId,{data:{amount_minor:3000,note:"updated"}});
+ expect(txUpdate.status()).toBe(200);expect((await txUpdate.json()).item.amount_minor).toBe(3000);
+ const paged=await request.get("/api/finance/transactions?limit=1&offset=0");
+ expect(paged.status()).toBe(200);expect((await paged.json()).total).toBe(1);
+ account=await request.get("/api/finance/accounts/"+accountId);expect((await account.json()).item.balance_minor).toBe(9500);
+ const deletedTx=await request.delete("/api/finance/transactions/"+transactionId);expect(deletedTx.status()).toBe(200);
+ account=await request.get("/api/finance/accounts/"+accountId);expect((await account.json()).item.balance_minor).toBe(12500);
+ const second=await request.post("/api/finance/accounts",{data:{name:"Wallet B",account_type:"bank",currency:"USD",opening_balance_minor:0}});
+ expect(second.status()).toBe(201);const secondId=(await second.json()).item.id;
+ const transfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:5000,occurred_on:"2026-12-10"}});
+ expect(transfer.status()).toBe(201);const transferId=(await transfer.json()).item.id;
+ const from=await request.get("/api/finance/accounts/"+accountId),to=await request.get("/api/finance/accounts/"+secondId);
+ expect((await from.json()).item.balance_minor).toBe(7500);expect((await to.json()).item.balance_minor).toBe(5000);
+ const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
+ const emailB=await register(request,"owner-b");
+ expect(emailB).not.toBe(emailA);
+ for(const url of ["/api/finance/accounts/"+accountId,"/api/finance/categories/"+categoryId,"/api/finance/transactions/"+transactionId]){
+  const response=await request.get(url);expect(response.status()).toBe(404);
+ }
+ const crossWrite=await request.post("/api/finance/transactions",{data:{account_id:accountId,kind:"expense",amount_minor:1,occurred_on:"2026-12-10"}});
+ expect(crossWrite.status()).toBe(400);
+ const own=await request.get("/api/finance/accounts");expect((await own.json()).items).toEqual([]);
+ const catDelete=await request.delete("/api/finance/categories/"+categoryId);expect(catDelete.status()).toBe(404);
+});

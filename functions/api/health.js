@@ -8,7 +8,7 @@ const REQUIRED_COLUMNS={
  auth_locks:["email_hash","failed_count","window_start","locked_until"],
  user_security:["user_id","method","secret_salt","secret_hash","pin_length","failed_count","locked_until","onboarding_complete","created_at","updated_at"],
  user_webauthn_credentials:["credential_id","user_id","public_key","sign_count","transports","created_at","last_used_at"],
- user_webauthn_challenges:["id","user_id","purpose","challenge_hash","expires_at","created_at"]
+ user_webauthn_challenges:["id","user_id","purpose","challenge_hash","expires_at","created_at"],\n financial_accounts:["id","user_id","name","account_type","currency","currency_exponent","opening_balance_minor","created_at","updated_at","archived_at"],\n financial_categories:["id","user_id","category_key","kind","name_fa","name_en","name_ku","is_default","created_at","updated_at","archived_at"],\n financial_transfers:["id","user_id","from_account_id","to_account_id","amount_minor","currency","occurred_on","created_at","updated_at","deleted_at"],\n financial_transactions:["id","user_id","account_id","category_id","transfer_id","kind","amount_minor","currency","occurred_on","source","created_at","updated_at","deleted_at"],\n financial_settings:["user_id","default_currency","week_start","calendar","locale","created_at","updated_at"]
 };
 
 export async function onRequestGet({request,env}){
@@ -40,5 +40,5 @@ export async function onRequestGet({request,env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0011_password_reauth",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0012_financial_core",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }

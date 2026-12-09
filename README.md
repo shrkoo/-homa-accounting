@@ -15,7 +15,7 @@ A Persian-first account and regional-preferences application built on Cloudflare
 - Required Google Cloud Console **Authorized JavaScript origins**:
   - `https://work-global-auth-redesign.homa-accounting.pages.dev` (stable branch alias for Preview)
   - `https://homa-accounting.pages.dev` (project's production origin)
-- Do not use the changing hash-based deployment URL as the permanent origin. The production branch remains `main`; this work is isolated to `work/global-auth-redesign`.
+- Do not use the changing hash-based deployment URL as the permanent origin. The canonical Production branch is `work/global-auth-redesign`; do not use `main` or preview branches.
 
 ## Countries and regional settings
 
@@ -50,7 +50,7 @@ For an existing database, apply migrations in order:
 1. `migrations/0002_global_regional_settings.sql`
 2. `migrations/0003_numbering_system.sql`
 3. `migrations/0004_auth_protection.sql`
-4. `migrations/0005_rate_limits.sql`\n5. `migrations/0006_password_reset_links.sql`
+4. `migrations/0005_rate_limits.sql`\n5. `migrations/0006_password_reset_links.sql`\n6. `migrations/0012_financial_core.sql` (additive financial schema)
 
 Migrations are additive and preserve existing user records.
 
@@ -60,7 +60,7 @@ Migrations are additive and preserve existing user records.
 - `node scripts/check-regions.mjs`: 249 country codes and matching SVG flags.
 - `.github/workflows/auth-tests.yml`: JavaScript syntax, locale and region checks, isolated local D1 plus test-only email-code capture, responsive Playwright checks, and the complete registration/verification/login/password-recovery lifecycle. Tests do not call the live email bridge or a live Preview site.
 
-The app currently contains authentication and account preferences only. Accounting dashboard, transactions, reports, budgets and assistant screens are intentionally not fabricated.
+The app currently contains authentication, account preferences, and the additive financial data/API foundation. Financial tables are empty for existing and new users; no demo transactions or balances are inserted. The visual accounting dashboard and reporting UI are not yet implemented.\n\n## Financial API foundation (v0012)\n\n- Authenticated same-origin routes: `/api/finance/accounts`, `/api/finance/categories`, `/api/finance/transactions`, `/api/finance/transfers`, and `/api/finance/settings`.\n- Every read/write is scoped by the signed-in session user; foreign account/category references are ownership-checked and composite foreign keys enforce ownership in D1.\n- Amounts are stored as integer minor units with currency exponent metadata; no floating-point arithmetic is used.\n- List endpoints accept `limit` (1–100) and `offset`; transaction lists also accept `kind`, `account_id`, `category_id`, `from`, and `to`.\n- Default localized categories (Persian, English, Sorani Kurdish) are created lazily when the signed-in user first requests categories. No sample transactions or accounts are created.\n- Before v0012, a full D1 SQL export was completed. See `docs/financial-db-backup-0012.md` and `migrations/rollback/0012_financial_core.sql` for the backup bookmark and selective rollback.
 
 
 ## Runtime diagnostics and environment inventory
