@@ -262,10 +262,10 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  if(action==="setup"){
   const method=String(b.method||""),secret=String(b.secret||""),confirm=String(b.confirm||"");
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
-  if(!["pin","pattern","none"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
+  if(!["pin","none"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
   if(method!=="none"&&secret!==confirm)return fail("تکرار قفل یکسان نیست.",400,"confirm");
   if(method==="pin"&&!/^\d{4}(?:\d{2})?$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
-  if(method==="pattern"&&(!/^[1-9](?:-[1-9]){3,8}$/.test(secret)||new Set(secret.split("-")).size!==secret.split("-").length))return fail("الگو باید ۴ تا ۹ نقطهٔ متفاوت داشته باشد.",400,"secret");
+  
   if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
   if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
   const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
@@ -278,9 +278,39 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   ]);
   return json({success:true,configured:true,method,accountType,businessName:accountType==="business"?businessName:"",pinLength:method==="pin"?secret.length:4});
  }
+ if(action==="migrate-pattern"){
+  const sessionToken=getCookie(req,"homa_session");
+  const authSession=await env.DB.prepare("SELECT created_at FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?").bind(await sha(sessionToken||""),u.id,now).first();
+  if(!authSession||now-Number(authSession.created_at||0)>300000)return fail("برای ادامه دوباره با ایمیل و رمز عبور وارد شوید.",401);
+  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||state.method!=="pattern"||Number(state.onboarding_complete)!==1)return fail("این حساب نیاز به مهاجرت قفل الگو ندارد.",409);
+  const secret=String(b.secret||""),confirm=String(b.confirm||"");
+  if(!/^\\d{4}$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  const record=await hashPassword(secret);
+  const updated=await env.DB.prepare("UPDATE user_security SET method='pin',secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pattern' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
+  if(!updated.meta?.changes)return fail("مهاجرت قفل انجام نشد؛ دوباره تلاش کنید.",409);
+  await env.DB.prepare("UPDATE users SET security_disabled=0 WHERE id=?").bind(u.id).run();
+  const biometric=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=? LIMIT 1").bind(u.id).first();
+  return json({success:true,configured:true,method:"pin",pinLength:4,biometricEnabled:!!biometric});
+ }
+ if(action==="test-cleanup"&&env.TEST_EMAIL_CAPTURE==="1"){
+  await env.DB.batch([
+   env.DB.prepare("DELETE FROM user_webauthn_credentials WHERE user_id=?").bind(u.id),
+   env.DB.prepare("DELETE FROM user_security WHERE user_id=?").bind(u.id),
+   env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(u.id),
+   env.DB.prepare("DELETE FROM users WHERE id=?").bind(u.id)
+  ]);
+  return json({success:true});
+ }
+ if(action==="seed-legacy-pattern"&&env.TEST_EMAIL_CAPTURE==="1"){
+  const record=await hashPassword("1-2-3-6");
+  await env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,'pattern',?,?,4,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method='pattern',secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,pin_length=4,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,record.passwordSalt,record.passwordHash,now,now).run();
+  return json({success:true,method:"pattern"});
+ }
  if(action==="biometric-register-options"){
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||Number(state.onboarding_complete)!==1)return fail("ابتدا PIN یا الگوی امنیتی را فعال کنید.",409);
+  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("ابتدا PIN را فعال کنید.",409);
   const challenge=await issueWebauthnChallenge(env,u.id,"register"),rpId=new URL(req.url).hostname;
   const existing=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
   return json({publicKey:{challenge,rp:{id:rpId,name:"Homa AI"},user:{id:b64(enc(u.id)),name:u.email,displayName:u.name},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:(existing.results||[]).map(x=>({type:"public-key",id:x.credential_id}))}});
@@ -309,12 +339,14 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   return json({success:true,biometricEnabled:true});
  }
  if(action==="biometric-auth-options"){
+  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با PIN فعال می‌شود.",409);
   const rows=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
   if(!rows.results?.length)return fail("برای این حساب اثر انگشتی ثبت نشده است.",404);
   const challenge=await issueWebauthnChallenge(env,u.id,"authenticate");
   return json({publicKey:{challenge,rpId:new URL(req.url).hostname,timeout:60000,userVerification:"required",allowCredentials:rows.results.map(x=>({type:"public-key",id:x.credential_id}))}});
  }
  if(action==="biometric-auth-verify"){
+  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با PIN فعال می‌شود.",409);
   const challenge=String(b.challenge||""),credentialId=String(b.credentialId||"");
   const challengeRow=await hasWebauthnChallenge(env,u.id,"authenticate",challenge);
   if(!challengeRow)return fail("درخواست تأیید بیومتریک منقضی یا نامعتبر است.",400);
@@ -345,7 +377,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  }
  if(action==="verify"){
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||Number(state.onboarding_complete)!==1)return fail("قفل امنیتی تنظیم نشده است.",409);
+  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("قفل PIN تنظیم نشده است.",409);
   if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429);
   const check=await verifyPassword(String(b.secret||""),{password_hash:state.secret_hash,password_salt:state.secret_salt});
   if(!check.valid){

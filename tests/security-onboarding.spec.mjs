@@ -40,14 +40,27 @@ test("onboarding persists business account and hashed PIN security",async({reque
  expect(right.status()).toBe(200);
  expect((await right.json()).unlocked).toBe(true);
 });
-test("pattern security verifies the exact drawn node order",async({request})=>{
- await newUser(request,"pattern");
- const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pattern",secret:"1-2-3-6",confirm:"1-2-3-6",account_type:"personal"}});
- expect(setup.status()).toBe(200);
- const reordered=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-3-2-6"}});
- expect(reordered.status()).toBe(401);
- const right=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-2-3-6"}});
- expect(right.status()).toBe(200);
+test("legacy pattern migration requires fresh password login and replaces the pattern hash with a four-digit PIN",async({request})=>{
+ const email=await newUser(request,"pattern-migration"),password="SecurePass123";
+ const rejectedSetup=await request.post("/api/auth/security",{data:{action:"setup",method:"pattern",secret:"1-2-3-6",confirm:"1-2-3-6",account_type:"personal"}});
+ expect(rejectedSetup.status()).toBe(400);
+ const seeded=await request.post("/api/auth/security",{data:{action:"seed-legacy-pattern"}});
+ expect(seeded.status()).toBe(200);
+ expect(await (await request.get("/api/auth/security")).json()).toMatchObject({configured:true,method:"pattern"});
+ const denied=await request.post("/api/auth/security",{data:{action:"migrate-pattern",secret:"4829",confirm:"4829"}});
+ expect(denied.status()).toBe(401);
+ const login=await request.post("/api/auth/login",{data:{...guard(),email,password,remember:true}});
+ expect(login.status()).toBe(200);
+ const migrated=await request.post("/api/auth/security",{data:{action:"migrate-pattern",secret:"4829",confirm:"4829"}});
+ expect(migrated.status()).toBe(200);
+ expect(await migrated.json()).toMatchObject({method:"pin",pinLength:4});
+ expect(await (await request.get("/api/auth/security")).json()).toMatchObject({configured:true,method:"pin",pinLength:4});
+ const oldPattern=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-2-3-6"}});
+ expect(oldPattern.status()).toBe(401);
+ const pin=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
+ expect(pin.status()).toBe(200);
+ const cleanup=await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+ expect(cleanup.status()).toBe(200);
 });
 
 test("no-lock choice persists without creating or changing a PIN hash",async({request},testInfo)=>{
@@ -75,17 +88,6 @@ async function signInPageForSecurity(page){
 }
 async function pressPin(page,id,value){
  for(const digit of value) await page.locator("#"+id+" [data-key='"+digit+"']").click();
-}
-async function drawPattern(page,id,nodes){
- const grid=page.locator("#"+id);
- const first=await grid.locator("[data-pattern-node='"+nodes[0]+"']").boundingBox();
- await page.mouse.move(first.x+first.width/2,first.y+first.height/2);
- await page.mouse.down();
- for(const n of nodes.slice(1)){
-  const box=await grid.locator("[data-pattern-node='"+n+"']").boundingBox();
-  await page.mouse.move(box.x+box.width/2,box.y+box.height/2,{steps:4});
- }
- await page.mouse.up();
 }
 
 test("premium onboarding: personal PIN mismatch is rejected, confirmation succeeds and reload locks",async({page},testInfo)=>{
@@ -116,8 +118,10 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const cleanup=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"test-cleanup"})});return {status:r.status,body:await r.json()}});
+ expect(cleanup.status).toBe(200);
 });
-test("premium onboarding: business name is required and draggable pattern must match",async({page},testInfo)=>{
+test("premium onboarding: business name is required and business account completes with PIN",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("[data-account-choice='business']").click();
@@ -127,31 +131,15 @@ test("premium onboarding: business name is required and draggable pattern must m
  await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
- await page.locator("[data-security-method='none']").click();
+ await page.locator("[data-security-method='pin']").click();
  await page.locator("#security-step-next").click();
- await expect(page.locator("#security-stage-review")).toBeVisible();
- await page.locator("#security-step-back").click();
- await expect(page.locator("#security-stage-method")).toBeVisible();
- await page.locator("[data-security-method='pattern']").click();
- await page.locator("#security-step-next").click();
- await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
- await expect(page.locator("#pattern-setup-hint")).toContainText("دوباره");
- await drawPattern(page,"pattern-setup-grid",[1,4,7,8]);
- await expect(page.locator("#security-credential-error")).toContainText("یکسان نیست");
- await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
- await drawPattern(page,"pattern-setup-grid",[1,2,3,6]);
- await expect(page.locator("#pattern-setup-hint")).toContainText("موفقیت");
+ await pressPin(page,"security-pin-keypad","4829");
+ await pressPin(page,"security-pin-keypad","4829");
  await page.locator("#security-step-next").click();
  await page.locator("#security-step-next").click();
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
- expect(status).toMatchObject({configured:true,method:"pattern",accountType:"business",businessName:"Homa Test Studio"});
- await page.reload();
- await expect(page.locator("#security-lock-overlay")).toBeVisible();
- await drawPattern(page,"security-unlock-grid",[1,2,3,6]);
- await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ expect(status).toMatchObject({configured:true,method:"pin",accountType:"business",businessName:"Homa Test Studio"});
 });
-
-
 test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await newUser(request,"webauthn");
@@ -247,4 +235,30 @@ test("password login enters the dashboard without immediate security lock; reope
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);const authStartedAt=Date.now();await page.locator("#login button[type=submit]").click();
  await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});const authToDashboardMs=Date.now()-authStartedAt;console.log("AUTH_TO_DASHBOARD_MS="+authToDashboardMs);expect(authToDashboardMs).toBeLessThan(2000);await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.reload();await expect(page.locator("#security-lock-overlay")).toBeVisible();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
+
+test("legacy pattern account is asked to reauthenticate and create a PIN; no pattern controls remain",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email=await signInPageForSecurity(page);
+ const seed=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"seed-legacy-pattern"})});return {status:r.status,body:await r.json()}});
+ expect(seed.status).toBe(200);
+ await page.reload();
+ await expect(page.locator("#pattern-migration-overlay")).toBeVisible();
+ await expect(page.locator("#pattern-migration-title")).toHaveText("قفل الگو دیگر پشتیبانی نمی‌شود");
+ await expect(page.locator("#pattern-migration-email")).toHaveValue(email);
+ await page.locator("#pattern-migration-password").fill("SecurePass123");
+ await page.locator("#pattern-migration-login button[type=submit]").click();
+ await expect(page.locator("#pattern-migration-pin")).toBeVisible();
+ await page.locator("#pattern-migration-pin-value").fill("4829");
+ await page.locator("#pattern-migration-pin-confirm").fill("4829");
+ await page.locator("#pattern-migration-pin button[type=submit]").click();
+ await expect(page.locator("#pattern-migration-overlay")).toBeHidden();
+ const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
+ expect(status).toMatchObject({configured:true,method:"pin",pinLength:4});
+ await expect(page.locator("[data-security-method='pattern']")).toHaveCount(0);
+ await expect(page.locator("#security-pattern-panel,#security-unlock-pattern-wrap,[data-pattern-node]")).toHaveCount(0);
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
