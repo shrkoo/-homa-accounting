@@ -94,7 +94,17 @@ jobs:
           if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || !health.bindings?.EMAIL_BRIDGE_URL || !health.bindings?.EMAIL_BRIDGE_SECRET || health.build?.branch !== "work/global-auth-redesign" || health.build?.commit !== process.env.GITHUB_SHA) {
             throw new Error("Canonical Production read-only health check did not confirm the exact workflow commit");
           }
-          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,bindings:health.bindings}));
+          const [manifestResponse, workerResponse] = await Promise.all([
+            fetch(base + "/manifest.webmanifest"),
+            fetch(base + "/sw.js")
+          ]);
+          if (!manifestResponse.ok || !workerResponse.ok) throw new Error("Production PWA assets are unavailable");
+          const manifest = await manifestResponse.json();
+          const worker = await workerResponse.text();
+          if (manifest.display !== "standalone" || manifest.start_url !== "/" || !worker.includes('addEventListener("fetch"')) {
+            throw new Error("Production PWA manifest or service worker contract is invalid");
+          }
+          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,pwa:"ok",bindings:health.bindings}));
           NODE
       - name: Diagnostic logs
         if: failure()
