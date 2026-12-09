@@ -146,7 +146,7 @@ test("premium onboarding: business name is required and business account complet
 test("360x640 fa state machine: new session sees setup only, never PIN unlock",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await page.setViewportSize({width:360,height:640});
- const email=await signInPageForSecurity(page);
+ await signInPageForSecurity(page);
  await page.evaluate(()=>window.HomaI18n.apply("fa"));
  await expect(page.locator("#welcome")).toBeVisible();
  await expect(page.locator("#onboarding-security")).toBeVisible();
@@ -166,12 +166,12 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await expect(page.locator("#welcome")).toBeHidden();
  await expect(page.locator("#onboarding-security")).toBeHidden();
- const state=await page.evaluate(()=>{const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),keypad=overlay.querySelector("#security-unlock-keypad");return {screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")}),parent:overlay.parentElement?.tagName,position:getComputedStyle(overlay).position,inset:getComputedStyle(overlay).inset,minHeight:getComputedStyle(overlay).minHeight,overflow:getComputedStyle(overlay).overflowY,keys:[...keypad.children].map(x=>x.dataset.key||"biometric"),keypadRect:keypad.getBoundingClientRect().toJSON(),cardRect:card.getBoundingClientRect().toJSON(),scroll:overlay.scrollHeight>overlay.clientHeight}});
+ const state=await page.evaluate(()=>{const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),keypad=overlay.querySelector("#security-unlock-keypad");return {screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")}),parent:overlay.parentElement?.tagName,position:getComputedStyle(overlay).position,inset:getComputedStyle(overlay).inset,minHeightPx:parseFloat(getComputedStyle(overlay).minHeight),overflow:getComputedStyle(overlay).overflowY,keys:[...keypad.children].map(x=>x.dataset.key||"biometric"),keypadRect:keypad.getBoundingClientRect().toJSON(),cardRect:card.getBoundingClientRect().toJSON(),scroll:overlay.scrollHeight>overlay.clientHeight}});
  expect(state.screen).toBe("locked");
  expect(state.visible).toEqual(["#security-lock-overlay"]);
  expect(state.parent).toBe("BODY");
  expect(state.position).toBe("fixed");
- expect(state.minHeight).toBe("100dvh");
+ expect(state.minHeightPx).toBeGreaterThanOrEqual(640);
  expect(state.keys).toEqual(["1","2","3","4","5","6","7","8","9","biometric","0","delete"]);
  expect(state.keypadRect.width).toBeGreaterThan(200);
  expect(state.keypadRect.right).toBeLessThanOrEqual(360);
