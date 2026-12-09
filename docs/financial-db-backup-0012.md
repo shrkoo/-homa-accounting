@@ -32,3 +32,12 @@ The Pages project's actual D1 binding was read directly from the `homa-accountin
 - Verified live counts at this snapshot: 8 users; 0 financial accounts, 0 financial categories, 0 transactions, 0 transfers, 0 financial settings. Existing users and their auth data were not modified by the financial API rollout.
 
 This post-migration snapshot supplements, and does not replace, the pre-v0012 recovery bookmark above. Keep the two bookmarks distinct.
+
+
+## Additional pre-release backup (after v0012/v0013)
+
+- Captured: `2026-12-09T22:56:49Z`
+- Export status: `complete`
+- Export filename: `577d06eb-f0f9-43f0-9e0b-f7a44505b047-000000d9-00000000-0000513c-3cf47e03b8c2c8b0c0b8c757388bb86d.sql`
+- Export bookmark: `000000d9-00000000-0000513c-3cf47e03b8c2c8b0c0b8c757388bb86d`
+- This is a post-migration, pre-release safety snapshot. It supplements but does not replace the documented pre-v0012 bookmark.
