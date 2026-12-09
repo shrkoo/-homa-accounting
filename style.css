@@ -1105,3 +1105,19 @@ body{
     padding: 10px 12px;
   }
 }
+
+/* Final compact onboarding viewport: keep the header and action button visible. */
+html,body{height:100%!important;min-height:100%!important;overflow:hidden!important}
+body{height:100dvh!important;min-height:0!important;overflow:hidden!important;align-items:stretch!important}
+.auth-layout{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+.form-side,.form-side:has(#welcome:not(.hidden)){height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:contain!important}
+#welcome{height:auto!important;min-height:0!important;max-height:calc(100dvh - 18px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;flex:1 1 auto!important;gap:8px!important}
+#onboarding-security{display:flex!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:calc(100dvh - 74px)!important;overflow:hidden!important;flex-direction:column!important;padding:clamp(12px,3vw,22px)!important}
+#onboarding-security .form-heading{flex:0 0 auto!important;margin-bottom:4px!important}
+#onboarding-security .security-stage:not(.hidden){display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:4px 4px 12px!important}
+#onboarding-security .security-navigation{position:relative!important;inset:auto!important;flex:0 0 auto!important;margin-top:8px!important;padding:8px 0 calc(6px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(8,18,12,0),#08120cf5 32%)!important}
+#welcome .welcome-topbar{flex:0 0 auto!important;min-height:38px!important;margin-bottom:2px!important}
+#onboarding-security .account-choice{min-height:112px!important}
+#onboarding-security .pin-keypad{margin:12px auto!important;gap:7px!important}
+#onboarding-security .pin-keypad button{height:clamp(42px,6.2dvh,52px)!important;min-height:42px!important}
+@media(max-height:700px){#onboarding-security{padding:10px!important}#onboarding-security .form-heading p{margin:4px 0!important}#onboarding-security .account-choice{min-height:88px!important}.security-navigation{padding-top:5px!important}}
