@@ -95,17 +95,22 @@ jobs:
           if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || !health.bindings?.EMAIL_BRIDGE_URL || !health.bindings?.EMAIL_BRIDGE_SECRET || health.build?.branch !== "work/global-auth-redesign" || health.build?.commit !== process.env.GITHUB_SHA) {
             throw new Error("Canonical Production read-only health check did not confirm the exact workflow commit");
           }
-          const [manifestResponse, workerResponse] = await Promise.all([
+          const [manifestResponse, workerResponse, versionResponse] = await Promise.all([
             fetch(base + "/manifest.webmanifest"),
-            fetch(base + "/sw.js")
+            fetch(base + "/sw.js"),
+            fetch(base + "/version.json", { headers: { "cache-control": "no-cache" } })
           ]);
-          if (!manifestResponse.ok || !workerResponse.ok) throw new Error("Production PWA assets are unavailable");
+          if (!manifestResponse.ok || !workerResponse.ok || !versionResponse.ok) throw new Error("Production PWA or version assets are unavailable");
           const manifest = await manifestResponse.json();
           const worker = await workerResponse.text();
+          const version = await versionResponse.json();
           if (manifest.display !== "standalone" || manifest.start_url !== "/" || !worker.includes('addEventListener("fetch"')) {
             throw new Error("Production PWA manifest or service worker contract is invalid");
           }
-          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,pwa:"ok",bindings:health.bindings}));
+          if (version.branch !== "work/global-auth-redesign" || version.commit !== process.env.GITHUB_SHA || !version.deployedAt) {
+            throw new Error("Production /version.json does not match the exact workflow branch and commit");
+          }
+          console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,versionJson:version,pwa:"ok",bindings:health.bindings}));
           NODE
       - name: Diagnostic logs
         if: failure()
