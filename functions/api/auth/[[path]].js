@@ -114,8 +114,8 @@ function resetLinkEmail(tokenValue){
  const socials=[
   ["X","𝕏","https://x.com/HomaAi2026"],
   ["TikTok","♪","https://www.tiktok.com/@homaai8"],
-  ["YouTube","▶","https://www.youtube.com/@homaai2026"],
-  ["Instagram","◎","https://www.instagram.com/homaai2026"],
+  ["YouTube",'<svg xmlns="http://www.w3.org/2000/svg" width="28" height="20" viewBox="0 0 28 20" aria-hidden="true"><path fill="#dce9df" fill-rule="evenodd" d="M4 1h20a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H4a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4zm7 5v8l7-4z"/></svg>',"https://www.youtube.com/@homaai2026"],
+  ["Instagram",'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#dce9df" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r="1" fill="#dce9df" stroke="none"/></svg>',"https://www.instagram.com/homaai2026"],
   ["LinkedIn","in","https://www.linkedin.com/in/shirko-alizadeh-a95001447"]
  ];
  const socialCells=socials.map(([name,glyph,url])=>'<td align="center" valign="middle" style="padding:0 12px"><a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'" style="display:inline-block;min-width:28px;color:#dce9df;text-decoration:none;font-family:Arial,Tahoma,sans-serif;font-size:'+(name==="LinkedIn"?"19px":"25px")+';line-height:1;font-weight:800;text-align:center">'+glyph+'</a></td>').join("");
