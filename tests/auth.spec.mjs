@@ -377,3 +377,15 @@ test("Wrangler runtime supports 100000 and legacy 210000 PBKDF2 iterations",asyn
  expect(result.iterations100000.ok).toBe(true);
  expect(result.iterations210000.ok).toBe(true);
 });
+
+
+test("installable PWA shell is declared and service worker activates",async({page},testInfo)=>{
+ if(testInfo.project.name!=="mobile-390")test.skip();
+ await page.goto("/");
+ await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href","/manifest.webmanifest");
+ const manifest=await page.evaluate(async()=>await(await fetch("/manifest.webmanifest")).json());
+ expect(manifest.display).toBe("standalone");
+ expect(manifest.start_url).toBe("/");
+ const worker=await page.evaluate(async()=>{await navigator.serviceWorker.ready;return navigator.serviceWorker.controller?.scriptURL||[...navigator.serviceWorker.getRegistrations()].map(x=>x.active?.scriptURL).filter(Boolean)[0]||""});
+ expect(worker).toContain("/sw.js");
+});
