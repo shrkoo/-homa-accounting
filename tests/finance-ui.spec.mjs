@@ -33,13 +33,13 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('.finance-quick-actions [data-action="expense"]').click();
  await expect(page.locator("#finance-transaction-form")).toBeVisible();
  await page.screenshot({path:testInfo.outputPath("finance-03-transaction-sheet.png"),fullPage:true});
- await page.locator('#finance-transaction-form select[name=account_id]').selectOption({label:/Primary wallet/});
+ await page.locator('#finance-transaction-form select[name=account_id]').selectOption("Primary wallet · USD");
  await expect(page.locator("[data-amount-currency]")).toHaveText("USD");
  await page.locator('#finance-transaction-form input[name=amount]').fill("10.25");
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await page.locator('.finance-quick-actions [data-action="expense"]').click();
- await page.locator('#finance-transaction-form select[name=account_id]').selectOption({label:/Euro wallet/});
+ await page.locator('#finance-transaction-form select[name=account_id]').selectOption("Euro wallet · EUR");
  await expect(page.locator("[data-amount-currency]")).toHaveText("EUR");
  await page.locator('#finance-transaction-form input[name=amount]').fill("20.00");
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
