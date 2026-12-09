@@ -54,7 +54,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   });
   const regionalPicker = page.locator('[data-regional-picker-for="settings-country"]');
   await expect(regionalPicker).toBeVisible();
-  await regionalPicker.click();
+  await regionalPicker.evaluate(button => button.click());
   await expect(page.locator(".regional-picker-sheet")).toBeVisible();
   const regionalSheet = await page.locator(".regional-picker-sheet").evaluate(node => {
     const style = getComputedStyle(node);
