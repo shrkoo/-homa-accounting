@@ -263,6 +263,8 @@ test("legacy pattern account is asked to reauthenticate and create a PIN; no pat
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const cleanup=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"test-cleanup"})});return {status:r.status}});
+ expect(cleanup.status).toBe(200);
 });
 
 test("welcome logout header and onboarding navigation remain inside the viewport in RTL and LTR",async({page},testInfo)=>{
