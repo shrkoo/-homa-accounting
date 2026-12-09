@@ -119,7 +119,7 @@ async function setupGoogleSignIn(){
   window.google.accounts.id.initialize({client_id:config.googleClientId,callback:async response=>{
    if(!response?.credential){message("گوگل اطلاعات ورود را برنگرداند.");return}
    busy(form,true);
-   try{const result=await api("google",{credential:response.credential,...formGuard(form)});if(result.isNewUser){startCountryOnboarding(result.user)}else showWelcome(result.user,true)}
+   try{const result=await api("google",{credential:response.credential,...formGuard(form)});if(result.isNewUser){startCountryOnboarding(result.user)}else showWelcome(result.user,false)}
    catch(error){message(error.message,error)}
    finally{busy(form,false)}
   }});
