@@ -98,12 +98,10 @@
    <button type="button" class="account-choice selected" data-account-choice="personal" aria-pressed="true"><span class="choice-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.5-3.5 3.2-5.5 7-5.5s6.5 2 7 5.5"/></svg></span><b>شخصی</b><small>برای مدیریت امور مالی فردی</small></button>
    <button type="button" class="account-choice" data-account-choice="business" aria-pressed="false"><span class="choice-icon"><svg viewBox="0 0 24 24"><path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6M3 10c0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0 0 2 3 2 3 0"/></svg></span><b>کسب‌وکار</b><small>برای مدیریت مالی مجموعه</small></button>
   </div>
-  <div class="field hidden" id="onboarding-business-wrap"><label for="onboarding-business-name">نام کسب‌وکار</label><div class="input-wrap"><input id="onboarding-business-name" maxlength="160" placeholder="نام کسب‌وکار را وارد کنید"></div><small class="field-error" data-error-for="onboarding-business-name"></small></div>
  </section>
- <section class="security-stage hidden" id="security-stage-business"></section>
+ <section class="security-stage hidden" id="security-stage-business"><div class="field hidden" id="onboarding-business-wrap"><label for="onboarding-business-name">نام کسب‌وکار</label><div class="input-wrap"><input id="onboarding-business-name" maxlength="160" placeholder="نام کسب‌وکار را وارد کنید"></div><small class="field-error" data-error-for="onboarding-business-name"></small></div></section>
  <section class="security-stage hidden" id="security-stage-method"><div class="security-method-grid">
   <button type="button" class="security-method-choice selected" data-security-method="pin" aria-pressed="true"><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><b>رمز عددی</b><small>PIN چهاررقمی</small></button>
-  <button type="button" class="security-method-choice" data-security-method="none" aria-pressed="false"><span class="choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><b>بدون قفل</b><small>بدون قفل دستگاه</small></button>
  </div></section>
  <section class="security-stage hidden" id="security-stage-credential">
   <div id="security-pin-panel"><div class="pin-dots" id="security-pin-dots"><i></i><i></i><i></i><i></i></div><p class="field-hint" id="security-pin-hint">رمز عددی چهاررقمی را وارد کنید.</p>
@@ -113,15 +111,15 @@
  </section>
  <section class="security-stage hidden" id="security-stage-review">
   <div class="security-review-mark" aria-hidden="true">✓</div>
-  <h3>خلاصه انتخاب خود را بررسی کنید</h3>
-  <p id="security-review-summary" class="field-hint">اطلاعات حساب و روش امنیتی انتخاب‌شده</p>
+  <h3>رمز شما ثبت شد</h3>
+  <p id="security-review-summary" class="field-hint">برای ورود به برنامه تأیید کنید.</p>
   <div class="security-review-grid" aria-label="خلاصه تنظیمات حساب">
    <article class="security-review-item"><span>نوع حساب</span><strong id="security-review-account-type">حساب شخصی</strong></article>
    <article class="security-review-item hidden" id="security-review-business-row"><span>نام کسب‌وکار</span><strong id="security-review-business-name"></strong></article>
    <article class="security-review-item"><span>روش قفل</span><strong id="security-review-lock-method">PIN چهاررقمی</strong></article>
    <article class="security-review-item"><span>ورود با اثر انگشت</span><strong id="security-review-biometric">پس از ورود قابل فعال‌سازی</strong></article>
   </div>
-  <p class="field-hint security-review-security-note">PIN شما به‌صورت هش‌شده و همراه salt در سرور ذخیره می‌شود.</p>
+  
  </section>
  <div class="security-navigation"><button type="button" class="secondary hidden" id="security-step-back">بازگشت</button><button type="button" class="primary" id="security-step-next">ادامه</button></div>
 </section>
