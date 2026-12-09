@@ -1388,3 +1388,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+
+/* Brand correction: pure black H mark on a light tile for clear contrast. */
+.logo-mark,
+.welcome-brand-mark,
+.reset-brand-mark,
+.security-lock-symbol{
+ background:#f4f5f2!important;
+ border:1px solid #d8ddd8!important;
+ color:#000000!important;
+ -webkit-text-fill-color:#000000!important;
+ box-shadow:0 5px 16px #0005,inset 0 1px #ffffff!important;
+ text-shadow:none!important;
+}
+.logo-mark{animation:none!important}
