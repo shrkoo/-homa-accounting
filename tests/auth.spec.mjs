@@ -439,3 +439,19 @@ test("Google Identity Services is removed immediately after login and stays abse
  const state=await page.evaluate(()=>({scripts:[...document.querySelectorAll('script[data-google-identity]')].length,frames:[...document.querySelectorAll('iframe[src*="accounts.google.com/gsi/"]')].length,buttonVisible:!!document.querySelector("#google-signin:not(.hidden)"),welcomeVisible:!document.querySelector("#welcome").classList.contains("hidden")}));
  expect(state).toEqual({scripts:0,frames:0,buttonVisible:false,welcomeVisible:true});
 });
+
+test("optional UI modules are split and lazy-loaded on demand",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const requests=[];
+ page.on("request",request=>requests.push(new URL(request.url()).pathname));
+ await page.goto("/");
+ await waitForAppReady(page);
+ const source=await page.evaluate(async()=>await(await fetch("/")).text());
+ expect(source).not.toContain('<script src="/regional-picker.js">');
+ expect(source).not.toContain('<script src="/premium-ui.js">');
+ await page.waitForTimeout(1800);
+ expect(requests.some(path=>path.endsWith("/premium-ui.js"))).toBe(true);
+ expect(requests.some(path=>path.endsWith("/regional-picker.js"))).toBe(false);
+ await page.evaluate(()=>{document.querySelector("#register")?.classList.remove("hidden");const form=document.querySelector("#register-step2");form?.classList.remove("hidden");const select=document.querySelector("#language");select?.focus()});
+ await expect.poll(()=>requests.some(path=>path.endsWith("/regional-picker.js"))).toBeTruthy();
+});
