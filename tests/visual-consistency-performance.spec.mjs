@@ -171,6 +171,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
     await page.goto("/");
     await expect(page.locator("#login")).toBeVisible();
     await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
+    await expect(page.locator("#go-register")).toBeEnabled();
     await page.screenshot({ path: testInfo.outputPath("01-login.png"), fullPage: true });
 
     const reducedHeight = 520;
@@ -184,6 +185,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
       expect(rect.y + rect.height, selector + " remains above the simulated keyboard").toBeLessThanOrEqual(reducedHeight + 2);
     }
 
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.locator("#go-register").click();
     await expect(page.locator("#register-step1")).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("02-register.png"), fullPage: true });
@@ -192,6 +194,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
     await registerEmail.scrollIntoViewIfNeeded();
     const registerRect = await registerEmail.boundingBox();
     expect(registerRect.y + registerRect.height).toBeLessThanOrEqual(reducedHeight + 2);
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.locator("#register-login-link").click();
     await page.locator("#go-forgot").click();
@@ -202,6 +205,7 @@ test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screens
     await forgotEmail.scrollIntoViewIfNeeded();
     const forgotRect = await forgotEmail.boundingBox();
     expect(forgotRect.y + forgotRect.height).toBeLessThanOrEqual(reducedHeight + 2);
+    await page.setViewportSize({ width: 390, height: 844 });
 
     await page.locator("#language-open").click();
     await expect(page.locator("#language-sheet")).toBeVisible();
