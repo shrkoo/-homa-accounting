@@ -32,7 +32,7 @@ test("existing account with missing legacy regional timestamp skips registration
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
  await expect(page.locator("#legacy-pin-setup")).toBeVisible();
- await expect(page.locator("#register-step1,#register-step2,#onboarding-security")).toBeHidden();
+ await expect(page.locator("#register-step1")).toBeHidden();await expect(page.locator("#register-step2")).toBeHidden();await expect(page.locator("#onboarding-security")).toBeHidden();
  await page.locator("#legacy-pin-value").fill("4829");await page.locator("#legacy-pin-confirm").fill("4829");await page.locator("#legacy-pin-setup-form button[type=submit]").click();
  await expect(page.locator("#legacy-pin-setup")).toBeHidden();await expect(page.locator("#account-dashboard")).toBeVisible();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
