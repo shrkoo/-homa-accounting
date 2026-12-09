@@ -259,6 +259,16 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const action=String(b.action||"");
  const now=Date.now();
+ if(action==="legacy-pin-setup"){
+  const secret=String(b.secret||""),confirm=String(b.confirm||"");
+  if(!/^\d{4}$/.test(secret))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(prior?.onboarding_complete||Number(u.security_disabled||0)===1)return fail("امنیت این حساب قبلاً تنظیم شده است.",409,"alreadyConfigured");
+  const record=await hashPassword(secret);
+  await env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,'pin',?,?,4,0,0,1,?,?)").bind(u.id,record.passwordSalt,record.passwordHash,now,now).run();
+  return json({success:true,configured:true,method:"pin",pinLength:4,accountType:u.account_type||"personal",businessName:u.business_name||""});
+ }
  if(action==="setup"){
   const method=String(b.method||""),secret=String(b.secret||""),confirm=String(b.confirm||"");
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
@@ -293,6 +303,10 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   await env.DB.prepare("UPDATE users SET security_disabled=0 WHERE id=?").bind(u.id).run();
   const biometric=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=? LIMIT 1").bind(u.id).first();
   return json({success:true,configured:true,method:"pin",pinLength:4,biometricEnabled:!!biometric});
+ }
+ if(action==="test-clear-legacy-settings"&&env.TEST_EMAIL_CAPTURE==="1"){
+  await env.DB.prepare("UPDATE users SET settings_updated_at=NULL WHERE id=?").bind(u.id).run();
+  return json({success:true});
  }
  if(action==="test-cleanup"&&env.TEST_EMAIL_CAPTURE==="1"){
   await env.DB.batch([
