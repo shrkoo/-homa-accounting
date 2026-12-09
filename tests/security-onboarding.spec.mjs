@@ -153,7 +153,7 @@ test("360x640 fa state machine: new session sees setup only, never PIN unlock",a
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
  expect(state).toEqual({screen:"account-setup",visible:["#welcome"]});
- await page.request.post("/api/auth/logout",{data:guard()});
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed PIN account shows only standalone full-screen lock",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
@@ -169,7 +169,7 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  const state=await page.evaluate(()=>{const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),keypad=overlay.querySelector("#security-unlock-keypad");return {screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")}),parent:overlay.parentElement?.tagName,position:getComputedStyle(overlay).position,inset:getComputedStyle(overlay).inset,minHeight:getComputedStyle(overlay).minHeight,overflow:getComputedStyle(overlay).overflowY,keys:[...keypad.children].map(x=>x.dataset.key||"biometric"),keypadRect:keypad.getBoundingClientRect().toJSON(),cardRect:card.getBoundingClientRect().toJSON(),scroll:overlay.scrollHeight>overlay.clientHeight}});
  expect(state.screen).toBe("locked");
  expect(state.visible).toEqual(["#security-lock-overlay"]);
- expect(state.parent).toBe("MAIN");
+ expect(state.parent).toBe("BODY");
  expect(state.position).toBe("fixed");
  expect(state.minHeight).toBe("100dvh");
  expect(state.keys).toEqual(["1","2","3","4","5","6","7","8","9","biometric","0","delete"]);
