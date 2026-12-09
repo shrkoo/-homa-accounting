@@ -262,3 +262,21 @@ test("legacy pattern account is asked to reauthenticate and create a PIN; no pat
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
+
+test("welcome logout header and onboarding navigation remain inside the viewport in RTL and LTR",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:390,height:844});
+ await signInPageForSecurity(page);
+ for(const direction of ["rtl","ltr"]){
+  await page.evaluate(dir=>{document.documentElement.dir=dir},direction);
+  const layout=await page.evaluate(()=>{const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {viewport:{width:innerWidth,height:innerHeight,scrollHeight:document.scrollingElement.scrollHeight},welcome:rect("#welcome"),header:rect(".welcome-topbar"),logout:rect("#logout"),card:rect("#onboarding-security"),nav:rect(".security-navigation")};});
+  expect(layout.header.bottom).toBeLessThanOrEqual(layout.card.top+2);
+  expect(layout.logout.left).toBeGreaterThanOrEqual(0);
+  expect(layout.logout.right).toBeLessThanOrEqual(layout.viewport.width);
+  expect(layout.nav.left).toBeGreaterThanOrEqual(0);
+  expect(layout.nav.right).toBeLessThanOrEqual(layout.viewport.width);
+  expect(layout.nav.bottom).toBeLessThanOrEqual(layout.viewport.height);
+  expect(layout.welcome.height).toBeLessThanOrEqual(layout.viewport.height+2);
+  expect(layout.viewport.scrollHeight).toBeLessThanOrEqual(layout.viewport.height+2);
+ }
+});
