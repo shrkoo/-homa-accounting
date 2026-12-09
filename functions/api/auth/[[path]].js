@@ -285,7 +285,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
   if(!state||state.method!=="pattern"||Number(state.onboarding_complete)!==1)return fail("این حساب نیاز به مهاجرت قفل الگو ندارد.",409);
   const secret=String(b.secret||""),confirm=String(b.confirm||"");
-  if(!/^\\d{4}$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
+  if(!/^\d{4}$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
   if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
   const record=await hashPassword(secret);
   const updated=await env.DB.prepare("UPDATE user_security SET method='pin',secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pattern' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
