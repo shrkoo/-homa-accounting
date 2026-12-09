@@ -35,7 +35,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   await expect(page.locator("#register-step1")).toBeVisible();
   await expect(page.locator("#auth.form-card")).toBeVisible();
 
-  await page.locator("#auth-back").click().catch(() => {});
+  await page.locator("#register-login-link").click();
   await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
 
@@ -49,7 +49,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
 });
 
-test("mobile animation frame pacing stays close to 60 FPS", async ({ page }, testInfo) => {
+test("animation frame pacing stays close to 60 FPS", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
   const metrics = await page.evaluate(async () => {
