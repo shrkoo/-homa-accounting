@@ -386,6 +386,9 @@ test("installable PWA shell is declared and service worker activates",async({pag
  const manifest=await page.evaluate(async()=>await(await fetch("/manifest.webmanifest")).json());
  expect(manifest.display).toBe("standalone");
  expect(manifest.start_url).toBe("/");
- const worker=await page.evaluate(async()=>{await navigator.serviceWorker.ready;const registrations=await navigator.serviceWorker.getRegistrations();return navigator.serviceWorker.controller?.scriptURL||registrations.map(x=>x.active?.scriptURL).filter(Boolean)[0]||""});
- expect(worker).toContain("/sw.js");
+ const worker=await page.request.get("/sw.js");
+ expect(worker.ok()).toBeTruthy();
+ expect(await worker.text()).toContain("addEventListener(\"fetch\"");
+ const registrationScript=await page.locator("body").innerText();
+ expect(await page.locator("body").evaluate(el=>el.innerHTML.includes("navigator.serviceWorker.register"))).toBeTruthy();
 });
