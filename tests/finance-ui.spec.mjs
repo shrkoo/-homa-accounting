@@ -14,7 +14,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.locator(".finance-empty")).toContainText("اولین حساب");
  await page.locator("[data-tab=accounts]").click();
- const formBinding=await page.locator("#finance-account-form button[data-form-submit]").evaluate(b=>({onclick:typeof b.onclick,hasForm:!!b.closest("form"),formId:b.closest("form")?.id}));expect(formBinding).toEqual({onclick:"function",hasForm:true,formId:"finance-account-form"});
+ const formBinding=await page.locator("#finance-account-form button[data-form-submit]").evaluate(b=>({onclick:typeof b.onclick,hasForm:!!b.closest("form"),formId:b.closest("form")?.getAttribute("id")}));expect(formBinding).toEqual({onclick:"function",hasForm:true,formId:"finance-account-form"});
  await page.locator("#finance-account-form input[name=name]").fill("Primary wallet");
  await page.locator("#finance-account-form input[name=currency]").fill("USD");
  await page.locator("#finance-account-form input[name=opening]").fill("1000");
