@@ -1424,3 +1424,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 #legacy-pin-setup .field input{width:100%;min-height:52px;padding:12px 14px;border:1px solid #31523a;border-radius:14px;background:#0b1710;color:#f3f8f2;font:600 18px Arial,sans-serif;letter-spacing:5px;text-align:center}
 #legacy-pin-setup .primary{width:100%;min-height:52px}
 @media(max-width:390px){#legacy-pin-setup{width:calc(100% - 24px)!important;margin:16px auto!important;padding:18px 15px!important}}
+
+/* Main authenticated landing surface: do not show onboarding account-type choices after PIN. */
+.app-home-welcome{margin:18px 0 22px;padding:22px;border:1px solid #284733;border-radius:20px;background:linear-gradient(145deg,#13271a,#0b1710)}
+.app-home-welcome h3{margin:0 0 8px;color:#f1f7f1;font-size:19px}
+.app-home-welcome p{margin:0;color:#9eafa2;font-size:13px;line-height:2}
