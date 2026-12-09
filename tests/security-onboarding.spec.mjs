@@ -142,6 +142,60 @@ test("premium onboarding: business name is required and business account complet
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
  expect(status).toMatchObject({configured:true,method:"pin",accountType:"business",businessName:"Homa Test Studio"});
 });
+
+test("360x640 fa state machine: new session sees setup only, never PIN unlock",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ const email=await signInPageForSecurity(page);
+ await page.evaluate(()=>window.HomaI18n.apply("fa"));
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#onboarding-security")).toBeVisible();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
+ expect(state).toEqual({screen:"account-setup",visible:["#welcome"]});
+ await page.request.post("/api/auth/logout",{data:guard()});
+});
+test("360x640 fa state machine: completed PIN account shows only standalone full-screen lock",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await expect(page.locator("#welcome")).toBeHidden();
+ await expect(page.locator("#onboarding-security")).toBeHidden();
+ const state=await page.evaluate(()=>{const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),keypad=overlay.querySelector("#security-unlock-keypad");return {screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")}),parent:overlay.parentElement?.tagName,position:getComputedStyle(overlay).position,inset:getComputedStyle(overlay).inset,minHeight:getComputedStyle(overlay).minHeight,overflow:getComputedStyle(overlay).overflowY,keys:[...keypad.children].map(x=>x.dataset.key||"biometric"),keypadRect:keypad.getBoundingClientRect().toJSON(),cardRect:card.getBoundingClientRect().toJSON(),scroll:overlay.scrollHeight>overlay.clientHeight}});
+ expect(state.screen).toBe("locked");
+ expect(state.visible).toEqual(["#security-lock-overlay"]);
+ expect(state.parent).toBe("MAIN");
+ expect(state.position).toBe("fixed");
+ expect(state.minHeight).toBe("100dvh");
+ expect(state.keys).toEqual(["1","2","3","4","5","6","7","8","9","biometric","0","delete"]);
+ expect(state.keypadRect.width).toBeGreaterThan(200);
+ expect(state.keypadRect.right).toBeLessThanOrEqual(360);
+ expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+test("360x640 fa state machine: completed account without PIN lock opens app only",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"none",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
+ expect(state).toEqual({screen:"app",visible:["#welcome"]});
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
 test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await newUser(request,"webauthn");
