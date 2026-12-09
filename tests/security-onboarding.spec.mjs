@@ -235,3 +235,16 @@ test("PIN keypad keeps the 1-2-3 layout and uses a separate accessible biometric
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
 });
+
+
+test("password login enters the dashboard without immediate security lock; reopening restores the lock",async({request,page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="ci-post-login-"+randomUUID()+"@example.test",password="SecurePass123";
+ const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Post Login Test",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);expect(await setup.json()).toMatchObject({pinLength:4});
+ await request.post("/api/auth/logout",{data:guard()});
+ await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
+ await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.reload();await expect(page.locator("#security-lock-overlay")).toBeVisible();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();
+});
