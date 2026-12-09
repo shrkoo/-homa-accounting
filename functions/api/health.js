@@ -6,7 +6,7 @@ const REQUIRED_COLUMNS={
  sessions:["id","user_id","token_hash","expires_at","created_at"],
  rate_limits:["rate_key","window_start","count"],
  auth_locks:["email_hash","failed_count","window_start","locked_until"],
- user_security:["user_id","method","secret_salt","secret_hash","failed_count","locked_until","onboarding_complete","created_at","updated_at"],
+ user_security:["user_id","method","secret_salt","secret_hash","pin_length","failed_count","locked_until","onboarding_complete","created_at","updated_at"],
  user_webauthn_credentials:["credential_id","user_id","public_key","sign_count","transports","created_at","last_used_at"],
  user_webauthn_challenges:["id","user_id","purpose","challenge_hash","expires_at","created_at"]
 };
@@ -40,5 +40,5 @@ export async function onRequestGet({request,env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0009_webauthn",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0010_pin_length",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
