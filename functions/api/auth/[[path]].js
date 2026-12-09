@@ -112,13 +112,13 @@ function resetLinkEmail(tokenValue){
  const base="https://homa-accounting-4as.pages.dev/email/";
  const href="https://homa-accounting-4as.pages.dev/reset-password?token="+encodeURIComponent(tokenValue);
  const socials=[
-  ["X","social/x.png","https://x.com/HomaAi2026"],
-  ["TikTok","social-tiktok.png","https://www.tiktok.com/@homaai8"],
-  ["YouTube","social/youtube.png","https://www.youtube.com/@homaai2026"],
-  ["Instagram","social-instagram.png","https://www.instagram.com/homaai2026"],
-  ["LinkedIn","social/linkedin.png","https://www.linkedin.com/in/shirko-alizadeh-a95001447"]
+  ["X","𝕏","https://x.com/HomaAi2026"],
+  ["TikTok","♪","https://www.tiktok.com/@homaai8"],
+  ["YouTube","▶","https://www.youtube.com/@homaai2026"],
+  ["Instagram","◎","https://www.instagram.com/homaai2026"],
+  ["LinkedIn","in","https://www.linkedin.com/in/shirko-alizadeh-a95001447"]
  ];
- const socialCells=socials.map(([name,file,url])=>'<td width="20%" align="center" valign="middle" style="width:20%;padding:0 2px"><a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'" style="display:inline-block;width:48px;height:48px;text-decoration:none"><img src="'+base+file+'" width="48" height="48" alt="'+name+'" style="display:block;width:48px;height:48px;border:0;outline:none;text-decoration:none;border-radius:50%;-ms-interpolation-mode:bicubic"></a></td>').join("");
+ const socialCells=socials.map(([name,glyph,url])=>'<td align="center" valign="middle" style="padding:0 12px"><a href="'+url+'" target="_blank" rel="noopener" aria-label="'+name+'" style="display:inline-block;min-width:28px;color:#dce9df;text-decoration:none;font-family:Arial,Tahoma,sans-serif;font-size:'+(name==="LinkedIn"?"19px":"25px")+';line-height:1;font-weight:800;text-align:center">'+glyph+'</a></td>').join("");
  const html=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light"><title>Homa AI | بازیابی رمز عبور</title></head>
  <body style="margin:0;padding:0;background:#030806;color:#f5faf5;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
  <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;mso-hide:all">هوشمندی در تصمیم مالی؛ برای بازگشت امن به حساب Homa AI رمز تازه‌ای تعیین کنید.</div>
@@ -174,7 +174,7 @@ function resetLinkEmail(tokenValue){
   <div style="color:#e7f0e8;font-family:Arial,Tahoma,sans-serif;font-size:17px;line-height:1.7;font-weight:800">Homa AI</div>
   <div style="padding-top:5px;color:#a5b9a8;font-size:11px;line-height:1.9">هوشمندی در تصمیم مالی</div>
   <div style="padding:19px 0 13px;color:#829486;font-size:10px;line-height:1.8">ما را دنبال کنید</div>
-  <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed"><tr>${socialCells}</tr></table>
+  <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;border-collapse:collapse"><tr>${socialCells}</tr></table>
   <div style="padding-top:21px;color:#748879;font-size:10px;line-height:2">این پیام به درخواست بازیابی رمز عبور حساب شما ارسال شده است.<br>© Homa AI</div>
  </td></tr>
  </table></td></tr></table></body></html>`;
