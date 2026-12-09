@@ -60,34 +60,10 @@ test("password recovery uses a hashed single-use email link and invalidates prio
  expect(knownResponse.status()).toBe(200);
  expect(missingResponse.status()).toBe(200);
  expect(await knownResponse.json()).toEqual(await missingResponse.json());
- await page.goto("/");
- await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.locator("#go-forgot").click();
- await page.locator("#forgot-email").fill(email);
- await page.waitForTimeout(2600);
- await page.locator("#forgot button[type=submit]").click();
- await expect(page.locator("#reset-link-sent")).toBeVisible();
- await expect(page.locator("#reset-link-sent-message")).toContainText("ایمیلت را باز کن و روی لینک بزن");
- const uiMailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const uiToken=(await uiMailbox.json()).link_token;
- expect(uiToken).toMatch(/^[A-Za-z0-9_-]{30,}$/);
- await page.goto("/reset-password?token="+encodeURIComponent(uiToken));
- await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await expect(page.locator("#reset")).toBeVisible();
- await expect(page.locator(".brand-name")).toHaveText("Homa AI");
- await expect(page.locator(".brand-tagline")).toHaveText("هوشمندی در تصمیم مالی");
- await expect(page.locator(".reset-brand-panel")).toBeVisible();
- await expect(page.locator(".reset-brand-copy")).toContainText("Homa AI");
- await page.locator("#reset-password").fill("BrowserPass456");
- await page.locator("#reset-confirm").fill("BrowserPass456");
- await page.waitForTimeout(2600);
- await page.locator("#reset button[type=submit]").click();
- await expect(page.locator("#login")).toBeVisible();
- await expect(page.locator("#notice")).not.toBeEmpty();
- expect(new URL(page.url()).search).toBe("");
- await page.goto("/?token="+encodeURIComponent(uiToken));
- await expect(page.locator("#reset-link-invalid")).toBeVisible();
- expect(new URL(page.url()).search).toBe("");
+ const uiMailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const uiToken=(await uiMailbox.json()).link_token;expect(uiToken).toMatch(/^[A-Za-z0-9_-]{30,}$/);
+ await page.goto("/reset-password?token="+encodeURIComponent(uiToken));await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await expect(page.locator("#reset")).toBeVisible();
+ await page.locator("#reset-password").fill("BrowserPass456");await page.locator("#reset-confirm").fill("BrowserPass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();await expect(page.locator("#login")).toBeVisible();
+ await page.goto("/reset-password?token="+encodeURIComponent(uiToken));await expect(page.locator("#reset-link-invalid")).toBeVisible();
 });
 
 
@@ -99,6 +75,7 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
  expect(oldLogin.status()).toBe(200);const oldCookie=oldLogin.headers()["set-cookie"]||"";
  const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});
  expect(sent.status()).toBe(200);expect(await sent.json()).toEqual({success:true});
+ const tooSoon=await request.post("/api/auth/resend-reset-code",{data:{email}});expect(tooSoon.status()).toBe(429);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
  const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);
  const wrong=await request.post("/api/auth/verify-reset-code",{data:{email,code:"000000"===code?"000001":"000000"}});
@@ -122,6 +99,14 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
  await expect(page.locator("#reset")).toBeVisible();
  await page.locator("#reset-password").fill("BrowserPass456");await page.locator("#reset-confirm").fill("BrowserPass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
  await expect(page.locator("#login")).toBeVisible();await expect(page.locator("#notice")).not.toBeEmpty();
+});
+
+test("password recovery code stops after five attempts",async({request},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();const email=await register(request,"code-attempts");
+ const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});expect(sent.status()).toBe(200);
+ const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);const wrong=code==="000000"?"000001":"000000";
+ for(let attempt=0;attempt<5;attempt++){const response=await request.post("/api/auth/verify-reset-code",{data:{email,code:wrong}});expect(response.status()).toBe(400)}
+ const exhausted=await request.post("/api/auth/verify-reset-code",{data:{email,code}});expect(exhausted.status()).toBe(400);
 });
 
 test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{

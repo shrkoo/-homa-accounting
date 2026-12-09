@@ -61,9 +61,9 @@
   "forgot": {
     "kicker": "ACCOUNT RECOVERY",
     "title": "Forgot password",
-    "description": "A six-digit recovery code will be sent to your email.",
+    "description": "A six-digit password recovery code will be sent to your email.",
     "email": "Email address",
-    "submit": "Send code",
+    "submit": "Send verification code",
     "back": "Back to sign in"
   },
   "verify": {
