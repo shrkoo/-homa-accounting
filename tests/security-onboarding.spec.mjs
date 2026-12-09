@@ -225,7 +225,7 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
  await expect(page.locator("#security-unlock-fallback,#security-unlock-submit,#security-unlock-biometric-wrap")).toHaveCount(0);
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
- await page.evaluate(()=>{document.querySelector("#welcome").classList.remove("hidden");document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
+ await page.evaluate(()=>{document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
  const bottomRow=await page.locator("#security-unlock-keypad").evaluate(el=>Array.from(el.children).filter(x=>!x.classList.contains("hidden")).slice(-3).map(x=>x.id||x.dataset.key));
  expect(bottomRow).toEqual(["security-unlock-biometric","0","delete"]);
@@ -235,7 +235,7 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
 });
 
 
-test("password login enters the dashboard without immediate security lock; reopening restores the lock",async({request,page},testInfo)=>{
+test("password login shows only active PIN lock; unlock enters dashboard and reopening relocks",async({request,page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-post-login-"+randomUUID()+"@example.test",password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Post Login Test",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
@@ -243,7 +243,7 @@ test("password login enters the dashboard without immediate security lock; reope
  await request.post("/api/auth/logout",{data:guard()});
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);const authStartedAt=Date.now();await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});const authToDashboardMs=Date.now()-authStartedAt;console.log("AUTH_TO_DASHBOARD_MS="+authToDashboardMs);expect(authToDashboardMs).toBeLessThan(2000);await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible({timeout:15000});const authToLockMs=Date.now()-authStartedAt;console.log("AUTH_TO_LOCK_MS="+authToLockMs);expect(authToLockMs).toBeLessThan(2000);await expect(page.locator("#welcome")).toBeHidden();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();await expect(page.locator("#account-dashboard")).toBeVisible();
  await page.reload();await expect(page.locator("#security-lock-overlay")).toBeVisible();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
 
@@ -342,11 +342,21 @@ test("single auth state machine: new setup, configured PIN lock, and configured 
    const layout=await page.locator("#security-unlock-keypad").evaluate(el=>{
     const buttons=[...el.querySelectorAll("button[data-key]")].filter(x=>x.offsetParent);
     const rows=new Set(buttons.map(x=>Math.round(x.getBoundingClientRect().top)));
-    return {columns:getComputedStyle(el).gridTemplateColumns.split(" ").length,rows:rows.size,rect:el.getBoundingClientRect().toJSON()};
+    const overlay=document.querySelector("#security-lock-overlay");
+    return {columns:getComputedStyle(el).gridTemplateColumns.split(" ").length,rows:rows.size,rect:el.getBoundingClientRect().toJSON(),parent:overlay.parentElement.tagName,position:getComputedStyle(overlay).position,minHeight:parseFloat(getComputedStyle(overlay).minHeight),overflow:getComputedStyle(overlay).overflowY};
    });
    expect(layout.columns).toBe(3);
    expect(layout.rows).toBe(4);
+   expect(layout.parent).toBe("BODY");
+   expect(layout.position).toBe("fixed");
+   expect(layout.minHeight).toBeGreaterThanOrEqual(640);
+   expect(layout.overflow).toBe("auto");
    expect(layout.rect.bottom).toBeLessThanOrEqual(640);
+   const keypadOrder=await page.locator("#security-unlock-keypad").evaluate(el=>[...el.children].filter(x=>!x.classList.contains("hidden")).map(x=>x.dataset.key||(x.id==="security-unlock-biometric"?"biometric":"spacer")));
+   expect(keypadOrder.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);
+   expect(keypadOrder).toHaveLength(12);
+   expect(["spacer","biometric"]).toContain(keypadOrder[9]);
+   expect(keypadOrder.slice(10)).toEqual(["0","delete"]);
   }else{
    await expect(page.locator("#welcome")).toBeVisible();
    await expect(page.locator("#account-dashboard")).toBeVisible();
