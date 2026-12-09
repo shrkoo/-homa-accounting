@@ -77,25 +77,42 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.width + 1);
 });
 
-test("animation frame pacing stays close to 60 FPS", async ({ page }, testInfo) => {
+test("interaction frame pacing stays close to 60 FPS", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
-  const metrics = await page.evaluate(async () => {
-    const intervals = [];
-    let first = 0;
-    let previous = 0;
-    await new Promise(resolve => {
-      const stopAt = performance.now() + 3000;
-      const frame = timestamp => {
-        if (!first) first = timestamp;
-        if (previous) intervals.push(timestamp - previous);
-        previous = timestamp;
-        if (timestamp < stopAt) requestAnimationFrame(frame);
-        else resolve();
-      };
-      requestAnimationFrame(frame);
-    });
+  await expect(page.locator("#go-register")).toBeEnabled();
+
+  await page.evaluate(() => {
+    const monitor = window.__homaFrameMonitor = { intervals: [], first: 0, previous: 0, done: false };
+    const stopAt = performance.now() + 4500;
+    const frame = timestamp => {
+      if (!monitor.first) monitor.first = timestamp;
+      if (monitor.previous) monitor.intervals.push(timestamp - monitor.previous);
+      monitor.previous = timestamp;
+      if (timestamp < stopAt) requestAnimationFrame(frame);
+      else monitor.done = true;
+    };
+    requestAnimationFrame(frame);
+  });
+
+  await page.locator("#go-register").click();
+  await expect(page.locator("#register-step1")).toBeVisible();
+  await page.locator("#register-login-link").click();
+  await page.locator("#go-forgot").click();
+  await expect(page.locator("#forgot")).toBeVisible();
+  await page.locator("#forgot-back").click();
+  await page.locator("#language-open").click();
+  await expect(page.locator("#language-sheet")).toBeVisible();
+  await page.locator("[data-language-close]").first().evaluate(button => button.click());
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    window.scrollTo(0, 0);
+  });
+
+  await page.waitForFunction(() => window.__homaFrameMonitor?.done === true, { timeout: 10000 });
+  const metrics = await page.evaluate(() => {
+    const intervals = window.__homaFrameMonitor.intervals;
     const sorted = [...intervals].sort((a, b) => a - b);
     const average = intervals.reduce((sum, value) => sum + value, 0) / intervals.length;
     return {
@@ -106,9 +123,9 @@ test("animation frame pacing stays close to 60 FPS", async ({ page }, testInfo) 
       framesOver50ms: intervals.filter(value => value > 50).length
     };
   });
-  console.log("HomaAi animation frame metrics", JSON.stringify({ project: testInfo.project.name, ...metrics }));
-  expect(metrics.frames, "animation frame samples").toBeGreaterThan(100);
-  expect(metrics.averageFps, "average animation FPS").toBeGreaterThanOrEqual(50);
+  console.log("HomaAi interaction frame metrics", JSON.stringify({ project: testInfo.project.name, ...metrics }));
+  expect(metrics.frames, "animation frame samples").toBeGreaterThan(150);
+  expect(metrics.averageFps, "average interaction FPS").toBeGreaterThanOrEqual(50);
   expect(metrics.p95FrameMs, "95th percentile frame time").toBeLessThanOrEqual(25);
   expect(metrics.framesOver50ms / metrics.frames, "severe dropped-frame ratio").toBeLessThanOrEqual(0.01);
 });
