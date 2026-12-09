@@ -302,3 +302,56 @@ test("welcome logout header and onboarding navigation remain inside the viewport
   expect(layout.viewport.scrollHeight).toBeLessThanOrEqual(layout.viewport.height+2);
  }
 });
+
+test("single auth state machine: new setup, configured PIN lock, and configured no-lock at 360x640 fa",async({browser})=>{
+ const cases=[
+  {name:"new-user-setup",security:null,expected:"setup"},
+  {name:"completed-pin",security:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"},expected:"locked"},
+  {name:"completed-no-lock",security:{action:"setup",method:"none",account_type:"personal"},expected:"app"}
+ ];
+ for(const scenario of cases){
+  const context=await browser.newContext({viewport:{width:360,height:640}});
+  const page=await context.newPage();
+  await page.addInitScript(()=>localStorage.setItem("homa-locale","fa"));
+  await page.goto("/");
+  const email="ci-state-"+scenario.name+"-"+randomUUID()+"@example.test";
+  const created=await page.evaluate(async data=>{
+   const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+   return {status:r.status,body:await r.json()};
+  },{...guard(),...regional,email,name:"Auth State Test",password:"SecurePass123",confirm:"SecurePass123",account_type:"personal"});
+  expect(created.status).toBe(200);
+  if(scenario.security){
+   const configured=await page.evaluate(async data=>{
+    const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
+    return {status:r.status,body:await r.json()};
+   },scenario.security);
+   expect(configured.status).toBe(200);
+  }
+  await page.reload();
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  const visible=page.locator("#auth:not(.hidden),#welcome:not(.hidden),#security-lock-overlay:not(.hidden)");
+  await expect(visible).toHaveCount(1,{timeout:15000});
+  if(scenario.expected==="setup"){
+   await expect(page.locator("#welcome")).toBeVisible();
+   await expect(page.locator("#onboarding-security")).toBeVisible();
+   await expect(page.locator("#security-lock-overlay")).toBeHidden();
+  }else if(scenario.expected==="locked"){
+   await expect(page.locator("#security-lock-overlay")).toBeVisible();
+   await expect(page.locator("#welcome")).toBeHidden();
+   await expect(page.locator("#security-unlock-keypad button[data-key='0']")).toBeVisible();
+   const layout=await page.locator("#security-unlock-keypad").evaluate(el=>{
+    const buttons=[...el.querySelectorAll("button[data-key]")].filter(x=>x.offsetParent);
+    const rows=new Set(buttons.map(x=>Math.round(x.getBoundingClientRect().top)));
+    return {columns:getComputedStyle(el).gridTemplateColumns.split(" ").length,rows:rows.size,rect:el.getBoundingClientRect().toJSON()};
+   });
+   expect(layout.columns).toBe(3);
+   expect(layout.rows).toBe(4);
+   expect(layout.rect.bottom).toBeLessThanOrEqual(640);
+  }else{
+   await expect(page.locator("#welcome")).toBeVisible();
+   await expect(page.locator("#account-dashboard")).toBeVisible();
+   await expect(page.locator("#security-lock-overlay")).toBeHidden();
+  }
+  await context.close();
+ }
+});
