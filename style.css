@@ -1188,7 +1188,7 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
 .welcome-brand-mark{width:38px;height:38px;border-radius:13px}
 #onboarding-security{width:min(100% - 28px,540px);max-height:none;min-height:0;margin:18px auto!important;overflow:visible}
 #onboarding-security .security-stage:not(.hidden){overflow:visible;max-height:none;padding:8px 2px 16px}
-#account-dashboard{width:min(100% - 28px,760px);max-height:none;min-height:0;margin:18px auto!important;padding:18px;border:0;border-radius:24px;background:transparent;box-shadow:none;overflow:visible}
+#account-dashboard{width:min(100% - 28px,760px);max-height:none;min-height:0;margin:18px auto!important;padding:18px;border:1px solid #284733;border-radius:24px;background:linear-gradient(155deg,#102017,#09120d 72%);box-shadow:0 24px 70px #0005;overflow:visible}
 #security-error-overlay{z-index:1200}
 .security-error-actions{display:grid;grid-template-columns:1fr;gap:10px;width:100%;margin-top:20px}
 .security-error-actions button{width:100%;min-height:50px}
