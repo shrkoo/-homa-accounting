@@ -111,7 +111,18 @@
   </div>
   <p id="security-credential-error" class="security-error" role="alert"></p>
  </section>
- <section class="security-stage hidden" id="security-stage-review"><div class="security-review-mark">✓</div><h3>تنظیمات آمادهٔ تأیید است</h3><p id="security-review-summary">حساب شخصی با قفل انتخابی شما</p><p class="field-hint">PIN شما به‌صورت هش‌شده و همراه salt در سرور ذخیره می‌شود.</p></section>
+ <section class="security-stage hidden" id="security-stage-review">
+  <div class="security-review-mark" aria-hidden="true">✓</div>
+  <h3>خلاصه انتخاب خود را بررسی کنید</h3>
+  <p id="security-review-summary" class="field-hint">اطلاعات حساب و روش امنیتی انتخاب‌شده</p>
+  <div class="security-review-grid" aria-label="خلاصه تنظیمات حساب">
+   <article class="security-review-item"><span>نوع حساب</span><strong id="security-review-account-type">حساب شخصی</strong></article>
+   <article class="security-review-item hidden" id="security-review-business-row"><span>نام کسب‌وکار</span><strong id="security-review-business-name"></strong></article>
+   <article class="security-review-item"><span>روش قفل</span><strong id="security-review-lock-method">PIN چهاررقمی</strong></article>
+   <article class="security-review-item"><span>ورود با اثر انگشت</span><strong id="security-review-biometric">پس از ورود قابل فعال‌سازی</strong></article>
+  </div>
+  <p class="field-hint security-review-security-note">PIN شما به‌صورت هش‌شده و همراه salt در سرور ذخیره می‌شود.</p>
+ </section>
  <div class="security-navigation"><button type="button" class="secondary hidden" id="security-step-back">بازگشت</button><button type="button" class="primary" id="security-step-next">ادامه</button></div>
 </section>
 <section id="account-dashboard" class="settings-box hidden"><div class="form-heading"><h2>خانهٔ حسابداری HomaAi</h2></div><div class="dashboard-meta-grid"><article class="dashboard-meta-card"><span class="dashboard-meta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.5 3-5.5 7-5.5s6.4 2 7 5.5"/></svg></span><div class="dashboard-meta-copy"><span>نوع حساب</span><b id="dashboard-account-type">حساب شخصی</b></div></article><article class="dashboard-meta-card" id="dashboard-business-row"><span class="dashboard-meta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12M2 20h20M9 20v-5h6v5M8 9h.01M12 9h.01M16 9h.01"/></svg></span><div class="dashboard-meta-copy"><span>نام کسب‌وکار</span><b id="dashboard-business-name"></b></div></article></div><div id="security-biometric-settings" class="biometric-settings hidden">
