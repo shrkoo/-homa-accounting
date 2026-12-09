@@ -917,3 +917,18 @@ body {
   #welcome { width: min(100%, 680px) !important; }
   #onboarding-security { width: 100% !important; }
 }
+
+
+/* Compact app viewport with an explicitly scrollable stage and always-visible wizard actions. */
+html,body{height:100%!important;min-height:100%!important;overflow:hidden!important}
+body{height:100dvh!important;min-height:0!important;overflow:hidden!important;align-items:stretch!important}
+.auth-layout{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+.form-side,.form-side:has(#welcome:not(.hidden)){height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior-y:contain!important}
+#welcome{height:auto!important;min-height:0!important;max-height:calc(100dvh - 20px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;flex:1 1 auto!important}
+#onboarding-security{flex:0 0 auto!important;min-height:0!important;height:auto!important;max-height:calc(100dvh - 132px)!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+#onboarding-security .security-stage:not(.hidden){flex:1 1 auto!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:thin!important;scrollbar-color:#789f3b #142219!important;padding:4px 5px 14px!important}
+#onboarding-security .security-stage:not(.hidden)::-webkit-scrollbar{width:5px}
+#onboarding-security .security-stage:not(.hidden)::-webkit-scrollbar-thumb{background:#789f3b;border-radius:8px}
+#onboarding-security .security-navigation{position:sticky!important;bottom:0!important;z-index:50!important;flex:0 0 auto!important;margin-top:auto!important;padding:10px 0 calc(8px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,#0a160f00,#0a160ff5 22%)!important}
+#onboarding-security .security-navigation button{min-height:48px!important}
+@media(max-height:700px){#onboarding-security{max-height:calc(100dvh - 108px)!important;padding:12px!important}#onboarding-security .security-navigation{padding-top:7px!important}}
