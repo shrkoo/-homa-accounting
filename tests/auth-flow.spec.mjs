@@ -123,3 +123,17 @@ test("fifth failed password attempt returns a timed Persian rate-limit response"
  const blocked=await request.post("/api/auth/login",{data:{...guard(),email,password,remember:true}});
  expect(blocked.status()).toBe(429);
 });
+
+
+test("duplicate email is rejected on signup step one with login and recovery actions",async({request,page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="ci-duplicate-ui-"+Date.now()+"@example.test",password="SecurePass123";
+ const created=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Duplicate UI",password,confirm:password,account_type:"personal"}});
+ expect(created.status()).toBe(200);
+ await page.goto("/");await waitForAppReady(page);await page.locator("#go-register").click();
+ await page.locator("#reg-name").fill("Duplicate UI");await page.locator("#reg-email").fill(email);await page.locator("#regpass").fill(password);await page.locator("#regconfirm").fill(password);
+ await page.waitForTimeout(2600);await page.locator("#register-step1 button[type=submit]").click();
+ await expect(page.locator("#reg-email-taken")).toBeVisible();
+ await expect(page.locator('[data-error-for="reg-email"]')).toContainText("ایمیل");
+ await page.locator('[data-reg-email-action="login"]').click();await expect(page.locator("#login")).toBeVisible();await expect(page.locator("#login-email")).toHaveValue(email);
+});
