@@ -46,7 +46,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator(".finance-balance-card strong")).toBeVisible();
  const afterExpense=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});expect(afterExpense.find(a=>a.name==="Primary wallet").balance_minor).toBe(98975);expect(afterExpense.find(a=>a.name==="Euro wallet").balance_minor).toBe(8000);
- await expect(page.locator(".finance-tx-row")).toContainText("−");
+ await expect(page.locator(".finance-tx-row").first()).toContainText("−");
  await page.locator("[data-tab=stats]").click();
  await expect(page.locator(".finance-stat.expense b")).toBeVisible();
  const transactions=await page.evaluate(async()=>{let r=await fetch("/api/finance/transactions?limit=100&offset=0");return (await r.json()).items});expect(transactions.find(x=>x.currency==="USD").amount_minor).toBe(1025);expect(transactions.find(x=>x.currency==="EUR").amount_minor).toBe(2000);await expect(page.locator(".finance-currency-stats[data-currency=USD] .finance-stat.expense b")).toContainText("10.25");await expect(page.locator(".finance-currency-stats[data-currency=EUR] .finance-stat.expense b")).toContainText("20.00");
