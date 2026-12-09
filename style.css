@@ -710,3 +710,132 @@ body{
 @media(prefers-reduced-motion:reduce){
   #onboarding-security .security-navigation{scroll-behavior:auto!important}
 }
+
+
+/* Onboarding stages 4/5: natural document flow, no clipped cards, persistent actions. */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: clip !important;
+  overflow-y: auto !important;
+}
+body {
+  min-height: 100dvh !important;
+  height: auto !important;
+  display: flex !important;
+  align-items: stretch !important;
+  overflow-y: auto !important;
+}
+.auth-layout {
+  height: auto !important;
+  min-height: 100dvh !important;
+  overflow: visible !important;
+}
+.form-side,
+.form-side:has(#welcome:not(.hidden)) {
+  height: auto !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding-top: clamp(12px, 2.5dvh, 26px) !important;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
+}
+#welcome {
+  width: 100% !important;
+  max-width: 560px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+#onboarding-security {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: clamp(16px, 3.5vw, 28px) !important;
+  gap: 12px !important;
+}
+#onboarding-security .security-stage:not(.hidden) {
+  flex: 0 0 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+  padding: 4px 2px 12px !important;
+}
+#onboarding-security .security-navigation {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 40 !important;
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) !important;
+  width: 100% !important;
+  margin-top: 10px !important;
+  padding: 12px 0 calc(10px + env(safe-area-inset-bottom)) !important;
+  background: linear-gradient(180deg, rgba(9,18,13,0), #09120d 26%) !important;
+  backdrop-filter: none !important;
+}
+#onboarding-security .security-navigation:has(#security-step-back.hidden) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#onboarding-security .security-navigation button {
+  min-width: 0 !important;
+  min-height: 50px !important;
+  width: 100% !important;
+}
+#welcome .welcome-topbar {
+  flex: 0 0 auto !important;
+  min-height: 40px !important;
+  margin-bottom: 4px !important;
+}
+#account-dashboard,
+#account-settings {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+.app-settings {
+  flex: 0 0 auto !important;
+  overflow: visible !important;
+}
+.logo-mark,
+.welcome-brand-mark,
+.reset-brand-mark,
+.security-lock-symbol {
+  color: #050806 !important;
+  background: linear-gradient(145deg, #d5f66a, #a9d943) !important;
+  border-color: #d5f66a !important;
+  text-shadow: none !important;
+  box-shadow: 0 5px 16px #0006, inset 0 1px #ffffff80 !important;
+}
+@media (max-width: 390px) {
+  .form-side:has(#welcome:not(.hidden)) { padding-inline: 10px !important; }
+  #welcome { padding: 8px !important; }
+  #onboarding-security { padding: 14px !important; border-radius: 20px !important; }
+  #onboarding-security .form-heading h2 { font-size: clamp(18px, 5vw, 22px) !important; }
+  #onboarding-security .form-heading p { font-size: 11px !important; }
+  #onboarding-security .account-choice,
+  #onboarding-security .security-method-choice { padding: 12px 8px !important; }
+  #onboarding-security .security-navigation button { min-height: 48px !important; font-size: 12px !important; }
+}
+@media (max-width: 340px) {
+  #onboarding-security .account-choice-grid,
+  #onboarding-security .security-method-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #onboarding-security .pin-keypad { width: min(100%, 204px) !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #onboarding-security .pin-keypad button { width: 100% !important; }
+}
+@media (min-width: 700px) {
+  .form-side { padding-inline: clamp(24px, 5vw, 54px) !important; }
+  #welcome { max-width: 620px !important; }
+  #onboarding-security { padding: 28px !important; }
+}
+@media (min-width: 1100px) {
+  #welcome { max-width: 680px !important; }
+  #onboarding-security { padding: 32px !important; }
+}
