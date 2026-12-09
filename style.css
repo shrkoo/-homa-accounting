@@ -499,3 +499,37 @@ body{min-height:100dvh;overflow-y:auto;align-items:stretch}
 .google-action{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #34443a;border-radius:999px;background:#111713;color:#f5faf5;font:600 13px Vazirmatn,sans-serif;cursor:pointer}
 .google-action svg{width:20px;height:20px;flex:none}
 .google-action:active{transform:translateY(1px)}
+
+
+/* Keep the document viewport fixed; scroll only the active application surface. */
+html,body{
+ height:100%;
+ min-height:100%;
+ overflow:hidden;
+}
+body{
+ height:100dvh;
+ min-height:0;
+ overflow:hidden;
+}
+.auth-layout{
+ height:100dvh;
+ min-height:0;
+ overflow:hidden;
+}
+.form-side{
+ height:100dvh;
+ min-height:0;
+ overflow-y:auto;
+ overscroll-behavior-y:contain;
+}
+#welcome{
+ min-height:0;
+ max-height:calc(100dvh - 24px);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+}
+.sheet-overlay{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
