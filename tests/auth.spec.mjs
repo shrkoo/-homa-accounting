@@ -222,6 +222,7 @@ test("Google first-time account requires country setup before entering the app",
   let meRequests=0;
   await page.route("**/api/auth/me",route=>{meRequests++;if(meRequests===1)return route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})});return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:null}})})});
   await page.route("**/api/auth/settings",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",settings_updated_at:Date.now()}})}));
+  await page.route("**/api/auth/security",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:false,method:"pin",pinLength:4,accountType:"personal",biometricEnabled:false})}));
   await page.goto("/");
   await waitForAppReady(page);
   await expect(page.locator("#mock-google")).toBeVisible();
