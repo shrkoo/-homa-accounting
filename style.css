@@ -1156,3 +1156,6 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
  #security-unlock-keypad{grid-template-columns:repeat(3,minmax(0,64px))!important;gap:8px!important}
  #security-unlock-keypad button,#security-unlock-keypad .key-spacer{width:64px!important;height:54px!important}
 }
+
+/* Explicit state visibility wins over legacy compact onboarding display overrides. */
+#onboarding-security.hidden,#account-dashboard.hidden,#auth.hidden{display:none!important}
