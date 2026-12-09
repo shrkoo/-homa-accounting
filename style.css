@@ -437,3 +437,7 @@ body:before{animation:none!important;will-change:auto!important}
 .account-choice,.security-method-choice,.dashboard-meta-card{
  will-change:auto!important;
 }
+
+
+/* Page changes use the shared card depth, not entrance animation, to communicate hierarchy. */
+.view,.view>*{animation:none!important}
