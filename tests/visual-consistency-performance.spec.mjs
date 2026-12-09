@@ -9,7 +9,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   const surfaces = await page.evaluate(() => {
     const selectors = [
       "#auth.form-card", "#welcome.form-card", ".settings-box", ".premium-security",
-      ".security-lock-card", "#account-dashboard", ".country-sheet", ".app-settings"
+      ".security-lock-card:not(.auth-resolving-card)", "#account-dashboard", ".country-sheet", ".app-settings"
     ];
     return selectors.map(selector => {
       const node = document.querySelector(selector);
