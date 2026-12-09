@@ -225,7 +225,7 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
  await expect(page.locator("#security-unlock-fallback,#security-unlock-submit,#security-unlock-biometric-wrap")).toHaveCount(0);
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
- await page.evaluate(()=>{document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
+ await page.evaluate(()=>{document.querySelector("#welcome").classList.remove("hidden");document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
  const bottomRow=await page.locator("#security-unlock-keypad").evaluate(el=>Array.from(el.children).filter(x=>!x.classList.contains("hidden")).slice(-3).map(x=>x.id||x.dataset.key));
  expect(bottomRow).toEqual(["security-unlock-biometric","0","delete"]);
