@@ -441,3 +441,56 @@ body:before{animation:none!important;will-change:auto!important}
 
 /* Page changes use the shared card depth, not entrance animation, to communicate hierarchy. */
 .view,.view>*{animation:none!important}
+
+
+/* HomaAI onboarding root layout: content grows, navigation remains reachable. */
+html,body{min-height:100%;height:auto;overflow-x:clip}
+body{min-height:100dvh;overflow-y:auto;align-items:stretch}
+.auth-layout{min-height:100dvh;height:auto;overflow:visible}
+.form-side{min-height:100dvh;height:auto;justify-content:flex-start;padding-top:clamp(12px,2.5dvh,24px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+#onboarding-global-progress{position:sticky;top:0;z-index:20;background:#07110bf2;padding:8px 0;margin:0 auto 8px;backdrop-filter:blur(8px)}
+#welcome{width:100%;max-width:560px;min-height:calc(100dvh - 100px);height:auto;display:flex;flex-direction:column;gap:10px;overflow:visible}
+#welcome.hidden{display:none!important}
+#welcome .welcome-topbar{position:relative;display:flex;align-items:center;justify-content:flex-start;min-height:34px;margin:0;padding:0}
+#welcome .welcome-topbar #logout{width:auto;min-height:34px;padding:0 12px;margin-inline-start:auto;font-size:10px}
+#onboarding-security{width:100%;max-width:none;min-height:0;height:auto;max-height:none;display:flex;flex-direction:column;gap:12px;overflow:visible;margin:0;padding:clamp(14px,3vw,22px)!important;border-radius:20px!important}
+#onboarding-security .form-heading{flex:none;margin:0 0 4px}
+#onboarding-security .form-heading h2{line-height:1.45}
+#onboarding-security .security-stage{min-height:0;height:auto;max-height:none;overflow:visible;flex:1 0 auto}
+#onboarding-security .security-stage.hidden{display:none!important}
+#onboarding-security .account-choice-grid,#onboarding-security .security-method-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#onboarding-security .account-choice,#onboarding-security .security-method-choice{min-height:0;height:auto;justify-content:flex-start;gap:7px;padding:14px 10px;white-space:normal}
+#onboarding-security .account-choice b,#onboarding-security .security-method-choice b{display:block;font-size:13px;line-height:1.5}
+#onboarding-security .account-choice small,#onboarding-security .security-method-choice small{display:block;white-space:normal;overflow:visible;text-overflow:clip;font-size:10px;line-height:1.6;color:#9eafa2}
+#onboarding-security .choice-icon{flex:0 0 42px;width:42px;height:42px}
+#onboarding-security .account-choice.selected:after,#onboarding-security .security-method-choice.selected:after{content:"✓";position:absolute;inset-block-start:8px;inset-inline-end:9px;color:#c6f135;font-weight:900}
+#onboarding-security .account-choice,#onboarding-security .security-method-choice{position:relative}
+#security-pin-panel{display:flex;flex-direction:column;align-items:center;gap:8px}
+#onboarding-security .pin-dots{margin:2px auto 4px}
+#onboarding-security .pin-keypad{display:grid;grid-template-columns:repeat(3,minmax(64px,1fr));grid-template-rows:repeat(4,64px);gap:8px;width:min(100%,252px);margin:8px auto 0;direction:ltr}
+#onboarding-security .pin-keypad button{width:100%;height:64px;min-height:64px;max-height:none}
+#onboarding-security .security-navigation{position:sticky;z-index:30;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:10px;width:100%;margin:8px 0 0;padding:10px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#0a160f00,#0a160ff5 24%);backdrop-filter:blur(8px)}
+#onboarding-security .security-navigation button{min-width:0;min-height:48px;margin:0}
+#onboarding-security .security-navigation #security-step-back.hidden{display:none!important}
+#onboarding-security .security-navigation:has(#security-step-back.hidden){grid-template-columns:1fr}
+#onboarding-security .security-review-mark{margin:10px auto}
+#onboarding-security #security-stage-review h3,#onboarding-security #security-stage-review p{overflow-wrap:anywhere;line-height:1.8}
+#onboarding-security .security-error{min-height:0}
+#welcome-notice.toast-success{position:fixed;z-index:10020;inset-inline:12px;bottom:calc(82px + env(safe-area-inset-bottom));width:auto;max-width:520px;margin-inline:auto;padding:10px 14px;border:1px solid #477b4c;border-radius:14px;background:#102319;color:#d9f6b0;box-shadow:0 10px 30px #0008;pointer-events:none}
+.app-settings{margin:8px 0 0;overflow:visible}
+.app-settings summary{min-height:42px;display:flex;align-items:center;cursor:pointer}
+#account-settings{height:auto;max-height:none;overflow:visible}
+#account-settings .field{min-height:0}
+.security-eyebrow{font-family:Vazirmatn,Tahoma,sans-serif;letter-spacing:0;font-size:10px}
+@media(max-width:359px){
+ #onboarding-security .account-choice-grid,#onboarding-security .security-method-grid{grid-template-columns:1fr}
+ #onboarding-security .pin-keypad{grid-template-rows:repeat(4,60px);grid-template-columns:repeat(3,minmax(60px,1fr));gap:6px;width:min(100%,210px)}
+ #onboarding-security .pin-keypad button{height:60px;min-height:60px}
+}
+@media(max-height:680px){
+ #onboarding-security{padding:12px!important;gap:8px}
+ #onboarding-security .account-choice-grid,#onboarding-security .security-method-grid{margin:6px 0}
+ #onboarding-security .pin-keypad{grid-template-rows:repeat(4,60px);gap:6px}
+ #onboarding-security .pin-keypad button{height:60px;min-height:60px}
+}
+@media(prefers-reduced-motion:reduce){#onboarding-security *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
