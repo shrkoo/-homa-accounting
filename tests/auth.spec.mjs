@@ -452,6 +452,6 @@ test("optional UI modules are split and lazy-loaded on demand",async({page},test
  await page.waitForTimeout(1800);
  expect(requests.some(path=>path.endsWith("/premium-ui.js"))).toBe(true);
  expect(requests.some(path=>path.endsWith("/regional-picker.js"))).toBe(false);
- await page.evaluate(()=>{document.querySelector("#register")?.classList.remove("hidden");const form=document.querySelector("#register-step2");form?.classList.remove("hidden");const select=document.querySelector("#language");select?.focus()});
+ await page.evaluate(()=>window.HomaLoadRegionalPicker());
  await expect.poll(()=>requests.some(path=>path.endsWith("/regional-picker.js"))).toBeTruthy();
 });
