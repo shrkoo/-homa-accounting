@@ -400,3 +400,25 @@ test("security status failure never opens the authenticated home",async({page},t
  await page.unrouteAll();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
+
+test("successful biometric approval leaves the lock screen and opens the authenticated app",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");
+ await page.route("**/api/auth/security",async route=>{
+  const body=route.request().postDataJSON()||{};
+  if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
+  if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
+  return route.continue();
+ });
+ await page.evaluate(()=>{
+  window.PublicKeyCredential=window.PublicKeyCredential||function(){};
+  Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>({rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}})}});
+  window.setAppScreen("locked");
+  document.querySelector("#security-unlock-biometric").classList.remove("hidden");
+  document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
+ });
+ await page.locator("#security-unlock-biometric").click();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+});
