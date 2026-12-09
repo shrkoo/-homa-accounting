@@ -166,9 +166,9 @@ body.sheet-open{overflow:hidden}
 .biometric-toggle b{font-size:13px}.biometric-toggle small{font-size:10px;color:#8ea194}
 .biometric-settings .field-hint{margin:12px 0;color:#9bad9e}
 .biometric-settings button{width:100%;margin-top:8px}
-#security-unlock-biometric-wrap{display:grid;gap:10px;margin:20px 0}
-#security-unlock-biometric-wrap button{width:100%}
-.security-lock-card #security-unlock-fallback{border-color:#49634d;background:#13251a;color:#c6f135}
+.pin-keypad .key-biometric{display:grid;place-items:center;color:#c6f135}
+.pin-keypad .key-biometric svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pin-keypad .key-spacer{display:block;width:68px;height:58px}
 
 
 /* HomaAi premium glass depth and regional selection sheets */
