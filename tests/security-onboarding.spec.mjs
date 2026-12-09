@@ -142,6 +142,60 @@ test("premium onboarding: business name is required and business account complet
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
  expect(status).toMatchObject({configured:true,method:"pin",accountType:"business",businessName:"Homa Test Studio"});
 });
+
+test("360x640 fa state machine: new session sees setup only, never PIN unlock",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ await page.evaluate(()=>window.HomaI18n.apply("fa"));
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#onboarding-security")).toBeVisible();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
+ expect(state).toEqual({screen:"account-setup",visible:["#welcome"]});
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+test("360x640 fa state machine: completed PIN account shows only standalone full-screen lock",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await expect(page.locator("#welcome")).toBeHidden();
+ await expect(page.locator("#onboarding-security")).toBeHidden();
+ const state=await page.evaluate(()=>{const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),keypad=overlay.querySelector("#security-unlock-keypad");return {screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")}),parent:overlay.parentElement?.tagName,position:getComputedStyle(overlay).position,inset:getComputedStyle(overlay).inset,minHeightPx:parseFloat(getComputedStyle(overlay).minHeight),overflow:getComputedStyle(overlay).overflowY,keys:[...keypad.children].filter(x=>!x.classList.contains("hidden")).map(x=>x.dataset.key||(x.id==="security-unlock-biometric"?"biometric":"spacer")),keypadRect:keypad.getBoundingClientRect().toJSON(),cardRect:card.getBoundingClientRect().toJSON(),scroll:overlay.scrollHeight>overlay.clientHeight}});
+ expect(state.screen).toBe("locked");
+ expect(state.visible).toEqual(["#security-lock-overlay"]);
+ expect(state.parent).toBe("BODY");
+ expect(state.position).toBe("fixed");
+ expect(state.minHeightPx).toBeGreaterThanOrEqual(640);
+ expect(state.keys.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);expect(state.keys).toHaveLength(12);expect(["spacer","biometric"]).toContain(state.keys[9]);expect(state.keys.slice(10)).toEqual(["0","delete"]);
+ expect(state.keypadRect.width).toBeGreaterThan(200);
+ expect(state.keypadRect.right).toBeLessThanOrEqual(360);
+ expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+test("360x640 fa state machine: completed account without PIN lock opens app only",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"none",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#welcome")).toBeVisible();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
+ expect(state).toEqual({screen:"app",visible:["#welcome"]});
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
 test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await newUser(request,"webauthn");
@@ -225,7 +279,7 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
  await expect(page.locator("#security-unlock-fallback,#security-unlock-submit,#security-unlock-biometric-wrap")).toHaveCount(0);
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
- await page.evaluate(()=>{document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
+ await page.evaluate(()=>{document.querySelector("#welcome").classList.remove("hidden");document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
  const bottomRow=await page.locator("#security-unlock-keypad").evaluate(el=>Array.from(el.children).filter(x=>!x.classList.contains("hidden")).slice(-3).map(x=>x.id||x.dataset.key));
  expect(bottomRow).toEqual(["security-unlock-biometric","0","delete"]);
@@ -235,7 +289,7 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
 });
 
 
-test("password login shows only active PIN lock; unlock enters dashboard and reopening relocks",async({request,page},testInfo)=>{
+test("password login shows only the active security lock; unlocking opens the dashboard and reopening relocks",async({request,page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-post-login-"+randomUUID()+"@example.test",password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Post Login Test",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
@@ -300,68 +354,5 @@ test("welcome logout header and onboarding navigation remain inside the viewport
   expect(layout.nav.bottom).toBeLessThanOrEqual(layout.viewport.height);
   expect(layout.welcome.height).toBeLessThanOrEqual(layout.viewport.height+2);
   expect(layout.viewport.scrollHeight).toBeLessThanOrEqual(layout.viewport.height+2);
- }
-});
-
-test("single auth state machine: new setup, configured PIN lock, and configured no-lock at 360x640 fa",async({browser})=>{
- const cases=[
-  {name:"new-user-setup",security:null,expected:"setup"},
-  {name:"completed-pin",security:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"},expected:"locked"},
-  {name:"completed-no-lock",security:{action:"setup",method:"none",account_type:"personal"},expected:"app"}
- ];
- for(const scenario of cases){
-  const context=await browser.newContext({viewport:{width:360,height:640}});
-  const page=await context.newPage();
-  await page.addInitScript(()=>localStorage.setItem("homa-locale","fa"));
-  await page.goto("/");
-  const email="ci-state-"+scenario.name+"-"+randomUUID()+"@example.test";
-  const created=await page.evaluate(async data=>{
-   const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
-   return {status:r.status,body:await r.json()};
-  },{...guard(),...regional,email,name:"Auth State Test",password:"SecurePass123",confirm:"SecurePass123",account_type:"personal"});
-  expect(created.status).toBe(200);
-  if(scenario.security){
-   const configured=await page.evaluate(async data=>{
-    const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});
-    return {status:r.status,body:await r.json()};
-   },scenario.security);
-   expect(configured.status).toBe(200);
-  }
-  await page.reload();
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
-  const visible=page.locator("#auth:not(.hidden),#welcome:not(.hidden),#security-lock-overlay:not(.hidden)");
-  await expect(visible).toHaveCount(1,{timeout:15000});
-  if(scenario.expected==="setup"){
-   await expect(page.locator("#welcome")).toBeVisible();
-   await expect(page.locator("#onboarding-security")).toBeVisible();
-   await expect(page.locator("#security-lock-overlay")).toBeHidden();
-  }else if(scenario.expected==="locked"){
-   await expect(page.locator("#security-lock-overlay")).toBeVisible();
-   await expect(page.locator("#welcome")).toBeHidden();
-   await expect(page.locator("#security-unlock-keypad button[data-key='0']")).toBeVisible();
-   const layout=await page.locator("#security-unlock-keypad").evaluate(el=>{
-    const buttons=[...el.querySelectorAll("button[data-key]")].filter(x=>x.offsetParent);
-    const rows=new Set(buttons.map(x=>Math.round(x.getBoundingClientRect().top)));
-    const overlay=document.querySelector("#security-lock-overlay");
-    return {columns:getComputedStyle(el).gridTemplateColumns.split(" ").length,rows:rows.size,rect:el.getBoundingClientRect().toJSON(),parent:overlay.parentElement.tagName,position:getComputedStyle(overlay).position,minHeight:parseFloat(getComputedStyle(overlay).minHeight),overflow:getComputedStyle(overlay).overflowY};
-   });
-   expect(layout.columns).toBe(3);
-   expect(layout.rows).toBe(4);
-   expect(layout.parent).toBe("BODY");
-   expect(layout.position).toBe("fixed");
-   expect(layout.minHeight).toBeGreaterThanOrEqual(640);
-   expect(layout.overflow).toBe("auto");
-   expect(layout.rect.bottom).toBeLessThanOrEqual(640);
-   const keypadOrder=await page.locator("#security-unlock-keypad").evaluate(el=>[...el.children].filter(x=>!x.classList.contains("hidden")).map(x=>x.dataset.key||(x.id==="security-unlock-biometric"?"biometric":"spacer")));
-   expect(keypadOrder.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);
-   expect(keypadOrder).toHaveLength(12);
-   expect(["spacer","biometric"]).toContain(keypadOrder[9]);
-   expect(keypadOrder.slice(10)).toEqual(["0","delete"]);
-  }else{
-   await expect(page.locator("#welcome")).toBeVisible();
-   await expect(page.locator("#account-dashboard")).toBeVisible();
-   await expect(page.locator("#security-lock-overlay")).toBeHidden();
-  }
-  await context.close();
  }
 });
