@@ -9,8 +9,7 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   const surfaces = await page.evaluate(() => {
     const selectors = [
       "#auth.form-card", "#welcome.form-card", ".settings-box", ".premium-security",
-      ".security-lock-card", "#account-dashboard", ".country-sheet",
-      ".regional-picker-sheet", ".app-settings"
+      ".security-lock-card", "#account-dashboard", ".country-sheet", ".app-settings"
     ];
     return selectors.map(selector => {
       const node = document.querySelector(selector);
@@ -43,6 +42,32 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
 
   await page.locator("#language-open").click();
   await expect(page.locator("#language-sheet")).toBeVisible();
+
+  await page.evaluate(() => {
+    document.querySelector("#welcome").classList.remove("hidden");
+    document.querySelector("#account-dashboard").classList.remove("hidden");
+    document.querySelector("#account-settings").classList.remove("hidden");
+    document.querySelector(".app-settings").open = true;
+    const select = document.querySelector("#settings-country");
+    if (!select.options.length) select.add(new Option("United States", "US"));
+  });
+  const regionalPicker = page.locator('[data-regional-picker-for="settings-country"]');
+  await expect(regionalPicker).toBeVisible();
+  await regionalPicker.click();
+  await expect(page.locator(".regional-picker-sheet")).toBeVisible();
+  const regionalSheet = await page.locator(".regional-picker-sheet").evaluate(node => {
+    const style = getComputedStyle(node);
+    return {
+      radius: parseFloat(style.borderTopLeftRadius),
+      border: style.borderTopWidth !== "0px" && style.borderTopStyle !== "none",
+      shadow: style.boxShadow !== "none",
+      background: style.backgroundImage !== "none"
+    };
+  });
+  expect(regionalSheet.radius).toBeGreaterThanOrEqual(14);
+  expect(regionalSheet.border).toBe(true);
+  expect(regionalSheet.shadow).toBe(true);
+  expect(regionalSheet.background).toBe(true);
 
   const dimensions = await page.evaluate(() => ({
     width: document.documentElement.clientWidth,
