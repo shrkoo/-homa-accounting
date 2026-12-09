@@ -102,7 +102,7 @@ test("password recovery uses a six-digit email code, attempt limits, one-time ti
 });
 
 test("password recovery code stops after five attempts",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();const email=await register(request,"code-attempts");
+ if(testInfo.project.name!=="desktop")test.skip();const email="ci-code-attempts-"+Date.now()+"@example.test";await createVerifiedUser(request,email);
  const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});expect(sent.status()).toBe(200);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);const wrong=code==="000000"?"000001":"000000";
  for(let attempt=0;attempt<5;attempt++){const response=await request.post("/api/auth/verify-reset-code",{data:{email,code:wrong}});expect(response.status()).toBe(400)}
