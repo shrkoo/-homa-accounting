@@ -84,7 +84,7 @@ test("password recovery uses a hashed single-use email link and invalidates prio
  await page.locator("#reset button[type=submit]").click();
  await expect(page.locator("#login")).toBeVisible();
  await expect(page.locator("#notice")).not.toBeEmpty();
- await expect(page).toHaveURL(/homa-accounting-test|127\.0\.0\.1/);
+ expect(new URL(page.url()).search).toBe("");
  await page.goto("/?token="+encodeURIComponent(uiToken));
  await expect(page.locator("#reset-link-invalid")).toBeVisible();
  expect(new URL(page.url()).search).toBe("");
