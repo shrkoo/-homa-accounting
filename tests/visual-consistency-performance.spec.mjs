@@ -129,3 +129,34 @@ test("interaction frame pacing stays close to 60 FPS", async ({ page }, testInfo
   expect(metrics.p95FrameMs, "95th percentile frame time").toBeLessThanOrEqual(25);
   expect(metrics.framesOver50ms / metrics.frames, "severe dropped-frame ratio").toBeLessThanOrEqual(0.01);
 });
+
+test("global sky-glass theme is active on the auth and shared app surfaces", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("#login")).toBeVisible();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
+  const theme = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const card = getComputedStyle(document.querySelector("#auth.form-card"));
+    const primary = getComputedStyle(document.querySelector("#login .primary"));
+    const field = getComputedStyle(document.querySelector("#login .input-wrap"));
+    return {
+      colorScheme: root.colorScheme,
+      background: getComputedStyle(document.body).backgroundImage,
+      skyToken: root.getPropertyValue("--bg").trim(),
+      card: card.backgroundColor,
+      button: primary.backgroundColor,
+      buttonText: primary.color,
+      field: field.backgroundColor,
+      text: card.color,
+      stylesheet: !!document.querySelector('link[href="/design-system.css"]')
+    };
+  });
+  expect(theme.colorScheme).toBe("light");
+  expect(theme.background).not.toBe("none");
+  expect(theme.skyToken).toBe("#f4f8fc");
+  expect(theme.card).toContain("0.76");
+  expect(theme.button).toBe("rgb(17, 24, 32)");
+  expect(theme.buttonText).toBe("rgb(255, 255, 255)");
+  expect(theme.field).toContain("0.84");
+  expect(theme.stylesheet).toBe(true);
+});
