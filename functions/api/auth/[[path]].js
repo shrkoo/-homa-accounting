@@ -306,6 +306,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  if(action==="seed-legacy-pattern"&&env.TEST_EMAIL_CAPTURE==="1"){
   const record=await hashPassword("1-2-3-6");
   await env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,'pattern',?,?,4,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method='pattern',secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,pin_length=4,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at").bind(u.id,record.passwordSalt,record.passwordHash,now,now).run();
+  await env.DB.prepare("UPDATE sessions SET created_at=? WHERE user_id=?").bind(now-600000,u.id).run();
   return json({success:true,method:"pattern"});
  }
  if(action==="biometric-register-options"){
