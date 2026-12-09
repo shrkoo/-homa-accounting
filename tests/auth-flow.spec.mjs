@@ -155,3 +155,18 @@ test("expired or invalid recovery token opens the Persian request-new-link scree
  await page.locator("#request-reset-link").click();
  await expect(page.locator("#forgot")).toBeVisible();
 });
+
+
+test("login form shows a Persian retry countdown after the fifth incorrect attempt",async({request,page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="ci-countdown-ui-"+Date.now()+"@example.test",password="SecurePass123";
+ const created=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Countdown UI",password,confirm:password,account_type:"personal"}});expect(created.status()).toBe(200);
+ await request.post("/api/auth/logout",{data:guard()});
+ await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill("WrongPass123");await page.waitForTimeout(2600);
+ for(let attempt=1;attempt<=5;attempt++){
+  await page.locator("#login button[type=submit]").click();
+  if(attempt<5)await expect(page.locator("#notice")).toContainText("صحیح نیست");
+  else{await expect(page.locator("#notice")).toContainText("تلاش زیاد");await expect(page.locator("#notice")).toContainText("دقیقه");}
+ }
+});
