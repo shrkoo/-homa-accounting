@@ -19,3 +19,16 @@ Never run a full-database restore casually: it rewinds authentication sessions a
 ## Safety note
 
 The Pages project's actual D1 binding was read directly from the `homa-accounting` Production configuration and verified against its existing `users` and `sessions` tables before applying the migration. A separate D1 database with a similar name was briefly selected during discovery; five empty tables matching this migration were created there, verified to contain zero rows, and immediately dropped. No user or financial records were written to that unrelated database.
+
+
+## Post-v0012 safety snapshot (after the financial schema rollout)
+
+- Production D1 binding re-checked from the Pages project's `production.deployment_configs.d1_databases.DB.id`.
+- Production D1 UUID: `577d06eb-f0f9-43f0-9e0b-f7a44505b047`.
+- Post-migration export: completed, Cloudflare D1 `compatibility=d1`.
+- Export filename: `577d06eb-f0f9-43f0-9e0b-f7a44505b047-000000cd-00000000-0000513c-9cda99a09a47aa8aebd692e59c3bd04c.sql`.
+- Export bookmark: `000000cd-00000000-0000513c-9cda99a09a47aa8aebd692e59c3bd04c`.
+- Export status: `complete`.
+- Verified live counts at this snapshot: 8 users; 0 financial accounts, 0 financial categories, 0 transactions, 0 transfers, 0 financial settings. Existing users and their auth data were not modified by the financial API rollout.
+
+This post-migration snapshot supplements, and does not replace, the pre-v0012 recovery bookmark above. Keep the two bookmarks distinct.

@@ -13,7 +13,8 @@ const REQUIRED_COLUMNS={
  financial_categories:["id","user_id","category_key","kind","name_fa","name_en","name_ku","is_default","created_at","updated_at","archived_at"],
  financial_transfers:["id","user_id","from_account_id","to_account_id","amount_minor","currency","occurred_on","created_at","updated_at","deleted_at"],
  financial_transactions:["id","user_id","account_id","category_id","transfer_id","kind","amount_minor","currency","occurred_on","source","created_at","updated_at","deleted_at"],
- financial_settings:["user_id","default_currency","week_start","calendar","locale","created_at","updated_at"]
+ financial_settings:["user_id","default_currency","week_start","calendar","locale","created_at","updated_at"],
+ password_reset_codes:["id","user_id","code_hash","code_salt","attempts","expires_at","created_at","verified_at","ticket_hash","ticket_expires_at","consumed_at"]
 };
 
 export async function onRequestGet({request,env}){
@@ -45,5 +46,5 @@ export async function onRequestGet({request,env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0012_financial_core",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0013_password_reset_codes",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
