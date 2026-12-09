@@ -93,20 +93,17 @@ function validTimezone(v){try{new Intl.DateTimeFormat("en",{timeZone:v});return 
 function validNumbering(locale,system){try{return new Intl.NumberFormat(locale,{numberingSystem:system}).resolvedOptions().numberingSystem===system&&/^[a-z0-9]{3,8}$/i.test(system)}catch{return false}}
 async function enforceRate(req,env,path,email){
  const ip=String(req.headers.get("CF-Connecting-IP")||"unknown"),now=Date.now(),windowStart=now-900000;
- const [ipKey,emailKey]=await Promise.all([sha("ip:"+ip+":"+path),sha("email:"+email+":"+path)]);
- const results=await env.DB.batch([
-  env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(ipKey,now,windowStart,windowStart),
-  env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END").bind(emailKey,now,windowStart,windowStart),
-  env.DB.prepare("SELECT rate_key,count FROM rate_limits WHERE rate_key IN (?,?)").bind(ipKey,emailKey)
- ]);
- const rows=results[2]?.results||[];
- const ipCount=Number(rows.find(row=>row.rate_key===ipKey)?.count||0),emailCount=Number(rows.find(row=>row.rate_key===emailKey)?.count||0);
- return ipCount>20||emailCount>8;
+ // Login throttling is identity+IP scoped below. Keep only a very high IP flood ceiling here.
+ const ipKey=await sha("ip-flood:"+ip+":"+path);
+ const result=await env.DB.prepare("INSERT INTO rate_limits(rate_key,window_start,count) VALUES(?,?,1) ON CONFLICT(rate_key) DO UPDATE SET count=CASE WHEN window_start<? THEN 1 ELSE count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END RETURNING count").bind(ipKey,now,windowStart,windowStart).first();
+ const ceiling=path==="login"?1000:200;
+ return Number(result?.count||0)>ceiling;
 }
 function validHumanForm(b,minWait=2500){const started=Number(b.startedAt||0);return !String(b.website||"").trim()&&Number.isFinite(started)&&started>0&&Date.now()-started>=minWait&&Date.now()-started<86400000}
-async function loginLocked(env,email){const key=await sha("login-lock:"+email),row=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(key).first();return Number(row?.locked_until||0)>Date.now()}
-async function failedLogin(env,email){const key=await sha("login-lock:"+email),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
-async function clearLoginFailures(env,email){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await sha("login-lock:"+email)).run()}
+async function loginLockKey(email,ip){return sha("login-lock:"+email+":"+ip)}
+async function loginLocked(env,email,ip){const key=await loginLockKey(email,ip),row=await env.DB.prepare("SELECT locked_until FROM auth_locks WHERE email_hash=?").bind(key).first();return Number(row?.locked_until||0)>Date.now()}
+async function failedLogin(env,email,ip){const key=await loginLockKey(email,ip),now=Date.now(),windowStart=now-900000;await env.DB.prepare("INSERT INTO auth_locks(email_hash,failed_count,window_start,locked_until) VALUES(?,1,?,0) ON CONFLICT(email_hash) DO UPDATE SET failed_count=CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END,window_start=CASE WHEN window_start<? THEN excluded.window_start ELSE window_start END,locked_until=CASE WHEN (CASE WHEN window_start<? THEN 1 ELSE failed_count+1 END)>=5 THEN ? ELSE locked_until END").bind(key,now,windowStart,windowStart,windowStart,now+900000).run()}
+async function clearLoginFailures(env,email,ip){await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await loginLockKey(email,ip)).run()}
 async function mail(env,to,subject,html){if(env.TEST_EMAIL_CAPTURE==="1"){const match=String(html).match(/<strong[^>]*>(\d{6})<\/strong>/);const href=String(html).match(/href="([^"]+)"/)?.[1]||"";let linkToken=null;try{linkToken=new URL(href).searchParams.get("token")}catch{}if(!match&&!linkToken)throw Error("EMAIL_CAPTURE_FAILED");await env.DB.prepare("INSERT INTO test_mailbox(id,recipient,code,link_token,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),to,match?.[1]||"000000",linkToken,Date.now()).run();return}if(!env.EMAIL_BRIDGE_URL||!env.EMAIL_BRIDGE_SECRET)throw Error("EMAIL_NOT_CONFIGURED");const r=await fetch(env.EMAIL_BRIDGE_URL,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({secret:env.EMAIL_BRIDGE_SECRET,to,subject,html}),redirect:"follow"});const j=await r.json().catch(()=>({}));if(!r.ok||j.success!==true)throw Error("EMAIL_DELIVERY_FAILED")}
 function resetLinkEmail(tokenValue){
  const base="https://homa-accounting-4as.pages.dev/email/";
@@ -257,7 +254,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  const b=await req.json().catch(()=>null);if(!b)return fail("اطلاعات ارسالی معتبر نیست.");
  const email=String(b.email||"").trim().toLowerCase();
  diagnosticStage="rate_limit";
- if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous"))return fail("تعداد درخواست‌ها بیش از حد مجاز است. ۱۵ دقیقه دیگر دوباره تلاش کنید.",429);
+ if(["register","login","forgot","resend-reset","reset","google"].includes(path)&&await enforceRate(req,env,path,email||"anonymous")){const requestId=crypto.randomUUID();console.warn("auth_diagnostic",JSON.stringify({requestId,path,reason:"ip_rate_limit",stage:"rate_limit"}));return json({error:"تلاش زیاد است. لطفاً کمی صبر کنید و دوباره تلاش کنید.",errorCode:"TOO_MANY_ATTEMPTS",retryAfter:900},429,{"retry-after":"900"})}
  if(path==="security"){
  const u=await current(req,env);if(!u)return fail("برای ادامه وارد حساب شوید.",401);
  const action=String(b.action||"");
@@ -415,18 +412,19 @@ if(path==="register"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");
   if(!String(b.password||""))return fail("رمز عبور را وارد کنید.",400,"password");
   if(!validHumanForm(b,0))return fail("فرم معتبر نیست. صفحه را تازه‌سازی کنید و دوباره تلاش کنید.",400);
-  if(await loginLocked(env,email))return fail("ورود موقتاً محدود شده است. کمی بعد دوباره تلاش کنید.",429);
+  const ip=String(req.headers.get("CF-Connecting-IP")||"unknown"),requestId=crypto.randomUUID();
+  if(await loginLocked(env,email,ip)){console.warn("auth_diagnostic",JSON.stringify({requestId,path:"login",reason:"email_ip_lock",stage:"login_lock"}));return json({error:"تلاش زیاد است. لطفاً ۱۵ دقیقه صبر کنید.",errorCode:"TOO_MANY_ATTEMPTS",retryAfter:900},429,{"retry-after":"900"})}
   const u=await env.DB.prepare("SELECT * FROM users WHERE email=?").bind(email).first();
   diagnosticStage="login_password_verify";
   const verification=await verifyPassword(String(b.password),u||{password_hash:"pbkdf2$100000$MDEyMzQ1Njc4OWFiY2RlZg$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",password_salt:""});
-  if(!u||!verification.valid){await failedLogin(env,email);return fail("ایمیل یا رمز عبور صحیح نیست.",401);}
+  if(!u||!verification.valid){await failedLogin(env,email,ip);console.warn("auth_diagnostic",JSON.stringify({requestId,path:"login",reason:u?"password_mismatch":"user_not_found",stage:diagnosticStage}));return fail("ایمیل یا رمز عبور صحیح نیست.",401);}
   if(verification.needsUpgrade){
    diagnosticStage="login_password_upgrade";
    const upgraded=await hashPassword(String(b.password));
    await env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=?").bind(upgraded.passwordHash,upgraded.passwordSalt,u.id).run();
    u.password_hash=upgraded.passwordHash;u.password_salt=upgraded.passwordSalt;
   }
-  await clearLoginFailures(env,email);
+  await clearLoginFailures(env,email,ip);
   const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{"set-cookie":cookie(t,b.remember?2592000:86400)});
  }
  if(path==="forgot"||path==="resend-reset"){
