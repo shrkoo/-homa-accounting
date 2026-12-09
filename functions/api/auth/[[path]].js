@@ -280,8 +280,8 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  }
  if(action==="migrate-pattern"){
   const sessionToken=getCookie(req,"homa_session");
-  const authSession=await env.DB.prepare("SELECT created_at FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?").bind(await sha(sessionToken||""),u.id,now).first();
-  if(!authSession||now-Number(authSession.created_at||0)>300000)return fail("برای ادامه دوباره با ایمیل و رمز عبور وارد شوید.",401);
+  const authSession=await env.DB.prepare("SELECT password_verified_at FROM sessions WHERE token_hash=? AND user_id=? AND expires_at>?").bind(await sha(sessionToken||""),u.id,now).first();
+  if(!authSession?.password_verified_at||now-Number(authSession.password_verified_at)>300000)return fail("برای ادامه دوباره با ایمیل و رمز عبور وارد شوید.",401);
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
   if(!state||state.method!=="pattern"||Number(state.onboarding_complete)!==1)return fail("این حساب نیاز به مهاجرت قفل الگو ندارد.",409);
   const secret=String(b.secret||""),confirm=String(b.confirm||"");
@@ -463,7 +463,7 @@ if(path==="check-email"){
    u.password_hash=upgraded.passwordHash;u.password_salt=upgraded.passwordSalt;
   }
   await clearLoginFailures(env,email,ip);
-  const t=await session(env,u,!!b.remember);return json({user:safe(u)},200,{"set-cookie":cookie(t,b.remember?2592000:86400)});
+  const t=await session(env,u,!!b.remember);await env.DB.prepare("UPDATE sessions SET password_verified_at=? WHERE token_hash=?").bind(Date.now(),await sha(t)).run();return json({user:safe(u)},200,{"set-cookie":cookie(t,b.remember?2592000:86400)});
  }
  if(path==="forgot"||path==="resend-reset"){
   if(!EMAIL.test(email))return fail("آدرس ایمیل معتبر وارد کنید.",400,"email");

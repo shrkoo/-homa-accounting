@@ -47,7 +47,9 @@ test("legacy pattern migration requires fresh password login and replaces the pa
  const seeded=await request.post("/api/auth/security",{data:{action:"seed-legacy-pattern"}});
  expect(seeded.status()).toBe(200);
  expect(await (await request.get("/api/auth/security")).json()).toMatchObject({configured:true,method:"pattern"});
- const denied=await request.post("/api/auth/security",{data:{action:"migrate-pattern",secret:"4829",confirm:"4829"}});
+ const freshButNotPasswordAuthenticated=await request.post("/api/auth/security",{data:{action:"migrate-pattern",secret:"4829",confirm:"4829"}});
+ expect(freshButNotPasswordAuthenticated.status()).toBe(401);
+ const denied=freshButNotPasswordAuthenticated;
  expect(denied.status()).toBe(401);
  const login=await request.post("/api/auth/login",{data:{...guard(),email,password,remember:true}});
  expect(login.status()).toBe(200);
