@@ -99,12 +99,12 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await page.locator("#security-step-next").click();
  await page.locator("#security-pin-keypad [data-key='4']").click();
  await page.locator("#security-pin-keypad [data-key='delete']").click();
- await pressPin(page,"security-pin-keypad","482916");
+ await pressPin(page,"security-pin-keypad","4829");
  await expect(page.locator("#security-pin-hint")).toContainText("دوباره");
- await pressPin(page,"security-pin-keypad","111111");
+ await pressPin(page,"security-pin-keypad","1111");
  await expect(page.locator("#security-credential-error")).toContainText("یکسان نیستند");
- await pressPin(page,"security-pin-keypad","482916");
- await pressPin(page,"security-pin-keypad","482916");
+ await pressPin(page,"security-pin-keypad","4829");
+ await pressPin(page,"security-pin-keypad","4829");
  await expect(page.locator("#security-pin-hint")).toContainText("موفقیت");
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
@@ -114,7 +114,7 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  expect(status).toMatchObject({configured:true,method:"pin",accountType:"personal"});
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
- await pressPin(page,"security-unlock-keypad","482916");
+ await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
 test("premium onboarding: business name is required and draggable pattern must match",async({page},testInfo)=>{
