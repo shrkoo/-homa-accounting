@@ -533,3 +533,180 @@ body{
  -webkit-backdrop-filter:none!important;
  backdrop-filter:none!important;
 }
+
+
+/* Final onboarding viewport and card-fit correction (mobile, tablet, desktop). */
+html,
+body{
+  height:auto!important;
+  min-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+}
+body{
+  min-height:100dvh!important;
+  height:auto!important;
+  align-items:stretch!important;
+}
+.auth-layout{
+  height:auto!important;
+  min-height:100dvh!important;
+  overflow:visible!important;
+}
+.form-side{
+  height:auto!important;
+  min-height:100dvh!important;
+  overflow:visible!important;
+  justify-content:flex-start!important;
+  padding-top:clamp(14px,2.5dvh,26px)!important;
+  padding-bottom:calc(22px + env(safe-area-inset-bottom))!important;
+}
+#welcome{
+  width:100%!important;
+  max-height:none!important;
+  min-height:0!important;
+  height:auto!important;
+  overflow:visible!important;
+  overscroll-behavior:initial!important;
+  flex:0 0 auto!important;
+  gap:12px!important;
+}
+#onboarding-security{
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  flex:0 0 auto!important;
+  align-self:stretch!important;
+  padding:clamp(14px,3vw,24px)!important;
+}
+#onboarding-security .security-stage:not(.hidden){
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+  flex:0 0 auto!important;
+  padding:4px 2px 10px!important;
+}
+#onboarding-security .security-navigation{
+  position:sticky!important;
+  inset-block-end:0!important;
+  z-index:40!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  margin-top:10px!important;
+  padding:12px 0 calc(10px + env(safe-area-inset-bottom))!important;
+  background:linear-gradient(180deg,rgba(8,18,12,0),#08120cf5 32%)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#onboarding-security .security-navigation button{
+  min-height:48px!important;
+  height:auto!important;
+  white-space:normal!important;
+}
+#onboarding-security .form-heading,
+#onboarding-security #security-stage-review{
+  min-width:0!important;
+}
+#onboarding-security #security-stage-review{
+  padding-block:8px 14px!important;
+}
+#onboarding-security #security-stage-review h3,
+#onboarding-security #security-stage-review p{
+  max-width:100%!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#onboarding-security .account-choice-grid,
+#onboarding-security .security-method-grid{
+  width:100%!important;
+  min-width:0!important;
+}
+#onboarding-security .account-choice,
+#onboarding-security .security-method-choice{
+  min-width:0!important;
+  overflow:visible!important;
+}
+#onboarding-security .pin-keypad{
+  max-width:100%!important;
+}
+#welcome .welcome-topbar{
+  flex:0 0 auto!important;
+  min-height:40px!important;
+  margin-bottom:2px!important;
+}
+#welcome .welcome-brand-mark,
+.logo-mark{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 auto!important;
+  background:linear-gradient(145deg,#c6f135,#a9d92b)!important;
+  border:1px solid #d5f86a!important;
+  color:#071009!important;
+  text-shadow:none!important;
+  -webkit-text-fill-color:#071009!important;
+  box-shadow:0 5px 16px #0007,inset 0 1px #ffffff66!important;
+}
+#onboarding-security .security-eyebrow{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:8px!important;
+  color:#d5f86a!important;
+}
+#onboarding-security .security-eyebrow:before{
+  content:"H";
+  width:24px;
+  height:24px;
+  display:inline-grid;
+  place-items:center;
+  border:1px solid #d5f86a;
+  border-radius:7px;
+  background:#c6f135;
+  color:#071009;
+  -webkit-text-fill-color:#071009;
+  font:900 15px/1 Arial,sans-serif;
+  text-shadow:none;
+  box-shadow:0 3px 10px #0006;
+}
+#security-biometric-settings{
+  width:100%;
+  min-width:0;
+  overflow:visible;
+}
+#security-biometric-settings button{
+  min-height:48px;
+  white-space:normal;
+}
+#account-dashboard,
+#account-settings,
+.app-settings{
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+@media(min-width:700px){
+  .form-side{padding-inline:clamp(28px,5vw,56px)!important}
+  #welcome{max-width:640px!important}
+  #onboarding-security{padding:24px 28px!important}
+  #onboarding-security .security-navigation{max-width:100%!important}
+}
+@media(max-width:420px){
+  .form-side{padding-inline:14px!important}
+  #welcome{gap:10px!important}
+  #onboarding-security{padding:14px!important;border-radius:18px!important}
+  #onboarding-security .form-heading h2{font-size:clamp(20px,6vw,27px)!important}
+  #onboarding-security .security-navigation{gap:8px!important}
+  #onboarding-security .security-navigation button{font-size:12px!important;padding-inline:12px!important}
+}
+@media(max-width:359px){
+  #onboarding-security .account-choice-grid,
+  #onboarding-security .security-method-grid{grid-template-columns:1fr!important}
+  #onboarding-security .pin-keypad{width:min(100%,210px)!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(4,56px)!important;gap:6px!important}
+  #onboarding-security .pin-keypad button{height:56px!important;min-height:56px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #onboarding-security .security-navigation{scroll-behavior:auto!important}
+}
