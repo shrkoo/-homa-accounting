@@ -166,6 +166,8 @@
     "notice": "Hinweis",
     "close": "Schließen",
     "login": "Anmelden",
-    "forgot": "Passwort vergessen"
+    "forgot": "Passwort vergessen",
+    "requestId": "Anforderungs-ID",
+    "reasonCode": "Fehlercode"
   }
 }

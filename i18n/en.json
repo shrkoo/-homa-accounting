@@ -166,6 +166,8 @@
     "notice": "Notice",
     "close": "Close",
     "login": "Sign in",
-    "forgot": "Forgot password"
+    "forgot": "Forgot password",
+    "requestId": "Request ID",
+    "reasonCode": "Error code"
   }
 }

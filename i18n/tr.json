@@ -166,6 +166,8 @@
     "notice": "Bildirim",
     "close": "Kapat",
     "login": "Giriş yap",
-    "forgot": "Şifremi unuttum"
+    "forgot": "Şifremi unuttum",
+    "requestId": "İstek kimliği",
+    "reasonCode": "Hata kodu"
   }
 }

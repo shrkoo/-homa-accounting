@@ -166,6 +166,8 @@
     "notice": "Information",
     "close": "Fermer",
     "login": "Se connecter",
-    "forgot": "Mot de passe oublié"
+    "forgot": "Mot de passe oublié",
+    "requestId": "ID de requête",
+    "reasonCode": "Code d’erreur"
   }
 }

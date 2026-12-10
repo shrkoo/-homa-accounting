@@ -166,6 +166,8 @@
     "notice": "پیام",
     "close": "بستن",
     "login": "ورود",
-    "forgot": "فراموشی رمز"
+    "forgot": "فراموشی رمز",
+    "requestId": "شناسه خطا",
+    "reasonCode": "کد خطا"
   }
 }

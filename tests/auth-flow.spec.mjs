@@ -153,7 +153,7 @@ test("login form shows a Persian retry countdown after the fifth incorrect attem
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill("WrongPass123");await page.waitForTimeout(2600);
  for(let attempt=1;attempt<=5;attempt++){
   await page.locator("#login button[type=submit]").click();
-  if(attempt<5)await expect(page.locator("#notice")).toContainText("صحیح نیست");
+  if(attempt<5)await expect(page.locator("#global-alert-message")).toContainText("صحیح نیست");
   else{await expect(page.locator("#notice")).toContainText("تلاش زیاد");await expect(page.locator("#notice")).toContainText("دقیقه");}
  }
 });

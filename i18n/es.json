@@ -166,6 +166,8 @@
     "notice": "Aviso",
     "close": "Cerrar",
     "login": "Iniciar sesión",
-    "forgot": "Olvidé mi contraseña"
+    "forgot": "Olvidé mi contraseña",
+    "requestId": "ID de solicitud",
+    "reasonCode": "Código de error"
   }
 }
