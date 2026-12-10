@@ -138,5 +138,8 @@
   "regional": {
     "dateFormat": "قالب تاریخ",
     "numberFormat": "قالب نمایش اعداد"
+  },
+  "security": {
+    "later": "بعداً"
   }
 }
