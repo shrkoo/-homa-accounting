@@ -77,7 +77,7 @@
   "reset": {
     "kicker": "KONTOSICHERHEIT",
     "title": "Neues Passwort festlegen",
-    "description": "Geben Sie den Wiederherstellungscode und Ihr neues Passwort ein.",
+    "description": "Ihr Wiederherstellungscode wurde bestätigt. Wählen Sie jetzt ein neues Passwort.",
     "code": "Wiederherstellungscode",
     "password": "Neues Passwort",
     "submit": "Neues Passwort speichern"
