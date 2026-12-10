@@ -29,7 +29,7 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 .input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input{color:#203c58!important;caret-color:#4b9bd2!important}
 .input-wrap input::placeholder,.sheet-search input::placeholder{color:#91a5b8!important}
 .input-wrap select option{background:#fff!important;color:#203c58!important}
-.input-wrap:focus-within,
+.input-wrap:focus-within{border-color:#8fc5ec!important;box-shadow:0 0 0 3px #83bce733!important;background:#fff!important}
 .field-icon,.toggle-pass,.sheet-search svg{color:#7994ad!important;stroke:#7994ad!important}
 .text-link,.switch-line .text-link{color:#398bc4!important}
 .primary,button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,.security-navigation button.primary{
