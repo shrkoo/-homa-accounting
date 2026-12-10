@@ -168,7 +168,9 @@
     "pinReset": "Yeni PIN kaydedildi. Kilidi açmak için girin.",
     "accountPasswordInvalid": "Hesap parolası yanlış.",
     "pinMismatch": "PIN tam dört rakamdan oluşmalı ve onayıyla eşleşmelidir.",
-    "lockFooter": "Bilgileriniz şifreleme ve cihaz güvenliğiyle korunur."
+    "lockFooter": "Bilgileriniz şifreleme ve cihaz güvenliğiyle korunur.",
+    "progressStep": "Adım",
+    "progressOf": "/"
   },
   "language": {
     "title": "Dil seçin",
