@@ -61,24 +61,16 @@
   "forgot": {
     "kicker": "HESAP KURTARMA",
     "title": "Şifremi unuttum",
-    "description": "E-postanıza altı haneli bir kurtarma kodu gönderilir. Kodun süresi 10 dakika içinde dolar.",
+    "description": "E-postanıza 30 dakika geçerli, güvenli ve tek kullanımlık bir kurtarma bağlantısı gönderilir.",
     "email": "E-posta adresi",
-    "submit": "Kurtarma kodu gönder",
-    "back": "Girişe dön"
-  },
-  "verify": {
-    "kicker": "SON BİR ADIM",
-    "title": "E-postanızı doğrulayın",
-    "description": "E-postanıza gönderilen altı haneli kodu girin.",
-    "code": "Doğrulama kodu",
-    "submit": "E-postayı doğrula",
-    "resend": "Kodu yeniden gönder"
+    "submit": "Kurtarma bağlantısı gönder",
+    "back": "Girişe dön",
+    "sent": "Bu e-posta adresiyle ilişkili bir hesap varsa kurtarma e-postası gönderildi. Lütfen gelen kutunuzu ve spam klasörünüzü kontrol edin."
   },
   "reset": {
     "kicker": "HESAP GÜVENLİĞİ",
     "title": "Yeni şifre belirleyin",
-    "description": "Kurtarma kodunuz doğrulandı. Şimdi yeni bir parola belirleyin.",
-    "code": "Kurtarma kodu",
+    "description": "Kurtarma bağlantınız doğrulandı. Yeni bir parola belirleyin.",
     "password": "Yeni şifre",
     "submit": "Yeni şifreyi kaydet"
   },
