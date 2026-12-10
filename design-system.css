@@ -228,3 +228,6 @@ html,body{width:100%;max-width:100%;overflow-x:hidden!important}
 .security-navigation{background:transparent!important;border:0!important;box-shadow:none!important}
 @media(max-width:390px){.form-side{padding-inline:20px!important}.auth-header{gap:8px!important}.header-actions{min-width:0!important;gap:4px!important}.language-trigger{padding-inline:9px!important}}
 @media(max-width:360px){.form-side{padding-inline:20px!important}.form-card{max-width:100%!important}.auth-header{max-width:100%!important}}
+
+/* Override the legacy ID selector as well: the shared progress strip is static inside its card. */
+#onboarding-global-progress{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
