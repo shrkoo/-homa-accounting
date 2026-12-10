@@ -150,8 +150,6 @@
     "pending": "Available to set up after sign-in",
     "active": "Enabled for this account",
     "summary": "Review your account and security choices before continuing.",
-    "progressStep": "Step",
-    "progressOf": "of",
     "biometricStatus": "Register your device fingerprint or biometric lock to enable it.",
     "autoLock": "Automatic app lock",
     "lockImmediately": "Immediately",
