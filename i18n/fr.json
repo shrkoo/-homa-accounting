@@ -156,8 +156,13 @@
     "autoLock": "Verrouillage automatique de l’application",
     "lockImmediately": "Immédiatement",
     "lock30s": "30 secondes",
-    "lock1m": "1 minute",
-    "lock5m": "5 minutes"
+    "lock1m": "Une minute",
+    "lock5m": "Cinq minutes",
+    "changePin": "Changer le code PIN",
+    "oldPin": "Code PIN actuel",
+    "newPin": "Nouveau code PIN",
+    "confirmPin": "Confirmer le nouveau code PIN",
+    "savePin": "Enregistrer le nouveau code PIN"
   },
   "language": {
     "title": "Choisir une langue",
