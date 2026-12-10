@@ -52,14 +52,14 @@ test("onboarding persists business account and hashed PIN security",async({reque
  const before=await request.get("/api/auth/security");
  expect(before.status()).toBe(200);
  expect((await before.json()).configured).toBe(false);
- const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"482916",confirm:"482916",account_type:"business",business_name:"Homa Test Studio"}});
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"business",business_name:"Homa Test Studio"}});
  expect(setup.status()).toBe(200);
  expect((await setup.json()).businessName).toBe("Homa Test Studio");
  const status=await request.get("/api/auth/security");
  expect(await status.json()).toMatchObject({configured:true,method:"pin",accountType:"business",businessName:"Homa Test Studio"});
- const wrong=await request.post("/api/auth/security",{data:{action:"verify",secret:"111111"}});
+ const wrong=await request.post("/api/auth/security",{data:{action:"verify",secret:"1111"}});
  expect(wrong.status()).toBe(401);
- const right=await request.post("/api/auth/security",{data:{action:"verify",secret:"482916"}});
+ const right=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
  expect(right.status()).toBe(200);
  expect((await right.json()).unlocked).toBe(true);
 });
@@ -281,7 +281,7 @@ test("360x640 fa state machine: completed account without PIN lock opens app onl
 test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await newUser(request,"webauthn");
- const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"482916",confirm:"482916",account_type:"personal"}});
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
  const baseURL="http://127.0.0.1:8788",origin=new URL(baseURL).origin,rpId=new URL(baseURL).hostname;
  const optionsResponse=await request.post("/api/auth/security",{data:{action:"biometric-register-options"}});
@@ -478,4 +478,28 @@ test("successful biometric approval leaves the lock screen and opens the authent
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
  await expect(page.locator("#account-dashboard")).toBeVisible();
+});
+
+
+test("PIN validation normalizes Persian, Arabic and Latin digits in UI and API, and rejects non-four-digit values",async({request,page})=>{
+ await newUser(request,"pin-digit-normalization");
+ for(const secret of ["123","12345","12a4","abcd"]){
+  const rejected=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret,confirm:secret,account_type:"personal"}});
+  expect(rejected.status(),secret).toBe(400);
+ }
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"۱۲۳۴",confirm:"١٢٣٤",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ expect(await setup.json()).toMatchObject({configured:true,method:"pin",pinLength:4});
+ for(const secret of ["1234","۱۲۳۴","١٢٣٤"]){
+  const verified=await request.post("/api/auth/security",{data:{action:"verify",secret}});
+  expect(verified.status(),secret).toBe(200);
+ }
+ await page.goto("/");
+ await expect(page.locator("#auth-resolving-overlay")).toBeHidden();
+ const ui=await page.evaluate(()=>({
+  latin:window.HomaValidatePinDigits("1234"),persian:window.HomaValidatePinDigits("۱۲۳۴"),arabic:window.HomaValidatePinDigits("١٢٣٤"),
+  short:window.HomaValidatePinDigits("۱۲۳"),long:window.HomaValidatePinDigits("۱۲۳۴۵"),letters:window.HomaValidatePinDigits("12a4")
+ }));
+ expect(ui).toEqual({latin:"1234",persian:"1234",arabic:"1234",short:null,long:null,letters:null});
+ await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
