@@ -138,5 +138,8 @@
   "regional": {
     "dateFormat": "تنسيق التاريخ",
     "numberFormat": "تنسيق الأرقام"
+  },
+  "security": {
+    "later": "لاحقًا"
   }
 }
