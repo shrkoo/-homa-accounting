@@ -157,7 +157,12 @@
     "lockImmediately": "بلافاصله",
     "lock30s": "۳۰ ثانیه",
     "lock1m": "۱ دقیقه",
-    "lock5m": "۵ دقیقه"
+    "lock5m": "۵ دقیقه",
+    "changePin": "تغییر PIN",
+    "oldPin": "PIN فعلی",
+    "newPin": "PIN جدید",
+    "confirmPin": "تکرار PIN جدید",
+    "savePin": "ذخیره PIN جدید"
   },
   "language": {
     "title": "انتخاب زبان",
