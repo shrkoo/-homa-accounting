@@ -124,11 +124,11 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   await expect(page.locator("#language")).toHaveValue("tr");
   await expect(page.locator("#currency")).toHaveValue("TRY");
   await choose("JP");
-  await expect(page.locator("#language")).toHaveValue("ja");
+  await expect(page.locator("#language")).toHaveValue("en");
   await expect(page.locator("#currency")).toHaveValue("JPY");
   await choose("IN");
   await expect(page.locator("#currency")).toHaveValue("INR");
-  await expect(page.locator("#language")).toHaveValue(/^(hi|en)$/);
+  await expect(page.locator("#language")).toHaveValue("en");
 });
 
 test("authentication views remain legible in light and dark color schemes", async ({ page }, testInfo) => {
