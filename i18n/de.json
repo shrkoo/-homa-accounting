@@ -153,7 +153,11 @@
     "progressStep": "Schritt",
     "progressOf": "von",
     "biometricStatus": "Registrieren Sie Ihren Fingerabdruck oder die biometrische Gerätesperre, um sie zu aktivieren.",
-    "autoLock": "Automatische App-Sperre"
+    "autoLock": "Automatische App-Sperre",
+    "lockImmediately": "Sofort",
+    "lock30s": "30 Sekunden",
+    "lock1m": "1 Minute",
+    "lock5m": "5 Minuten"
   },
   "language": {
     "title": "Sprache auswählen",
