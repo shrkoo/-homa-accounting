@@ -138,14 +138,19 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#reset-link-sent .recovery-success-icon")).toBeVisible();
     if(locale==="fa")await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با این ایمیل وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً صندوق ورودی و پوشه هرزنامه (Spam) را هم بررسی کنید.");
     await shot(page,testInfo,locale,"06-forgot-sent");
-
     await page.locator("#reset-link-sent-back").click();
+
     await page.evaluate(()=>{
       document.querySelectorAll(".view").forEach(el=>el.classList.add("hidden"));
       document.querySelector("#reset").classList.remove("hidden");
       document.body.dataset.authView="reset";
     });
     await shot(page,testInfo,locale,"07-reset-password");
+    await page.evaluate(()=>{
+      document.querySelectorAll(".view").forEach(el=>el.classList.add("hidden"));
+      document.querySelector("#login").classList.remove("hidden");
+      document.body.dataset.authView="login";
+    });
 
     const email="theme-existing-"+locale+"-"+Date.now()+"@example.test";
     const password="SecurePass123";
