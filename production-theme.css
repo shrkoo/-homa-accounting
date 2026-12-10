@@ -63,7 +63,7 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 .progress,.onboarding-global-progress .progress,.security-progress-track{background:#E4ECF2!important}
 .progress span,.onboarding-global-progress .progress span,.security-progress-track i{background:#2F6FD6!important}
 .sheet-overlay,.regional-picker-overlay,.security-lock-overlay,#security-lock-overlay,#pattern-migration-overlay,#security-error-overlay,#auth-resolving-overlay{
- background:rgba(207,224,236,.78)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important;
+ background:rgba(207,224,236,.78)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .country-sheet,.regional-picker-sheet,.language-sheet{background:linear-gradient(155deg,#FFFFFF,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 18px 48px rgba(34,58,79,.16)!important}
 .sheet-header h2,.sheet-section-title,.country-option,.regional-picker-option,.language-sheet .country-option{color:#111418!important}
@@ -113,7 +113,7 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 }
 @media(max-width:700px){
  #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
-  -webkit-backdrop-filter:blur(12px) saturate(120%)!important;backdrop-filter:blur(12px) saturate(120%)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
  }
 }
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}.form-card,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
