@@ -392,7 +392,8 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   return json({success:true,biometricEnabled:false});
  }
  if(action==="reset-pin"){
-  if(await enforceRate(req,env,"security-reset-pin",u.email))return fail("تلاش‌های ناموفق زیاد است. کمی بعد دوباره تلاش کنید.",429,"rateLimit");
+  const ip=String(req.headers.get("CF-Connecting-IP")||"unknown");
+  if(await loginLocked(env,u.email,ip))return fail("به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است.",429,"rateLimit");
   const password=String(b.password||""),newPin=normalizePinDigits(b.newPin),confirmPin=normalizePinDigits(b.confirmPin);
   if(!password)return fail("رمز عبور حساب را وارد کنید.",400,"password");
   if(!isFourDigitPin(newPin))return fail("PIN جدید باید دقیقاً چهار رقم باشد.",400,"pin");
@@ -401,7 +402,8 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("این حساب PIN فعال ندارد.",409,"pinNotConfigured");
   const account=await env.DB.prepare("SELECT password_hash,password_salt FROM users WHERE id=?").bind(u.id).first();
   const verified=await verifyPassword(password,account||{});
-  if(!verified.valid)return fail("رمز عبور حساب نادرست است.",401,"invalidPassword");
+  if(!verified.valid){await failedLogin(env,u.email,ip);return fail("رمز عبور حساب نادرست است.",401,"invalidPassword");}
+  await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await loginLockKey(u.email,ip)).run();
   const record=await hashPassword(newPin);
   const updated=await env.DB.prepare("UPDATE user_security SET secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
   if(!Number(updated?.meta?.changes||0))return fail("تغییر PIN انجام نشد؛ دوباره تلاش کنید.",409,"pinResetFailed");
