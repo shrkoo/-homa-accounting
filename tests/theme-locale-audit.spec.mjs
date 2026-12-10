@@ -54,7 +54,7 @@ async function audit(page,label){
     const rawKeys=[];
     for(const el of elements){
       const text=String(el.childElementCount===0?el.textContent:"").trim();
-      if(/^[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+$/.test(text))rawKeys.push(text);
+      if(/(?:^|\s)[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+(?:$|\s)/.test(text))rawKeys.push(text);
     }
     const dark=[];
     const luminance=c=>{if(!c||c.a<.2)return 1;const f=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
@@ -143,7 +143,7 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#reset-link-sent")).toBeVisible({timeout:15000});
     await expect(page.locator("#reset-link-sent-message")).not.toContainText(/forgot\.sent/);
     await expect(page.locator("#reset-link-sent .recovery-success-icon")).toBeVisible();
-    if(locale==="fa")await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با این ایمیل وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً صندوق ورودی و پوشه هرزنامه (Spam) را هم بررسی کنید.");
+    await expect(page.locator("#reset-link-sent-message")).toContainText("not-existing-"+locale);
     await shot(page,testInfo,locale,"06-forgot-sent");
     await page.locator("#reset-link-sent-back").click();
 
@@ -216,7 +216,7 @@ test("single light theme, readable forms, translated screens and alerts in all e
 
     await page.evaluate(()=>{
       const lock=document.querySelector("#security-lock-overlay");
-      if(lock){lock.classList.remove("hidden");lock.setAttribute("aria-hidden","false");}
+      if(lock){lock.classList.remove("hidden");lock.setAttribute("aria-hidden","false");}const welcome=document.querySelector("#welcome");if(welcome){welcome.classList.add("hidden");welcome.setAttribute("aria-hidden","true");welcome.inert=true;}
     });
     await expect(page.locator("#security-lock-overlay")).toBeVisible();
     await shot(page,testInfo,locale,"11-security-lock");

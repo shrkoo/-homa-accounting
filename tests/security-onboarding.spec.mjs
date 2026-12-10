@@ -38,6 +38,24 @@ test("existing account without configured PIN opens its existing dashboard direc
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 
+test("successful password login enters the app immediately and locks only after the app is backgrounded",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const email="ci-security-login-lock-"+randomUUID()+"@example.test",password="SecurePass123";
+ const registered=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Login Lock Test",password,confirm:password,account_type:"personal"}});expect(registered.status()).toBe(200);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);
+ await page.request.post("/api/auth/logout",{data:guard()});
+ await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.evaluate(()=>localStorage.setItem("homa-security-auto-lock","0"));
+ await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
+ await expect(page.locator("#welcome")).toBeVisible();await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ expect(await page.locator("#welcome").getAttribute("aria-hidden")).toBe("false");
+ await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});document.dispatchEvent(new Event("visibilitychange"));Object.defineProperty(document,"visibilityState",{configurable:true,value:"visible"});document.dispatchEvent(new Event("visibilitychange"));});
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ expect(await page.locator("#welcome").getAttribute("aria-hidden")).toBe("true");expect(await page.locator("#welcome").evaluate(el=>el.inert)).toBe(true);
+ expect(await page.locator("#security-lock-overlay").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgb(245, 247, 249)");
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
 test("legacy PIN setup rejects mismatch and does not overwrite existing account type",async({request})=>{
  await newUser(request,"legacy-pin-api");
  const mismatch=await request.post("/api/auth/security",{data:{action:"legacy-pin-setup",secret:"4829",confirm:"1111"}});expect(mismatch.status()).toBe(400);
@@ -550,6 +568,10 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator(".security-lock-footer")).toBeVisible();
  await page.locator("#security-forgot-pin-open").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
+ await expect(page.locator(".security-reset-title")).toHaveText("Set a new passcode");
+ await expect(page.locator(".security-reset-description")).toHaveText("To change your passcode, enter your account password first.");
+ await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("inputmode","numeric");
+ await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("pattern","[0-9]{4}");
  await expect(page.locator("#security-unlock-pin-wrap")).toBeHidden();
  await page.locator("#security-forgot-pin-password").fill("WrongPassword123");
  await page.locator("#security-forgot-pin-new").fill("5731");
@@ -560,7 +582,7 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeHidden();
  await expect(page.locator("#security-unlock-pin-wrap")).toBeVisible();
- await expect(page.locator("#security-unlock-error")).toContainText("New PIN saved");
+ await expect(page.locator("#security-unlock-error")).toContainText("Your new passcode is set");
  await pressPin(page,"security-unlock-keypad","5731");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});

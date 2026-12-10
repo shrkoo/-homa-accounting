@@ -17,6 +17,7 @@ const errors=[];
 const sourcePaths=["index.html","app.js","i18n.js","regional-settings.js","finance-ui.js","regional-picker.js","premium-ui.js"];
 const sources=sourcePaths.filter(file=>fs.existsSync(path.join(root,file))).map(file=>({file,source:fs.readFileSync(path.join(root,file),"utf8")}));
 const usedKeys=new Set();
+const dynamicTranslationKeys=new Set(["security.progress"]);
 const patterns=[
   /\$t\(\s*["'`]([^"'`]+)["'`]\s*\)/g,
   /(?:HomaI18n(?:\?\.)?\.t|\.t)\(\s*["'`]([^"'`]+)["'`]/g,
@@ -28,6 +29,7 @@ for(const {file,source} of sources){
     for(const match of source.matchAll(pattern))usedKeys.add(match[1]);
   }
 }
+for(const key of dynamicTranslationKeys)usedKeys.add(key);
 const requiredKeys=new Set([...Object.keys(base),...usedKeys]);
 if(!sources.some(x=>x.file==="index.html"))errors.push("index.html is missing from translation source audit");
 if(!sources.some(x=>x.file==="app.js"))errors.push("app.js is missing from translation source audit");
