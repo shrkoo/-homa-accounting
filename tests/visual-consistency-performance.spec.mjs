@@ -33,7 +33,7 @@ test("all HomaAi views use the single light glass visual system", async ({ page 
   expect(palette.token).toBe("#f5f7f9");
   expect(palette.background).toContain("linear-gradient");
   expect(palette.card).toContain("linear-gradient");
-  expect(palette.glass).toContain("blur(14px)");
+  expect(palette.glass).toBe("none");
   expect(palette.primary).toBe("rgb(11, 11, 12)");
   expect(palette.primaryText).toBe("rgb(255, 255, 255)");
   expect(palette.field).toBe("rgb(255, 255, 255)");
@@ -177,7 +177,7 @@ test("single light theme tokens, field colors and alert surfaces are active", as
   expect(theme.token).toBe("#f5f7f9");
   expect(theme.background).toContain("linear-gradient");
   expect(theme.card).toContain("linear-gradient");
-  expect(theme.cardBlur).toContain("blur(14px)");
+  expect(theme.cardBlur).toBe("none");
   expect(theme.button).toBe("rgb(11, 11, 12)");
   expect(theme.buttonText).toBe("rgb(255, 255, 255)");
   expect(theme.field).toBe("rgb(255, 255, 255)");
