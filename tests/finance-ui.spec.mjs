@@ -74,5 +74,5 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.screenshot({path:testInfo.outputPath("finance-06-settings.png"),fullPage:true});
  await page.locator("#finance-settings-form input[name=default_currency]").fill("USD");
  await page.locator("#finance-settings-form button[data-form-submit]").click();
- await expect(page.locator("#global-alert-message")).toContainText("ذخیره");
+ await expect(page.locator("#global-alert-message")).toContainText("Financial settings saved.");
 });

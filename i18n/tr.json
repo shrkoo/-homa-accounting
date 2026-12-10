@@ -114,13 +114,13 @@
     "emailConfig": "E-posta gönderimi henüz yapılandırılmadı.",
     "emailFailed": "E-posta gönderilemedi. Daha sonra yeniden deneyin.",
     "generic": "İstek tamamlanamadı. Yeniden deneyin.",
-    "emailTaken": "Bu e-posta adresi zaten kayıtlı.",
+    "emailTaken": "Bu e-posta zaten kayıtlı. Giriş yapın veya parolanızı kurtarın.",
     "rateLimit": "Çok fazla deneme. {minutes} dakika {seconds} saniye sonra tekrar deneyin.",
     "retryAvailable": "Şimdi tekrar deneyebilirsiniz.",
-    "network": "Bu site Google ile giriş yapmak için yetkilendirilmemiş.",
-    "originMismatch": "Google ile giriş yüklenemedi.",
-    "googleUnavailable": "Google kimlik doğrulaması başarısız oldu.",
-    "googleVerification": "Parmak izi doğrulanamadı; bunun yerine sayısal parolanızı kullanın.",
+    "network": "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "originMismatch": "Bu site Google ile giriş yapmak için yetkilendirilmemiş.",
+    "googleUnavailable": "Google ile giriş yüklenemedi. İnternet bağlantınızı kontrol edin.",
+    "googleVerification": "Google kimlik doğrulaması başarısız oldu.",
     "biometric": "Parmak izi doğrulanamadı; bunun yerine sayısal parolanızı kullanın."
   },
   "messages": {
@@ -168,11 +168,11 @@
     "savePin": "Yeni sayısal parolayı kaydet",
     "forgotPin": "Sayısal parolanızı mı unuttunuz?",
     "accountPassword": "Hesap parolası",
-    "resetPin": "Geri",
-    "backToPin": "Yeni sayısal parola kaydedildi; artık onunla giriş yapabilirsiniz.",
-    "pinReset": "Hesap parolası yanlış.",
-    "accountPasswordInvalid": "Mevcut sayısal parola yanlış.",
-    "pinMismatch": "Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
+    "resetPin": "Yeni sayısal parolayı kaydet",
+    "backToPin": "Geri",
+    "pinReset": "Yeni sayısal parolan kaydedildi; artık uygulamanın kilidini açabilirsin.",
+    "accountPasswordInvalid": "Hesap parolası yanlış.",
+    "pinMismatch": "Sayısal parola tam dört rakam olmalı ve iki giriş eşleşmelidir.",
     "lockFooter": "Bilgileriniz şifreleme ve cihaz güvenliğiyle korunur.",
     "progressStep": "Adım",
     "progressOf": "/",
@@ -183,7 +183,7 @@
     "lockDescription": "Devam etmek için uygulamanın kilidini açın.",
     "biometricHint": "Parmak izi doğrulaması cihazınızın kendi ekran kilidini kullanır.",
     "biometricEnabled": "Bu hesapta parmak iziyle giriş etkin.",
-    "currentPinInvalid": "Sayısal parola tam dört rakam olmalı ve iki giriş eşleşmelidir."
+    "currentPinInvalid": "Mevcut sayısal parola yanlış."
   },
   "language": {
     "title": "Dil seçin",
@@ -197,5 +197,8 @@
     "forgot": "Şifremi unuttum",
     "requestId": "İstek kimliği",
     "reasonCode": "Hata kodu"
+  },
+  "finance": {
+    "settingsSaved": "Finans ayarları kaydedildi."
   }
 }

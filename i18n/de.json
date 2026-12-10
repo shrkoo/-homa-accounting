@@ -114,13 +114,13 @@
     "emailConfig": "Der E-Mail-Versand ist noch nicht eingerichtet.",
     "emailFailed": "Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.",
     "generic": "Die Anfrage konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
-    "emailTaken": "Diese E-Mail-Adresse ist bereits registriert.",
+    "emailTaken": "Diese E-Mail-Adresse ist bereits registriert. Melde dich an oder setze dein Passwort zurück.",
     "rateLimit": "Zu viele Versuche. Bitte versuchen Sie es in {minutes} Min. {seconds} Sek. erneut.",
     "retryAvailable": "Sie können es jetzt erneut versuchen.",
-    "network": "Diese Website ist nicht für die Google-Anmeldung autorisiert.",
-    "originMismatch": "Die Google-Anmeldung konnte nicht geladen werden.",
-    "googleUnavailable": "Die Google-Identitätsprüfung ist fehlgeschlagen.",
-    "googleVerification": "Die Fingerabdruckprüfung ist fehlgeschlagen; verwende stattdessen deinen Zahlencode.",
+    "network": "Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+    "originMismatch": "Diese Website ist nicht für die Google-Anmeldung autorisiert.",
+    "googleUnavailable": "Die Google-Anmeldung konnte nicht geladen werden. Prüfe deine Internetverbindung.",
+    "googleVerification": "Die Google-Identitätsprüfung ist fehlgeschlagen.",
     "biometric": "Die Fingerabdruckprüfung ist fehlgeschlagen; verwende stattdessen deinen Zahlencode."
   },
   "messages": {
@@ -168,11 +168,11 @@
     "savePin": "Neuen Zahlencode speichern",
     "forgotPin": "Zahlencode vergessen?",
     "accountPassword": "Kontopasswort",
-    "resetPin": "Zurück",
-    "backToPin": "Der neue Zahlencode wurde gespeichert und kann jetzt verwendet werden.",
-    "pinReset": "Das Kontopasswort ist falsch.",
-    "accountPasswordInvalid": "Der aktuelle Zahlencode ist falsch.",
-    "pinMismatch": "Der Server ist nicht erreichbar. Prüfe deine Internetverbindung und versuche es erneut.",
+    "resetPin": "Neuen Zahlencode speichern",
+    "backToPin": "Zurück",
+    "pinReset": "Der neue Zahlencode wurde gespeichert und kann jetzt zum Entsperren verwendet werden.",
+    "accountPasswordInvalid": "Das Kontopasswort ist falsch.",
+    "pinMismatch": "Der Zahlencode muss genau vier Ziffern enthalten und beide Eingaben müssen übereinstimmen.",
     "lockFooter": "Ihre Daten sind durch Verschlüsselung und Gerätesicherheit geschützt.",
     "progressStep": "Schritt",
     "progressOf": "von",
@@ -183,7 +183,7 @@
     "lockDescription": "Entsperre die App, um fortzufahren.",
     "biometricHint": "Die Fingerabdruckprüfung verwendet die Gerätesperre deines Geräts.",
     "biometricEnabled": "Die Anmeldung per Fingerabdruck ist für dieses Konto aktiviert.",
-    "currentPinInvalid": "Der Zahlencode muss genau vier Ziffern enthalten und beide Eingaben müssen übereinstimmen."
+    "currentPinInvalid": "Der aktuelle Zahlencode ist falsch."
   },
   "language": {
     "title": "Sprache auswählen",
@@ -197,5 +197,8 @@
     "forgot": "Passwort vergessen",
     "requestId": "Anforderungs-ID",
     "reasonCode": "Fehlercode"
+  },
+  "finance": {
+    "settingsSaved": "Finanzeinstellungen gespeichert."
   }
 }

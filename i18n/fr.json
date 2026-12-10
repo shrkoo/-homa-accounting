@@ -114,13 +114,13 @@
     "emailConfig": "L’envoi d’e-mails n’est pas encore configuré.",
     "emailFailed": "L’e-mail n’a pas pu être envoyé. Réessayez plus tard.",
     "generic": "La demande n’a pas abouti. Veuillez réessayer.",
-    "emailTaken": "Cette adresse e-mail est déjà enregistrée.",
+    "emailTaken": "Cette adresse e-mail est déjà enregistrée. Connectez-vous ou récupérez votre mot de passe.",
     "rateLimit": "Trop de tentatives. Réessayez dans {minutes} min {seconds} s.",
     "retryAvailable": "Vous pouvez réessayer maintenant.",
-    "network": "Ce site n’est pas autorisé à utiliser la connexion Google.",
-    "originMismatch": "Le service de connexion Google n’a pas pu être chargé.",
-    "googleUnavailable": "La vérification de l’identité Google a échoué.",
-    "googleVerification": "La vérification par empreinte a échoué ; utilisez votre code numérique.",
+    "network": "Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.",
+    "originMismatch": "Ce site n’est pas autorisé à utiliser la connexion Google.",
+    "googleUnavailable": "La connexion Google n’a pas pu être chargée. Vérifiez votre connexion.",
+    "googleVerification": "La vérification de l’identité Google a échoué.",
     "biometric": "La vérification par empreinte a échoué ; utilisez votre code numérique."
   },
   "messages": {
@@ -168,11 +168,11 @@
     "savePin": "Enregistrer le nouveau code numérique",
     "forgotPin": "Code numérique oublié ?",
     "accountPassword": "Mot de passe du compte",
-    "resetPin": "Retour",
-    "backToPin": "Le nouveau code numérique est enregistré ; vous pouvez maintenant l’utiliser.",
-    "pinReset": "Le mot de passe du compte est incorrect.",
-    "accountPasswordInvalid": "Le code numérique actuel est incorrect.",
-    "pinMismatch": "Impossible de joindre le serveur. Vérifiez votre connexion Internet et réessayez.",
+    "resetPin": "Enregistrer le nouveau code numérique",
+    "backToPin": "Retour",
+    "pinReset": "Le nouveau code numérique est enregistré ; vous pouvez maintenant déverrouiller l’application.",
+    "accountPasswordInvalid": "Le mot de passe du compte est incorrect.",
+    "pinMismatch": "Le code numérique doit comporter exactement quatre chiffres et les deux saisies doivent correspondre.",
     "lockFooter": "Vos informations sont protégées par le chiffrement et la sécurité de l’appareil.",
     "progressStep": "Étape",
     "progressOf": "sur",
@@ -183,7 +183,7 @@
     "lockDescription": "Déverrouillez l’application pour continuer.",
     "biometricHint": "L’empreinte digitale utilise le verrouillage propre à votre appareil.",
     "biometricEnabled": "La connexion par empreinte est activée pour ce compte.",
-    "currentPinInvalid": "Le code numérique doit comporter exactement quatre chiffres identiques dans les deux champs."
+    "currentPinInvalid": "Le code numérique actuel est incorrect."
   },
   "language": {
     "title": "Choisir une langue",
@@ -197,5 +197,8 @@
     "forgot": "Mot de passe oublié",
     "requestId": "ID de requête",
     "reasonCode": "Code d’erreur"
+  },
+  "finance": {
+    "settingsSaved": "Paramètres financiers enregistrés."
   }
 }

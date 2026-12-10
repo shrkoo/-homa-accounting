@@ -190,7 +190,7 @@ test("password recovery uses a one-time email link and generic confirmation",asy
  await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(email);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
  await expect(page.locator("#reset-link-sent")).toBeVisible();
- await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با این ایمیل وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً صندوق ورودی و پوشه هرزنامه (Spam) را هم بررسی کنید.");
+ await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با ایمیل "+email+" وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً علاوه بر صندوق ورودی، پوشهٔ هرزنامه (Spam) یا تبلیغات (Promotions) را هم بررسی کنید. اگر ایمیلی نرسید چند دقیقه بعد دوباره تلاش کنید.");
  const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const token=(await mailbox.json()).link_token;expect(token).toMatch(/^[A-Za-z0-9_-]{30,}$/);
  const valid=await page.request.get("/api/auth/reset-link?token="+encodeURIComponent(token));expect(valid.status()).toBe(200);
  await page.goto("/reset-password?token="+encodeURIComponent(token));await waitForAppReady(page);await expect(page.locator("#reset")).toBeVisible();

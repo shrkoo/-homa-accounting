@@ -100,7 +100,7 @@ test("legacy pattern migration requires fresh password login and replaces the pa
  expect(await (await request.get("/api/auth/security")).json()).toMatchObject({configured:true,method:"pin",pinLength:4});
  const oldPattern=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-2-3-6"}});
  expect(oldPattern.status()).toBe(400);
- expect((await oldPattern.json()).error).toContain("PIN باید دقیقاً 4 رقم باشد.");
+ expect((await oldPattern.json()).error).toContain("رمز عددی باید دقیقاً 4 رقم باشد.");
  const pin=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
  expect(pin.status()).toBe(200);
  const cleanup=await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
@@ -142,7 +142,7 @@ test("change PIN rejects a wrong current PIN and temporarily locks after five fa
  for(let attempt=1;attempt<=5;attempt++){
   const wrong=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"1111",newPin:"5731",confirmPin:"5731"}});
   expect(wrong.status()).toBe(401);
-  expect((await wrong.json()).error).toContain("PIN فعلی صحیح نیست");
+  expect((await wrong.json()).error).toContain("رمز عددی فعلی صحیح نیست");
  }
  const blocked=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5731"}});
  expect(blocked.status()).toBe(429);
@@ -156,7 +156,7 @@ test("change PIN validates confirmation and wrong old PIN, then updates the cred
  expect(setup.status()).toBe(200);
  const mismatch=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5732"}});
  expect(mismatch.status()).toBe(400);
- expect((await mismatch.json()).error).toContain("تکرار PIN یکسان نیست");
+ expect((await mismatch.json()).error).toContain("تکرار رمز عددی یکسان نیست");
  const wrong=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"1111",newPin:"5731",confirmPin:"5731"}});
  expect(wrong.status()).toBe(401);
  expect((await wrong.json()).error).toContain("PIN فعلی صحیح نیست");
@@ -190,10 +190,10 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await page.locator("#security-new-pin").fill("5731");
  await page.locator("#security-confirm-pin").fill("5731");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#security-change-pin-error")).toContainText("PIN فعلی صحیح نیست");
+ await expect(page.locator("#security-change-pin-error")).toContainText("رمز عددی فعلی نادرست است");
  await page.locator("#security-old-pin").fill("4829");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#global-alert-message")).toContainText("PIN با موفقیت تغییر کرد");
+ await expect(page.locator("#global-alert-message")).toContainText("رمز عددی جدید ثبت شد؛ اکنون با آن وارد شوید.");
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}})).status()).toBe(200);
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
@@ -396,16 +396,32 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
 });
 
 
-test("password login shows only the active security lock; unlocking opens the dashboard and reopening relocks",async({request,page},testInfo)=>{
+test("password login opens the app directly, then locks after backgrounding and on reopen",async({request,page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-post-login-"+randomUUID()+"@example.test",password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Post Login Test",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
  const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);expect(await setup.json()).toMatchObject({pinLength:4});
  await request.post("/api/auth/logout",{data:guard()});
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);const authStartedAt=Date.now();await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#security-lock-overlay")).toBeVisible({timeout:15000});const authToLockMs=Date.now()-authStartedAt;console.log("AUTH_TO_LOCK_MS="+authToLockMs);expect(authToLockMs).toBeLessThan(2000);await expect(page.locator("#welcome")).toBeHidden();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();await expect(page.locator("#account-dashboard")).toBeVisible();
- await page.reload();await expect(page.locator("#security-lock-overlay")).toBeVisible();await pressPin(page,"security-unlock-keypad","4829");await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.evaluate(()=>localStorage.setItem("homa-security-auto-lock","0"));
+ await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
+ await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("#welcome")).toBeVisible();
+ await page.evaluate(()=>{
+  Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});
+  document.dispatchEvent(new Event("visibilitychange"));
+  Object.defineProperty(document,"visibilityState",{configurable:true,value:"visible"});
+  document.dispatchEvent(new Event("visibilitychange"));
+ });
+ await expect(page.locator("#security-lock-overlay")).toBeVisible({timeout:5000});
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
 });
 
 test("legacy pattern account is asked to reauthenticate and create a PIN; no pattern controls remain",async({page},testInfo)=>{
@@ -555,9 +571,11 @@ test("forgotten PIN reset requires the account password and preserves the old PI
 test("lock keypad uses circular sky-glass keys and forgotten PIN requires account password",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await page.setViewportSize({width:360,height:640});
- await signInPageForSecurity(page);
+ const email=await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
+ const passwordLogin=await page.evaluate(async({email,password})=>{await fetch("/api/auth/logout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({website:"",startedAt:Date.now()-4000})});const r=await fetch("/api/auth/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({email,password,remember:true,website:"",startedAt:Date.now()-4000})});return r.status},{email,password:"SecurePass123"});
+ expect(passwordLogin).toBe(200);
  await page.reload();
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
@@ -619,4 +637,93 @@ test("PIN API accepts all three numeral systems but rejects letters and non-four
   expect(await accepted.json()).toMatchObject({unlocked:true});
  }
  await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
+
+async function mockGoogleLogin(page,{isNewUser=false}={}){
+ await page.addInitScript(()=>{
+  window.google={accounts:{id:{
+   initialize:({callback})=>{window.__homaGoogleCallback=callback},
+   renderButton:()=>{},cancel:()=>{},disableAutoSelect:()=>{}
+  }}};
+ });
+ await page.route("**/api/auth/me",route=>route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"No session",errorCode:"UNAUTHENTICATED"})}));
+ await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({emailEnabled:true,googleEnabled:true,googleClientId:"test-google-client-id"})}));
+ await page.route("**/api/auth/google",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+  isNewUser,
+  user:{id:"google-test-user",name:"Google Test",email:"google-test@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:isNewUser?null:Date.now(),created_at:Date.now()}
+ })}));
+ await page.route("**/api/auth/security",route=>{
+  if(route.request().method()==="GET")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:true,method:"pin",pinLength:4,biometricEnabled:false,accountType:"personal"})});
+  return route.continue();
+ });
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&typeof window.__homaGoogleCallback==="function",{timeout:30000});
+ await page.evaluate(()=>window.__homaGoogleCallback({credential:"mock-google-id-token-".repeat(12)}));
+}
+
+test("Google sign-in for an existing account opens the app without an immediate security lock",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await mockGoogleLogin(page,{isNewUser:false});
+ await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
+ await expect(page.locator("#welcome")).toBeVisible();
+});
+
+test("Google sign-in for a new account starts onboarding without showing the lock screen",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await mockGoogleLogin(page,{isNewUser:true});
+ await expect(page.locator("#register-step2")).toBeVisible({timeout:15000});
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("body")).toHaveAttribute("data-app-state","auth");
+});
+
+test("forgotten and changed passcode screens are opaque and translated at 360x640 and 390x844 in all locales",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ test.setTimeout(240000);
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ const locales=["fa","en","ckb","ar","tr","es","fr","de"];
+ for(const viewport of [{width:360,height:640},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  for(const locale of locales){
+   await page.evaluate(async code=>{
+    await window.HomaI18n.apply(code);
+    document.documentElement.lang=code;
+    document.documentElement.dir=window.HomaI18n.dirOf(code)||"ltr";
+   },locale);
+   await page.evaluate(()=>window.lockApplication("pin"));
+   await expect(page.locator("#security-lock-overlay")).toBeVisible();
+   await page.locator("#security-forgot-pin-open").click();
+   await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
+   const forgotten=await page.locator("#security-lock-overlay").innerText();
+   expect(forgotten,locale+" forgotten passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*\b/);
+   expect(forgotten,locale+" must not display a misordered PIN label").not.toMatch(/\bPIN\b/i);
+   const overlay=await page.locator("#security-lock-overlay").evaluate(el=>{
+    const c=getComputedStyle(el).backgroundColor;
+    const alpha=c.startsWith("rgba(")?Number(c.slice(c.lastIndexOf(",")+1).replace(")","").trim()):1;
+    return {color:c,alpha};
+   });
+   expect(overlay.alpha,locale+" lock background alpha").toBe(1);
+   await page.screenshot({path:testInfo.outputPath(locale+"-"+viewport.width+"x"+viewport.height+"-forgot-passcode.png"),fullPage:false,animations:"disabled"});
+   await page.locator("#security-forgot-pin-cancel").click();
+   await pressPin(page,"security-unlock-keypad","4829");
+   await expect(page.locator("#security-lock-overlay")).toBeHidden();
+   await expect(page.locator("#account-dashboard")).toBeVisible();
+   await page.locator(".security-change-pin summary").click();
+   await expect(page.locator("#security-change-pin-form")).toBeVisible();
+   const changed=await page.locator("#account-dashboard").innerText();
+   expect(changed,locale+" change passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*\b/);
+   expect(changed,locale+" must not display a misordered PIN label").not.toMatch(/\bPIN\b/i);
+   await page.screenshot({path:testInfo.outputPath(locale+"-"+viewport.width+"x"+viewport.height+"-change-passcode.png"),fullPage:false,animations:"disabled"});
+   await page.locator(".security-change-pin summary").click();
+  }
+ }
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });

@@ -262,8 +262,8 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  const now=Date.now();
  if(action==="legacy-pin-setup"){
   const secret=normalizePinDigits(b.secret),confirm=normalizePinDigits(b.confirm);
-  if(!isFourDigitPin(secret))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"secret");
-  if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  if(!isFourDigitPin(secret))return fail("رمز عددی باید دقیقاً چهار رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار رمز عددی یکسان نیست.",400,"confirm");
   const prior=await env.DB.prepare("SELECT onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
   if(prior?.onboarding_complete||Number(u.security_disabled||0)===1)return fail("امنیت این حساب قبلاً تنظیم شده است.",409,"alreadyConfigured");
   const record=await hashPassword(secret);
@@ -275,7 +275,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const accountType=String(b.account_type||"personal"),businessName=String(b.business_name||"").trim().slice(0,160);
   if(!["pin","none"].includes(method))return fail("روش قفل معتبر نیست.",400,"method");
   if(method!=="none"&&secret!==confirm)return fail("تکرار قفل یکسان نیست.",400,"confirm");
-  if(method==="pin"&&!isFourDigitPin(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
+  if(method==="pin"&&!isFourDigitPin(secret))return fail("رمز عددی باید دقیقاً ۴ رقم باشد.",400,"secret");
   
   if(!["personal","business"].includes(accountType))return fail("نوع حساب معتبر نیست.",400,"account_type");
   if(accountType==="business"&&!businessName)return fail("نام کسب‌وکار را وارد کنید.",400,"business_name");
@@ -296,8 +296,8 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
   if(!state||state.method!=="pattern"||Number(state.onboarding_complete)!==1)return fail("این حساب نیاز به مهاجرت قفل الگو ندارد.",409);
   const secret=normalizePinDigits(b.secret),confirm=normalizePinDigits(b.confirm);
-  if(!/^\d{4}$/.test(secret))return fail("PIN باید دقیقاً ۴ رقم باشد.",400,"secret");
-  if(secret!==confirm)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  if(!/^\d{4}$/.test(secret))return fail("رمز عددی باید دقیقاً ۴ رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار رمز عددی یکسان نیست.",400,"confirm");
   const record=await hashPassword(secret);
   const updated=await env.DB.prepare("UPDATE user_security SET method='pin',secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pattern' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
   if(!updated.meta?.changes)return fail("مهاجرت قفل انجام نشد؛ دوباره تلاش کنید.",409);
@@ -326,7 +326,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  }
  if(action==="biometric-register-options"){
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("ابتدا PIN را فعال کنید.",409);
+  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("ابتدا رمز عددی را فعال کنید.",409);
   const challenge=await issueWebauthnChallenge(env,u.id,"register"),rpId=new URL(req.url).hostname;
   const existing=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
   return json({publicKey:{challenge,rp:{id:rpId,name:"Homa AI"},user:{id:b64(enc(u.id)),name:u.email,displayName:u.name},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:(existing.results||[]).map(x=>({type:"public-key",id:x.credential_id}))}});
@@ -355,14 +355,14 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   return json({success:true,biometricEnabled:true});
  }
  if(action==="biometric-auth-options"){
-  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با PIN فعال می‌شود.",409);
+  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با رمز عددی فعال می‌شود.",409);
   const rows=await env.DB.prepare("SELECT credential_id FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).all();
   if(!rows.results?.length)return fail("برای این حساب اثر انگشتی ثبت نشده است.",404);
   const challenge=await issueWebauthnChallenge(env,u.id,"authenticate");
   return json({publicKey:{challenge,rpId:new URL(req.url).hostname,timeout:60000,userVerification:"required",allowCredentials:rows.results.map(x=>({type:"public-key",id:x.credential_id}))}});
  }
  if(action==="biometric-auth-verify"){
-  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با PIN فعال می‌شود.",409);
+  const security=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();if(!security||security.method!=="pin"||Number(security.onboarding_complete)!==1)return fail("اثر انگشت فقط با رمز عددی فعال می‌شود.",409);
   const challenge=String(b.challenge||""),credentialId=String(b.credentialId||"");
   const challengeRow=await hasWebauthnChallenge(env,u.id,"authenticate",challenge);
   if(!challengeRow)return fail("درخواست تأیید بیومتریک منقضی یا نامعتبر است.",400);
@@ -396,40 +396,40 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   if(await loginLocked(env,u.email,ip))return fail("به‌دلیل تلاش‌های ناموفق، ورود موقتاً قفل شده است.",429,"rateLimit");
   const password=String(b.password||""),newPin=normalizePinDigits(b.newPin),confirmPin=normalizePinDigits(b.confirmPin);
   if(!password)return fail("رمز عبور حساب را وارد کنید.",400,"password");
-  if(!isFourDigitPin(newPin))return fail("PIN جدید باید دقیقاً چهار رقم باشد.",400,"pin");
-  if(newPin!==confirmPin)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  if(!isFourDigitPin(newPin))return fail("رمز عددی جدید باید دقیقاً چهار رقم باشد.",400,"pin");
+  if(newPin!==confirmPin)return fail("تکرار رمز عددی یکسان نیست.",400,"confirm");
   const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("این حساب PIN فعال ندارد.",409,"pinNotConfigured");
+  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("رمز عددی برای این حساب فعال نیست.",409,"pinNotConfigured");
   const account=await env.DB.prepare("SELECT password_hash,password_salt FROM users WHERE id=?").bind(u.id).first();
   const verified=await verifyPassword(password,account||{});
   if(!verified.valid){await failedLogin(env,u.email,ip);return fail("رمز عبور حساب نادرست است.",401,"invalidPassword");}
   await env.DB.prepare("DELETE FROM auth_locks WHERE email_hash=?").bind(await loginLockKey(u.email,ip)).run();
   const record=await hashPassword(newPin);
   const updated=await env.DB.prepare("UPDATE user_security SET secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
-  if(!Number(updated?.meta?.changes||0))return fail("تغییر PIN انجام نشد؛ دوباره تلاش کنید.",409,"pinResetFailed");
+  if(!Number(updated?.meta?.changes||0))return fail("تغییر رمز عددی انجام نشد؛ دوباره تلاش کنید.",409,"pinResetFailed");
   return json({success:true,changed:true,pinLength:4});
  }
  if(action==="change-pin"){
   const oldPin=normalizePinDigits(b.oldPin),newPin=normalizePinDigits(b.newPin),confirmPin=normalizePinDigits(b.confirmPin);
-  if(!isFourDigitPin(newPin))return fail("PIN جدید باید دقیقاً چهار رقم باشد.",400,"pin");
-  if(newPin!==confirmPin)return fail("تکرار PIN یکسان نیست.",400,"confirm");
-  if(oldPin===newPin)return fail("PIN جدید باید با PIN فعلی متفاوت باشد.",400,"samePin");
+  if(!isFourDigitPin(newPin))return fail("رمز عددی جدید باید دقیقاً چهار رقم باشد.",400,"pin");
+  if(newPin!==confirmPin)return fail("تکرار رمز عددی یکسان نیست.",400,"confirm");
+  if(oldPin===newPin)return fail("رمز عددی جدید باید با رمز عددی فعلی متفاوت باشد.",400,"samePin");
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,pin_length FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("این حساب PIN فعال ندارد.",409);
-  const oldPinLength=Number(state.pin_length)===6?6:4;if(!new RegExp("^\\d{"+oldPinLength+"}$").test(oldPin))return fail("PIN فعلی باید "+oldPinLength+" رقم باشد.",400,"oldPin");
+  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("رمز عددی برای این حساب فعال نیست.",409);
+  const oldPinLength=Number(state.pin_length)===6?6:4;if(!new RegExp("^\\d{"+oldPinLength+"}$").test(oldPin))return fail("رمز عددی فعلی باید "+oldPinLength+" رقم باشد.",400,"oldPin");
   if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429);
   const check=await verifyPassword(oldPin,{password_hash:state.secret_hash,password_salt:state.secret_salt});
-  if(!check.valid){const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=?").bind(failures,lockedUntil,now,u.id).run();return fail("PIN فعلی صحیح نیست.",401);}
+  if(!check.valid){const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=?").bind(failures,lockedUntil,now,u.id).run();return fail("رمز عددی فعلی صحیح نیست.",401);}
   const record=await hashPassword(newPin);
   await env.DB.prepare("UPDATE user_security SET secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
   return json({success:true,changed:true});
  }
  if(action==="verify"){
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,pin_length FROM user_security WHERE user_id=?").bind(u.id).first();
-  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("قفل PIN تنظیم نشده است.",409);
+  if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("قفل رمز عددی تنظیم نشده است.",409);
   if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429);
   const suppliedPin=normalizePinDigits(b.secret),expectedPinLength=Number(state.pin_length)===6?6:4;
-  if(!new RegExp("^\\d{"+expectedPinLength+"}$").test(suppliedPin))return fail("PIN باید دقیقاً "+expectedPinLength+" رقم باشد.",400,"secret");
+  if(!new RegExp("^\\d{"+expectedPinLength+"}$").test(suppliedPin))return fail("رمز عددی باید دقیقاً "+expectedPinLength+" رقم باشد.",400,"secret");
   const check=await verifyPassword(suppliedPin,{password_hash:state.secret_hash,password_salt:state.secret_salt});
   if(!check.valid){
    const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;

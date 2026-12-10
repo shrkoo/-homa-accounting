@@ -114,13 +114,13 @@
     "emailConfig": "El envío de correo aún no está configurado.",
     "emailFailed": "No se pudo enviar el correo. Inténtalo más tarde.",
     "generic": "No se pudo completar la solicitud. Inténtalo de nuevo.",
-    "emailTaken": "Este correo electrónico ya está registrado.",
+    "emailTaken": "Este correo ya está registrado. Inicia sesión o recupera tu contraseña.",
     "rateLimit": "Demasiados intentos. Vuelve a intentarlo en {minutes} min y {seconds} s.",
     "retryAvailable": "Ya puedes volver a intentarlo.",
-    "network": "Este sitio no está autorizado para iniciar sesión con Google.",
-    "originMismatch": "No se pudo cargar el inicio de sesión de Google.",
-    "googleUnavailable": "Falló la verificación de identidad de Google.",
-    "googleVerification": "No se pudo verificar la huella; utiliza tu código numérico.",
+    "network": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "originMismatch": "Este sitio no está autorizado para iniciar sesión con Google.",
+    "googleUnavailable": "No se pudo cargar el inicio de sesión de Google. Comprueba tu conexión.",
+    "googleVerification": "Falló la verificación de identidad de Google.",
     "biometric": "No se pudo verificar la huella; utiliza tu código numérico."
   },
   "messages": {
@@ -168,11 +168,11 @@
     "savePin": "Guardar nuevo código numérico",
     "forgotPin": "¿Olvidaste tu código numérico?",
     "accountPassword": "Contraseña de la cuenta",
-    "resetPin": "Volver",
-    "backToPin": "El nuevo código numérico está guardado; ya puedes usarlo para entrar.",
-    "pinReset": "La contraseña de la cuenta no es correcta.",
-    "accountPasswordInvalid": "El código numérico actual no es correcto.",
-    "pinMismatch": "No se pudo conectar con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+    "resetPin": "Guardar nuevo código numérico",
+    "backToPin": "Volver",
+    "pinReset": "El nuevo código numérico está guardado; ya puedes usarlo para desbloquear la aplicación.",
+    "accountPasswordInvalid": "La contraseña de la cuenta no es correcta.",
+    "pinMismatch": "El código numérico debe tener exactamente cuatro dígitos y ambos campos deben coincidir.",
     "lockFooter": "Tu información está protegida mediante cifrado y la seguridad del dispositivo.",
     "progressStep": "Paso",
     "progressOf": "de",
@@ -183,7 +183,7 @@
     "lockDescription": "Desbloquea la aplicación para continuar.",
     "biometricHint": "La huella digital utiliza el bloqueo propio de tu dispositivo.",
     "biometricEnabled": "El acceso con huella está activado para esta cuenta.",
-    "currentPinInvalid": "El código numérico debe tener exactamente cuatro dígitos y ambos campos deben coincidir."
+    "currentPinInvalid": "El código numérico actual no es correcto."
   },
   "language": {
     "title": "Elige un idioma",
@@ -197,5 +197,8 @@
     "forgot": "Olvidé mi contraseña",
     "requestId": "ID de solicitud",
     "reasonCode": "Código de error"
+  },
+  "finance": {
+    "settingsSaved": "Se guardaron los ajustes financieros."
   }
 }

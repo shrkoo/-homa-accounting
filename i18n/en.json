@@ -114,13 +114,13 @@
     "emailConfig": "Email delivery is not configured yet.",
     "emailFailed": "Email delivery failed. Please try again later.",
     "generic": "The request could not be completed. Please try again.",
-    "emailTaken": "An account with this email already exists.",
+    "emailTaken": "This email is already registered. Sign in or recover your password.",
     "rateLimit": "Too many attempts. Try again in {minutes} min {seconds} sec.",
     "retryAvailable": "You can try again now.",
-    "network": "This site is not authorized for Google sign-in.",
-    "originMismatch": "Google sign-in could not load. Check your internet connection.",
-    "googleUnavailable": "Google identity verification failed.",
-    "googleVerification": "Biometric verification failed. Use your passcode instead.",
+    "network": "Could not connect to the server. Check your internet connection and try again.",
+    "originMismatch": "This site is not authorized for Google sign-in.",
+    "googleUnavailable": "Google sign-in could not load. Check your internet connection.",
+    "googleVerification": "Google identity verification failed.",
     "biometric": "Biometric verification failed. Use your passcode instead."
   },
   "messages": {
@@ -168,11 +168,11 @@
     "savePin": "Save new passcode",
     "forgotPin": "Forgot your passcode?",
     "accountPassword": "Account password",
-    "resetPin": "Back",
-    "backToPin": "Your new passcode is set. You can now unlock with it.",
-    "pinReset": "The account password is incorrect.",
-    "accountPasswordInvalid": "The current passcode is incorrect.",
-    "pinMismatch": "Could not connect to the server. Check your internet connection and try again.",
+    "resetPin": "Save new passcode",
+    "backToPin": "Back",
+    "pinReset": "Your new passcode is set. You can now unlock with it.",
+    "accountPasswordInvalid": "The account password is incorrect.",
+    "pinMismatch": "The passcode must contain exactly four digits and both entries must match.",
     "lockFooter": "Your information is protected by encryption and device security.",
     "progressStep": "Step",
     "progressOf": "of",
@@ -183,7 +183,7 @@
     "lockDescription": "Unlock the app to continue.",
     "biometricHint": "Biometric sign-in uses your device's own screen lock.",
     "biometricEnabled": "Biometric sign-in is enabled for this account.",
-    "currentPinInvalid": "The passcode must contain exactly four digits and both entries must match."
+    "currentPinInvalid": "The current passcode is incorrect."
   },
   "language": {
     "title": "Choose a language",
@@ -197,5 +197,8 @@
     "forgot": "Forgot password",
     "requestId": "Request ID",
     "reasonCode": "Error code"
+  },
+  "finance": {
+    "settingsSaved": "Financial settings saved."
   }
 }
