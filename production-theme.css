@@ -192,7 +192,7 @@ html,body{
 body{min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;align-items:stretch!important}
 body:before,body:after{display:none!important;content:none!important}
 .form-card:before,.form-card:after,.premium-security:before,.premium-security:after,.security-lock-card:before,.security-lock-card:after,
-#auth.form-card:before,#auth.form-card:after,#welcome.form-card:before,#welcome.form-card:after,.settings-box:before,.settings-box:after,#account-dashboard:before{
+#auth.form-card:before,#auth.form-card:after,#welcome.form-card:before,#welcome.form-card:after,.settings-box:before,.settings-box:after,#account-dashboard:before,#account-dashboard:after{
  display:none!important;background:none!important;opacity:0!important;
 }
 .form-card,.settings-box,.premium-security,.security-lock-card{overflow:hidden!important}
