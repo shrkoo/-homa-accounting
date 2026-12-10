@@ -148,7 +148,7 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 }
 
 /* Brand mark: black H on a clean white glass tile. */
-.logo-mark,.welcome-brand-mark,.reset-brand-mark,.reset-boot-mark{color:#0b0b0c!important}
+.logo-mark,.welcome-brand-mark,.reset-brand-mark,.reset-boot-mark{color:#F5F7F9!important}
 
 .global-alert{position:fixed;z-index:25000;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 28px));display:grid;grid-template-columns:42px minmax(0,1fr) 30px;align-items:start;gap:11px;padding:14px 14px 18px;border:1px solid #b9d9ef;border-radius:18px;background:linear-gradient(145deg,#fff 0%,#f8fcff 100%);color:#203c58;box-shadow:0 14px 40px #7099b52b,inset 0 1px #fff;backdrop-filter:blur(16px) saturate(135%);overflow:hidden}
 .global-alert.hidden{display:none!important}.global-alert-icon{width:40px;height:40px;display:grid;place-items:center;border:1px solid #c8e1f3;border-radius:14px;background:#edf7ff;color:#398bc4}.global-alert-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.global-alert.is-error .global-alert-icon{border-color:#f0c7cc;background:#fff2f3;color:#d96b78}
