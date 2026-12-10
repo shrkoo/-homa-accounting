@@ -138,5 +138,8 @@
   "regional": {
     "dateFormat": "Format de date",
     "numberFormat": "Format des nombres"
+  },
+  "security": {
+    "later": "Plus tard"
   }
 }
