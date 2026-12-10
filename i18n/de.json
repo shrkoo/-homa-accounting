@@ -133,14 +133,33 @@
     "countryDefaults": "Beim Länderwechsel werden die regionalen Einstellungen auf die Vorgaben des neuen Landes zurückgesetzt. Fortfahren?",
     "retry": "Erneut versuchen",
     "privacy": "Ihre Privatsphäre wird respektiert.",
-    "loading": "Wird verarbeitet…"
+    "loading": "Wird verarbeitet…",
+    "accountReady": "Ihr Konto ist bereit. Sie sind jetzt angemeldet."
   },
   "regional": {
     "dateFormat": "Datumsformat",
     "numberFormat": "Zahlenformat"
   },
   "security": {
-    "later": "Später"
+    "later": "Später",
+    "next": "Weiter",
+    "done": "Bestätigen und anmelden",
+    "eyebrow": "HomaAI Sicherheit",
+    "stepAccount": "Wählen Sie Ihren Kontotyp.",
+    "stepBusiness": "Geben Sie den Firmennamen ein.",
+    "stepMethod": "Ihre PIN schützt den App-Zugang.",
+    "stepCredential": "Geben Sie dieselbe vierstellige PIN zweimal ein.",
+    "stepReview": "Ihre PIN ist bereit; bestätigen Sie den Zugang.",
+    "personal": "Persönliches Konto",
+    "business": "Geschäftskonto",
+    "pin": "Vierstellige PIN",
+    "none": "Keine Sperre",
+    "pending": "Nach der Anmeldung einrichtbar",
+    "active": "Für dieses Konto aktiviert",
+    "summary": "Prüfen Sie Ihre Konto- und Sicherheitseinstellungen.",
+    "progressStep": "Schritt",
+    "progressOf": "von",
+    "biometricStatus": "Registrieren Sie Ihren Fingerabdruck oder die biometrische Gerätesperre, um sie zu aktivieren."
   },
   "language": {
     "title": "Sprache auswählen",
