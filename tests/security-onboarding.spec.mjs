@@ -193,7 +193,7 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await expect(page.locator("#security-change-pin-error")).toContainText("The current passcode is incorrect.");
  await page.locator("#security-old-pin").fill("4829");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#global-alert-message")).toContainText("رمز عددی جدید ثبت شد؛ اکنون با آن وارد شوید.");
+ await expect(page.locator("#global-alert-message")).toContainText("Your new passcode is set. You can now unlock with it.");
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}})).status()).toBe(200);
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
@@ -237,7 +237,7 @@ test("premium onboarding: business name is required and business account complet
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-business")).toBeVisible();
  await page.locator("#security-step-next").click();
- await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("نام کسب‌وکار");
+ await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("Enter the business name.");
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
  await page.locator("[data-security-method='pin']").click();
@@ -588,7 +588,7 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
  await expect(page.locator("#security-lock-title")).toBeHidden();
  await expect(page.locator("#security-lock-description")).toBeHidden();
- await expect(page.locator(".security-lock-symbol")).toBeHidden();
+ await expect(page.locator("#security-lock-symbol")).toBeHidden();
  await expect(page.locator("#security-reset-title")).toBeVisible();
  await expect(page.locator("#security-lock-overlay")).toHaveAttribute("aria-labelledby","security-reset-title");
  await expect(page.locator(".security-reset-title")).toHaveText("Set a new passcode");
