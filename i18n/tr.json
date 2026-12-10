@@ -157,7 +157,12 @@
     "lockImmediately": "Hemen",
     "lock30s": "30 saniye",
     "lock1m": "1 dakika",
-    "lock5m": "5 dakika"
+    "lock5m": "5 dakika",
+    "changePin": "PIN'i değiştir",
+    "oldPin": "Mevcut PIN",
+    "newPin": "Yeni PIN",
+    "confirmPin": "Yeni PIN'i onayla",
+    "savePin": "Yeni PIN'i kaydet"
   },
   "language": {
     "title": "Dil seçin",
