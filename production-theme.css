@@ -117,3 +117,20 @@ textarea:-webkit-autofill,select:-webkit-autofill{
  }
 }
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}.form-card,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
+
+/* Keep the notification in document flow so it never covers the active form. */
+body{flex-direction:column!important;align-items:center!important}
+.global-alert{
+ position:sticky!important;top:calc(12px + env(safe-area-inset-top))!important;left:auto!important;right:auto!important;
+ transform:none!important;align-self:center!important;flex:0 0 auto!important;margin:12px auto 16px!important;
+ display:flex!important;align-items:flex-start!important;gap:12px!important;
+}
+.global-alert.hidden{display:none!important}
+.global-alert-content{flex:1 1 auto!important;min-width:0!important}
+.global-alert-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:10px!important}
+.global-alert-action{min-height:38px!important;padding:0 16px!important;font:600 12px Vazirmatn,sans-serif!important}
+.global-alert-close{flex:0 0 auto!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important;background:#F5F7F9!important;border:1px solid #D6E2EE!important}
+.global-alert-timer{position:absolute!important;left:12px!important;right:12px!important;bottom:0!important;height:3px!important;overflow:hidden!important;border-radius:0 0 20px 20px!important}
+.global-alert-timer span{display:block!important;height:100%!important;width:100%!important;transform-origin:left center!important}
+.recovery-success-icon{width:64px!important;height:64px!important;margin:0 auto 8px!important;border-radius:22px!important;display:grid!important;place-items:center!important;background:#EAF2FA!important;border:1px solid #D6E2EE!important;color:#2F6FD6!important;box-shadow:0 8px 20px rgba(34,58,79,.08)!important}
+.recovery-success-icon svg{width:30px!important;height:30px!important;fill:none!important;stroke:#2F6FD6!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
