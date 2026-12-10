@@ -1,7 +1,7 @@
 (()=>{"use strict";
 let supported=[],defaultLocale=null;const dicts={};
 const selectors={
- "security.later":["#security-step-later"],"brand.tagline":[".visual-copy h2"],"brand.heroDescription":[".visual-copy p"],"settings.kicker":["#welcome .form-kicker"],"settings.ready":["#welcome .form-heading p"],
+ "security.later":["#security-step-later"],"language.title":["#language-sheet-title"],"language.search":[["#language-filter","placeholder"]],"brand.tagline":[".visual-copy h2",".brand-tagline"],"brand.heroDescription":[".visual-copy p"],"settings.kicker":["#welcome .form-kicker"],"settings.ready":["#welcome .form-heading p"],
  "login.kicker":["#login .form-kicker"],"login.title":["#login h1"],"login.description":["#login .form-heading p"],
  "login.email":["label[for=login-email]"],"login.password":["label[for=loginpass]"],"login.passwordPlaceholder":[["#loginpass","placeholder"]],
  "login.remember":[".remember span"],"login.forgot":["#go-forgot"],"login.submit":["#login .primary span"],"login.create":["#go-register"],
