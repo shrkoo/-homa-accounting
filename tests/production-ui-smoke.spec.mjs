@@ -25,12 +25,13 @@ async function audit(page,label){
   }
   const keys=["forgot.sent","alert.error","errors.emailTaken","alert.login","alert.forgot","security.progress"];
   const lookups=keys.map(key=>window.HomaI18n.inspect(key));
-  return {locale:document.documentElement.lang,rawKeys,rawCodes,lookups,i18nCount:[...document.scripts].filter(s=>{try{return new URL(s.src,location.href).pathname==="/i18n.js"}catch{return false}}).length,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,bodyMinHeight:getComputedStyle(document.body).minHeight,bodyBackground:getComputedStyle(document.body).backgroundImage,bottomBorder:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight};
+  return {locale:document.documentElement.lang,rawKeys,rawCodes,lookups,i18nCount:[...document.scripts].filter(s=>{try{return new URL(s.src,location.href).pathname==="/i18n.js"}catch{return false}}).length,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,cardGlowAfter:getComputedStyle(document.querySelector("#auth"),"::after").display,bodyMinHeight:getComputedStyle(document.body).minHeight,bodyBackground:getComputedStyle(document.body).backgroundImage,bottomBorder:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight};
  });
  expect(result.rawKeys,label+" raw translation keys").toEqual([]);
  expect(result.rawCodes,label+" raw error codes").toEqual([]);
  expect(result.i18nCount,label+" translation runtime instances").toBe(1);
  expect(result.cardGlow,label+" card glow").toBe("none");
+ expect(result.cardGlowAfter,label+" card after-glow").toBe("none");
  expect(result.bodyBackground,label+" full-height background").toContain("linear-gradient");
  expect(parseFloat(result.bodyMinHeight),label+" min-height").toBeGreaterThanOrEqual(result.viewportHeight);
  expect(result.bottomBorder,label+" bottom separator").toBe("0px");
