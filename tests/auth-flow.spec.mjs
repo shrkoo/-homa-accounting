@@ -73,7 +73,7 @@ test("six-digit recovery code verifies once and resets the password",async({requ
  const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});
  expect(sent.status()).toBe(200);
  const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);
+ const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);
  const verified=await request.post("/api/auth/verify-reset-code",{data:{email,code}});
  expect(verified.status()).toBe(200);const ticket=(await verified.json()).resetTicket;expect(ticket).toMatch(/^[A-Za-z0-9_-]{30,}$/);
  const reset=await request.post("/api/auth/reset-code",{data:{...guard(),resetTicket:ticket,password:"UpdatedPass456",confirm:"UpdatedPass456"}});
