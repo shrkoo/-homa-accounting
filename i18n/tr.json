@@ -120,7 +120,8 @@
     "network": "Bu site Google ile giriş yapmak için yetkilendirilmemiş.",
     "originMismatch": "Google ile giriş yüklenemedi.",
     "googleUnavailable": "Google kimlik doğrulaması başarısız oldu.",
-    "googleVerification": "Parmak izi doğrulanamadı; bunun yerine sayısal parolanızı kullanın."
+    "googleVerification": "Parmak izi doğrulanamadı; bunun yerine sayısal parolanızı kullanın.",
+    "biometric": "Parmak izi doğrulanamadı; bunun yerine sayısal parolanızı kullanın."
   },
   "messages": {
     "resetSent": "Bu e-posta için bir hesap varsa kurtarma e-postası gönderildi. Lütfen gelen kutunuzu ve spam klasörünüzü kontrol edin.",

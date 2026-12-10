@@ -120,7 +120,8 @@
     "network": "Ce site n’est pas autorisé à utiliser la connexion Google.",
     "originMismatch": "Le service de connexion Google n’a pas pu être chargé.",
     "googleUnavailable": "La vérification de l’identité Google a échoué.",
-    "googleVerification": "La vérification par empreinte a échoué ; utilisez votre code numérique."
+    "googleVerification": "La vérification par empreinte a échoué ; utilisez votre code numérique.",
+    "biometric": "La vérification par empreinte a échoué ; utilisez votre code numérique."
   },
   "messages": {
     "resetSent": "Si un compte existe pour cette adresse, un e-mail de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier spam.",

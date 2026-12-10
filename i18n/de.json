@@ -120,7 +120,8 @@
     "network": "Diese Website ist nicht für die Google-Anmeldung autorisiert.",
     "originMismatch": "Die Google-Anmeldung konnte nicht geladen werden.",
     "googleUnavailable": "Die Google-Identitätsprüfung ist fehlgeschlagen.",
-    "googleVerification": "Die Fingerabdruckprüfung ist fehlgeschlagen; verwende stattdessen deinen Zahlencode."
+    "googleVerification": "Die Fingerabdruckprüfung ist fehlgeschlagen; verwende stattdessen deinen Zahlencode.",
+    "biometric": "Die Fingerabdruckprüfung ist fehlgeschlagen; verwende stattdessen deinen Zahlencode."
   },
   "messages": {
     "resetSent": "Wenn ein Konto zu dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfe Posteingang und Spam-Ordner.",

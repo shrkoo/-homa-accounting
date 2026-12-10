@@ -120,7 +120,8 @@
     "network": "Este sitio no está autorizado para iniciar sesión con Google.",
     "originMismatch": "No se pudo cargar el inicio de sesión de Google.",
     "googleUnavailable": "Falló la verificación de identidad de Google.",
-    "googleVerification": "No se pudo verificar la huella; utiliza tu código numérico."
+    "googleVerification": "No se pudo verificar la huella; utiliza tu código numérico.",
+    "biometric": "No se pudo verificar la huella; utiliza tu código numérico."
   },
   "messages": {
     "resetSent": "Si existe una cuenta con este correo, se ha enviado un mensaje de recuperación. Revisa la bandeja de entrada y la carpeta de spam.",

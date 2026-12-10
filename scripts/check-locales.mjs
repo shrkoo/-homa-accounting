@@ -46,7 +46,7 @@ if(manifest.defaultLocale!=="fa"||manifest.finalLocales.join(",")!=="fa,en,ckb,a
 if(manifest.needsReviewLocales.length!==0||manifest.supportedLocales.length!==8)errors.push("Expected exactly eight complete supported locales");
 if(appSource.includes('window.HomaI18n?.supported||["fa","en","ar"'))errors.push("Frontend must not maintain a second supported-language list");
 if(/securityProgress\./.test(appSource)||/securityProgress/.test(sources.map(x=>x.source).join("\n")))errors.push("Obsolete securityProgress namespace remains in source; use security.progressStep/progressOf");
-if(!appSource.includes('$t("security.progressStep")')||!appSource.includes('$t("security.progressOf")'))errors.push("Onboarding progress must use the translated security namespace");
+if(!appSource.includes('$t("security.progress")'))errors.push("Onboarding progress must use the translated security.progress template");
 if(htmlSource.includes("/production-green.css")||fs.existsSync(path.join(root,"production-green.css")))errors.push("Obsolete dark-green production theme is still present");
 if(!htmlSource.includes('/production-theme.css')||!htmlSource.includes('name="color-scheme" content="light"'))errors.push("The single light theme must be the final stylesheet and document color scheme");
 
@@ -60,7 +60,7 @@ for(const locale of manifest.supportedLocales){
   const identical=locale==="en"?[]:Object.keys(base).filter(key=>values[key]===base[key]&&/[A-Za-z]{3}/.test(base[key]));
   const needsReview=manifest.needsReviewLocales.includes(locale);
   if(data._meta?.locale!==locale||Boolean(data._meta?.needsReview)!==needsReview||!["rtl","ltr"].includes(data._meta?.direction))errors.push(locale+": invalid review metadata or direction");
-  for(const key of ["login.title","register.title","forgot.title","reset.title","forgot.sent","alert.error","alert.forgot","alert.login","errors.emailTaken","security.progressStep","security.progressOf"]){
+  for(const key of ["login.title","register.title","forgot.title","reset.title","forgot.sent","alert.error","alert.forgot","alert.login","errors.emailTaken","security.progress"]){
     if(!values[key])errors.push(locale+": missing required UI translation "+key);
   }
   if(missing.length)errors.push(locale+": missing "+missing.join(", "));

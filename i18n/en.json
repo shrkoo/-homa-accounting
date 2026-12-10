@@ -120,7 +120,8 @@
     "network": "This site is not authorized for Google sign-in.",
     "originMismatch": "Google sign-in could not load. Check your internet connection.",
     "googleUnavailable": "Google identity verification failed.",
-    "googleVerification": "Biometric verification failed. Use your passcode instead."
+    "googleVerification": "Biometric verification failed. Use your passcode instead.",
+    "biometric": "Biometric verification failed. Use your passcode instead."
   },
   "messages": {
     "resetSent": "If an account exists for this email, a recovery email has been sent. Please check your inbox and spam folder.",
