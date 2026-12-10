@@ -177,3 +177,5 @@ html,body,.auth-layout,.form-side{min-height:100dvh!important;background-attachm
 #reset-link-sent-message{max-width:38ch;margin:12px auto 18px!important;line-height:2!important;text-align:center!important;overflow-wrap:anywhere!important}
 .security-reset-title{margin:0 0 4px!important;text-align:center!important;font-size:21px!important;font-weight:800!important}
 .security-reset-description{margin:0 0 14px!important;text-align:center!important;line-height:1.9!important;color:#5F6B7A!important}
+
+#security-lock-overlay.security-reset-mode #security-lock-symbol{display:none!important}
