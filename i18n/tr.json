@@ -133,14 +133,33 @@
     "countryDefaults": "Ülkeyi değiştirmek bölgesel ayarları yeni ülkenin varsayılanlarına döndürür. Devam edilsin mi?",
     "retry": "Yeniden dene",
     "privacy": "Gizliliğinize saygı duyuyoruz.",
-    "loading": "İşleniyor…"
+    "loading": "İşleniyor…",
+    "accountReady": "Hesabınız hazır. Uygulamaya girdiniz."
   },
   "regional": {
     "dateFormat": "Tarih biçimi",
     "numberFormat": "Sayı biçimi"
   },
   "security": {
-    "later": "Daha sonra"
+    "later": "Daha sonra",
+    "next": "Devam et",
+    "done": "Onayla ve gir",
+    "eyebrow": "Homa AI Güvenlik",
+    "stepAccount": "Hesap türünüzü seçin.",
+    "stepBusiness": "İşletme adını girin.",
+    "stepMethod": "PIN uygulamaya girişinizi korur.",
+    "stepCredential": "Aynı dört haneli PIN kodunu iki kez girin.",
+    "stepReview": "PIN hazır; girmek için onaylayın.",
+    "personal": "Kişisel hesap",
+    "business": "İşletme hesabı",
+    "pin": "Dört haneli PIN",
+    "none": "Kilitsiz",
+    "pending": "Giriş yaptıktan sonra ayarlanabilir",
+    "active": "Bu hesapta etkin",
+    "summary": "Devam etmeden önce hesap ve güvenlik seçimlerinizi inceleyin.",
+    "progressStep": "Adım",
+    "progressOf": "/",
+    "biometricStatus": "Etkinleştirmek için cihazınızın parmak izini veya biyometrik kilidini kaydedin."
   },
   "language": {
     "title": "Dil seçin",
