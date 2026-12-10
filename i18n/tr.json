@@ -162,7 +162,15 @@
     "oldPin": "Mevcut PIN",
     "newPin": "Yeni PIN",
     "confirmPin": "Yeni PIN'i onayla",
-    "savePin": "Yeni PIN'i kaydet"
+    "savePin": "Yeni PIN'i kaydet",
+    "forgotPin": "PIN kodunuzu mu unuttunuz?",
+    "accountPassword": "Hesap parolası",
+    "resetPin": "Yeni PIN belirle",
+    "backToPin": "PIN ekranına dön",
+    "pinReset": "Yeni PIN kaydedildi. Kilidi açmak için girin.",
+    "accountPasswordInvalid": "Hesap parolası yanlış.",
+    "pinMismatch": "PIN tam dört rakamdan oluşmalı ve onayıyla eşleşmelidir.",
+    "lockFooter": "Bilgileriniz şifreleme ve cihaz güvenliğiyle korunur."
   },
   "language": {
     "title": "Dil seçin",

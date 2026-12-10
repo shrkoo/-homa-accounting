@@ -162,7 +162,15 @@
     "oldPin": "Current PIN",
     "newPin": "New PIN",
     "confirmPin": "Confirm new PIN",
-    "savePin": "Save new PIN"
+    "savePin": "Save new PIN",
+    "forgotPin": "Forgot your PIN?",
+    "accountPassword": "Account password",
+    "resetPin": "Set new PIN",
+    "backToPin": "Back to PIN",
+    "pinReset": "New PIN saved. Enter it to unlock.",
+    "accountPasswordInvalid": "The account password is incorrect.",
+    "pinMismatch": "PIN must contain exactly four digits and match its confirmation.",
+    "lockFooter": "Your information is protected by encryption and device security."
   },
   "language": {
     "title": "Choose a language",

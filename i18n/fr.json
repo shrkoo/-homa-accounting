@@ -162,7 +162,15 @@
     "oldPin": "Code PIN actuel",
     "newPin": "Nouveau code PIN",
     "confirmPin": "Confirmer le nouveau code PIN",
-    "savePin": "Enregistrer le nouveau code PIN"
+    "savePin": "Enregistrer le nouveau code PIN",
+    "forgotPin": "Vous avez oublié votre PIN ?",
+    "accountPassword": "Mot de passe du compte",
+    "resetPin": "Définir un nouveau PIN",
+    "backToPin": "Retour à l’écran PIN",
+    "pinReset": "Nouveau PIN enregistré. Saisissez-le pour déverrouiller.",
+    "accountPasswordInvalid": "Le mot de passe du compte est incorrect.",
+    "pinMismatch": "Le PIN doit comporter exactement quatre chiffres et correspondre à sa confirmation.",
+    "lockFooter": "Vos informations sont protégées par le chiffrement et la sécurité de l’appareil."
   },
   "language": {
     "title": "Choisir une langue",

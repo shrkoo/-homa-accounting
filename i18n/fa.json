@@ -162,7 +162,15 @@
     "oldPin": "PIN فعلی",
     "newPin": "PIN جدید",
     "confirmPin": "تکرار PIN جدید",
-    "savePin": "ذخیره PIN جدید"
+    "savePin": "ذخیره PIN جدید",
+    "forgotPin": "رمز را فراموش کرده‌اید؟",
+    "accountPassword": "رمز عبور حساب",
+    "resetPin": "ثبت PIN جدید",
+    "backToPin": "بازگشت به صفحهٔ PIN",
+    "pinReset": "PIN جدید ثبت شد؛ اکنون با آن وارد شوید.",
+    "accountPasswordInvalid": "رمز عبور حساب نادرست است.",
+    "pinMismatch": "PIN باید دقیقاً چهار رقم باشد و تکرار آن یکسان باشد.",
+    "lockFooter": "اطلاعات شما با رمزگذاری و قفل دستگاه محافظت می‌شود."
   },
   "language": {
     "title": "انتخاب زبان",

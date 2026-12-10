@@ -391,6 +391,22 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   await env.DB.prepare("DELETE FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).run();
   return json({success:true,biometricEnabled:false});
  }
+ if(action==="reset-pin"){
+  if(await enforceRate(req,env,"security-reset-pin",u.email))return fail("تلاش‌های ناموفق زیاد است. کمی بعد دوباره تلاش کنید.",429,"rateLimit");
+  const password=String(b.password||""),newPin=normalizePinDigits(b.newPin),confirmPin=normalizePinDigits(b.confirmPin);
+  if(!password)return fail("رمز عبور حساب را وارد کنید.",400,"password");
+  if(!isFourDigitPin(newPin))return fail("PIN جدید باید دقیقاً چهار رقم باشد.",400,"pin");
+  if(newPin!==confirmPin)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("این حساب PIN فعال ندارد.",409,"pinNotConfigured");
+  const account=await env.DB.prepare("SELECT password_hash,password_salt FROM users WHERE id=?").bind(u.id).first();
+  const verified=await verifyPassword(password,account||{});
+  if(!verified.valid)return fail("رمز عبور حساب نادرست است.",401,"invalidPassword");
+  const record=await hashPassword(newPin);
+  const updated=await env.DB.prepare("UPDATE user_security SET secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
+  if(!Number(updated?.meta?.changes||0))return fail("تغییر PIN انجام نشد؛ دوباره تلاش کنید.",409,"pinResetFailed");
+  return json({success:true,changed:true,pinLength:4});
+ }
  if(action==="change-pin"){
   const oldPin=normalizePinDigits(b.oldPin),newPin=normalizePinDigits(b.newPin),confirmPin=normalizePinDigits(b.confirmPin);
   if(!isFourDigitPin(newPin))return fail("PIN جدید باید دقیقاً چهار رقم باشد.",400,"pin");

@@ -508,3 +508,54 @@ test("PIN validation normalizes Persian, Arabic and Latin digits in UI and API, 
  expect(ui).toEqual({latin:"1234",persian:"1234",arabic:"1234",short:null,long:null,letters:null});
  await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
+
+
+test("forgotten PIN reset requires the account password and preserves the old PIN on failure",async({request})=>{
+ await newUser(request,"forgot-pin-reset");
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ const denied=await request.post("/api/auth/security",{data:{action:"reset-pin",password:"WrongPassword123",newPin:"5731",confirmPin:"5731"}});
+ expect(denied.status()).toBe(401);
+ const oldStillWorks=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
+ expect(oldStillWorks.status()).toBe(200);
+ const reset=await request.post("/api/auth/security",{data:{action:"reset-pin",password:"SecurePass123",newPin:"۵۷۳۱",confirmPin:"٥٧٣١"}});
+ expect(reset.status()).toBe(200);
+ expect(await reset.json()).toMatchObject({success:true,changed:true,pinLength:4});
+ const old=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
+ expect(old.status()).toBe(401);
+ const fresh=await request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}});
+ expect(fresh.status()).toBe(200);
+ await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
+test("lock keypad uses circular sky-glass keys and forgotten PIN requires account password",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.setViewportSize({width:360,height:640});
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ const key=await page.locator("#security-unlock-keypad [data-key='1']").evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,radius:getComputedStyle(el).borderRadius,background:getComputedStyle(el).backgroundImage}));
+ expect(Math.abs(key.width-key.height)).toBeLessThanOrEqual(1);
+ expect(key.radius).toBe("50%");
+ expect(key.background).toContain("linear-gradient");
+ await expect(page.locator(".security-lock-footer")).toBeVisible();
+ await page.locator("#security-forgot-pin-open").click();
+ await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
+ await expect(page.locator("#security-unlock-pin-wrap")).toBeHidden();
+ await page.locator("#security-forgot-pin-password").fill("WrongPassword123");
+ await page.locator("#security-forgot-pin-new").fill("5731");
+ await page.locator("#security-forgot-pin-confirm").fill("5731");
+ await page.locator("#security-forgot-pin-form button[type=submit]").click();
+ await expect(page.locator("#security-forgot-pin-error")).toContainText("نادرست");
+ await page.locator("#security-forgot-pin-password").fill("SecurePass123");
+ await page.locator("#security-forgot-pin-form button[type=submit]").click();
+ await expect(page.locator("#security-forgot-pin-form")).toBeHidden();
+ await expect(page.locator("#security-unlock-pin-wrap")).toBeVisible();
+ await expect(page.locator("#security-unlock-error")).toContainText("PIN جدید ثبت شد");
+ await pressPin(page,"security-unlock-keypad","5731");
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});

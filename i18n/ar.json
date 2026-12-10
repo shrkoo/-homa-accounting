@@ -162,7 +162,15 @@
     "oldPin": "PIN الحالي",
     "newPin": "PIN الجديد",
     "confirmPin": "تأكيد PIN الجديد",
-    "savePin": "حفظ PIN الجديد"
+    "savePin": "حفظ PIN الجديد",
+    "forgotPin": "هل نسيت رمز PIN؟",
+    "accountPassword": "كلمة مرور الحساب",
+    "resetPin": "تعيين رمز PIN جديد",
+    "backToPin": "العودة إلى شاشة PIN",
+    "pinReset": "تم حفظ رمز PIN الجديد. أدخله لفتح التطبيق.",
+    "accountPasswordInvalid": "كلمة مرور الحساب غير صحيحة.",
+    "pinMismatch": "يجب أن يتكون PIN من أربعة أرقام متطابقة في التأكيد.",
+    "lockFooter": "معلوماتك محمية بالتشفير وأمان الجهاز."
   },
   "language": {
     "title": "اختر اللغة",

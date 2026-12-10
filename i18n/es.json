@@ -162,7 +162,15 @@
     "oldPin": "PIN actual",
     "newPin": "Nuevo PIN",
     "confirmPin": "Confirmar nuevo PIN",
-    "savePin": "Guardar nuevo PIN"
+    "savePin": "Guardar nuevo PIN",
+    "forgotPin": "¿Olvidaste tu PIN?",
+    "accountPassword": "Contraseña de la cuenta",
+    "resetPin": "Crear un PIN nuevo",
+    "backToPin": "Volver al PIN",
+    "pinReset": "PIN nuevo guardado. Introdúcelo para desbloquear.",
+    "accountPasswordInvalid": "La contraseña de la cuenta no es correcta.",
+    "pinMismatch": "El PIN debe tener exactamente cuatro dígitos y coincidir con la confirmación.",
+    "lockFooter": "Tu información está protegida mediante cifrado y la seguridad del dispositivo."
   },
   "language": {
     "title": "Elige un idioma",
