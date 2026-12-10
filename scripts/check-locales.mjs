@@ -70,5 +70,31 @@ if(selectable.length!==8||new Set(selectable).size!==8)errors.push("Expected exa
 if(manifest.needsReviewLocales.some(locale=>!selectable.includes(locale)))errors.push("needsReview locale is not supported");
 if(new Set([...manifest.finalLocales,...manifest.needsReviewLocales]).size!==selectable.length||selectable.some(locale=>!manifest.finalLocales.includes(locale)&&!manifest.needsReviewLocales.includes(locale)))errors.push("Every supported locale must be final or needsReview");
 
+
+const themeSourceFiles=["style.css","design-system.css","finance-ui.css","production-theme.css","app.js","index.html","regional-settings.js","regional-picker.js","finance-ui.js","premium-ui.js"];
+const colorToHsl=token=>{
+  let hex=token.slice(1);
+  if(hex.length===3)hex=hex.split("").map(char=>char+char).join("");
+  if(hex.length===4)hex=hex.slice(0,3).split("").map(char=>char+char).join("")+hex[3]+hex[3];
+  if(hex.length===8)hex=hex.slice(0,6);
+  if(hex.length!==6)return null;
+  const [r,g,b]=[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16)/255);
+  const max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min,l=(max+min)/2;
+  const saturation=delta===0?0:delta/(1-Math.abs(2*l-1));
+  let hue=0;
+  if(delta){if(max===r)hue=60*(((g-b)/delta)%6);else if(max===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);if(hue<0)hue+=360;}
+  return {hue,saturation};
+};
+for(const file of themeSourceFiles){
+  const absolute=path.join(root,file);
+  if(!fs.existsSync(absolute))continue;
+  const source=fs.readFileSync(absolute,"utf8");
+  if(/#050806|#c6f135|#22c55e|production-green\.css/i.test(source))errors.push(file+": legacy dark-green theme token or stylesheet remains");
+  for(const token of source.match(/#[0-9a-fA-F]{3,8}\\b/g)||[]){
+    const color=colorToHsl(token);
+    if(color&&color.hue>=60&&color.hue<=160&&color.saturation>.45)errors.push(file+": saturated green/lime color remains: "+token);
+  }
+}
+
 if(errors.length){console.error(errors.join("\n"));process.exit(1);}
 console.log("Locale gate passed: "+selectable.length+" complete locales; "+requiredKeys.size+" source-referenced translation keys present in every locale.");
