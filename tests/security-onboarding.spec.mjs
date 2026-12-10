@@ -233,7 +233,7 @@ test("premium onboarding: business name is required and business account complet
 });
 
 test("360x640 fa state machine: new session sees setup only, never PIN unlock",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
+ if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  await page.evaluate(()=>window.HomaI18n.apply("fa"));
@@ -245,7 +245,7 @@ test("360x640 fa state machine: new session sees setup only, never PIN unlock",a
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed PIN account shows only standalone full-screen lock",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
+ if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
@@ -270,7 +270,7 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed account without PIN lock opens app only",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
+ if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"none",account_type:"personal"}});
