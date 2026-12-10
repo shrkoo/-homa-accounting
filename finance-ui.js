@@ -49,7 +49,7 @@ function reports(){
 function exportTransactionsCsv(){
  const quote=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
  const lines=[["تاریخ","نوع","ارز","مبلغ","حساب","دسته‌بندی","یادداشت"],...S.transactions.map(t=>[t.occurred_on,t.kind==="income"?"درآمد":"هزینه",t.currency,(Number(t.amount_minor)/Math.pow(10,exp(t.currency))).toFixed(exp(t.currency)),account(t.account_id)?.name||"",catLabel(cat(t.category_id)),t.note||""])];
- const csv="\\uFEFF"+lines.map(row=>row.map(quote).join(",")).join("\\r\\n");
+ const csv="\uFEFF"+lines.map(row=>row.map(quote).join(",")).join("\r\n");
  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})),a=document.createElement("a");
  a.href=url;a.download="homa-financial-report-"+today()+".csv";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
