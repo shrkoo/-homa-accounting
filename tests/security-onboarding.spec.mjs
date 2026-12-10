@@ -155,6 +155,12 @@ test("change PIN validates confirmation and wrong old PIN, then updates the cred
 test("change PIN form rejects wrong old PIN and confirms a successful new PIN",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
+ await page.locator("#security-step-next").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-credential")).toBeVisible();
+ const setupKey=await page.locator("#security-pin-keypad [data-key='1']").evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,radius:getComputedStyle(el).borderRadius}));
+ expect(Math.abs(setupKey.width-setupKey.height)).toBeLessThanOrEqual(1);
+ expect(setupKey.radius).toBe("50%");
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
  await page.reload();
