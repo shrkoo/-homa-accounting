@@ -164,7 +164,7 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
   await expect(page.locator("#forgot h1")).toHaveText("فراموشی رمز عبور");
-  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال کد تأیید");
+  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال لینک بازیابی");
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-forgot-390x844.png"),fullPage:true});
   const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
   expect(size.s).toBeLessThanOrEqual(size.w+1);
