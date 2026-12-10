@@ -116,6 +116,64 @@ async function pressPin(page,id,value){
  for(const digit of value) await page.locator("#"+id+" [data-key='"+digit+"']").click();
 }
 
+test("change PIN rejects a wrong current PIN and temporarily locks after five failed attempts",async({request})=>{
+ await newUser(request,"change-pin-lock");
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ for(let attempt=1;attempt<=5;attempt++){
+  const wrong=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"1111",newPin:"5731",confirmPin:"5731"}});
+  expect(wrong.status()).toBe(401);
+  expect((await wrong.json()).error).toContain("PIN فعلی صحیح نیست");
+ }
+ const blocked=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5731"}});
+ expect(blocked.status()).toBe(429);
+ expect((await blocked.json()).error).toContain("قفل موقتاً بسته است");
+ await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
+test("change PIN validates confirmation and wrong old PIN, then updates the credential",async({request})=>{
+ await newUser(request,"change-pin-success");
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ const mismatch=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5732"}});
+ expect(mismatch.status()).toBe(400);
+ expect((await mismatch.json()).error).toContain("تکرار PIN یکسان نیست");
+ const wrong=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"1111",newPin:"5731",confirmPin:"5731"}});
+ expect(wrong.status()).toBe(401);
+ expect((await wrong.json()).error).toContain("PIN فعلی صحیح نیست");
+ const changed=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5731"}});
+ expect(changed.status()).toBe(200);
+ expect(await changed.json()).toMatchObject({success:true,changed:true});
+ expect((await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
+ const verified=await request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}});
+ expect(verified.status()).toBe(200);
+ expect(await verified.json()).toMatchObject({unlocked:true});
+ await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
+test("change PIN form rejects wrong old PIN and confirms a successful new PIN",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await signInPageForSecurity(page);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ await page.reload();
+ await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ await pressPin(page,"security-unlock-keypad","4829");
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await page.locator(".security-change-pin summary").click();
+ await page.locator("#security-old-pin").fill("1111");
+ await page.locator("#security-new-pin").fill("5731");
+ await page.locator("#security-confirm-pin").fill("5731");
+ await page.locator("#security-change-pin-form button[type=submit]").click();
+ await expect(page.locator("#security-change-pin-error")).toContainText("PIN فعلی صحیح نیست");
+ await page.locator("#security-old-pin").fill("4829");
+ await page.locator("#security-change-pin-form button[type=submit]").click();
+ await expect(page.locator("#welcome-notice")).toContainText("PIN با موفقیت تغییر کرد");
+ expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
+ expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}})).status()).toBe(200);
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
 test("premium onboarding: personal PIN mismatch is rejected, confirmation succeeds and reload locks",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
@@ -273,7 +331,7 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await page.locator("#regconfirm").fill("SecurePass123");
  await page.locator("#register-step1 button[type=submit]").click();
  await expect(page.locator("#onboarding-global-progress")).toBeVisible();
- await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۶");
+ await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۲ از ۴");
  await expect(page.locator("#register-step2 .progress-wrap")).toHaveCount(0);
  await page.locator("#country-open").click();
  await page.locator("#country-filter").fill("United States");
