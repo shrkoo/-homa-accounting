@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("all HomaAi views use the same layered 3D visual system", async ({ page }) => {
+test("all HomaAi views use the same dark-green visual system", async ({ page }) => {
   const pageResponse = await page.goto("/");
   expect(pageResponse.headers()["referrer-policy"]).toBe("no-referrer");
   expect(pageResponse.headers()["x-frame-options"]).toBe("DENY");
@@ -22,8 +22,8 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
       lockGlass: getComputedStyle(document.querySelector("#security-lock-overlay")).backdropFilter
     };
   });
-  expect(palette.scheme).toBe("light");
-  expect(palette.token).toBe("#f5faff");
+  expect(palette.scheme).toBe("dark");
+  expect(palette.token).toBe("#050806");
   expect(palette.background).toContain("linear-gradient");
   expect(palette.card).toContain("linear-gradient");
   expect(palette.glass).toBe("none");
