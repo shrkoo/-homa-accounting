@@ -193,7 +193,7 @@ jobs:
           const manifest = manifestResult.body;
           const worker = await workerResult.text();
           if (manifest?.display !== "standalone" || manifest?.start_url !== "/" ||
-              !worker.includes('addEventListener("fetch"') || !worker.includes('const CACHE="homa-shell-v5-i18n"')) {
+              !worker.includes('addEventListener("fetch"') || !worker.includes('const CACHE="homa-shell-v7-i18n"')) {
             throw new Error("Production PWA manifest or service worker contract is invalid: " + JSON.stringify({
               manifest: { display: manifest?.display, start_url: manifest?.start_url },
               hasFetchHandler: worker.includes('addEventListener("fetch"')
