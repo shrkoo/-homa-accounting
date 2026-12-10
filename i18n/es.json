@@ -162,7 +162,7 @@
     "search": "Buscar idiomas"
   },
   "alert": {
-    "error": "Error",
+    "error": "Ocurrió un error",
     "notice": "Aviso",
     "close": "Cerrar",
     "login": "Iniciar sesión",
