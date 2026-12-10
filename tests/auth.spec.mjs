@@ -32,15 +32,15 @@ test("email endpoint reports configured bridge", async ({ request }) => {
   expect((await response.json()).emailEnabled).toBeTruthy();
 });
 
-test("all 30 translations apply instantly with correct native labels and text direction", async ({ page }, testInfo) => {
+test("all 8 complete translations apply instantly with correct native labels and text direction", async ({ page }, testInfo) => {
   if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(240000);
-  const locales=["fa","prs","en","ar","ckb","kmr","tr","az","ur","ps","he","ru","de","fr","es","pt","it","zh","ja","ko","hi","bn","id","ms","nl","pl","uk","sv","th","vi"];
-  const rtl=new Set(["fa","prs","ar","ckb","ur","ps","he"]);
+  const locales=["fa","en","ckb","ar","tr","es","fr","de"];
+  const rtl=new Set(["fa","ckb","ar"]);
   await installStartupDiagnostics(page);
   await page.goto("/");
   await waitForAppReady(page);
-  await page.waitForFunction(()=>window.HomaI18n?.supported?.length===30);
+  await page.waitForFunction(()=>window.HomaI18n?.supported?.length===8);
   for(const code of locales){
     await page.locator("#language-open").click();
     await page.locator("#language-filter").fill(code);
@@ -54,7 +54,7 @@ test("all 30 translations apply instantly with correct native labels and text di
     await expect(page).toHaveTitle(/Homa AI \| .+/);
   }
   await page.locator("#language-open").click();
-  await expect(page.locator("#language-results .country-option")).toHaveCount(30);
+  await expect(page.locator("#language-results .country-option")).toHaveCount(8);
   await expect(page.locator("#language-results .country-option small")).toHaveCount(0);
 });
 test("registration UI completes country selection and creates a session without email OTP", async ({ page }, testInfo) => {
