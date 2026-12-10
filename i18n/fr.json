@@ -61,9 +61,9 @@
   "forgot": {
     "kicker": "RÉCUPÉRATION DU COMPTE",
     "title": "Mot de passe oublié",
-    "description": "Un code de récupération à usage unique sera envoyé à votre adresse e-mail.",
+    "description": "Un code de récupération à six chiffres sera envoyé à votre adresse e-mail. Il expire au bout de 10 minutes.",
     "email": "Adresse e-mail",
-    "submit": "Envoyer le code",
+    "submit": "Envoyer le code de récupération",
     "back": "Retour à la connexion"
   },
   "verify": {
