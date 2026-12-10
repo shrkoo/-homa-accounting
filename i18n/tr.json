@@ -77,7 +77,7 @@
   "reset": {
     "kicker": "HESAP GÜVENLİĞİ",
     "title": "Yeni şifre belirleyin",
-    "description": "Kurtarma kodunu ve yeni şifrenizi girin.",
+    "description": "Kurtarma kodunuz doğrulandı. Şimdi yeni bir parola belirleyin.",
     "code": "Kurtarma kodu",
     "password": "Yeni şifre",
     "submit": "Yeni şifreyi kaydet"
