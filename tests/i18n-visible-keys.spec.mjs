@@ -6,6 +6,7 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
   const locales = ["fa", "en", "ckb", "ar", "tr", "es", "fr", "de"];
   const translationKeys = ["forgot.sent", "alert.error", "errors.emailTaken", "alert.login", "alert.forgot", "security.progress"];
   const rawText = /\b[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*\b|\bE-[A-Z0-9]+-\d{2}\b/i;
+  const hasRawText = value => rawText.test(String(value).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, ""));
   await page.route("**/api/auth/forgot", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ ok: true })
   }));

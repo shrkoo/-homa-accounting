@@ -20,7 +20,7 @@ async function ready(page){
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8&&document.documentElement.dataset.localeStatus==="ready",{timeout:30000});await page.evaluate(()=>window.HomaI18n.ready);
   const runtime=await page.evaluate(()=>({i18nScriptCount:[...document.scripts].filter(script=>{try{return new URL(script.src,location.href).pathname==="/i18n.js"}catch{return false}}).length}));
   expect(runtime.i18nScriptCount,"exactly one translation runtime instance").toBe(1);
-  const worker=await page.request.get("/sw.js");expect(worker.ok()).toBeTruthy();expect(await worker.text()).toMatch(/const CACHE="homa-shell-v\\d+-i18n"/);
+  const worker=await page.request.get("/sw.js");expect(worker.ok()).toBeTruthy();expect(await worker.text()).toContain('const CACHE="homa-shell-v7-i18n"');
   await monitorTranslations(page);
 }
 async function setLocale(page,code){
