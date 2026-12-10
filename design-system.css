@@ -214,3 +214,17 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 
 /* The progress strip lives inside the active card; it no longer needs a sticky blur layer. */
 .onboarding-global-progress{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+
+/* Responsive shell hardening: one bounded auth column at every phone width. */
+html,body{width:100%;max-width:100%;overflow-x:hidden!important}
+*,*::before,*::after{box-sizing:border-box}
+.auth-layout{width:min(100%,480px)!important;max-width:480px!important;min-width:0!important;overflow-x:clip!important}
+.form-side{width:100%!important;max-width:100%!important;min-width:0!important;padding-inline:20px!important}
+.auth-header,.form-card{width:100%!important;max-width:440px!important;min-width:0!important}
+#auth.form-card,#welcome.form-card{margin-inline:auto!important}
+#security-lock-overlay{width:100%!important;max-width:100%!important;left:0!important;right:0!important;box-sizing:border-box!important}
+#security-lock-overlay .security-lock-card{width:min(100%,390px)!important;max-width:390px!important;min-width:0!important}
+.security-navigation{background:transparent!important;border:0!important;box-shadow:none!important}
+@media(max-width:390px){.form-side{padding-inline:20px!important}.auth-header{gap:8px!important}.header-actions{min-width:0!important;gap:4px!important}.language-trigger{padding-inline:9px!important}}
+@media(max-width:360px){.form-side{padding-inline:20px!important}.form-card{max-width:100%!important}.auth-header{max-width:100%!important}}
