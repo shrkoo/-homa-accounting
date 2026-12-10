@@ -67,7 +67,11 @@ test("password recovery uses a hashed single-use email link and invalidates prio
 });
 
 
-test("legacy email recovery-code endpoints are disabled",async({request})=>{\n for(const path of ["forgot-code","resend-reset-code","verify-reset-code","reset-code"]){const response=await request.post("/api/auth/"+path,{data:{email:"disabled@example.test",code:"123456",resetTicket:"invalid"}});expect(response.status()).toBe(404);}\n});\n\ntest("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
+test("legacy email recovery-code endpoints are disabled",async({request})=>{
+ for(const path of ["forgot-code","resend-reset-code","verify-reset-code","reset-code"]){const response=await request.post("/api/auth/"+path,{data:{email:"disabled@example.test",code:"123456",resetTicket:"invalid"}});expect(response.status()).toBe(404);}
+});
+
+test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="CI-MIXED-"+Date.now()+"@EXAMPLE.TEST";
  const password="گذرواژه# $ % & @123";
