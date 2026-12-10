@@ -190,8 +190,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* Desktop rendering budget: retain translucent glass while avoiding costly full-surface blur. */
 @media(min-width:701px){
  .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
-  -webkit-backdrop-filter:blur(7px) saturate(112%)!important;
-  backdrop-filter:blur(7px) saturate(112%)!important;
+  -webkit-backdrop-filter:blur(4px) saturate(108%)!important;
+  backdrop-filter:blur(4px) saturate(108%)!important;
   box-shadow:0 12px 30px rgba(78,116,148,.13),inset 0 1px #ffffff!important;
  }
  .sheet-overlay,.regional-picker-overlay{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
@@ -201,8 +201,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 }
 @media(max-width:700px){
  .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
-  -webkit-backdrop-filter:blur(8px) saturate(118%)!important;
-  backdrop-filter:blur(8px) saturate(118%)!important;
+  -webkit-backdrop-filter:blur(6px) saturate(112%)!important;
+  backdrop-filter:blur(6px) saturate(112%)!important;
  }
 }
 /* Keep security settings above the regional settings disclosure when their scroll regions meet. */
@@ -211,3 +211,6 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 #account-dashboard .security-change-pin summary{position:relative!important;z-index:4!important;pointer-events:auto}
 .app-settings{position:relative!important;z-index:1!important}
 
+
+/* The progress strip lives inside the active card; it no longer needs a sticky blur layer. */
+.onboarding-global-progress{position:static!important;top:auto!important;z-index:auto!important;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
