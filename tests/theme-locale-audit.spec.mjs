@@ -159,6 +159,11 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#reset-link-sent .recovery-success-icon")).toBeVisible();
     await expect(page.locator("#reset-link-sent-message")).toContainText("not-existing-"+locale);
     await shot(page,testInfo,locale,"06-forgot-sent");
+    const alternateLocale=locales[(locales.indexOf(locale)+1)%locales.length];
+    await setLocale(page,alternateLocale);
+    await expect(page.locator("#reset-link-sent-message")).toContainText("not-existing-"+locale);
+    await expect(page.locator("#reset-link-sent-message")).not.toContainText("{email}");
+    await setLocale(page,locale);
     await page.locator("#reset-link-sent-back").click();
 
     await page.evaluate(()=>{
