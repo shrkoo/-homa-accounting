@@ -308,7 +308,7 @@ test("WebAuthn challenge, platform key registration and assertion are verified s
  await newUser(request,"webauthn");
  const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
- const baseURL="http://127.0.0.1:8788",origin=new URL(baseURL).origin,rpId=new URL(baseURL).hostname;
+ const baseURL="http://localhost:8788",origin=new URL(baseURL).origin,rpId=new URL(baseURL).hostname;
  const optionsResponse=await request.post("/api/auth/security",{data:{action:"biometric-register-options"}});
  expect(optionsResponse.status()).toBe(200);
  const {publicKey:registrationOptions}=await optionsResponse.json();

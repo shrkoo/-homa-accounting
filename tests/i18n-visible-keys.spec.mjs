@@ -4,10 +4,12 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
   if (testInfo.project.name !== "desktop") test.skip();
   test.setTimeout(240000);
   const locales = ["fa", "en", "ckb", "ar", "tr", "es", "fr", "de"];
-  const rawText = /\\b[a-z][a-z0-9_-]*\\.[a-z][a-z0-9_-]*\\b|\\bE-[A-Z0-9]+-\\d{2}\\b/i;
+  const translationKeys = ["forgot.sent", "alert.error", "errors.emailTaken", "alert.login", "alert.forgot", "security.progress"];
+  const rawText = /\b[a-z][a-z0-9_-]*\.[a-z][a-z0-9_-]*\b|\bE-[A-Z0-9]+-\d{2}\b/i;
   await page.route("**/api/auth/forgot", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ ok: true })
   }));
+  await page.route("**/api/auth/forgot", route => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true }) }));
   await page.route("**/api/auth/check-email", route => route.fulfill({
     status: 200, contentType: "application/json", body: JSON.stringify({ available: false })
   }));
@@ -16,6 +18,8 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
   for (const locale of locales) {
     await page.evaluate(async code => { await window.HomaI18n.apply(code); }, locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    const lookups = await page.evaluate(keys => keys.map(key => window.HomaI18n.inspect(key)), translationKeys);
+    expect(lookups.every(item => item.dictionaryLoaded && item.keyExists && typeof item.value === "string" && item.value !== item.path && !item.usedFallback), locale + " translations must resolve locally").toBeTruthy();
 
     await page.locator("#go-forgot").click();
     await expect(page.locator("#forgot")).toBeVisible();
@@ -33,10 +37,12 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
     await page.locator("#reg-email").fill("duplicate-locale@example.test");
     await page.locator("#regpass").fill("SecurePass123");
     await page.locator("#regconfirm").fill("SecurePass123");
+    const duplicateCheck = page.waitForResponse(response => response.url().includes("/api/auth/check-email") && response.request().method() === "POST");
     await page.locator("#register-step1 button[type=submit]").click();
+    await duplicateCheck;
     await expect(page.locator("#global-alert")).toBeVisible();
     await expect(page.locator("#global-alert")).not.toContainText(rawText);
-    await expect(page.locator("#global-alert")).not.toContainText(/errors\\.emailTaken|alert\\.(error|login|forgot)/);
+    await expect(page.locator("#global-alert")).not.toContainText(/errors\.emailTaken|alert\.(error|login|forgot)/);
     const visible = await page.locator("body").innerText();
     expect(visible).not.toMatch(rawText);
     await page.locator("#global-alert-close").click().catch(() => {});
