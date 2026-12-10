@@ -50,3 +50,5 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
     await page.locator("#reset-link-sent-back").click().catch(() => {});
   }
 });
+
+// Keep the all-locale auth translation regression check in the push-triggered CI suite.
