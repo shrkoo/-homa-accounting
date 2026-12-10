@@ -761,6 +761,7 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
   await page.locator("#security-step-next").click();
   await expect(page.locator("#security-biometric-settings")).toBeVisible();
   await expect(page.locator("#security-biometric-toggle")).not.toBeChecked();
+  await expect.poll(()=>page.evaluate(()=>window.__homaPendingBiometricOptions?.publicKey?.rp?.id)).toBe("localhost");
   await page.locator("#security-biometric-register").click();
   await expect(page.locator("#security-biometric-toggle")).toBeChecked({timeout:15000});
   await page.reload();
