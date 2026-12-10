@@ -153,7 +153,11 @@
     "progressStep": "Step",
     "progressOf": "of",
     "biometricStatus": "Register your device fingerprint or biometric lock to enable it.",
-    "autoLock": "Automatic app lock"
+    "autoLock": "Automatic app lock",
+    "lockImmediately": "Immediately",
+    "lock30s": "30 seconds",
+    "lock1m": "1 minute",
+    "lock5m": "5 minutes"
   },
   "language": {
     "title": "Choose a language",
