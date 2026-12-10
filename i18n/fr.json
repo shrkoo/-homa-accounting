@@ -65,7 +65,7 @@
     "email": "Adresse e-mail",
     "submit": "Envoyer le lien de récupération",
     "back": "Retour à la connexion",
-    "sent": "Si un compte existe avec cette adresse e-mail, un message de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier des courriers indésirables (Spam)."
+    "sent": "Si un compte existe pour cette adresse, un e-mail de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier spam."
   },
   "reset": {
     "kicker": "SÉCURITÉ DU COMPTE",
@@ -110,7 +110,6 @@
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "passwordPolicy": "Utilisez au moins 10 caractères, avec une lettre et un chiffre.",
     "passwordMismatch": "Les mots de passe ne correspondent pas.",
-    "invalidCode": "Saisissez le code à six chiffres.",
     "countryRequired": "Choisissez un pays valide.",
     "emailConfig": "L’envoi d’e-mails n’est pas encore configuré.",
     "emailFailed": "L’e-mail n’a pas pu être envoyé. Réessayez plus tard.",
@@ -120,9 +119,7 @@
     "retryAvailable": "Vous pouvez réessayer maintenant."
   },
   "messages": {
-    "emailSent": "Un code de vérification a été envoyé à votre adresse e-mail.",
-    "verified": "Votre adresse e-mail a été vérifiée.",
-    "resetSent": "Si un compte vérifié existe pour cette adresse, un code de récupération a été envoyé.",
+    "resetSent": "Si un compte existe pour cette adresse, un e-mail de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier spam.",
     "passwordChanged": "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
     "saved": "Vos préférences ont été enregistrées.",
     "countryDefaults": "Changer de pays réinitialise les préférences régionales selon les réglages du nouveau pays. Continuer ?",
