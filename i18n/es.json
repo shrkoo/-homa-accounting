@@ -153,7 +153,11 @@
     "progressStep": "Paso",
     "progressOf": "de",
     "biometricStatus": "Registra la huella o el bloqueo biométrico de tu dispositivo para activarlo.",
-    "autoLock": "Bloqueo automático de la aplicación"
+    "autoLock": "Bloqueo automático de la aplicación",
+    "lockImmediately": "Inmediatamente",
+    "lock30s": "30 segundos",
+    "lock1m": "1 minuto",
+    "lock5m": "5 minutos"
   },
   "language": {
     "title": "Elige un idioma",
