@@ -5,6 +5,24 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
   await expect(page.locator("#login")).toBeVisible();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
   await expect(page.locator("#go-register")).toBeEnabled();
+  const palette = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const body = getComputedStyle(document.body);
+    const card = getComputedStyle(document.querySelector("#auth.form-card"));
+    return {
+      scheme: root.colorScheme,
+      token: root.getPropertyValue("--bg").trim(),
+      background: body.backgroundImage,
+      card: card.backgroundImage,
+      glass: card.backdropFilter
+    };
+  });
+  expect(palette.scheme).toBe("light");
+  expect(palette.token).toBe("#f5faff");
+  expect(palette.background).toContain("linear-gradient");
+  expect(palette.card).toContain("linear-gradient");
+  expect(palette.glass).toContain("blur");
+
 
   const surfaces = await page.evaluate(() => {
     const selectors = [
