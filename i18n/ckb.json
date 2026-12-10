@@ -157,7 +157,12 @@
     "lockImmediately": "دەستبەجێ",
     "lock30s": "٣٠ چرکە",
     "lock1m": "١ خولەک",
-    "lock5m": "٥ خولەک"
+    "lock5m": "٥ خولەک",
+    "changePin": "گۆڕینی PIN",
+    "oldPin": "PINی ئێستا",
+    "newPin": "PINی نوێ",
+    "confirmPin": "دووبارەکردنەوەی PINی نوێ",
+    "savePin": "پاشەکەوتکردنی PINی نوێ"
   },
   "language": {
     "title": "زمان هەڵبژێرە",
