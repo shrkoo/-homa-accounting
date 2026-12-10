@@ -428,8 +428,12 @@ test("welcome logout header and onboarding navigation remain inside the viewport
  await signInPageForSecurity(page);
  for(const direction of ["rtl","ltr"]){
   await page.evaluate(dir=>{document.documentElement.dir=dir},direction);
-  const layout=await page.evaluate(()=>{const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {viewport:{width:innerWidth,height:innerHeight,scrollHeight:document.scrollingElement.scrollHeight},welcome:rect("#welcome"),header:rect(".welcome-topbar"),logout:rect("#logout"),card:rect("#onboarding-security"),nav:rect(".security-navigation")};});
+  const layout=await page.evaluate(()=>{const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};return {viewport:{width:innerWidth,height:innerHeight,scrollHeight:document.scrollingElement.scrollHeight},welcome:rect("#welcome"),header:rect(".auth-header"),logout:rect("#logout"),card:rect("#onboarding-security"),nav:rect(".security-navigation")};});
   expect(layout.header.bottom).toBeLessThanOrEqual(layout.card.top+2);
+  expect(await page.locator(".welcome-topbar").count()).toBe(0);
+  await expect(page.locator("#logout")).toBeVisible();
+  await expect(page.locator("#onboarding-global-progress")).toBeVisible();
+  expect(await page.locator("#onboarding-global-progress").evaluate(el=>el.parentElement.id)).toBe("welcome");
   expect(layout.logout.left).toBeGreaterThanOrEqual(0);
   expect(layout.logout.right).toBeLessThanOrEqual(layout.viewport.width);
   expect(layout.nav.left).toBeGreaterThanOrEqual(0);

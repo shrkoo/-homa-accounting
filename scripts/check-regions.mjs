@@ -51,4 +51,6 @@ const calendarOverrides=[
 ];
 for(const [pattern,message] of calendarOverrides)if(!pattern.test(app))throw Error(message);
 for(const expected of ["persian","islamic-umalqura"])try{new Intl.DateTimeFormat("en",{calendar:expected}).format(new Date())}catch{throw Error("Runtime does not support calendar "+expected)}
-console.log("Region gate passed: 249 countries, 249 SVG flags, valid CLDR currencies/calendars/week starts/time zones.");
+const custom=app.match(/const CUSTOM_REGIONS=\[([^\]]*)\]/);if(!custom||!custom[1].includes("KU"))throw Error("Kurdistan custom region missing");
+const kurdistanFlag=path.join("flags","kurdistan.svg");if(!fs.existsSync(kurdistanFlag))throw Error("Missing Kurdistan SVG flag");const kurdistanSvg=fs.readFileSync(kurdistanFlag,"utf8");if(!/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="/.test(kurdistanSvg))throw Error("Invalid Kurdistan SVG flag");if(!auth.includes("country!==\"KU\""))throw Error("API does not accept Kurdistan region");
+console.log("Region gate passed: 249 ISO countries, Kurdistan custom region, 250 local SVG flags, valid CLDR defaults.");

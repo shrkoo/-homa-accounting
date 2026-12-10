@@ -16,7 +16,7 @@
     <header class="auth-header">
       <div class="brand-stack">
         <div class="mobile-brand"><span class="logo-mark" aria-hidden="true">H</span><span class="brand-name">Homa AI</span></div>
-        <p class="brand-tagline" data-i18n="brand.tagline">هوشمندی در تصمیم مالی</p>
+        
       </div>
       <div class="header-actions">
         <input id="uiLang" type="hidden" value="fa">
@@ -24,9 +24,10 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
           <span id="language-label-uiLang">فارسی</span><span class="language-chevron" aria-hidden="true">⌄</span>
         </button>
+        <button id="logout" class="header-logout hidden" type="button" aria-label="خروج از حساب">خروج از حساب</button>
       </div>
     </header>
-    <div id="onboarding-global-progress" class="onboarding-global-progress hidden" aria-live="polite"><span id="onboarding-global-step">مرحله ۱ از ۶</span><div class="progress"><span id="onboarding-global-fill" style="width:16.67%"></span></div></div>
+    <div id="onboarding-global-progress" class="onboarding-global-progress hidden" aria-live="polite"><span id="onboarding-global-step">مرحله ۱ از ۴</span><div class="progress"><span id="onboarding-global-fill" style="width:25%"></span></div></div>
     <div class="form-top"><button type="button" id="auth-back" onclick="handleAuthBack()" class="back-button hidden" aria-label="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></div>
     <section id="auth" class="form-card">
       <form id="login" class="view"><input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -42,7 +43,6 @@
 
       <form id="register-step1" class="view hidden" novalidate><input class="honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="form-heading"><h1>ساخت حساب</h1><p>اطلاعات خود را وارد کنید تا حساب هما ساخته شود.</p></div>
-        <div class="progress-wrap"><span id="register-step-label">مرحله‌ی ۱ از ۲</span><div class="progress"><span style="width:50%"></span></div></div>
         <div class="field"><label for="reg-name">نام کامل</label><div class="input-wrap"><span class="field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></span><input id="reg-name" name="name" autocomplete="name" placeholder="نام و نام خانوادگی" required></div><small class="field-error" data-error-for="reg-name"></small></div>
         <div class="field"><label for="reg-email">آدرس ایمیل</label><div class="input-wrap"><span class="field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><input id="reg-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="name@example.com" required></div><small class="field-error" data-error-for="reg-email"></small></div>
         <div class="field"><label for="regpass">رمز عبور</label><div class="input-wrap"><span class="field-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span><input id="regpass" name="password" type="password" minlength="10" autocomplete="new-password" placeholder="حداقل ۱۰ نویسه، شامل حرف و عدد" required><button type="button" class="toggle-pass" data-target="regpass" aria-label="نمایش رمز" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10 10 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3 3.6M6.2 6.8C3.8 8.3 2.5 12 2.5 12s3.4 6 9.5 6c1 0 2-.2 2.8-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div><small class="field-error" data-error-for="regpass"></small></div>
@@ -90,7 +90,6 @@
     </section>
 
     <section id="welcome" class="form-card hidden">
-<div class="welcome-topbar"><div class="welcome-brand-mark" aria-hidden="true">H</div><button id="logout" class="secondary" type="button" aria-label="خروج از حساب">خروج</button></div>
 <div id="dashboard-loading-skeleton" class="dashboard-skeleton hidden" role="status" aria-label="در حال بارگذاری خانه"><span></span><span></span><span></span></div>
 <section id="onboarding-security" class="settings-box hidden premium-security" aria-labelledby="security-setup-title">
  <div class="form-heading"><span class="security-eyebrow">امنیت هما</span><h2 id="security-setup-title">تنظیم سریع حساب</h2><p id="security-step-description">نوع حساب خود را انتخاب کنید.</p></div>

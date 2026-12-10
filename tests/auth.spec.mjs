@@ -84,7 +84,7 @@ test("registration UI completes country selection and creates a session without 
  expect((await me.json()).user.email).toBe(email);
 });
 
-test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and India", async ({ page }, testInfo) => {
+test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey, Japan and India", async ({ page }, testInfo) => {
   if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(120000);
   await page.goto("/");
@@ -95,11 +95,13 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   await page.locator("#regpass").fill("SecurePass123");
   await page.locator("#regconfirm").fill("SecurePass123");
   await page.locator("#register-step1 button[type=submit]").click();
+  await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۴");
   const choose=async code=>{
     await page.locator("#country-open").click();
     await page.locator("#country-filter").fill(code);
     await page.locator('#country-results [data-country="'+code+'"]').click();
     await expect(page.locator("#country")).toHaveValue(code);
+    await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۲ از ۴");
     await expect(page.locator("#timezone")).not.toBeEmpty();
     await expect(page.locator("#week-start")).toHaveValue(/^[0-6]$/);
     await expect(page.locator("#numbering-system")).not.toBeEmpty();
@@ -120,6 +122,13 @@ test("country selection applies CLDR defaults for Iran, Iraq, Turkey, Japan and 
   await expect(page.locator("#language-results [data-locale]").nth(1)).toHaveAttribute("data-locale","ckb");
   await expect(page.locator("#language-results [data-locale]")).toHaveCount(8);
   await page.locator("#language-sheet .sheet-close").click();
+  await choose("KU");
+  await expect(page.locator("#country-selected-label")).toContainText("کردستان");
+  await expect(page.locator("#country-selected-flag img")).toHaveAttribute("src","/flags/kurdistan.svg");
+  await expect(page.locator("#currency")).toHaveValue("IQD");
+  await expect(page.locator("#language")).toHaveValue("ckb");
+  await expect(page.locator("#timezone")).toHaveValue("Asia/Baghdad");
+  await expect(page.locator("#calendar")).toHaveValue("gregory");
   await choose("TR");
   await expect(page.locator("#language")).toHaveValue("tr");
   await expect(page.locator("#currency")).toHaveValue("TRY");

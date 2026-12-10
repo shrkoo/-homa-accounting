@@ -175,6 +175,19 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 }
 
 
+/* Shared header, white-glass account choices and a single active onboarding progress strip. */
+.auth-header .header-logout{border:0;background:transparent;color:#398bc4;padding:6px 9px;min-height:32px;font-size:12px;font-weight:650;box-shadow:none;border-radius:10px;white-space:nowrap}
+.auth-header .header-logout:hover{background:#edf7ff;color:#267bb5}
+.auth-header .brand-tagline{display:none!important}
+.account-choice,.security-method-choice{background:rgba(255,255,255,.86)!important;border:1px solid #d6e8f6!important;color:#203c58!important;box-shadow:0 8px 22px rgba(75,125,165,.08),inset 0 1px #fff!important}
+.account-choice .choice-icon,.security-method-choice .choice-icon{background:#edf7ff!important;border:1px solid #d7eafb!important;color:#398bc4!important}
+.account-choice.selected,.security-method-choice.selected{border-color:#7eb9e5!important;background:#fff!important;box-shadow:0 0 0 3px #8fc5ec2b,0 10px 24px rgba(75,125,165,.1)!important}
+.account-choice.selected .choice-icon,.security-method-choice.selected .choice-icon{background:#e7f4ff!important;border-color:#9ac9ec!important;color:#267fb9!important}
+.account-choice.selected::after,.security-method-choice.selected::after{background:#398bc4!important;border-color:#398bc4!important;color:#fff!important}
+.onboarding-global-progress{width:100%;margin:0 0 18px;padding:0 0 10px;border:0;background:transparent;box-shadow:none}
+.onboarding-global-progress .progress{background:#e7f1f9}
+.onboarding-global-progress .progress>span{background:linear-gradient(90deg,#8fc5ec,#4b9bd2)}
+
 /* Desktop rendering budget: retain translucent glass while avoiding costly full-surface blur. */
 @media(min-width:701px){
  .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
