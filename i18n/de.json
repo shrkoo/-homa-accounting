@@ -141,5 +141,9 @@
   },
   "security": {
     "later": "Später"
+  },
+  "language": {
+    "title": "Sprache auswählen",
+    "search": "Sprachen suchen"
   }
 }
