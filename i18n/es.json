@@ -61,7 +61,7 @@
   "forgot": {
     "kicker": "RECUPERAR CUENTA",
     "title": "Olvidé mi contraseña",
-    "description": "Se enviará un código de recuperación de un solo uso a tu correo.",
+    "description": "Se enviará un código de recuperación de seis dígitos a tu correo. Caduca en 10 minutos.",
     "email": "Correo electrónico",
     "submit": "Enviar código de recuperación",
     "back": "Volver al inicio de sesión"
