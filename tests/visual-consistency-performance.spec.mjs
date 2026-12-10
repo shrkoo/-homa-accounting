@@ -148,7 +148,7 @@ test("interaction frame pacing stays close to 60 FPS", async ({ page }, testInfo
   expect(metrics.framesOver50ms / metrics.frames, "severe dropped-frame ratio").toBeLessThanOrEqual(0.01);
 });
 
-test("global dark-green glass theme is active on the auth and shared app surfaces", async ({ page }) => {
+test("white sky glass theme is active on the auth and shared app surfaces", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
@@ -160,7 +160,7 @@ test("global dark-green glass theme is active on the auth and shared app surface
     return {
       colorScheme: root.colorScheme,
       background: getComputedStyle(document.body).backgroundImage,
-      darkToken: root.getPropertyValue("--bg").trim(),
+      themeToken: root.getPropertyValue("--bg").trim(),
       card: card.backgroundColor,
       button: primary.backgroundImage,
       buttonText: primary.color,
@@ -169,11 +169,11 @@ test("global dark-green glass theme is active on the auth and shared app surface
       stylesheet: !!document.querySelector('link[href="/design-system.css"]')
     };
   });
-  expect(theme.colorScheme).toBe("dark");
+  expect(theme.colorScheme).toBe("light");
   expect(theme.background).not.toBe("none");
-  expect(theme.darkToken).toBe("#050806");
+  expect(theme.themeToken).toBe("#f5faff");
   expect(theme.button).toContain("linear-gradient");
-  expect(theme.buttonText).toBe("rgb(8, 19, 10)");
+  expect(theme.buttonText).toBe("rgb(36, 87, 121)");
   expect(theme.field).toContain("linear-gradient");
   expect(theme.stylesheet).toBe(true);
 });
