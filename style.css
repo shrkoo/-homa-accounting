@@ -1429,3 +1429,44 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .app-home-welcome{margin:18px 0 22px;padding:22px;border:1px solid #284733;border-radius:20px;background:linear-gradient(145deg,#13271a,#0b1710)}
 .app-home-welcome h3{margin:0 0 8px;color:#f1f7f1;font-size:19px}
 .app-home-welcome p{margin:0;color:#9eafa2;font-size:13px;line-height:2}
+
+
+/* Language picker contrast and keyboard focus. */
+.language-sheet{
+ background:rgba(255,255,255,.94)!important;
+ color:#111418!important;
+ border:1px solid rgba(255,255,255,.9)!important;
+ -webkit-backdrop-filter:blur(22px)!important;
+ backdrop-filter:blur(22px)!important;
+}
+.language-sheet .sheet-header h2{color:#111418!important}
+.language-sheet .sheet-close{
+ width:38px!important;height:38px!important;display:grid!important;place-items:center!important;
+ border:1px solid rgba(255,255,255,.92)!important;border-radius:50%!important;
+ background:rgba(255,255,255,.82)!important;color:#111418!important;
+ box-shadow:0 4px 14px rgba(17,20,24,.10)!important;
+}
+.language-sheet .sheet-search{
+ border:1px solid #d6e2ee!important;background:rgba(255,255,255,.9)!important;
+}
+.language-sheet .sheet-search:focus-within{
+ border-color:#8bbce8!important;box-shadow:0 0 0 3px rgba(69,145,215,.12)!important;
+}
+.language-sheet .sheet-search input{color:#111418!important}
+.language-sheet .sheet-search input::placeholder{color:#657181!important}
+.language-sheet .country-option{
+ color:#111418!important;background:transparent!important;border:1px solid transparent!important;
+}
+.language-sheet .country-option:hover,
+.language-sheet .country-option:focus-visible{
+ background:rgba(255,255,255,.78)!important;border-color:#c6dced!important;outline:none!important;
+}
+.language-sheet .country-option.selected{
+ background:rgba(255,255,255,.9)!important;border-color:#9fc8eb!important;color:#111418!important;
+}
+.language-sheet .country-check{color:#2563eb!important}
+.language-sheet .country-option span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+.welcome-topbar{display:flex!important;align-items:center!important;justify-content:space-between!important;direction:inherit!important}
+.welcome-topbar>*{flex:0 0 auto}
+[dir="rtl"] .auth-header,[dir="rtl"] .welcome-topbar{direction:rtl!important}
+[dir="ltr"] .auth-header,[dir="ltr"] .welcome-topbar{direction:ltr!important}
