@@ -81,7 +81,7 @@ async function audit(page,label){
     }
     const root=getComputedStyle(document.documentElement),body=getComputedStyle(document.body);
     return {
-      green:green.slice(0,30),rawKeys,rawCodes,dark,scheme:root.colorScheme,background:body.backgroundImage,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,bodyMinHeight:body.minHeight,bodyBorderBottom:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight,
+      green:green.slice(0,30),rawKeys,rawCodes,dark,scheme:root.colorScheme,background:body.backgroundImage,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,cardGlowAfter:getComputedStyle(document.querySelector("#auth"),"::after").display,bodyMinHeight:body.minHeight,bodyBorderBottom:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight,
       missingTranslations:window.__homaMissingTranslationKeys||[],
       fieldAudit:[...document.querySelectorAll("input:not([type=hidden])")].filter(visible).map(el=>({id:el.id,color:getComputedStyle(el).color,fill:getComputedStyle(el).webkitTextFillColor,caret:getComputedStyle(el).caretColor,wrapper:getComputedStyle(el.closest(".input-wrap")||el.parentElement).backgroundColor}))
     };
@@ -92,6 +92,7 @@ async function audit(page,label){
   expect(result.rawKeys,label+" raw translation keys").toEqual([]);
   expect(result.rawCodes,label+" raw error codes").toEqual([]);
   expect(result.cardGlow,label+" decorative card corner glow").toBe("none");
+  expect(result.cardGlowAfter,label+" decorative card after-glow").toBe("none");
   expect(parseFloat(result.bodyMinHeight),label+" full-height page background").toBeGreaterThanOrEqual(result.viewportHeight);
   expect(result.bodyBorderBottom,label+" bottom separator").toBe("0px");
   expect(result.dark,label+" full-screen dark backgrounds").toEqual([]);
