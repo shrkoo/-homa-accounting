@@ -61,9 +61,9 @@
   "forgot": {
     "kicker": "Vegerrandina gihîştinê",
     "title": "Şîfre ji bîr kirî",
-    "description": "Ji bo vegerandina şîfreya te kodekî şeş hejmarî dê ji e-nameya te re were şandin.",
+    "description": "Girêdana ewle û yekcarî ya vegerandina şîfreyê dê ji e-nameya te re were şandin. Ew 30 xulek derbasdar e.",
     "email": "E-name",
-    "submit": "Kodê piştrastkirinê bişîne",
+    "submit": "Girêdana vegerandinê bişîne",
     "back": "Vegere têketinê"
   },
   "verify": {
