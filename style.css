@@ -106,9 +106,6 @@ body:after{content:"";position:fixed;z-index:0;inset:0;pointer-events:none;opaci
 .country-option:hover,.country-option:focus-visible{background:#13251a;border-color:#294b33;outline:none}
 .country-option span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .country-option small{color:#829087;font:600 9px Arial,sans-serif;letter-spacing:.4px}
-.otp-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;direction:ltr}
-.otp-digit{width:100%;min-width:0;height:54px;border:1px solid #1d3827;border-radius:13px;background:#0d1711;color:#f4fbf5;text-align:center;font:700 19px Vazirmatn,sans-serif;outline:0;caret-color:#c6f135;transition:transform var(--ease),opacity var(--ease)}
-.otp-digit:focus{border-color:#3a8b50;box-shadow:0 0 0 3px #22c55e13}
 .honeypot{position:absolute!important;inset-inline-start:-10000px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
 .form-card.shake{animation:shake 260ms ease}
 .auth-layout button:focus-visible,.auth-layout input:focus-visible,.auth-layout select:focus-visible{outline:2px solid #6fbd79;outline-offset:3px}
@@ -125,7 +122,7 @@ body.sheet-open{overflow:hidden}
  .form-footer{margin-top:27px}
  .view{gap:16px}
 }
-@media(max-width:360px){.form-side{padding-inline:17px}.auth-header{margin-bottom:24px}.input-wrap{height:51px}.otp-grid{gap:6px}.otp-digit{height:50px}}
+@media(max-width:360px){.form-side{padding-inline:17px}.auth-header{margin-bottom:24px}.input-wrap{height:51px}}
 @media(min-width:700px){.form-side{padding-block:42px}.auth-header{margin-bottom:42px}.form-card{max-width:420px}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
