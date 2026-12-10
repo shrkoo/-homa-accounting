@@ -736,3 +736,41 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
  }
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
+
+
+test("platform authenticator can be enrolled during PIN onboarding and unlocks the keypad",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send("WebAuthn.enable");
+ const {authenticatorId}=await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{
+  protocol:"ctap2",transport:"internal",hasResidentKey:false,hasUserVerification:true,
+  isUserVerified:true,automaticPresenceSimulation:true
+ }});
+ try{
+  await signInPageForSecurity(page);
+  await page.locator("#security-step-next").click();
+  await page.locator("#security-step-next").click();
+  await expect(page.locator("#security-stage-credential")).toBeVisible();
+  await expect(page.locator("#security-onboarding-biometric-wrap")).toBeVisible();
+  await page.locator("#security-onboarding-biometric").check();
+  await pressPin(page,"security-pin-keypad","4829");
+  await pressPin(page,"security-pin-keypad","4829");
+  await expect(page.locator("#security-onboarding-biometric")).toBeChecked();
+  await page.locator("#security-step-next").click();
+  await expect(page.locator("#security-stage-review")).toBeVisible();
+  await page.locator("#security-step-next").click();
+  await expect(page.locator("#security-biometric-settings")).toBeVisible();
+  await expect(page.locator("#security-biometric-toggle")).toBeChecked();
+  await page.reload();
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await expect(page.locator("#security-lock-overlay")).toBeVisible();
+  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
+  await page.locator("#security-unlock-biometric").click();
+  await expect(page.locator("#security-lock-overlay")).toBeHidden({timeout:15000});
+  await expect(page.locator("#welcome")).toBeVisible();
+ }finally{
+  await cdp.send("WebAuthn.removeVirtualAuthenticator",{authenticatorId}).catch(()=>{});
+  await cdp.detach().catch(()=>{});
+  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}}).catch(()=>{});
+ }
+});
