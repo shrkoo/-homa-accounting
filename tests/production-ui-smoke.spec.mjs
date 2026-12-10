@@ -25,7 +25,7 @@ async function audit(page,label){
   }
   const keys=["forgot.sent","alert.error","errors.emailTaken","alert.login","alert.forgot","security.progress"];
   const lookups=keys.map(key=>window.HomaI18n.inspect(key));
-  return {rawKeys,rawCodes,lookups,i18nCount:[...document.scripts].filter(s=>{try{return new URL(s.src,location.href).pathname==="/i18n.js"}catch{return false}}).length,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,bodyMinHeight:getComputedStyle(document.body).minHeight,bodyBackground:getComputedStyle(document.body).backgroundImage,bottomBorder:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight};
+  return {locale:document.documentElement.lang,rawKeys,rawCodes,lookups,i18nCount:[...document.scripts].filter(s=>{try{return new URL(s.src,location.href).pathname==="/i18n.js"}catch{return false}}).length,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,bodyMinHeight:getComputedStyle(document.body).minHeight,bodyBackground:getComputedStyle(document.body).backgroundImage,bottomBorder:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight};
  });
  expect(result.rawKeys,label+" raw translation keys").toEqual([]);
  expect(result.rawCodes,label+" raw error codes").toEqual([]);
@@ -34,7 +34,7 @@ async function audit(page,label){
  expect(result.bodyBackground,label+" full-height background").toContain("linear-gradient");
  expect(parseFloat(result.bodyMinHeight),label+" min-height").toBeGreaterThanOrEqual(result.viewportHeight);
  expect(result.bottomBorder,label+" bottom separator").toBe("0px");
- expect(result.lookups.every(x=>x.locale===document.documentElement.lang&&x.dictionaryLoaded&&x.keyExists&&!x.usedFallback&&typeof x.value==="string"&&x.value!==x.path),label+" locale-native translation lookups").toBeTruthy();
+ expect(result.lookups.every(x=>x.locale===result.locale&&x.dictionaryLoaded&&x.keyExists&&!x.usedFallback&&typeof x.value==="string"&&x.value!==x.path),label+" locale-native translation lookups").toBeTruthy();
  expect(result.lookups.map(x=>x.namespace)).toEqual(["forgot","alert","errors","alert","alert","security"]);
 }
 async function shot(page,testInfo,locale,name){
