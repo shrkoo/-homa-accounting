@@ -61,24 +61,16 @@
   "forgot": {
     "kicker": "KONTO WIEDERHERSTELLEN",
     "title": "Passwort vergessen",
-    "description": "Ein sechsstelliger Wiederherstellungscode wird an Ihre E-Mail-Adresse gesendet. Er ist 10 Minuten gültig.",
+    "description": "Ein sicherer, einmal verwendbarer Wiederherstellungslink wird an Ihre E-Mail-Adresse gesendet. Er ist 30 Minuten gültig.",
     "email": "E-Mail-Adresse",
-    "submit": "Wiederherstellungscode senden",
-    "back": "Zurück zur Anmeldung"
-  },
-  "verify": {
-    "kicker": "NUR NOCH EIN SCHRITT",
-    "title": "E-Mail bestätigen",
-    "description": "Geben Sie den sechsstelligen Code aus Ihrer E-Mail ein.",
-    "code": "Bestätigungscode",
-    "submit": "E-Mail bestätigen",
-    "resend": "Code erneut senden"
+    "submit": "Wiederherstellungslink senden",
+    "back": "Zurück zur Anmeldung",
+    "sent": "Wenn ein Konto mit dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfen Sie Ihren Posteingang und den Spam-Ordner."
   },
   "reset": {
     "kicker": "KONTOSICHERHEIT",
     "title": "Neues Passwort festlegen",
-    "description": "Ihr Wiederherstellungscode wurde bestätigt. Wählen Sie jetzt ein neues Passwort.",
-    "code": "Wiederherstellungscode",
+    "description": "Der Wiederherstellungslink wurde bestätigt. Legen Sie ein neues Passwort fest.",
     "password": "Neues Passwort",
     "submit": "Neues Passwort speichern"
   },
