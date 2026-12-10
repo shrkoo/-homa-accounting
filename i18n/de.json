@@ -65,7 +65,7 @@
     "email": "E-Mail-Adresse",
     "submit": "Wiederherstellungslink senden",
     "back": "Zurück zur Anmeldung",
-    "sent": "Wenn ein Konto mit dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfen Sie Ihren Posteingang und den Spam-Ordner."
+    "sent": "Wenn ein Konto zu dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfe Posteingang und Spam-Ordner."
   },
   "reset": {
     "kicker": "KONTOSICHERHEIT",
@@ -110,7 +110,6 @@
     "invalidEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
     "passwordPolicy": "Mindestens 10 Zeichen mit mindestens einem Buchstaben und einer Zahl.",
     "passwordMismatch": "Die Passwörter stimmen nicht überein.",
-    "invalidCode": "Geben Sie den sechsstelligen Code ein.",
     "countryRequired": "Wählen Sie ein gültiges Land aus.",
     "emailConfig": "Der E-Mail-Versand ist noch nicht eingerichtet.",
     "emailFailed": "Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.",
@@ -120,9 +119,7 @@
     "retryAvailable": "Sie können es jetzt erneut versuchen."
   },
   "messages": {
-    "emailSent": "Ein Bestätigungscode wurde an Ihre E-Mail gesendet.",
-    "verified": "Ihre E-Mail-Adresse wurde bestätigt.",
-    "resetSent": "Falls ein bestätigtes Konto zu dieser E-Mail besteht, wurde ein Wiederherstellungscode gesendet.",
+    "resetSent": "Wenn ein Konto zu dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfe Posteingang und Spam-Ordner.",
     "passwordChanged": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
     "saved": "Ihre Einstellungen wurden gespeichert.",
     "countryDefaults": "Beim Länderwechsel werden die regionalen Einstellungen auf die Vorgaben des neuen Landes zurückgesetzt. Fortfahren?",
