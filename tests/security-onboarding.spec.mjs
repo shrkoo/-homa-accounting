@@ -549,12 +549,12 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await page.locator("#security-forgot-pin-new").fill("5731");
  await page.locator("#security-forgot-pin-confirm").fill("5731");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
- await expect(page.locator("#security-forgot-pin-error")).toContainText("نادرست");
+ await expect(page.locator("#security-forgot-pin-error")).toContainText("incorrect");
  await page.locator("#security-forgot-pin-password").fill("SecurePass123");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeHidden();
  await expect(page.locator("#security-unlock-pin-wrap")).toBeVisible();
- await expect(page.locator("#security-unlock-error")).toContainText("PIN جدید ثبت شد");
+ await expect(page.locator("#security-unlock-error")).toContainText("New PIN saved");
  await pressPin(page,"security-unlock-keypad","5731");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
