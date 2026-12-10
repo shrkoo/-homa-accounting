@@ -94,21 +94,39 @@ jobs:
           if (!health || !health.ok || !health.database?.connected || !health.database?.schemaOk || !health.bindings?.EMAIL_BRIDGE_URL || !health.bindings?.EMAIL_BRIDGE_SECRET || health.build?.branch !== "work/global-auth-redesign" || health.build?.commit !== process.env.GITHUB_SHA) {
             throw new Error("Canonical Production read-only health check did not confirm the exact workflow commit");
           }
-          const [manifestResponse, workerResponse, versionResponse] = await Promise.all([
+          const [manifestResponse, workerResponse] = await Promise.all([
             fetch(base + "/manifest.webmanifest"),
-            fetch(base + "/sw.js"),
-            fetch(base + "/version.json?__build=" + encodeURIComponent(process.env.GITHUB_SHA), { cache: "no-store", headers: { "cache-control": "no-cache, no-store", "pragma": "no-cache" } })
+            fetch(base + "/sw.js")
           ]);
-          if (!manifestResponse.ok || !workerResponse.ok || !versionResponse.ok) throw new Error("Production PWA or version assets are unavailable");
+          if (!manifestResponse.ok || !workerResponse.ok) throw new Error("Production PWA assets are unavailable");
           const manifest = await manifestResponse.json();
           const worker = await workerResponse.text();
-          const version = await versionResponse.json();
           if (manifest.display !== "standalone" || manifest.start_url !== "/" || !worker.includes('addEventListener("fetch"')) {
             throw new Error("Production PWA manifest or service worker contract is invalid");
           }
-          if (version.branch !== "work/global-auth-redesign" || version.commit !== process.env.GITHUB_SHA || !version.deployedAt) {
-            throw new Error("Production /version.json does not match the exact workflow branch and commit");
+          let version = null, lastVersion = null;
+          for (let attempt = 0; attempt < 180; attempt++) {
+            try {
+              const response = await fetch(base + "/version.json?__build=" + encodeURIComponent(process.env.GITHUB_SHA) + "&attempt=" + attempt, {
+                cache: "no-store",
+                headers: { "cache-control": "no-cache, no-store", "pragma": "no-cache" }
+              });
+              if (response.ok) {
+                const candidate = await response.json();
+                lastVersion = candidate;
+                if (candidate.branch === "work/global-auth-redesign" && candidate.commit === process.env.GITHUB_SHA && candidate.deployedAt) {
+                  version = candidate;
+                  break;
+                }
+              } else {
+                lastVersion = { status: response.status };
+              }
+            } catch (error) {
+              lastVersion = { error: String(error?.message || error) };
+            }
+            await sleep(1000);
           }
+          if (!version) throw new Error("Production /version.json did not converge to the exact workflow branch and commit: " + JSON.stringify(lastVersion));
           console.log(JSON.stringify({productionHealth:"ok",d1:"connected",schema:health.schemaVersion,branch:health.build.branch,commit:health.build.commit,versionJson:version,pwa:"ok",bindings:health.bindings}));
           NODE
       - name: Diagnostic logs
