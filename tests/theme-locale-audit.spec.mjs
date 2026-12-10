@@ -4,12 +4,9 @@ const locales=["fa","en","ckb","ar","tr","es","fr","de"];
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
 
-async function ready(page){
-  await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8,{timeout:30000});
+async function monitorTranslations(page){
   await page.evaluate(()=>{
-    const api=window.HomaI18n;
-    const original=api.t.bind(api);
+    const api=window.HomaI18n,original=api.t.bind(api);
     window.__homaMissingTranslationKeys=[];
     api.t=(key,...args)=>{
       const value=original(key,...args);
@@ -17,6 +14,11 @@ async function ready(page){
       return value;
     };
   });
+}
+async function ready(page){
+  await page.goto("/");
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8,{timeout:30000});
+  await monitorTranslations(page);
 }
 async function setLocale(page,code){
   await page.locator("#language-open").click();
@@ -216,5 +218,6 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await page.request.post("/api/auth/logout",{data:guard()});
     await page.reload();
     await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+    await monitorTranslations(page);
   }
 });
