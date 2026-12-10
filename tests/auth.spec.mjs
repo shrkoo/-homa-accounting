@@ -97,14 +97,15 @@ test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey,
   await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۴");
   await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#register-step2")).toBeVisible();
-  const progressText=await page.evaluate(()=>{const l=document.documentElement.lang,d=l==="fa"?"۰۱۲۳۴۵۶۷۸۹":l==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\\d/g,x=>d[Number(x)]||x);return window.HomaI18n.t("security.progress").replace("{step}",n(2)).replace("{total}",n(4))});
+  const progressText=await page.evaluate(()=>{const l=document.documentElement.lang,d=l==="fa"?"۰۱۲۳۴۵۶۷۸۹":l==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\d/g,x=>d[Number(x)]||x);return window.HomaI18n.t("security.progress").replace("{step}",n(2)).replace("{total}",n(4))});
   await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
   const choose=async code=>{
     await page.locator("#country-open").click();
     await page.locator("#country-filter").fill(code);
     await page.locator('#country-results [data-country="'+code+'"]').click();
     await expect(page.locator("#country")).toHaveValue(code);
-    await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۲ از ۴");
+    const progressText=await page.evaluate(()=>{const l=document.documentElement.lang,d=l==="fa"?"۰۱۲۳۴۵۶۷۸۹":l==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\d/g,x=>d[Number(x)]||x);return window.HomaI18n.t("security.progress").replace("{step}",n(2)).replace("{total}",n(4))});
+    await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
     await expect(page.locator("#timezone")).not.toBeEmpty();
     await expect(page.locator("#week-start")).toHaveValue(/^[0-6]$/);
     await expect(page.locator("#numbering-system")).not.toBeEmpty();
