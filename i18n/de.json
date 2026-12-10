@@ -150,8 +150,6 @@
     "pending": "Nach der Anmeldung einrichtbar",
     "active": "Für dieses Konto aktiviert",
     "summary": "Prüfen Sie Ihre Konto- und Sicherheitseinstellungen.",
-    "progressStep": "Schritt",
-    "progressOf": "von",
     "biometricStatus": "Registrieren Sie Ihren Fingerabdruck oder die biometrische Gerätesperre, um sie zu aktivieren.",
     "autoLock": "Automatische App-Sperre",
     "lockImmediately": "Sofort",
