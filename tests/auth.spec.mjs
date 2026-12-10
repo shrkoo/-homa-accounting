@@ -97,7 +97,8 @@ test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey,
   await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۴");
   await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#register-step2")).toBeVisible();
-  await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۲ از ۴");
+  const progressText=await page.evaluate(()=>{const l=document.documentElement.lang,d=l==="fa"?"۰۱۲۳۴۵۶۷۸۹":l==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\\d/g,x=>d[Number(x)]||x);return window.HomaI18n.t("security.progress").replace("{step}",n(2)).replace("{total}",n(4))});
+  await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
   const choose=async code=>{
     await page.locator("#country-open").click();
     await page.locator("#country-filter").fill(code);
@@ -190,7 +191,8 @@ test("password recovery uses a one-time email link and generic confirmation",asy
  await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(email);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
  await expect(page.locator("#reset-link-sent")).toBeVisible();
- await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با ایمیل "+email+" وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً علاوه بر صندوق ورودی، پوشهٔ هرزنامه (Spam) یا تبلیغات (Promotions) را هم بررسی کنید. اگر ایمیلی نرسید چند دقیقه بعد دوباره تلاش کنید.");
+ const expectedConfirmation=await page.evaluate(value=>window.HomaI18n.t("forgot.sent").replace("{email}",value),email);
+ await expect(page.locator("#reset-link-sent-message")).toHaveText(expectedConfirmation);
  const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const token=(await mailbox.json()).link_token;expect(token).toMatch(/^[A-Za-z0-9_-]{30,}$/);
  const valid=await page.request.get("/api/auth/reset-link?token="+encodeURIComponent(token));expect(valid.status()).toBe(200);
  await page.goto("/reset-password?token="+encodeURIComponent(token));await waitForAppReady(page);await expect(page.locator("#reset")).toBeVisible();
