@@ -240,7 +240,7 @@ html,body{width:100%;max-width:100%;overflow-x:hidden!important}
 #security-lock-overlay .security-lock-card h2{color:#18324b!important}
 #security-lock-overlay .security-lock-card>p{color:#6b8198!important}
 .pin-keypad{grid-template-columns:repeat(3,clamp(58px,18vw,68px))!important;gap:12px!important;margin:18px auto!important}
-.pin-keypad button{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;aspect-ratio:1!important;border-radius:50%!important;background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;font-size:25px!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #fff!important}
+.pin-keypad button{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;aspect-ratio:1!important;border-radius:50%!important;min-width:0!important;min-height:0!important;padding:0!important;line-height:1!important;flex:0 0 auto!important;box-sizing:border-box!important;background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;font-size:25px!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #fff!important}
 .pin-keypad button:active{transform:scale(.94)!important;background:#dff1ff!important}
 .pin-keypad .key-muted,.pin-keypad .key-biometric{color:#398bc4!important}
 .pin-keypad .key-spacer{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;display:block!important}
