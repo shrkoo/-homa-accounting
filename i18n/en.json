@@ -168,7 +168,9 @@
     "pinReset": "New PIN saved. Enter it to unlock.",
     "accountPasswordInvalid": "The account password is incorrect.",
     "pinMismatch": "PIN must contain exactly four digits and match its confirmation.",
-    "lockFooter": "Your information is protected by encryption and device security."
+    "lockFooter": "Your information is protected by encryption and device security.",
+    "progressStep": "Step",
+    "progressOf": "of"
   },
   "language": {
     "title": "Choose a language",
