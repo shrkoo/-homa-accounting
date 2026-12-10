@@ -168,7 +168,9 @@
     "pinReset": "Neue PIN gespeichert. Zum Entsperren eingeben.",
     "accountPasswordInvalid": "Das Kontopasswort ist falsch.",
     "pinMismatch": "Die PIN muss genau vier Ziffern haben und mit der Bestätigung übereinstimmen.",
-    "lockFooter": "Ihre Daten sind durch Verschlüsselung und Gerätesicherheit geschützt."
+    "lockFooter": "Ihre Daten sind durch Verschlüsselung und Gerätesicherheit geschützt.",
+    "progressStep": "Schritt",
+    "progressOf": "von"
   },
   "language": {
     "title": "Sprache auswählen",
