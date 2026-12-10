@@ -7,7 +7,8 @@ const mobile = (name, width, height, locale) => ({
     locale,
     isMobile: true,
     hasTouch: true
-  }
+  },
+  testIgnore: ["**/theme-locale-audit.spec.mjs"]
 });
 
 export default defineConfig({
