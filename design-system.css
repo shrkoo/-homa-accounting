@@ -55,3 +55,79 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 #notice,#welcome-notice{color:#398bc4!important}.notice-details{color:#71879d!important}
 @media(max-width:700px){#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{-webkit-backdrop-filter:blur(14px) saturate(135%)!important;backdrop-filter:blur(14px) saturate(135%)!important}}
 @media(prefers-reduced-motion:reduce){body:before{animation:none!important}.form-card,.premium-security,.security-lock-card,.account-choice,.security-method-choice,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
+
+
+/* Extend the same light glass treatment to onboarding, PIN security and reset surfaces. */
+.security-progress,.onboarding-global-progress{color:#52718e!important}
+.security-eyebrow{color:#398bc4!important}
+.account-choice,.security-method-choice{
+ border:1px solid #d5e6f3!important;border-radius:21px!important;
+ background:linear-gradient(145deg,#ffffffed,#edf7ffdf)!important;color:#34516d!important;
+ box-shadow:0 12px 28px #7899b51a,inset 0 1px #ffffff!important;
+ -webkit-backdrop-filter:blur(14px) saturate(135%)!important;backdrop-filter:blur(14px) saturate(135%)!important;
+}
+.account-choice:hover,.security-method-choice:hover{box-shadow:0 18px 34px #78a9cb2a!important}
+.account-choice.selected,.security-method-choice.selected{
+ border:1.5px solid #8fc5ec!important;background:linear-gradient(145deg,#ffffff,#dff1ff)!important;
+ box-shadow:0 0 0 3px #83bce726,inset 0 1px #ffffff!important;
+}
+.account-choice.selected:after,.security-method-choice.selected:after{background:#69afe0!important;color:#fff!important;box-shadow:0 0 14px #78b5df55!important}
+.choice-icon,.dashboard-meta-icon{
+ background:linear-gradient(145deg,#fff,#e2f2ff)!important;border:1px solid #c5dfef!important;color:#4b9bd2!important;
+ box-shadow:inset 0 1px #ffffff,0 8px 18px #7899b51a!important;
+}
+.account-choice small,.security-method-choice small,#onboarding-security .account-choice small,#onboarding-security .security-method-choice small{color:#7890a7!important}
+.security-progress{color:#7890a7!important}.security-progress-track{background:#e1edf6!important}
+.security-progress-track i{background:linear-gradient(90deg,#b5def7,#68afe0)!important}
+.security-review-mark{background:linear-gradient(145deg,#fff,#dff1ff)!important;border:1px solid #b9d9ef!important;color:#398bc4!important;box-shadow:0 12px 24px #7899b51a,inset 0 1px #ffffff!important}
+.security-lock-overlay,#security-lock-overlay{background:#eaf4fcf2!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.security-lock-card,#security-lock-overlay .security-lock-card{
+ background:linear-gradient(148deg,#ffffffed,#f0f8ffdf)!important;border:1px solid #c8deef!important;color:#203c58!important;
+ box-shadow:0 24px 70px #7899b52b,inset 0 1px #ffffff!important;
+}
+.security-lock-card h2,.security-lock-card>p{color:#274866!important}
+.security-lock-card input,.pattern-migration-form input{background:#ffffff!important;border:1px solid #c8deef!important;color:#203c58!important}
+.security-lock-symbol{background:linear-gradient(145deg,#fff,#dceeff)!important;border:1px solid #b9d9ef!important;color:#4b9bd2!important;box-shadow:0 8px 18px #7899b51a,inset 0 1px #ffffff!important}
+.security-lock-symbol:before,.security-lock-symbol:after{border-color:#8fc5ec88!important}
+.security-lock-card.is-scanning .security-lock-symbol:before{border-color:#69afe0!important}
+.security-lock-card.is-success .security-lock-symbol{background:linear-gradient(145deg,#bfe5fb,#69afe0)!important;color:#fff!important;box-shadow:0 0 30px #78b5df66!important}
+.security-lock-card.is-success .security-lock-symbol:before{color:#fff!important}
+.pin-dots i{border-color:#a9c1d5!important;box-shadow:inset 0 1px 2px #7899b51a!important}
+.pin-dots i.filled{background:#68afe0!important;border-color:#68afe0!important;box-shadow:0 0 14px #78b5df66!important}
+.pin-keypad button{background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #ffffff!important}
+.pin-keypad button:not(.key-muted){color:#31516e!important}.pin-keypad .key-muted,.pin-keypad .key-biometric{color:#398bc4!important}
+.pin-keypad button:after{background:radial-gradient(circle at var(--ui-ripple-x,50%) var(--ui-ripple-y,50%),#78b5df44,transparent 55%)!important}
+.security-navigation,#onboarding-security .security-navigation{
+ background:linear-gradient(180deg,#ffffff00,#f1f8ffed 32%)!important;
+ -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important;
+}
+#onboarding-global-progress{background:#ffffffc9!important;border:1px solid #d5e6f3!important;border-radius:999px!important;padding:8px 14px!important;box-shadow:0 8px 22px #7899b51a!important;backdrop-filter:blur(12px)!important}
+#onboarding-global-progress .progress{background:#e1edf6!important}
+#onboarding-global-progress .progress span{background:linear-gradient(90deg,#b5def7,#68afe0)!important;box-shadow:0 0 12px #78b5df55!important}
+#onboarding-security .security-eyebrow:before{background:#dff1ff!important;color:#398bc4!important;-webkit-text-fill-color:#398bc4!important}
+#onboarding-security .account-choice.selected:after,#onboarding-security .security-method-choice.selected:after{color:#fff!important}
+.biometric-settings{background:linear-gradient(145deg,#ffffffed,#f0f8ffdf)!important;border:1px solid #d5e6f3!important;color:#34516d!important;box-shadow:0 10px 24px #7899b51a!important}
+.biometric-toggle{color:#34516d!important}.biometric-toggle input{accent-color:#69afe0!important}
+.biometric-toggle small,.biometric-settings .field-hint{color:#7890a7!important}
+.dashboard-meta-card{background:linear-gradient(145deg,#ffffffed,#edf7ffdf)!important;border:1px solid #d5e6f3!important;box-shadow:0 13px 26px #7899b51a,inset 0 1px #ffffff!important}
+.dashboard-meta-copy>span{color:#7890a7!important}.dashboard-meta-copy>b{color:#34516d!important}
+.reset-brand-panel{border:1px solid #d5e6f3!important;background:radial-gradient(ellipse at 10% 0%,#d9efff99,transparent 58%),linear-gradient(145deg,#fff,#edf7ff)!important;box-shadow:0 14px 30px #7899b51a,inset 0 1px #ffffff!important}
+.reset-brand-mark{background:linear-gradient(145deg,#fff,#dceeff)!important;border:1px solid #c6e1f5!important;color:#4b9bd2!important;box-shadow:0 7px 17px #7899b51a!important}
+.reset-brand-copy strong{color:#203c58!important}.reset-brand-copy small{color:#7890a7!important}
+.reset-brand-secure{border:1px solid #c8deef!important;background:#edf7ff!important;color:#398bc4!important}
+.masked-email{color:#398bc4!important}
+.regional-preview,.regional-advanced-toggle,.app-settings{background:linear-gradient(145deg,#ffffffed,#f0f8ffdf)!important;border:1px solid #d5e6f3!important;color:#34516d!important;box-shadow:0 8px 18px #7899b51a,inset 0 1px #ffffff!important}
+.regional-advanced-toggle{color:#398bc4!important}
+.app-settings>summary{color:#34516d!important}.app-settings #account-settings{border-top-color:#d5e6f3!important}
+.regional-picker-overlay{background:#b9d1e6a6!important;backdrop-filter:blur(9px)!important}
+.regional-picker-sheet{background:linear-gradient(155deg,#fff,#f0f8ff 70%,#eaf5ff)!important;border:1px solid #c8deef!important;box-shadow:0 -20px 60px #7899b533!important}
+.regional-picker-sheet header{color:#274866!important}.regional-picker-close{color:#398bc4!important}
+.regional-picker-search{background:#fff!important;border:1px solid #d5e6f3!important;color:#34516d!important}
+.regional-picker-option{color:#34516d!important}.regional-picker-option.selected{background:#e7f4ff!important;color:#287cb6!important}
+.regional-picker-option b{color:#398bc4!important}.regional-picker-option:active{background:#dff1ff!important}
+.regional-picker-trigger{color:#34516d!important}
+#welcome-notice{background:linear-gradient(145deg,#fff,#e8f5ff)!important;border:1px solid #b9d9ef!important;color:#287cb6!important;box-shadow:0 14px 35px #7899b52b!important}
+#welcome-notice.toast-success{background:linear-gradient(145deg,#fff,#e8f5ff)!important;border-color:#b9d9ef!important;color:#287cb6!important}
+.security-error{color:#c65361!important}#security-unlock-error{color:#c65361!important}
+.security-progress-track{background:#e1edf6!important}
+#pattern-migration-overlay{background:#eaf4fcf2!important}
