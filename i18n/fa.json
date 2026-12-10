@@ -153,7 +153,11 @@
     "progressStep": "مرحله",
     "progressOf": "از",
     "biometricStatus": "برای فعال‌سازی، اثر انگشت یا قفل زیستی دستگاه را ثبت کنید.",
-    "autoLock": "قفل خودکار برنامه"
+    "autoLock": "قفل خودکار برنامه",
+    "lockImmediately": "بلافاصله",
+    "lock30s": "۳۰ ثانیه",
+    "lock1m": "۱ دقیقه",
+    "lock5m": "۵ دقیقه"
   },
   "language": {
     "title": "انتخاب زبان",
