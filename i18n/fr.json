@@ -61,24 +61,16 @@
   "forgot": {
     "kicker": "RÉCUPÉRATION DU COMPTE",
     "title": "Mot de passe oublié",
-    "description": "Un code de récupération à six chiffres sera envoyé à votre adresse e-mail. Il expire au bout de 10 minutes.",
+    "description": "Un lien de récupération sécurisé et à usage unique sera envoyé à votre adresse e-mail. Il expire dans 30 minutes.",
     "email": "Adresse e-mail",
-    "submit": "Envoyer le code de récupération",
-    "back": "Retour à la connexion"
-  },
-  "verify": {
-    "kicker": "ENCORE UNE ÉTAPE",
-    "title": "Vérifier votre e-mail",
-    "description": "Saisissez le code à six chiffres envoyé par e-mail.",
-    "code": "Code de vérification",
-    "submit": "Vérifier l’e-mail",
-    "resend": "Renvoyer le code"
+    "submit": "Envoyer le lien de récupération",
+    "back": "Retour à la connexion",
+    "sent": "Si un compte existe avec cette adresse e-mail, un message de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier des courriers indésirables (Spam)."
   },
   "reset": {
     "kicker": "SÉCURITÉ DU COMPTE",
     "title": "Choisir un nouveau mot de passe",
-    "description": "Votre code de récupération est vérifié. Choisissez un nouveau mot de passe.",
-    "code": "Code de récupération",
+    "description": "Votre lien de récupération a été vérifié. Choisissez un nouveau mot de passe.",
     "password": "Nouveau mot de passe",
     "submit": "Enregistrer le nouveau mot de passe"
   },
