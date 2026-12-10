@@ -179,3 +179,33 @@ html,body,.auth-layout,.form-side{min-height:100dvh!important;background-attachm
 .security-reset-description{margin:0 0 14px!important;text-align:center!important;line-height:1.9!important;color:#5F6B7A!important}
 
 #security-lock-overlay.security-reset-mode #security-lock-symbol{display:none!important}
+
+
+/* Runtime polish: remove decorative corner glows and make the page background continuous. */
+html,body{
+ min-height:100dvh!important;height:auto!important;
+ background-color:#CFE0EC!important;
+ background-image:linear-gradient(180deg,#CFE0EC 0%,#DCE7EE 35%,#F5F7F9 100%)!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+body{min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;align-items:stretch!important}
+body:before,body:after{display:none!important;content:none!important}
+.form-card:before,.premium-security:before,.security-lock-card:before,
+#auth.form-card:before,#welcome.form-card:before,.settings-box:before{
+ display:none!important;background:none!important;opacity:0!important;
+}
+.form-card,.settings-box,.premium-security,.security-lock-card{overflow:hidden!important}
+.security-navigation,#onboarding-security .security-navigation{
+ background:transparent!important;border-top:0!important;box-shadow:none!important;
+}
+.biometric-onboarding-option{
+ width:100%;margin:14px auto 0;padding:12px 14px;
+ border:1px solid #D6E2EE;border-radius:16px;background:#FFFFFFE8;
+}
+.biometric-onboarding-option label{display:flex;align-items:center;gap:12px;cursor:pointer}
+.biometric-onboarding-option input{width:18px;height:18px;flex:0 0 auto;accent-color:#2F6FD6}
+.biometric-onboarding-option span{display:grid;gap:3px;min-width:0}
+.biometric-onboarding-option b{font-size:12px;font-weight:700}
+.biometric-onboarding-option small{font-size:11px;line-height:1.7;color:#5F6B7A}
+.biometric-onboarding-option input:disabled{opacity:.45}
