@@ -61,9 +61,9 @@
   "forgot": {
     "kicker": "ACCOUNT RECOVERY",
     "title": "Forgot password",
-    "description": "A secure, one-time password reset link will be sent to your email. It expires in 30 minutes.",
+    "description": "A six-digit recovery code will be sent to your email. It expires in 10 minutes.",
     "email": "Email address",
-    "submit": "Send recovery link",
+    "submit": "Send recovery code",
     "back": "Back to sign in"
   },
   "verify": {
