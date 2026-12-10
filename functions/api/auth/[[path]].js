@@ -247,7 +247,7 @@ function validRegional(b){const country=String(b.country||"");const language=Str
 async function route(req,env,path,ctx){
  let diagnosticStage="route";
  try{
- if(["forgot-code","resend-reset-code","verify-reset-code","reset-code"].includes(path))return fail("روش قدیمی کد شش‌رقمی غیرفعال است. لینک امن بازیابی را درخواست کنید.",410,"LEGACY_RESET_DISABLED");
+ if(["forgot-code","resend-reset-code","verify-reset-code","reset-code"].includes(path))return fail("روش قدیمی کد شش‌رقمی غیرفعال است. لینک امن بازیابی را درخواست کنید.",410,null,"LEGACY_RESET_DISABLED");
  if(req.method==="GET"&&path==="config")return json({emailEnabled:env.TEST_EMAIL_CAPTURE==="1"||!!(env.EMAIL_BRIDGE_URL&&env.EMAIL_BRIDGE_SECRET),googleEnabled:!!env.GOOGLE_CLIENT_ID,googleClientId:env.GOOGLE_CLIENT_ID||""});
  if(req.method==="GET"&&path==="test-mailbox"&&env.TEST_EMAIL_CAPTURE==="1"){const recipient=new URL(req.url).searchParams.get("email")||"";const row=await env.DB.prepare("SELECT code,link_token FROM test_mailbox WHERE recipient=? ORDER BY created_at DESC LIMIT 1").bind(recipient).first();return json(row||{})}
  if(req.method==="GET"&&path==="test-password-hash-cap"&&env.TEST_EMAIL_CAPTURE==="1"){
