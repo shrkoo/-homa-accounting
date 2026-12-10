@@ -27,3 +27,28 @@
 .welcome-topbar{background:linear-gradient(145deg,#14251a,#0b160f)!important;border:1px solid #426447!important;box-shadow:0 10px 24px #0007!important}
 .welcome-brand-mark{background:linear-gradient(145deg,#173b25,#0c1a11)!important;color:#c6f135!important;border:1px solid #426447!important}
 #logout{background:#0d1711!important;color:#dce7de!important;border:1px solid #294331!important;box-shadow:0 5px 16px #0007!important}
+
+/* HomaAi finance UI: white sky-gradient glass surfaces. */
+#finance-app-root{color:#203c58!important}
+.finance-header h2,.finance-section h3,.tx-copy b,.finance-empty>b,.finance-account-card h3,.sheet-heading h3{color:#203c58!important}
+.finance-header p,.finance-header .finance-eyebrow,.balance-bottom,.finance-muted,.finance-empty>p,.tx-copy small,.finance-account-card>small,.finance-stat span,.category-stat span,.finance-bar-col>b,.finance-bar-col>small{color:#7890a7!important}
+.finance-mark,.empty-mark{background:linear-gradient(145deg,#fff,#e2f2ff)!important;color:#4b9bd2!important;border:1px solid #c8e1f3!important;box-shadow:0 7px 22px #8bb9dc26!important}
+.finance-balance-card{border:1px solid #c4deef!important;background:radial-gradient(ellipse at 10% 0%,#ffffffa8,transparent 58%),linear-gradient(145deg,#ffffff,#e6f4ff 78%)!important;box-shadow:0 18px 40px #7ca6c51f,inset 0 1px #ffffff!important}
+.balance-top>span:first-child,.balance-bottom select{background:#ffffffc9!important;color:#52718e!important;border:1px solid #d5e6f3!important}
+.finance-balance-card p{color:#6b8198!important}.finance-balance-card>strong{color:#203c58!important}
+.finance-quick-actions button,.finance-section,.finance-stat,.finance-account-card{border:1px solid #d5e6f3!important;background:linear-gradient(145deg,#ffffffed,#f0f8ffdf 78%)!important;color:#34516d!important;box-shadow:0 12px 28px #7899b51a,inset 0 1px #ffffff!important}
+.finance-tx-row{border-color:#e0ebf4!important}.tx-symbol{background:#edf6fd!important}.tx-symbol.income{color:#219b76!important;background:#e9f8f1!important}.tx-symbol.expense{color:#d96572!important;background:#fff0f1!important}
+.tx-value.income{color:#219b76!important}.tx-value.expense{color:#d96572!important}.text-action{color:#398bc4!important}.text-action.danger{color:#d96572!important}
+.finance-nav{border:1px solid #d3e5f2!important;background:#ffffffed!important;box-shadow:0 12px 30px #7899b526!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+.finance-nav button{color:#7890a7!important}.finance-nav button.active{background:#e7f4ff!important;color:#287cb6!important}
+.finance-stat{background:linear-gradient(145deg,#ffffff,#f0f8ff)!important}.finance-stat.income b{color:#219b76!important}.finance-stat.expense b{color:#d96572!important}
+.category-stat b{color:#34516d!important}.category-stat>i{background:#e3edf5!important}.category-stat>i span{background:linear-gradient(90deg,#b5def7,#68afe0)!important}
+.finance-form label{color:#5f7891!important}.finance-form input,.finance-form select{background:#ffffffdf!important;border:1px solid #d5e6f3!important;color:#203c58!important}.finance-form input:focus,.finance-form select:focus{border-color:#8fc5ec!important;box-shadow:0 0 0 3px #83bce733!important}
+.finance-filter{background:#ffffffdf!important;border:1px solid #d5e6f3!important}.finance-filter button{color:#7890a7!important}.finance-filter button.active,.finance-kind-switch button.active{background:linear-gradient(105deg,#fff,#d8edfc)!important;color:#245779!important}
+.finance-loading,.finance-error{border:1px solid #d5e6f3!important;background:#ffffffdf!important;color:#52718e!important}.finance-error{color:#c65361!important}
+.finance-sheet-backdrop{background:#b9d1e6a6!important}.finance-sheet{background:linear-gradient(155deg,#fff,#f0f8ff 70%,#eaf5ff)!important;border:1px solid #c8deef!important;box-shadow:0 -18px 50px #7899b533!important}
+.sheet-handle{background:#c7d9e8!important}.sheet-x{background:#edf6fd!important;color:#52718e!important}.finance-kind-switch{background:#edf6fd!important}.finance-kind-switch button{color:#6b8198!important}
+.finance-bars{border-color:#d5e6f3!important}.finance-bar-col>span{background:linear-gradient(180deg,#c4e7fc,#69b2e3)!important;border:1px solid #a9d3ef!important;box-shadow:0 3px 9px #78b5df26!important}
+.welcome-topbar{background:linear-gradient(145deg,#ffffffed,#edf7ff)!important;border:1px solid #d5e6f3!important;box-shadow:0 10px 24px #7899b51a!important}
+.welcome-brand-mark{background:linear-gradient(145deg,#fff,#dceeff)!important;color:#4c9bd0!important;border:1px solid #c6e1f5!important}
+#logout{background:#ffffffd9!important;color:#34516d!important;border:1px solid #d5e6f3!important;box-shadow:0 5px 16px #7899b51a!important}
