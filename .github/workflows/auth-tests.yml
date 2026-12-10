@@ -97,7 +97,7 @@ jobs:
           const [manifestResponse, workerResponse, versionResponse] = await Promise.all([
             fetch(base + "/manifest.webmanifest"),
             fetch(base + "/sw.js"),
-            fetch(base + "/version.json", { headers: { "cache-control": "no-cache" } })
+            fetch(base + "/version.json?__build=" + encodeURIComponent(process.env.GITHUB_SHA), { cache: "no-store", headers: { "cache-control": "no-cache, no-store", "pragma": "no-cache" } })
           ]);
           if (!manifestResponse.ok || !workerResponse.ok || !versionResponse.ok) throw new Error("Production PWA or version assets are unavailable");
           const manifest = await manifestResponse.json();
