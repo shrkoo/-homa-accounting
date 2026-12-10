@@ -175,7 +175,7 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#global-alert-message")).not.toContainText(/errors\./);
     if(locale==="fa"){
       await expect(page.locator("#global-alert-title")).toHaveText("خطا");
-      await expect(page.locator("#global-alert-message")).toHaveText("این ایمیل قبلاً ثبت شده است.");
+      await expect(page.locator("#global-alert-message")).toHaveText("این ایمیل قبلاً ثبت شده است. وارد شوید یا رمز خود را بازیابی کنید.");
       await expect(page.locator("#global-alert-actions button").nth(0)).toHaveText("فراموشی رمز");
       await expect(page.locator("#global-alert-actions button").nth(1)).toHaveText("ورود");
     }

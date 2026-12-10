@@ -183,7 +183,14 @@
     "lockDescription": "افتح قفل التطبيق للمتابعة.",
     "biometricHint": "يستخدم التحقق بالبصمة قفل الجهاز نفسه.",
     "biometricEnabled": "تسجيل الدخول بالبصمة مفعّل لهذا الحساب.",
-    "currentPinInvalid": "الرمز الرقمي الحالي غير صحيح."
+    "currentPinInvalid": "الرمز الرقمي الحالي غير صحيح.",
+    "pinEnter": "أدخل الرمز الرقمي المكوّن من أربعة أرقام.",
+    "pinRepeat": "أدخل الرمز الرقمي مرة أخرى.",
+    "pinConfirmed": "تم تأكيد الرمز الرقمي بنجاح.",
+    "pinMismatchRestart": "الرمزان غير متطابقين. ابدأ من جديد.",
+    "unlockFailed": "تعذر فتح قفل التطبيق.",
+    "businessNameRequired": "أدخل اسم النشاط التجاري.",
+    "biometricAvailableAfterLogin": "البصمة: يمكن تفعيلها بعد تسجيل الدخول."
   },
   "language": {
     "title": "اختر اللغة",

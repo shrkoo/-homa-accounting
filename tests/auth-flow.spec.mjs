@@ -119,7 +119,7 @@ test("duplicate email is rejected on signup step one with login and recovery act
  await page.locator("#reg-name").fill("Duplicate UI");await page.locator("#reg-email").fill(email);await page.locator("#regpass").fill(password);await page.locator("#regconfirm").fill(password);
  await page.waitForTimeout(2600);await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#global-alert")).toBeVisible();
-  await expect(page.locator("#global-alert-message")).toHaveText("این ایمیل قبلاً ثبت شده است.");
+  await expect(page.locator("#global-alert-message")).toHaveText("این ایمیل قبلاً ثبت شده است. وارد شوید یا رمز خود را بازیابی کنید.");
   await expect(page.locator("#global-alert-actions button")).toHaveCount(2);
   await expect(page.locator("#global-alert-close")).toBeVisible();
   expect(await page.locator("#global-alert-progress").evaluate(el=>getComputedStyle(el).animationDuration)).toBe("20s");

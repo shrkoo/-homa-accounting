@@ -183,7 +183,14 @@
     "lockDescription": "Devam etmek için uygulamanın kilidini açın.",
     "biometricHint": "Parmak izi doğrulaması cihazınızın kendi ekran kilidini kullanır.",
     "biometricEnabled": "Bu hesapta parmak iziyle giriş etkin.",
-    "currentPinInvalid": "Mevcut sayısal parola yanlış."
+    "currentPinInvalid": "Mevcut sayısal parola yanlış.",
+    "pinEnter": "Dört haneli sayısal parolanızı girin.",
+    "pinRepeat": "Sayısal parolanızı tekrar girin.",
+    "pinConfirmed": "Sayısal parola başarıyla doğrulandı.",
+    "pinMismatchRestart": "Parolalar eşleşmedi. Baştan başlayın.",
+    "unlockFailed": "Uygulamanın kilidi açılamadı.",
+    "businessNameRequired": "İşletme adını girin.",
+    "biometricAvailableAfterLogin": "Parmak izi: giriş yaptıktan sonra etkinleştirilebilir."
   },
   "language": {
     "title": "Dil seçin",

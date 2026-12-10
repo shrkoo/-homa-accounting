@@ -183,7 +183,14 @@
     "lockDescription": "Desbloquea la aplicación para continuar.",
     "biometricHint": "La huella digital utiliza el bloqueo propio de tu dispositivo.",
     "biometricEnabled": "El acceso con huella está activado para esta cuenta.",
-    "currentPinInvalid": "El código numérico actual no es correcto."
+    "currentPinInvalid": "El código numérico actual no es correcto.",
+    "pinEnter": "Introduce tu código numérico de cuatro dígitos.",
+    "pinRepeat": "Introduce de nuevo tu código numérico.",
+    "pinConfirmed": "El código numérico se confirmó correctamente.",
+    "pinMismatchRestart": "Los códigos no coinciden. Vuelve a empezar.",
+    "unlockFailed": "No se pudo desbloquear la aplicación.",
+    "businessNameRequired": "Introduce el nombre de la empresa.",
+    "biometricAvailableAfterLogin": "Huella digital: disponible para activar después de iniciar sesión."
   },
   "language": {
     "title": "Elige un idioma",

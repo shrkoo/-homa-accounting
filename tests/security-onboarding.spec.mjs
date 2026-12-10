@@ -159,7 +159,7 @@ test("change PIN validates confirmation and wrong old PIN, then updates the cred
  expect((await mismatch.json()).error).toContain("تکرار رمز عددی یکسان نیست");
  const wrong=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"1111",newPin:"5731",confirmPin:"5731"}});
  expect(wrong.status()).toBe(401);
- expect((await wrong.json()).error).toContain("PIN فعلی صحیح نیست");
+ expect((await wrong.json()).error).toContain("رمز عددی فعلی صحیح نیست");
  const changed=await request.post("/api/auth/security",{data:{action:"change-pin",oldPin:"4829",newPin:"5731",confirmPin:"5731"}});
  expect(changed.status()).toBe(200);
  expect(await changed.json()).toMatchObject({success:true,changed:true});
@@ -190,7 +190,7 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await page.locator("#security-new-pin").fill("5731");
  await page.locator("#security-confirm-pin").fill("5731");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#security-change-pin-error")).toContainText("رمز عددی فعلی نادرست است");
+ await expect(page.locator("#security-change-pin-error")).toContainText("The current passcode is incorrect.");
  await page.locator("#security-old-pin").fill("4829");
  await page.locator("#security-change-pin-form button[type=submit]").click();
  await expect(page.locator("#global-alert-message")).toContainText("رمز عددی جدید ثبت شد؛ اکنون با آن وارد شوید.");
@@ -211,12 +211,12 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await page.locator("#security-pin-keypad [data-key='4']").click();
  await page.locator("#security-pin-keypad [data-key='delete']").click();
  await pressPin(page,"security-pin-keypad","4829");
- await expect(page.locator("#security-pin-hint")).toContainText("دوباره");
+ await expect(page.locator("#security-pin-hint")).toContainText("Enter your passcode again.");
  await pressPin(page,"security-pin-keypad","1111");
- await expect(page.locator("#security-credential-error")).toContainText("یکسان نیستند");
+ await expect(page.locator("#security-credential-error")).toContainText("The passcodes did not match. Start again.");
  await pressPin(page,"security-pin-keypad","4829");
  await pressPin(page,"security-pin-keypad","4829");
- await expect(page.locator("#security-pin-hint")).toContainText("موفقیت");
+ await expect(page.locator("#security-pin-hint")).toContainText("Passcode confirmed successfully.");
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
@@ -586,6 +586,11 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator(".security-lock-footer")).toBeVisible();
  await page.locator("#security-forgot-pin-open").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
+ await expect(page.locator("#security-lock-title")).toBeHidden();
+ await expect(page.locator("#security-lock-description")).toBeHidden();
+ await expect(page.locator(".security-lock-symbol")).toBeHidden();
+ await expect(page.locator("#security-reset-title")).toBeVisible();
+ await expect(page.locator("#security-lock-overlay")).toHaveAttribute("aria-labelledby","security-reset-title");
  await expect(page.locator(".security-reset-title")).toHaveText("Set a new passcode");
  await expect(page.locator(".security-reset-description")).toHaveText("To change your passcode, enter your account password first.");
  await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("inputmode","numeric");
@@ -702,6 +707,9 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
    await expect(page.locator("#security-lock-overlay")).toBeVisible();
    await page.locator("#security-forgot-pin-open").click();
    await expect(page.locator("#security-forgot-pin-form")).toBeVisible();
+   await expect(page.locator("#security-lock-title")).toBeHidden();
+   await expect(page.locator("#security-lock-description")).toBeHidden();
+   await expect(page.locator("#security-reset-title")).toBeVisible();
    const forgotten=await page.locator("#security-lock-overlay").innerText();
    expect(forgotten,locale+" forgotten passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*\b/);
    expect(forgotten,locale+" must not display a misordered PIN label").not.toMatch(/\bPIN\b/i);
@@ -718,6 +726,7 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
    await expect(page.locator("#account-dashboard")).toBeVisible();
    await page.locator(".security-change-pin summary").click();
    await expect(page.locator("#security-change-pin-form")).toBeVisible();
+   await page.locator("#security-change-pin-form").scrollIntoViewIfNeeded();
    const changed=await page.locator("#account-dashboard").innerText();
    expect(changed,locale+" change passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*\b/);
    expect(changed,locale+" must not display a misordered PIN label").not.toMatch(/\bPIN\b/i);

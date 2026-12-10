@@ -183,7 +183,14 @@
     "lockDescription": "Unlock the app to continue.",
     "biometricHint": "Biometric sign-in uses your device's own screen lock.",
     "biometricEnabled": "Biometric sign-in is enabled for this account.",
-    "currentPinInvalid": "The current passcode is incorrect."
+    "currentPinInvalid": "The current passcode is incorrect.",
+    "pinEnter": "Enter your four-digit passcode.",
+    "pinRepeat": "Enter your passcode again.",
+    "pinConfirmed": "Passcode confirmed successfully.",
+    "pinMismatchRestart": "The passcodes did not match. Start again.",
+    "unlockFailed": "The app could not be unlocked.",
+    "businessNameRequired": "Enter the business name.",
+    "biometricAvailableAfterLogin": "Fingerprint: available to enable after sign-in."
   },
   "language": {
     "title": "Choose a language",

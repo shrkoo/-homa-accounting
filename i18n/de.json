@@ -183,7 +183,14 @@
     "lockDescription": "Entsperre die App, um fortzufahren.",
     "biometricHint": "Die Fingerabdruckprüfung verwendet die Gerätesperre deines Geräts.",
     "biometricEnabled": "Die Anmeldung per Fingerabdruck ist für dieses Konto aktiviert.",
-    "currentPinInvalid": "Der aktuelle Zahlencode ist falsch."
+    "currentPinInvalid": "Der aktuelle Zahlencode ist falsch.",
+    "pinEnter": "Gib deinen vierstelligen Zahlencode ein.",
+    "pinRepeat": "Gib deinen Zahlencode erneut ein.",
+    "pinConfirmed": "Der Zahlencode wurde erfolgreich bestätigt.",
+    "pinMismatchRestart": "Die Codes stimmen nicht überein. Beginne erneut.",
+    "unlockFailed": "Die App konnte nicht entsperrt werden.",
+    "businessNameRequired": "Gib den Unternehmensnamen ein.",
+    "biometricAvailableAfterLogin": "Fingerabdruck: kann nach der Anmeldung aktiviert werden."
   },
   "language": {
     "title": "Sprache auswählen",

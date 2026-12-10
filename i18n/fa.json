@@ -183,7 +183,14 @@
     "lockDescription": "برای ادامه، قفل برنامه را باز کنید.",
     "biometricHint": "اثر انگشت از قفل خود دستگاه استفاده می‌کند.",
     "biometricEnabled": "ورود با اثر انگشت روی این حساب فعال است.",
-    "currentPinInvalid": "رمز عددی فعلی نادرست است."
+    "currentPinInvalid": "رمز عددی فعلی نادرست است.",
+    "pinEnter": "رمز عددی چهاررقمی را وارد کنید.",
+    "pinRepeat": "رمز را دوباره وارد کنید.",
+    "pinConfirmed": "رمز عددی با موفقیت تأیید شد.",
+    "pinMismatchRestart": "دو رمز یکسان نیستند؛ از ابتدا دوباره وارد کنید.",
+    "unlockFailed": "قفل باز نشد.",
+    "businessNameRequired": "نام کسب‌وکار را وارد کنید.",
+    "biometricAvailableAfterLogin": "اثر انگشت: پس از ورود قابل فعال‌سازی"
   },
   "language": {
     "title": "انتخاب زبان",

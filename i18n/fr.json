@@ -183,7 +183,14 @@
     "lockDescription": "Déverrouillez l’application pour continuer.",
     "biometricHint": "L’empreinte digitale utilise le verrouillage propre à votre appareil.",
     "biometricEnabled": "La connexion par empreinte est activée pour ce compte.",
-    "currentPinInvalid": "Le code numérique actuel est incorrect."
+    "currentPinInvalid": "Le code numérique actuel est incorrect.",
+    "pinEnter": "Saisissez votre code numérique à quatre chiffres.",
+    "pinRepeat": "Saisissez à nouveau votre code numérique.",
+    "pinConfirmed": "Le code numérique a été confirmé.",
+    "pinMismatchRestart": "Les codes ne correspondent pas. Recommencez.",
+    "unlockFailed": "Impossible de déverrouiller l’application.",
+    "businessNameRequired": "Saisissez le nom de l’entreprise.",
+    "biometricAvailableAfterLogin": "Empreinte digitale : activation possible après connexion."
   },
   "language": {
     "title": "Choisir une langue",
