@@ -150,8 +150,6 @@
     "pending": "Disponible après la connexion",
     "active": "Activé pour ce compte",
     "summary": "Vérifiez les choix du compte et de sécurité avant de continuer.",
-    "progressStep": "Étape",
-    "progressOf": "sur",
     "biometricStatus": "Enregistrez l’empreinte ou le verrouillage biométrique de votre appareil pour l’activer.",
     "autoLock": "Verrouillage automatique de l’application",
     "lockImmediately": "Immédiatement",
