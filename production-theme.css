@@ -16,7 +16,7 @@ body:after{display:none!important}
  color:#111418!important;border:1px solid #FFFFFFE6!important;border-radius:26px!important;
  background:linear-gradient(145deg,#FFFFFFF2 0%,#FFFFFFD9 58%,#F5F8FBEF 100%)!important;
  box-shadow:0 16px 42px rgba(34,58,79,.12),inset 0 1px #fff!important;
- -webkit-backdrop-filter:blur(14px) saturate(125%)!important;backdrop-filter:blur(14px) saturate(125%)!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
 .brand-name,.form-heading h1,.form-heading h2,.form-heading h3,.settings-box h3,.security-lock-card h2,#onboarding-security h2,#onboarding-security h3{color:#111418!important}
 .brand-tagline,.form-heading p,.settings-box>p,.security-lock-card>p,.premium-security .form-heading p{color:#5F6B7A!important}
@@ -72,7 +72,7 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 .security-lock-card,#security-lock-overlay .security-lock-card{background:linear-gradient(145deg,#FFFFFFF2,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 20px 52px rgba(34,58,79,.18)!important}
 .security-lock-card h2,.security-lock-card>p{color:#111418!important}
 .pin-keypad button,#security-lock-overlay #security-unlock-keypad button,#onboarding-security #security-pin-keypad button{
- background:#FFFFFF!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.09)!important;
+ background:linear-gradient(145deg,#FFFFFF,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.09)!important;
 }
 .pin-dots i{border-color:#AAB8C5!important}.pin-dots i.filled{background:#2F6FD6!important;border-color:#2F6FD6!important}
 #reset-boot-screen{background:linear-gradient(180deg,#CFE0EC,#F5F7F9)!important;color:#111418!important}
