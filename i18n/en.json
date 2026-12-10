@@ -61,24 +61,16 @@
   "forgot": {
     "kicker": "ACCOUNT RECOVERY",
     "title": "Forgot password",
-    "description": "A six-digit recovery code will be sent to your email. It expires in 10 minutes.",
+    "description": "A secure, single-use recovery link will be sent to your email. It expires in 30 minutes.",
     "email": "Email address",
-    "submit": "Send recovery code",
-    "back": "Back to sign in"
-  },
-  "verify": {
-    "kicker": "ONE STEP TO GO",
-    "title": "Verify your email",
-    "description": "Enter the six-digit code sent to your email.",
-    "code": "Verification code",
-    "submit": "Verify email",
-    "resend": "Resend code"
+    "submit": "Send recovery link",
+    "back": "Back to sign in",
+    "sent": "If an account exists for this email, a recovery email has been sent. Please check your inbox and spam folder."
   },
   "reset": {
     "kicker": "ACCOUNT SECURITY",
     "title": "Choose a new password",
-    "description": "Your recovery code is verified. Choose a new password.",
-    "code": "Recovery code",
+    "description": "Your recovery link has been verified. Choose a new password.",
     "password": "New password",
     "submit": "Save new password"
   },
