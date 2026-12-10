@@ -77,7 +77,7 @@
   "reset": {
     "kicker": "ACCOUNT SECURITY",
     "title": "Choose a new password",
-    "description": "Your secure email recovery link is verified. Choose a new password.",
+    "description": "Your recovery code is verified. Choose a new password.",
     "code": "Recovery code",
     "password": "New password",
     "submit": "Save new password"
