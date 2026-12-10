@@ -7,8 +7,8 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#F5FAFF",
-  "theme_color": "#F5FAFF",
+  "background_color": "#050806",
+  "theme_color": "#050806",
   "icons": [
     {
       "src": "/homa-icon.svg",

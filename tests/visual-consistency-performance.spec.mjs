@@ -157,33 +157,45 @@ test("interaction frame pacing stays close to 60 FPS", async ({ page }, testInfo
   expect(metrics.framesOver50ms / metrics.frames, "severe dropped-frame ratio").toBeLessThanOrEqual(0.01);
 });
 
-test("white sky glass theme is active on the auth and shared app surfaces", async ({ page }) => {
+test("production dark-green theme and compact blur budget are active", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#login")).toBeVisible();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
   const theme = await page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
+    const body = getComputedStyle(document.body);
     const card = getComputedStyle(document.querySelector("#auth.form-card"));
     const primary = getComputedStyle(document.querySelector("#login button.primary"));
     const field = getComputedStyle(document.querySelector("#login .input-wrap"));
+    const alert = getComputedStyle(document.querySelector(".global-alert"));
+    const lock = getComputedStyle(document.querySelector("#security-lock-overlay"));
+    const logo = getComputedStyle(document.querySelector(".logo-mark"));
     return {
       colorScheme: root.colorScheme,
-      background: getComputedStyle(document.body).backgroundImage,
+      background: body.backgroundImage,
       themeToken: root.getPropertyValue("--bg").trim(),
-      card: card.backgroundColor,
+      card: card.backgroundImage,
+      cardBlur: card.backdropFilter,
       button: primary.backgroundImage,
       buttonText: primary.color,
       field: field.backgroundImage,
-      text: card.color,
-      stylesheet: !!document.querySelector('link[href="/design-system.css"]')
+      alertBlur: alert.backdropFilter,
+      lockBlur: lock.backdropFilter,
+      logoColor: logo.color,
+      stylesheet: !!document.querySelector('link[href="/production-green.css"]')
     };
   });
-  expect(theme.colorScheme).toBe("light");
-  expect(theme.background).not.toBe("none");
-  expect(theme.themeToken).toBe("#f5faff");
+  expect(theme.colorScheme).toBe("dark");
+  expect(theme.background).toContain("linear-gradient");
+  expect(theme.themeToken).toBe("#050806");
+  expect(theme.card).toContain("linear-gradient");
+  expect(theme.cardBlur).toBe("none");
   expect(theme.button).toContain("linear-gradient");
-  expect(theme.buttonText).toBe("rgb(36, 87, 121)");
+  expect(theme.buttonText).toBe("rgb(8, 19, 10)");
   expect(theme.field).toContain("linear-gradient");
+  expect(theme.alertBlur).toContain("blur(14px)");
+  expect(theme.lockBlur).toBe("none");
+  expect(theme.logoColor).toBe("rgb(198, 241, 53)");
   expect(theme.stylesheet).toBe(true);
 });
 
