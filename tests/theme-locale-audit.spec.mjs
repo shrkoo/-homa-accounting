@@ -127,7 +127,8 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await shot(page,testInfo,locale,"04-country-picker");
     await page.locator("#country-sheet [data-sheet-close]").last().click();
 
-    await page.locator("#register-login-link").click();
+    await expect(page.locator("#auth-back")).toBeVisible();
+    await page.locator("#auth-back").click();
     await expect(page.locator("#login")).toBeVisible();
     await page.locator("#go-forgot").click();
     await expect(page.locator("#forgot")).toBeVisible();
