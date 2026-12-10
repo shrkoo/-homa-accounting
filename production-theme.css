@@ -155,3 +155,14 @@ body .security-navigation button.primary{color:#FFFFFF!important;-webkit-text-fi
 body .global-alert-action{background:#2F6FD6!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 body .global-alert-icon svg{color:#E5484D!important;stroke:#E5484D!important}
 body .field-icon svg,body .toggle-pass svg{stroke:#5F6B7A!important}
+
+/* Keep the interactive desktop path free of continuously composited decorative effects. */
+.onboarding-global-progress,.security-navigation{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.onboarding-global-progress .progress span:after,
+.security-progress-track i:after,
+.dashboard-skeleton span:after{
+ animation:none!important;
+}
+.auth-layout{perspective:none!important;transform-style:flat!important}
