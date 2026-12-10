@@ -303,7 +303,7 @@ test("login and Google errors are Persian and release the loading button",async(
   await page.evaluate(async()=>await window.__homaGoogleCallback({credential:"mock-google-id-token-for-error-test"}));
   expect(googleRequests).toBe(1);
   await expect(page.locator("#global-alert-message")).toContainText("دامنهٔ سایت برای ورود با گوگل مجاز نشده است");
-  await expect(page.locator("#notice-details")).toContainText("google-request-456");
+  await expect(page.locator("#global-alert-details")).toContainText("google-request-456");
   await expect(submit).toBeEnabled();
 });
 
