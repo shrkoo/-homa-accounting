@@ -19,7 +19,7 @@ export default defineConfig({
   expect: { timeout: 10000 },
   workers: 1,
   use: {
-    baseURL: "http://127.0.0.1:8788",
+    baseURL: "http://localhost:8788",
     browserName: "chromium",
     screenshot: "on",
     trace: "retain-on-failure"
