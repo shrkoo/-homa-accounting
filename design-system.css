@@ -159,3 +159,17 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 .field-error{color:#d96b78!important;font-size:11px!important}.field.invalid .input-wrap{border-color:#e7b5bb!important}.input-wrap:focus-within{border-color:#8fc5ec!important;box-shadow:0 0 0 3px #83bce733!important;background:#fff!important}
 input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid #a9d8f3!important;outline-offset:2px!important}.input-wrap input:focus-visible,.input-wrap select:focus-visible{outline:none!important;box-shadow:none!important}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#203c58!important;caret-color:#4b9bd2!important;transition:background-color 9999s ease-out 0s}input:autofill,textarea:autofill,select:autofill{box-shadow:0 0 0 1000px #fff inset!important;color:#203c58!important}
+
+/* Final auth interaction performance pass: keep glass surfaces light without GPU-heavy blur. */
+#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
+#account-dashboard,.country-sheet,.regional-picker-sheet,.language-sheet,.sheet-overlay,
+.regional-picker-overlay,.global-alert{
+ -webkit-backdrop-filter:none!important;
+ backdrop-filter:none!important;
+}
+#auth.form-card,#welcome.form-card{
+ box-shadow:0 12px 28px rgba(74,112,144,.12),inset 0 1px #fff!important;
+}
+.primary,.secondary,.language-trigger,.back-button,.sheet-close{
+ transition:transform 120ms ease,border-color 120ms ease!important;
+}
