@@ -24,19 +24,17 @@ async function newUser(request,label){
  expect(r.status()).toBe(200);
  return email;
 }
-test("existing account with missing legacy regional timestamp skips registration and profile wizard, creates PIN and opens the app",async({request,page},testInfo)=>{
+test("existing account without configured PIN opens its existing dashboard directly after login",async({request,page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email=await newUser(request,"legacy-login"),password="SecurePass123";
  const cleared=await request.post("/api/auth/security",{data:{action:"test-clear-legacy-settings"}});expect(cleared.status()).toBe(200);
  await request.post("/api/auth/logout",{data:guard()});
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#legacy-pin-setup")).toBeVisible();
- await expect(page.locator("#register-step1")).toBeHidden();await expect(page.locator("#register-step2")).toBeHidden();await expect(page.locator("#onboarding-security")).toBeHidden();
- await page.locator("#legacy-pin-value").fill("4829");await page.locator("#legacy-pin-confirm").fill("4829");await page.locator("#legacy-pin-setup-form button[type=submit]").click();
- await expect(page.locator("#legacy-pin-setup")).toBeHidden();await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.locator("#legacy-pin-setup")).toBeHidden();await expect(page.locator("#onboarding-security")).toBeHidden();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
- const security=await page.request.get("/api/auth/security");expect(await security.json()).toMatchObject({configured:true,method:"pin",pinLength:4});
+ const security=await page.request.get("/api/auth/security");expect(await security.json()).toMatchObject({configured:false});
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 
