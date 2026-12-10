@@ -90,7 +90,7 @@ for(const file of themeSourceFiles){
   if(!fs.existsSync(absolute))continue;
   const source=fs.readFileSync(absolute,"utf8");
   if(/#050806|#c6f135|#22c55e|production-green\.css/i.test(source))errors.push(file+": legacy dark-green theme token or stylesheet remains");
-  for(const token of source.match(/#[0-9a-fA-F]{3,8}\\b/g)||[]){
+  for(const token of source.match(/#[0-9a-fA-F]{3,8}\b/g)||[]){
     const color=colorToHsl(token);
     if(color&&color.hue>=60&&color.hue<=160&&color.saturation>.45)errors.push(file+": saturated green/lime color remains: "+token);
   }
