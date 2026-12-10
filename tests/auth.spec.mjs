@@ -182,7 +182,7 @@ test("password recovery uses a one-time six-digit email code",async({page},testI
  await page.locator("#reset-code-input").fill(code);await page.locator("#reset-code-form button[type=submit]").click();await expect(page.locator("#reset")).toBeVisible();
  await page.locator("#reset-password").fill("NewSecurePass456");await page.locator("#reset-confirm").fill("NewSecurePass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
  await expect(page.locator("#login")).toBeVisible();
- const reused=await page.request.get("/api/auth/reset-link?token="+encodeURIComponent(token));expect((await reused.json()).valid).toBe(false);
+ const replay=await page.request.post("/api/auth/verify-reset-code",{data:{email,code}});expect(replay.status()).toBe(400);
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill("NewSecurePass456");await page.locator("#login button[type=submit]").click();await expect(page.locator("#welcome")).toBeVisible();
 });
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
