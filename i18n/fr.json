@@ -77,7 +77,7 @@
   "reset": {
     "kicker": "SÉCURITÉ DU COMPTE",
     "title": "Choisir un nouveau mot de passe",
-    "description": "Saisissez le code de récupération et votre nouveau mot de passe.",
+    "description": "Votre code de récupération est vérifié. Choisissez un nouveau mot de passe.",
     "code": "Code de récupération",
     "password": "Nouveau mot de passe",
     "submit": "Enregistrer le nouveau mot de passe"
