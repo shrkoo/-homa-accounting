@@ -61,24 +61,16 @@
   "forgot": {
     "kicker": "RECUPERAR CUENTA",
     "title": "Olvidé mi contraseña",
-    "description": "Se enviará un código de recuperación de seis dígitos a tu correo. Caduca en 10 minutos.",
+    "description": "Se enviará a tu correo un enlace de recuperación seguro y de un solo uso. Caduca en 30 minutos.",
     "email": "Correo electrónico",
-    "submit": "Enviar código de recuperación",
-    "back": "Volver al inicio de sesión"
-  },
-  "verify": {
-    "kicker": "UN ÚLTIMO PASO",
-    "title": "Verifica tu correo",
-    "description": "Introduce el código de seis dígitos que enviamos a tu correo.",
-    "code": "Código de verificación",
-    "submit": "Verificar correo",
-    "resend": "Volver a enviar el código"
+    "submit": "Enviar enlace de recuperación",
+    "back": "Volver al inicio de sesión",
+    "sent": "Si existe una cuenta con este correo, se ha enviado un mensaje de recuperación. Revisa tu bandeja de entrada y la carpeta de spam."
   },
   "reset": {
     "kicker": "SEGURIDAD DE LA CUENTA",
     "title": "Elige una contraseña nueva",
-    "description": "Tu código de recuperación se ha verificado. Elige una contraseña nueva.",
-    "code": "Código de recuperación",
+    "description": "Se ha verificado el enlace de recuperación. Elige una contraseña nueva.",
     "password": "Nueva contraseña",
     "submit": "Guardar nueva contraseña"
   },
