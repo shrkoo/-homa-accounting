@@ -164,8 +164,8 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,
 #account-dashboard,.country-sheet,.regional-picker-sheet,.language-sheet,.sheet-overlay,
 .regional-picker-overlay,.global-alert{
- -webkit-backdrop-filter:none!important;
- backdrop-filter:none!important;
+ -webkit-backdrop-filter:blur(1px) saturate(101%)!important;
+ backdrop-filter:blur(1px) saturate(101%)!important;
 }
 #auth.form-card,#welcome.form-card{
  box-shadow:0 12px 28px rgba(74,112,144,.12),inset 0 1px #fff!important;
