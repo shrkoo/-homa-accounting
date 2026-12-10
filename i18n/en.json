@@ -152,7 +152,8 @@
     "summary": "Review your account and security choices before continuing.",
     "progressStep": "Step",
     "progressOf": "of",
-    "biometricStatus": "Register your device fingerprint or biometric lock to enable it."
+    "biometricStatus": "Register your device fingerprint or biometric lock to enable it.",
+    "autoLock": "Automatic app lock"
   },
   "language": {
     "title": "Choose a language",
