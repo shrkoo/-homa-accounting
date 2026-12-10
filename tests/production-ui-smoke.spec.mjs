@@ -45,7 +45,8 @@ async function shot(page,testInfo,locale,name){
 test("canonical Production renders all auth screens and alerts in eight locales",async({page},testInfo)=>{
  test.setTimeout(480000);
  await ready(page);
- await page.route("**/api/auth/check-email",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:false})}));
+ let duplicateMode=true;
+ await page.route("**/api/auth/check-email",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:!duplicateMode})}));
  await page.route("**/api/auth/forgot",route=>activeLocale==="fa"?route.continue():route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true})}));
  for(const locale of locales){
   activeLocale=locale;
@@ -71,15 +72,30 @@ test("canonical Production renders all auth screens and alerts in eight locales"
   await expect(page.locator("#global-alert-actions button").nth(1)).toHaveText(await page.evaluate(()=>window.HomaI18n.t("alert.login")));
   await shot(page,testInfo,locale,"03-duplicate-email-alert");
 
-  await page.locator('#global-alert-actions [data-alert-action="forgot"]').click();
+  await page.locator('#global-alert-actions [data-alert-action="login"]').click();
+  await expect(page.locator("#login")).toBeVisible();
+  duplicateMode=false;
+  await page.locator("#go-register").click();
+  await page.locator("#reg-name").fill("Production UI Audit");
+  await page.locator("#reg-email").fill(email);
+  await page.locator("#regpass").fill("SecurePass123");
+  await page.locator("#regconfirm").fill("SecurePass123");
+  await page.locator("#register-step1 button[type=submit]").click();
+  await expect(page.locator("#register-step2")).toBeVisible({timeout:15000});
+  await shot(page,testInfo,locale,"04-register-country");
+  await page.locator("#auth-back").click();
+  if(await page.locator("#login").isHidden())await page.locator("#auth-back").click();
+  await expect(page.locator("#login")).toBeVisible();
+  await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
+  await shot(page,testInfo,locale,"05-forgot-form");
   await page.locator("#forgot-email").fill(email);
   await page.waitForFunction(()=>{const t=Number(document.querySelector("#forgot")?.dataset.startedAt||0);return t>0&&Date.now()-t>=2600});
   await page.locator("#forgot button[type=submit]").click();
   await expect(page.locator("#reset-link-sent")).toBeVisible({timeout:20000});
   await expect(page.locator("#reset-link-sent-message")).toContainText(email);
   await expect(page.locator("#reset-link-sent-message")).not.toContainText("{email}");
-  await shot(page,testInfo,locale,"04-forgot-sent");
+  await shot(page,testInfo,locale,"06-forgot-sent");
 
   const alt=locales[(locales.indexOf(locale)+1)%locales.length];
   await setLocale(page,alt);
@@ -97,7 +113,7 @@ test("canonical Production renders all auth screens and alerts in eight locales"
    lock.classList.remove("hidden");lock.setAttribute("aria-hidden","false");
    document.body.dataset.appState="locked";
   });
-  await shot(page,testInfo,locale,"05-lock");
+  await shot(page,testInfo,locale,"07-lock");
   await page.reload();
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaI18n?.supported?.length===8);
  }
