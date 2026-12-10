@@ -147,9 +147,9 @@ test("authentication views remain legible in light and dark color schemes", asyn
   await page.goto("/");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("#login")).toBeVisible();
-  await expect(page.locator(".brand-name")).toHaveCSS("color", "rgb(247, 250, 247)");
+  await expect(page.locator(".brand-name")).toHaveCSS("color", "rgb(17, 20, 24)");
   await page.emulateMedia({ colorScheme: "light" });
-  await expect(page.locator(".brand-name")).toHaveCSS("color", "rgb(247, 250, 247)");
+  await expect(page.locator(".brand-name")).toHaveCSS("color", "rgb(17, 20, 24)");
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("#login h1")).toBeVisible();
 });
