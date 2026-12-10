@@ -134,6 +134,11 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#forgot")).toBeVisible();
     await shot(page,testInfo,locale,"05-forgot");
     await page.locator("#forgot-email").fill("not-existing-"+locale+"-"+Date.now()+"@example.test");
+    // Respect the server-side 2.5s human-form guard instead of bypassing it.
+    await page.waitForFunction(()=>{
+      const startedAt=Number(document.querySelector("#forgot")?.dataset.startedAt||0);
+      return startedAt>0&&Date.now()-startedAt>=2600;
+    });
     await page.locator("#forgot button[type=submit]").click();
     await expect(page.locator("#reset-link-sent")).toBeVisible({timeout:15000});
     await expect(page.locator("#reset-link-sent-message")).not.toContainText(/forgot\.sent/);
