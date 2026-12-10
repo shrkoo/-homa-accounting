@@ -81,7 +81,8 @@ test("legacy pattern migration requires fresh password login and replaces the pa
  expect(await migrated.json()).toMatchObject({method:"pin",pinLength:4});
  expect(await (await request.get("/api/auth/security")).json()).toMatchObject({configured:true,method:"pin",pinLength:4});
  const oldPattern=await request.post("/api/auth/security",{data:{action:"verify",secret:"1-2-3-6"}});
- expect(oldPattern.status()).toBe(401);
+ expect(oldPattern.status()).toBe(400);
+ expect((await oldPattern.json()).error).toContain("PIN باید دقیقاً ۴ رقم باشد.");
  const pin=await request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}});
  expect(pin.status()).toBe(200);
  const cleanup=await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
