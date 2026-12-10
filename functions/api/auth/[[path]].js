@@ -389,6 +389,20 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
   await env.DB.prepare("DELETE FROM user_webauthn_credentials WHERE user_id=?").bind(u.id).run();
   return json({success:true,biometricEnabled:false});
  }
+ if(action==="change-pin"){
+  const oldPin=String(b.oldPin||""),newPin=String(b.newPin||""),confirmPin=String(b.confirmPin||"");
+  if(!/^\\d{4}$/.test(oldPin)||!/^\\d{4}$/.test(newPin))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"pin");
+  if(newPin!==confirmPin)return fail("تکرار PIN یکسان نیست.",400,"confirm");
+  if(oldPin===newPin)return fail("PIN جدید باید با PIN فعلی متفاوت باشد.",400,"samePin");
+  const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1)return fail("این حساب PIN فعال ندارد.",409);
+  if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429);
+  const check=await verifyPassword(oldPin,{password_hash:state.secret_hash,password_salt:state.secret_salt});
+  if(!check.valid){const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=?").bind(failures,lockedUntil,now,u.id).run();return fail("PIN فعلی صحیح نیست.",401);}
+  const record=await hashPassword(newPin);
+  await env.DB.prepare("UPDATE user_security SET secret_salt=?,secret_hash=?,pin_length=4,failed_count=0,locked_until=0,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(record.passwordSalt,record.passwordHash,now,u.id).run();
+  return json({success:true,changed:true});
+ }
  if(action==="verify"){
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
   if(!state||Number(state.onboarding_complete)!==1||state.method!=="pin")return fail("قفل PIN تنظیم نشده است.",409);
