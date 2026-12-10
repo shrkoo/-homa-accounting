@@ -40,6 +40,8 @@ jobs:
           node --check playwright.config.mjs
           node --check tests/auth.spec.mjs
           node --check tests/auth-flow.spec.mjs
+          node --check tests/production-ui-smoke.spec.mjs
+          node --check playwright.production.config.mjs
           echo "Auth regression revision: $GITHUB_SHA (auth-ui) "
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
@@ -191,7 +193,7 @@ jobs:
           const manifest = manifestResult.body;
           const worker = await workerResult.text();
           if (manifest?.display !== "standalone" || manifest?.start_url !== "/" ||
-              !worker.includes('addEventListener("fetch"')) {
+              !worker.includes('addEventListener("fetch"') || !worker.includes('const CACHE="homa-shell-v5-i18n"')) {
             throw new Error("Production PWA manifest or service worker contract is invalid: " + JSON.stringify({
               manifest: { display: manifest?.display, start_url: manifest?.start_url },
               hasFetchHandler: worker.includes('addEventListener("fetch"')
@@ -241,3 +243,32 @@ jobs:
             bindings: health.bindings
           }));
           NODE
+
+  production-ui-smoke:
+    name: Production browser UI audit (8 locales, 2 mobile sizes)
+    needs: production-smoke
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test tools
+        run: npm install --no-save --package-lock=false @playwright/test@1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run live Production UI audit
+        env:
+          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
+        run: npx playwright test --config=playwright.production.config.mjs
+      - name: Upload live browser screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-ui-audit
+          path: |
+            production-test-results/
+            production-playwright-report/
+          if-no-files-found: ignore
