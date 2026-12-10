@@ -565,3 +565,36 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
+
+
+test("PIN UI normalization accepts Persian Arabic and Latin digits and rejects invalid input",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ const result=await page.evaluate(()=>({
+  latin:window.HomaValidatePinDigits("4829"),
+  persian:window.HomaValidatePinDigits("۴۸۲۹"),
+  arabic:window.HomaValidatePinDigits("٤٨٢٩"),
+  mixed:window.HomaValidatePinDigits("۴8٢۹"),
+  three:window.HomaValidatePinDigits("482"),
+  five:window.HomaValidatePinDigits("48291"),
+  letters:window.HomaValidatePinDigits("abcd")
+ }));
+ expect(result).toEqual({latin:"4829",persian:"4829",arabic:"4829",mixed:"4829",three:null,five:null,letters:null});
+});
+
+test("PIN API accepts all three numeral systems but rejects letters and non-four-digit values",async({request})=>{
+ await newUser(request,"numeral-systems");
+ const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"۴۸۲۹",confirm:"٤٨٢٩",account_type:"personal"}});
+ expect(setup.status()).toBe(200);
+ for(const invalid of ["abcd","482","48291","۴8a۹"]){
+  const rejected=await request.post("/api/auth/security",{data:{action:"verify",secret:invalid}});
+  expect(rejected.status(),invalid).toBe(400);
+ }
+ for(const valid of ["4829","۴۸۲۹","٤٨٢٩"]){
+  const accepted=await request.post("/api/auth/security",{data:{action:"verify",secret:valid}});
+  expect(accepted.status(),valid).toBe(200);
+  expect(await accepted.json()).toMatchObject({unlocked:true});
+ }
+ await request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
