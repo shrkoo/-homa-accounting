@@ -391,7 +391,7 @@ if(path==="logout"&&req.method==="POST"){const t=getCookie(req,"homa_session");i
  }
  if(action==="change-pin"){
   const oldPin=String(b.oldPin||""),newPin=String(b.newPin||""),confirmPin=String(b.confirmPin||"");
-  if(!/^\\d{4}$/.test(oldPin)||!/^\\d{4}$/.test(newPin))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"pin");
+  if(!/^\d{4}$/.test(oldPin)||!/^\d{4}$/.test(newPin))return fail("PIN باید دقیقاً چهار رقم باشد.",400,"pin");
   if(newPin!==confirmPin)return fail("تکرار PIN یکسان نیست.",400,"confirm");
   if(oldPin===newPin)return fail("PIN جدید باید با PIN فعلی متفاوت باشد.",400,"samePin");
   const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
