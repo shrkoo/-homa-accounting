@@ -77,7 +77,7 @@
   "reset": {
     "kicker": "SEGURIDAD DE LA CUENTA",
     "title": "Elige una contraseña nueva",
-    "description": "Introduce el código de recuperación y tu nueva contraseña.",
+    "description": "Tu código de recuperación se ha verificado. Elige una contraseña nueva.",
     "code": "Código de recuperación",
     "password": "Nueva contraseña",
     "submit": "Guardar nueva contraseña"
