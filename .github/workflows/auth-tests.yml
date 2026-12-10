@@ -182,7 +182,7 @@ jobs:
 
           const [manifestResult, workerResult] = await Promise.all([
             getJson(base + "/manifest.webmanifest"),
-            fetch(base + "/sw.js", { cache: "no-store", signal: AbortSignal.timeout(10000) })
+            fetch(base + "/sw.js?build=" + encodeURIComponent(expectedCommit), { cache: "no-store", signal: AbortSignal.timeout(10000) })
           ]);
           if (!manifestResult.response.ok || !workerResult.ok) {
             throw new Error("Production PWA assets are unavailable: " + JSON.stringify({
