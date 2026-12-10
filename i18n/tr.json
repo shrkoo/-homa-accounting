@@ -138,5 +138,8 @@
   "regional": {
     "dateFormat": "Tarih biçimi",
     "numberFormat": "Sayı biçimi"
+  },
+  "security": {
+    "later": "Daha sonra"
   }
 }
