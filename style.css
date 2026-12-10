@@ -1433,8 +1433,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
  background:rgba(255,255,255,.94)!important;
  color:#111418!important;
  border:1px solid rgba(255,255,255,.9)!important;
- -webkit-backdrop-filter:blur(22px)!important;
- backdrop-filter:blur(22px)!important;
+ -webkit-backdrop-filter:blur(6px)!important;
+ backdrop-filter:blur(6px)!important;
 }
 .language-sheet .sheet-header h2{color:#111418!important}
 .language-sheet .sheet-close{
