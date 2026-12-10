@@ -7,6 +7,10 @@ on:
     branches:
       - work/global-auth-redesign
   workflow_dispatch:
+concurrency:
+  group: auth-regression-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 jobs:
