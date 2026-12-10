@@ -154,6 +154,6 @@ test("login form shows a Persian retry countdown after the fifth incorrect attem
  for(let attempt=1;attempt<=5;attempt++){
   await page.locator("#login button[type=submit]").click();
   if(attempt<5)await expect(page.locator("#global-alert-message")).toContainText("صحیح نیست");
-  else{await expect(page.locator("#global-alert-message")).toContainText("تلاش زیاد");await expect(page.locator("#global-alert-message")).toContainText("دقیقه");}
+  else{await expect(page.locator("#global-alert-message")).toContainText("برای امنیت حساب");await expect(page.locator("#global-alert-message")).toContainText("دقیقه");}
  }
 });
