@@ -133,14 +133,33 @@
     "countryDefaults": "Changing country resets regional preferences to that country's defaults. Continue?",
     "retry": "Try again",
     "privacy": "Your privacy is respected.",
-    "loading": "Working…"
+    "loading": "Working…",
+    "accountReady": "Your account is ready. You're in."
   },
   "regional": {
     "dateFormat": "Date format",
     "numberFormat": "Number format"
   },
   "security": {
-    "later": "Later"
+    "later": "Later",
+    "next": "Continue",
+    "done": "Confirm and enter",
+    "eyebrow": "Homa AI Security",
+    "stepAccount": "Choose your account type.",
+    "stepBusiness": "Enter your business name.",
+    "stepMethod": "Your PIN protects access to the app.",
+    "stepCredential": "Enter the same four-digit PIN twice.",
+    "stepReview": "Your PIN is ready; confirm to enter.",
+    "personal": "Personal account",
+    "business": "Business account",
+    "pin": "Four-digit PIN",
+    "none": "No lock",
+    "pending": "Available to set up after sign-in",
+    "active": "Enabled for this account",
+    "summary": "Review your account and security choices before continuing.",
+    "progressStep": "Step",
+    "progressOf": "of",
+    "biometricStatus": "Register your device fingerprint or biometric lock to enable it."
   },
   "language": {
     "title": "Choose a language",
