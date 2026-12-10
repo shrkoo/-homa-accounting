@@ -266,3 +266,13 @@ html,body{width:100%;max-width:100%;overflow-x:hidden!important}
 #onboarding-security #security-pin-keypad button,#onboarding-security #security-pin-keypad .key-spacer{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;min-width:0!important;min-height:0!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;border-radius:50%!important}
 #onboarding-security #security-pin-keypad button{background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #fff!important}
 #onboarding-security #security-pin-keypad button:active{background:#dff1ff!important;transform:scale(.94)!important}
+
+/* High-specificity blue glass overrides for both PIN keypads. */
+#security-lock-overlay #security-unlock-keypad{grid-template-columns:repeat(3,clamp(58px,18vw,68px))!important;grid-template-rows:repeat(4,clamp(58px,18vw,68px))!important;width:min(100%,252px)!important;justify-content:center!important}
+#security-lock-overlay #security-unlock-keypad button,#security-lock-overlay #security-unlock-keypad .key-spacer{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;min-width:0!important;min-height:0!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;border-radius:50%!important}
+#security-lock-overlay #security-unlock-keypad button{background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #fff!important}
+#security-lock-overlay #security-unlock-keypad button:active{background:#dff1ff!important;transform:scale(.94)!important}
+#onboarding-security #security-pin-keypad{grid-template-columns:repeat(3,clamp(58px,18vw,68px))!important;grid-template-rows:repeat(4,clamp(58px,18vw,68px))!important;width:min(100%,252px)!important;justify-content:center!important;gap:12px!important}
+#onboarding-security #security-pin-keypad button,#onboarding-security #security-pin-keypad .key-spacer{width:clamp(58px,18vw,68px)!important;height:clamp(58px,18vw,68px)!important;min-width:0!important;min-height:0!important;max-height:none!important;padding:0!important;box-sizing:border-box!important;border-radius:50%!important}
+#onboarding-security #security-pin-keypad button{background:linear-gradient(145deg,#fff,#eaf5ff)!important;border:1px solid #c8deef!important;color:#31516e!important;box-shadow:0 5px 0 #dceaf5,0 10px 18px #7899b51a,inset 0 1px #fff!important}
+#onboarding-security #security-pin-keypad button:active{background:#dff1ff!important;transform:scale(.94)!important}
