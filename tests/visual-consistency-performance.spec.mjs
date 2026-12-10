@@ -17,14 +17,18 @@ test("all HomaAi views use the same layered 3D visual system", async ({ page }) 
       token: root.getPropertyValue("--bg").trim(),
       background: body.backgroundImage,
       card: card.backgroundImage,
-      glass: card.backdropFilter
+      glass: card.backdropFilter,
+      alertGlass: getComputedStyle(document.querySelector(".global-alert")).backdropFilter,
+      lockGlass: getComputedStyle(document.querySelector("#security-lock-overlay")).backdropFilter
     };
   });
   expect(palette.scheme).toBe("light");
   expect(palette.token).toBe("#f5faff");
   expect(palette.background).toContain("linear-gradient");
   expect(palette.card).toContain("linear-gradient");
-  expect(palette.glass).toContain("blur");
+  expect(palette.glass).toBe("none");
+  expect(palette.alertGlass).toContain("blur(14px)");
+  expect(palette.lockGlass).toBe("none");
 
 
   const surfaces = await page.evaluate(() => {
