@@ -147,3 +147,6 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
   -webkit-backdrop-filter:blur(8px) saturate(108%)!important;backdrop-filter:blur(8px) saturate(108%)!important;
  }
 }
+
+/* Brand mark: black H on a clean white glass tile. */
+.logo-mark,.welcome-brand-mark,.reset-brand-mark,.reset-boot-mark{color:#0b0b0c!important}
