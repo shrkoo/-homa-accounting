@@ -61,7 +61,7 @@
   "forgot": {
     "kicker": "KONTO WIEDERHERSTELLEN",
     "title": "Passwort vergessen",
-    "description": "Sie erhalten einen einmaligen Code und einen Wiederherstellungslink per E-Mail.",
+    "description": "Ein sechsstelliger Wiederherstellungscode wird an Ihre E-Mail-Adresse gesendet. Er ist 10 Minuten gültig.",
     "email": "E-Mail-Adresse",
     "submit": "Wiederherstellungscode senden",
     "back": "Zurück zur Anmeldung"
