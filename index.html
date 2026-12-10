@@ -39,7 +39,7 @@
         <div class="form-options"><label class="remember"><input name="remember" type="checkbox" checked><span>مرا به خاطر بسپار</span></label><button type="button" class="text-link" id="go-forgot" onclick="document.getElementById('forgot-email').value=document.getElementById('login-email').value;showView('forgot')">فراموشی رمز عبور؟</button></div>
         
         <button class="primary" type="submit"><span>ورود</span><b>←</b></button>
-        <div class="auth-divider hidden"><span>یا</span></div><div id="google-signin" class="google-signin" aria-label="ادامه با گوگل"><button type="button" class="google-action" onclick="setupGoogleSignIn()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.34 7.07-17.65z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.27-3.14.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.89.93 7.56 2.57 10.78l7.96-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.96 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ادامه با گوگل</span></button></div>
+        <div class="auth-divider hidden"><span>یا</span></div><div id="google-signin" class="google-signin" aria-label="ادامه با گوگل"><button type="button" class="google-action" onclick="setupGoogleSignIn()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#111418" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#111418" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.34 7.07-17.65z"/><path fill="#111418" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.27-3.14.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.89.93 7.56 2.57 10.78l7.96-6.19z"/><path fill="#111418" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.96 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ادامه با گوگل</span></button></div>
         <p class="switch-line">حساب کاربری ندارید؟ <button type="button" class="text-link" id="go-register" onclick="showView('register-step1')" disabled>ثبت‌نام کنید</button></p>
       </form>
 
@@ -75,6 +75,7 @@
         <p class="switch-line"><button type="button" class="text-link" id="forgot-back" onclick="showView('login')">بازگشت به ورود</button></p>
       </form>
       <div id="reset-link-sent" class="view hidden">
+        <div class="recovery-success-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></div>
         <div class="form-heading"><h1>ایمیلت را بررسی کن</h1><p id="reset-link-sent-message" class="notice-neutral" data-i18n="forgot.sent"></p><p id="reset-link-sent-email" dir="ltr" class="masked-email"></p></div>
         <button class="secondary" type="button" id="reset-link-sent-back">بازگشت به ورود</button>
       </div>
