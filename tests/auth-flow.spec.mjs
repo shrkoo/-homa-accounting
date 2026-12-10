@@ -67,24 +67,7 @@ test("password recovery uses a hashed single-use email link and invalidates prio
 });
 
 
-test("six-digit recovery code verifies once and resets the password",async({request})=>{
- const email="reset-code-"+Date.now()+"@example.test",oldPassword=await createVerifiedUser(request,email);
- await request.post("/api/auth/logout",{data:guard()});
- const sent=await request.post("/api/auth/forgot-code",{data:{...guard(),email}});
- expect(sent.status()).toBe(200);
- const mailbox=await request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));
- const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);
- const verified=await request.post("/api/auth/verify-reset-code",{data:{email,code}});
- expect(verified.status()).toBe(200);const ticket=(await verified.json()).resetTicket;expect(ticket).toMatch(/^[A-Za-z0-9_-]{30,}$/);
- const reset=await request.post("/api/auth/reset-code",{data:{...guard(),resetTicket:ticket,password:"UpdatedPass456",confirm:"UpdatedPass456"}});
- expect(reset.status()).toBe(200);
- const replay=await request.post("/api/auth/verify-reset-code",{data:{email,code}});
- expect(replay.status()).toBe(400);
- const login=await request.post("/api/auth/login",{data:{...guard(),email,password:"UpdatedPass456"}});
- expect(login.status()).toBe(200);
-});
-
-test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
+test("legacy email recovery-code endpoints are disabled",async({request})=>{\n for(const path of ["forgot-code","resend-reset-code","verify-reset-code","reset-code"]){const response=await request.post("/api/auth/"+path,{data:{email:"disabled@example.test",code:"123456",resetTicket:"invalid"}});expect(response.status()).toBe(404);}\n});\n\ntest("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
  const email="CI-MIXED-"+Date.now()+"@EXAMPLE.TEST";
  const password="گذرواژه# $ % & @123";
