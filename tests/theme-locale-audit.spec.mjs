@@ -17,7 +17,7 @@ async function monitorTranslations(page){
 }
 async function ready(page){
   await page.goto("/");
-  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8,{timeout:30000});
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8&&document.documentElement.dataset.localeStatus==="ready",{timeout:30000});await page.evaluate(()=>window.HomaI18n.ready);
   await monitorTranslations(page);
 }
 async function setLocale(page,code){
@@ -51,10 +51,16 @@ async function audit(page,label){
         if(c&&c.a>.08&&c.h>=60&&c.h<=160&&c.sat>.45)green.push({tag:el.tagName,id:el.id,className:String(el.className?.baseVal||el.className||"").slice(0,90),property,value});
       }
     }
-    const rawKeys=[];
+    const rawKeys=[],rawCodes=[];
     for(const el of elements){
       const text=String(el.childElementCount===0?el.textContent:"").trim();
-      if(/(?:^|\s)[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+(?:$|\s)/.test(text))rawKeys.push(text);
+      if(/(?:^|\\s)[A-Za-z][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)+(?:$|\\s)/.test(text))rawKeys.push(text);
+      if(/\\bE-[A-Z0-9]+-\\d{2}\\b/.test(text))rawCodes.push(text);
+      for(const attr of ["aria-label","title","placeholder"]){
+        const value=String(el.getAttribute(attr)||"").trim();
+        if(/(?:^|\\s)[A-Za-z][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)+(?:$|\\s)/.test(value))rawKeys.push(value);
+        if(/\\bE-[A-Z0-9]+-\\d{2}\\b/.test(value))rawCodes.push(value);
+      }
     }
     const dark=[];
     const luminance=c=>{if(!c||c.a<.2)return 1;const f=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};
@@ -72,7 +78,7 @@ async function audit(page,label){
     }
     const root=getComputedStyle(document.documentElement),body=getComputedStyle(document.body);
     return {
-      green:green.slice(0,30),rawKeys,dark,scheme:root.colorScheme,background:body.backgroundImage,
+      green:green.slice(0,30),rawKeys,rawCodes,dark,scheme:root.colorScheme,background:body.backgroundImage,cardGlow:getComputedStyle(document.querySelector("#auth"),"::before").display,bodyMinHeight:body.minHeight,bodyBorderBottom:getComputedStyle(document.body).borderBottomWidth,viewportHeight:innerHeight,
       missingTranslations:window.__homaMissingTranslationKeys||[],
       fieldAudit:[...document.querySelectorAll("input:not([type=hidden])")].filter(visible).map(el=>({id:el.id,color:getComputedStyle(el).color,fill:getComputedStyle(el).webkitTextFillColor,caret:getComputedStyle(el).caretColor,wrapper:getComputedStyle(el.closest(".input-wrap")||el.parentElement).backgroundColor}))
     };
@@ -81,6 +87,10 @@ async function audit(page,label){
   expect(result.background,label+" page background").toContain("linear-gradient");
   expect(result.green,label+" saturated green/lime computed colors").toEqual([]);
   expect(result.rawKeys,label+" raw translation keys").toEqual([]);
+  expect(result.rawCodes,label+" raw error codes").toEqual([]);
+  expect(result.cardGlow,label+" decorative card corner glow").toBe("none");
+  expect(parseFloat(result.bodyMinHeight),label+" full-height page background").toBeGreaterThanOrEqual(result.viewportHeight);
+  expect(result.bodyBorderBottom,label+" bottom separator").toBe("0px");
   expect(result.dark,label+" full-screen dark backgrounds").toEqual([]);
   expect(result.missingTranslations,label+" runtime translation lookups").toEqual([]);
   for(const field of result.fieldAudit){
@@ -107,6 +117,10 @@ test("single light theme, readable forms, translated screens and alerts in all e
 
     await page.locator("#go-register").click();
     await expect(page.locator("#register-step1")).toBeVisible();
+    const progressText=await page.evaluate(()=>{const locale=document.documentElement.lang,digits=locale==="fa"?"۰۱۲۳۴۵۶۷۸۹":locale==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\\d/g,d=>digits[Number(d)]||d);return window.HomaI18n.t("security.progress").replace("{step}",n(1)).replace("{total}",n(4))});
+    await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
+    const runtimeLookups=await page.evaluate(()=>["forgot.sent","alert.error","errors.emailTaken","alert.login","alert.forgot","security.progress"].map(key=>window.HomaI18n.inspect(key)));
+    expect(runtimeLookups.every(x=>x.dictionaryLoaded&&x.keyExists&&typeof x.value==="string"&&x.value!==x.path),"all auth translation lookups resolve in "+locale).toBeTruthy();
     await expect(page.locator("#onboarding-global-step")).not.toContainText(/security\.|progressStep|progressOf/);
     await shot(page,testInfo,locale,"02-register");
 
@@ -171,8 +185,10 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await page.locator("#regconfirm").fill(password);
     await page.locator("#register-step1 button[type=submit]").click();
     await expect(page.locator("#global-alert")).toBeVisible({timeout:15000});
-    await expect(page.locator("#global-alert-title")).not.toContainText(/alert\./);
-    await expect(page.locator("#global-alert-message")).not.toContainText(/errors\./);
+    await expect(page.locator("#global-alert-title")).toHaveText(await page.evaluate(()=>window.HomaI18n.t("alert.error")));
+    await expect(page.locator("#global-alert-message")).toHaveText(await page.evaluate(()=>window.HomaI18n.t("errors.emailTaken")));
+    await expect(page.locator("#global-alert-actions button").nth(0)).toHaveText(await page.evaluate(()=>window.HomaI18n.t("alert.forgot")));
+    await expect(page.locator("#global-alert-actions button").nth(1)).toHaveText(await page.evaluate(()=>window.HomaI18n.t("alert.login")));
     if(locale==="fa"){
       await expect(page.locator("#global-alert-title")).toHaveText("خطا");
       await expect(page.locator("#global-alert-message")).toHaveText("این ایمیل قبلاً ثبت شده است. وارد شوید یا رمز خود را بازیابی کنید.");
