@@ -152,7 +152,8 @@
     "summary": "Devam etmeden önce hesap ve güvenlik seçimlerinizi inceleyin.",
     "progressStep": "Adım",
     "progressOf": "/",
-    "biometricStatus": "Etkinleştirmek için cihazınızın parmak izini veya biyometrik kilidini kaydedin."
+    "biometricStatus": "Etkinleştirmek için cihazınızın parmak izini veya biyometrik kilidini kaydedin.",
+    "autoLock": "Otomatik uygulama kilidi"
   },
   "language": {
     "title": "Dil seçin",
