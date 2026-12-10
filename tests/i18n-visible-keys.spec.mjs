@@ -26,7 +26,7 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
     await page.locator("#forgot-email").fill("locale-test@example.test");
     await page.locator("#forgot button[type=submit]").click();
     await expect(page.locator("#reset-link-sent")).toBeVisible();
-    await expect(page.locator("#reset-link-sent-message")).not.toContainText(rawText);
+    expect(hasRawText(await page.locator("#reset-link-sent-message").innerText())).toBeFalsy();
     await expect(page.locator("#reset-link-sent-message")).not.toContainText("forgot.sent");
     await expect(page.locator("#reset-link-sent-message")).not.toBeEmpty();
 
@@ -41,10 +41,10 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
     await page.locator("#register-step1 button[type=submit]").click();
     await duplicateCheck;
     await expect(page.locator("#global-alert")).toBeVisible();
-    await expect(page.locator("#global-alert")).not.toContainText(rawText);
+    expect(hasRawText(await page.locator("#global-alert").innerText())).toBeFalsy();
     await expect(page.locator("#global-alert")).not.toContainText(/errors\.emailTaken|alert\.(error|login|forgot)/);
     const visible = await page.locator("body").innerText();
-    expect(visible).not.toMatch(rawText);
+    expect(hasRawText(visible)).toBeFalsy();
     await page.locator("#global-alert-close").click().catch(() => {});
     await page.locator("#go-forgot").click().catch(() => {});
     await page.locator("#reset-link-sent-back").click().catch(() => {});
