@@ -9,7 +9,7 @@ const clientSource=fs.readFileSync(path.join(root,"i18n.js"),"utf8");
 const serverSource=fs.readFileSync(path.join(root,"functions/api/auth/[[path]].js"),"utf8");
 const appSource=fs.readFileSync(path.join(root,"app.js"),"utf8");
 const htmlSource=fs.readFileSync(path.join(root,"index.html"),"utf8");
-if(serverSource.includes('path==="verify"')||serverSource.includes('path==="verify-reset"')||appSource.includes("setupOtp();")||htmlSource.includes('id="verify"')||htmlSource.includes('id="verify-reset"'))errors.push("Email OTP verification must be removed from API and UI");
+if(/forgot-code|resend-reset-code|verify-reset-code|reset-code/.test(serverSource)||/setupOtp|forgot-code|verify-reset-code|reset-code-form|reset-code-input|id="verify"/.test(appSource+"\\n"+htmlSource))errors.push("Email OTP and recovery-code flows must be removed from API and UI");
 if(!clientSource.includes('fetch("/i18n/manifest.json"')||!clientSource.includes("supported=[...m.supportedLocales]"))errors.push("Frontend language selector must load the shared manifest");
 if(!serverSource.includes('import localeManifest from "../../../i18n/manifest.json"')||!serverSource.includes("new Set(localeManifest.supportedLocales)"))errors.push("Auth API must validate languages from the shared manifest");
 if(manifest.defaultLocale!=="fa"||manifest.finalLocales.join(",")!=="fa,en,ckb,ar,tr,es,fr,de")errors.push("Unexpected default or final locale configuration");
