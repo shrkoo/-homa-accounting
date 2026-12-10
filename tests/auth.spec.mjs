@@ -94,8 +94,10 @@ test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey,
   await page.locator("#reg-email").fill("country-"+Date.now()+"@example.test");
   await page.locator("#regpass").fill("SecurePass123");
   await page.locator("#regconfirm").fill("SecurePass123");
-  await page.locator("#register-step1 button[type=submit]").click();
   await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۱ از ۴");
+  await page.locator("#register-step1 button[type=submit]").click();
+  await expect(page.locator("#register-step2")).toBeVisible();
+  await expect(page.locator("#onboarding-global-step")).toHaveText("مرحله ۲ از ۴");
   const choose=async code=>{
     await page.locator("#country-open").click();
     await page.locator("#country-filter").fill(code);
@@ -231,7 +233,7 @@ test("Google first-time account requires country setup before entering the app",
 });
 
 
-test("all 249 country flag SVG assets exist locally",async({page,request},testInfo)=>{
+test("all 249 ISO country flags plus Kurdistan custom flag exist locally",async({page,request},testInfo)=>{
   if(testInfo.project.name!=="desktop")test.skip();
   await page.goto("/");
   await waitForAppReady(page);
@@ -244,9 +246,11 @@ test("all 249 country flag SVG assets exist locally",async({page,request},testIn
   await expect(page.locator("#register-step2")).toBeVisible();
   await page.locator("#country-open").click();
   const countries=[...new Set(await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean)))];
-  expect(countries).toHaveLength(249);
+  expect(countries.filter(code=>code!=="KU")).toHaveLength(249);
+  expect(countries).toHaveLength(250);
   const checks=await Promise.all(countries.map(async code=>{
-    const response=await request.get("/flags/"+code.toLowerCase()+".svg");
+    const path=code==="KU"?"/flags/kurdistan.svg":"/flags/"+code.toLowerCase()+".svg";
+    const response=await request.get(path);
     const body=await response.text();
     return {code,status:response.status(),isSvg:body.includes("<svg")};
   }));
@@ -254,7 +258,7 @@ test("all 249 country flag SVG assets exist locally",async({page,request},testIn
 });
 
 
-test("all 249 country flags load on canonical Production",async({page,request},testInfo)=>{
+test("all 249 ISO country flags plus Kurdistan load on canonical Production",async({page,request},testInfo)=>{
   if(testInfo.project.name!=="desktop")test.skip();
   test.setTimeout(120000);
   await installStartupDiagnostics(page);
@@ -268,9 +272,11 @@ test("all 249 country flags load on canonical Production",async({page,request},t
   await page.locator("#register-step1 button[type=submit]").click();
   await page.locator("#country-open").click();
   const countries=[...new Set(await page.locator("#country-suggested .country-option, #country-results .country-option").evaluateAll(nodes=>nodes.map(node=>node.dataset.country).filter(Boolean)))];
-  expect(countries).toHaveLength(249);
+  expect(countries.filter(code=>code!=="KU")).toHaveLength(249);
+  expect(countries.length).toBeGreaterThanOrEqual(249);
   const checks=await Promise.all(countries.map(async code=>{
-    const response=await request.get("https://homa-accounting-4as.pages.dev/flags/"+code.toLowerCase()+".svg");
+    const path=code==="KU"?"/flags/kurdistan.svg":"/flags/"+code.toLowerCase()+".svg";
+    const response=await request.get("https://homa-accounting-4as.pages.dev"+path);
     const body=await response.text();
     return {code,status:response.status(),isSvg:body.includes("<svg")};
   }));

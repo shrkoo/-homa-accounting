@@ -178,7 +178,6 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 /* Shared header, white-glass account choices and a single active onboarding progress strip. */
 .auth-header .header-logout{border:0;background:transparent;color:#398bc4;padding:6px 9px;min-height:32px;font-size:12px;font-weight:650;box-shadow:none;border-radius:10px;white-space:nowrap}
 .auth-header .header-logout:hover{background:#edf7ff;color:#267bb5}
-.auth-header .brand-tagline{display:none!important}
 .account-choice,.security-method-choice{background:rgba(255,255,255,.86)!important;border:1px solid #d6e8f6!important;color:#203c58!important;box-shadow:0 8px 22px rgba(75,125,165,.08),inset 0 1px #fff!important}
 .account-choice .choice-icon,.security-method-choice .choice-icon{background:#edf7ff!important;border:1px solid #d7eafb!important;color:#398bc4!important}
 .account-choice.selected,.security-method-choice.selected{border-color:#7eb9e5!important;background:#fff!important;box-shadow:0 0 0 3px #8fc5ec2b,0 10px 24px rgba(75,125,165,.1)!important}
@@ -206,3 +205,9 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
   backdrop-filter:blur(8px) saturate(118%)!important;
  }
 }
+/* Keep security settings above the regional settings disclosure when their scroll regions meet. */
+#account-dashboard{position:relative!important;z-index:2!important;isolation:isolate}
+#account-dashboard .security-change-pin{position:relative!important;z-index:3!important;pointer-events:auto}
+#account-dashboard .security-change-pin summary{position:relative!important;z-index:4!important;pointer-events:auto}
+.app-settings{position:relative!important;z-index:1!important}
+
