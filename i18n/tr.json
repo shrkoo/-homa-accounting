@@ -141,5 +141,9 @@
   },
   "security": {
     "later": "Daha sonra"
+  },
+  "language": {
+    "title": "Dil seçin",
+    "search": "Dil ara"
   }
 }
