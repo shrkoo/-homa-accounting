@@ -124,6 +124,8 @@ test("single light theme, readable forms, translated screens and alerts in all e
     await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
     const runtimeLookups=await page.evaluate(()=>["forgot.sent","alert.error","errors.emailTaken","alert.login","alert.forgot","security.progress"].map(key=>window.HomaI18n.inspect(key)));
     expect(runtimeLookups.every(x=>x.dictionaryLoaded&&x.keyExists&&typeof x.value==="string"&&x.value!==x.path),"all auth translation lookups resolve in "+locale).toBeTruthy();
+    expect(runtimeLookups.map(x=>x.namespace)).toEqual(["forgot","alert","errors","alert","alert","security"]);
+    expect(runtimeLookups.every(x=>x.locale===locale&&!x.usedFallback),"no locale fallback in "+locale).toBeTruthy();
     await expect(page.locator("#onboarding-global-step")).not.toContainText(/security\.|progressStep|progressOf/);
     await shot(page,testInfo,locale,"02-register");
 
