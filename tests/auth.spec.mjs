@@ -178,7 +178,7 @@ test("password recovery uses a one-time six-digit email code",async({page},testI
  expect((await page.request.get("/api/auth/me")).status()).toBe(200);await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(email);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
  await expect(page.locator("#reset-code-form")).toBeVisible();
- const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\\d{6}$/);
+ const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);
  await page.locator("#reset-code-input").fill(code);await page.locator("#reset-code-form button[type=submit]").click();await expect(page.locator("#reset")).toBeVisible();
  await page.locator("#reset-password").fill("NewSecurePass456");await page.locator("#reset-confirm").fill("NewSecurePass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
  await expect(page.locator("#login")).toBeVisible();
