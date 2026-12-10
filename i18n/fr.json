@@ -168,7 +168,9 @@
     "pinReset": "Nouveau PIN enregistré. Saisissez-le pour déverrouiller.",
     "accountPasswordInvalid": "Le mot de passe du compte est incorrect.",
     "pinMismatch": "Le PIN doit comporter exactement quatre chiffres et correspondre à sa confirmation.",
-    "lockFooter": "Vos informations sont protégées par le chiffrement et la sécurité de l’appareil."
+    "lockFooter": "Vos informations sont protégées par le chiffrement et la sécurité de l’appareil.",
+    "progressStep": "Étape",
+    "progressOf": "sur"
   },
   "language": {
     "title": "Choisir une langue",
