@@ -152,7 +152,8 @@
     "summary": "Revisa las opciones de cuenta y seguridad antes de continuar.",
     "progressStep": "Paso",
     "progressOf": "de",
-    "biometricStatus": "Registra la huella o el bloqueo biométrico de tu dispositivo para activarlo."
+    "biometricStatus": "Registra la huella o el bloqueo biométrico de tu dispositivo para activarlo.",
+    "autoLock": "Bloqueo automático de la aplicación"
   },
   "language": {
     "title": "Elige un idioma",
