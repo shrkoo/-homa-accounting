@@ -51,7 +51,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await page.locator("[data-tab=activity]").click();
  await page.locator(".finance-tx-row [data-action=edit-tx]").first().click();
- await expect(page.locator("#finance-transaction-form")).toContainText("ویرایش تراکنش");
+ await expect(page.locator("#finance-transaction-form")).toContainText("ذخیره تغییرات");
  await page.locator('#finance-transaction-form input[name=amount]').fill("25.00");
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator(".finance-balance-card strong")).toBeVisible();
