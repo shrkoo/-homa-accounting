@@ -30,6 +30,8 @@ export default defineConfig({
     mobile("mobile-390-fa", 390, 844, "fa-IR"),
     mobile("mobile-412", 412, 915, "fa-IR"),
     mobile("mobile-412-en", 412, 915, "en-US"),
-    { name: "desktop", use: { viewport: { width: 1440, height: 1000 }, locale: "en-US" } }
+    { name: "desktop", testIgnore: ["**/theme-locale-audit.spec.mjs"], use: { viewport: { width: 1440, height: 1000 }, locale: "en-US" } },
+    { name: "theme-360", testMatch: "**/theme-locale-audit.spec.mjs", use: { viewport: { width: 360, height: 640 }, locale: "fa-IR", isMobile: true, hasTouch: true } },
+    { name: "theme-390", testMatch: "**/theme-locale-audit.spec.mjs", use: { viewport: { width: 390, height: 844 }, locale: "fa-IR", isMobile: true, hasTouch: true } }
   ]
 });
