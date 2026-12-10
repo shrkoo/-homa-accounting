@@ -138,5 +138,8 @@
   "regional": {
     "dateFormat": "شێوازی بەروار",
     "numberFormat": "شێوازی ژمارەکان"
+  },
+  "security": {
+    "later": "دواتر"
   }
 }
