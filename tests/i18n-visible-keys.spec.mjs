@@ -17,6 +17,8 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaI18n?.supported?.length === 8);
   for (const locale of locales) {
+    await page.goto("/");
+    await page.waitForFunction(() => window.HomaReady === true && window.HomaI18n?.supported?.length === 8);
     await page.evaluate(async code => { await window.HomaI18n.apply(code); }, locale);
     await expect(page.locator("html")).toHaveAttribute("lang", locale);
     const lookups = await page.evaluate(keys => keys.map(key => window.HomaI18n.inspect(key)), translationKeys);
@@ -47,8 +49,6 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
     const visible = await page.locator("body").innerText();
     expect(hasRawText(visible)).toBeFalsy();
     await page.locator("#global-alert-close").click().catch(() => {});
-    await page.locator("#go-forgot").click().catch(() => {});
-    await page.locator("#reset-link-sent-back").click().catch(() => {});
   }
 });
 
