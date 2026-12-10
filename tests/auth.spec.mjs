@@ -123,7 +123,7 @@ test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey,
   await expect(page.locator("#language-results [data-locale]")).toHaveCount(8);
   await page.locator("#language-sheet .sheet-close").click();
   await choose("KU");
-  await expect(page.locator("#country-selected-label")).toContainText("کردستان");
+  await expect(page.locator("#country-selected-label")).toContainText("کوردستان");
   await expect(page.locator("#country-selected-flag img")).toHaveAttribute("src","/flags/kurdistan.svg");
   await expect(page.locator("#currency")).toHaveValue("IQD");
   await expect(page.locator("#language")).toHaveValue("ckb");
