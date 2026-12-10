@@ -152,7 +152,8 @@
     "summary": "Prüfen Sie Ihre Konto- und Sicherheitseinstellungen.",
     "progressStep": "Schritt",
     "progressOf": "von",
-    "biometricStatus": "Registrieren Sie Ihren Fingerabdruck oder die biometrische Gerätesperre, um sie zu aktivieren."
+    "biometricStatus": "Registrieren Sie Ihren Fingerabdruck oder die biometrische Gerätesperre, um sie zu aktivieren.",
+    "autoLock": "Automatische App-Sperre"
   },
   "language": {
     "title": "Sprache auswählen",
