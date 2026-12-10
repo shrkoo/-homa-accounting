@@ -178,7 +178,7 @@ test("password recovery uses a one-time 30-minute email link",async({page},testI
  expect((await page.request.get("/api/auth/me")).status()).toBe(200);await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(email);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
  await expect(page.locator("#reset-link-sent")).toBeVisible();await expect(page.locator("#reset-link-sent-email")).toContainText("@example.test");
- const legacy=await page.request.post("/api/auth/forgot-code",{data:{...guard,email}});expect(legacy.status()).toBe(410);
+ for(const route of ["forgot-code","resend-reset-code","verify-reset-code","reset-code"]){const legacy=await page.request.post("/api/auth/"+route,{data:{...guard,email,code:"123456",resetTicket:"legacy-ticket"}});expect(legacy.status(),route).toBe(410)}
  const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const token=(await mailbox.json()).link_token;expect(token).toMatch(/^[A-Za-z0-9_-]{30,}$/);
  const valid=await page.request.get("/api/auth/reset-link?token="+encodeURIComponent(token));expect(valid.status()).toBe(200);expect((await valid.json()).valid).toBe(true);
  await page.goto("/?token="+encodeURIComponent(token));await waitForAppReady(page);await expect(page.locator("#reset")).toBeVisible();
