@@ -134,7 +134,7 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 /* Keep the glass appearance lightweight on lower-end phones and desktop browser tests. */
 :root{--homa-elevation:0 12px 32px #7ca6c51a,inset 0 1px #ffffff}
 #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
- -webkit-backdrop-filter:blur(10px) saturate(112%)!important;backdrop-filter:blur(10px) saturate(112%)!important;
+ -webkit-backdrop-filter:blur(6px) saturate(105%)!important;backdrop-filter:blur(6px) saturate(105%)!important;
 }
 #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard{
  box-shadow:0 14px 34px #7ca6c51c,inset 0 1px #ffffff!important;
@@ -143,7 +143,7 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 .logo-mark{animation:none!important}
 @media(max-width:700px){
  #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
-  -webkit-backdrop-filter:blur(8px) saturate(108%)!important;backdrop-filter:blur(8px) saturate(108%)!important;
+  -webkit-backdrop-filter:blur(5px) saturate(103%)!important;backdrop-filter:blur(5px) saturate(103%)!important;
  }
 }
 
