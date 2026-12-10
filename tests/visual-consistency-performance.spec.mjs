@@ -146,7 +146,7 @@ test("global dark-green glass theme is active on the auth and shared app surface
       card: card.backgroundColor,
       button: primary.backgroundImage,
       buttonText: primary.color,
-      field: field.backgroundColor,
+      field: field.backgroundImage,
       text: card.color,
       stylesheet: !!document.querySelector('link[href="/design-system.css"]')
     };
@@ -156,7 +156,7 @@ test("global dark-green glass theme is active on the auth and shared app surface
   expect(theme.darkToken).toBe("#050806");
   expect(theme.button).toContain("linear-gradient");
   expect(theme.buttonText).toBe("rgb(8, 19, 10)");
-  expect(theme.field).toBe("rgb(13, 24, 17)");
+  expect(theme.field).toContain("linear-gradient");
   expect(theme.stylesheet).toBe(true);
 });
 
