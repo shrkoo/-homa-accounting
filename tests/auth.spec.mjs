@@ -164,25 +164,27 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   await page.locator("#go-forgot").click();
   await expect(page.locator("#forgot")).toBeVisible();
   await expect(page.locator("#forgot h1")).toHaveText("فراموشی رمز عبور");
-  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال کد بازیابی");
+  await expect(page.locator("#forgot button[type=submit] span")).toHaveText("ارسال پیوند بازیابی");
   if (testInfo.project.name === "mobile-390") await page.screenshot({path:testInfo.outputPath("auth-forgot-390x844.png"),fullPage:true});
   const size=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));
   expect(size.s).toBeLessThanOrEqual(size.w+1);
 });
-test("password recovery uses a one-time six-digit email code",async({page},testInfo)=>{
+test("password recovery uses a one-time email link and generic confirmation",async({page},testInfo)=>{
  if(testInfo.project.name!=="mobile-390")test.skip();
  const email="forgot-link-ui-"+Date.now()+"@example.test",oldPassword="SecurePass123";
  const guard={website:"",startedAt:Date.now()-4000};
  const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
  await page.request.post("/api/auth/register",{data:{...guard,...regional,email,name:"Recovery UI",password:oldPassword,confirm:oldPassword,account_type:"personal"}});
- expect((await page.request.get("/api/auth/me")).status()).toBe(200);await page.request.post("/api/auth/logout",{data:guard});
+ expect((await page.request.get("/api/auth/me")).status()).toBe(200);
+ await page.request.post("/api/auth/logout",{data:guard});
  await page.goto("/");await waitForAppReady(page);await page.locator("#go-forgot").click();await page.locator("#forgot-email").fill(email);await page.waitForTimeout(2600);await page.locator("#forgot button[type=submit]").click();
- await expect(page.locator("#reset-code-form")).toBeVisible();
- const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const code=(await mailbox.json()).code;expect(code).toMatch(/^\d{6}$/);
- await page.locator("#reset-code-input").fill(code);await page.locator("#reset-code-form button[type=submit]").click();await expect(page.locator("#reset")).toBeVisible();
- await page.locator("#reset-password").fill("NewSecurePass456");await page.locator("#reset-confirm").fill("NewSecurePass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();
- await expect(page.locator("#login")).toBeVisible();
- const replay=await page.request.post("/api/auth/verify-reset-code",{data:{email,code}});expect(replay.status()).toBe(400);
+ await expect(page.locator("#reset-link-sent")).toBeVisible();
+ await expect(page.locator("#reset-link-sent-message")).toHaveText("اگر حسابی با این ایمیل وجود داشته باشد، ایمیل بازیابی برای شما ارسال شد. لطفاً صندوق ورودی و پوشه هرزنامه (Spam) را هم بررسی کنید.");
+ const mailbox=await page.request.get("/api/auth/test-mailbox?email="+encodeURIComponent(email));const token=(await mailbox.json()).link_token;expect(token).toMatch(/^[A-Za-z0-9_-]{30,}$/);
+ const valid=await page.request.get("/api/auth/reset-link?token="+encodeURIComponent(token));expect(valid.status()).toBe(200);
+ await page.goto("/reset-password?token="+encodeURIComponent(token));await waitForAppReady(page);await expect(page.locator("#reset")).toBeVisible();
+ await page.locator("#reset-password").fill("NewSecurePass456");await page.locator("#reset-confirm").fill("NewSecurePass456");await page.waitForTimeout(2600);await page.locator("#reset button[type=submit]").click();await expect(page.locator("#login")).toBeVisible();
+ await page.goto("/reset-password?token="+encodeURIComponent(token));await expect(page.locator("#reset-link-invalid")).toBeVisible();
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill("NewSecurePass456");await page.locator("#login button[type=submit]").click();await expect(page.locator("#welcome")).toBeVisible();
 });
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
