@@ -133,14 +133,33 @@
     "countryDefaults": "Changer de pays réinitialise les préférences régionales selon les réglages du nouveau pays. Continuer ?",
     "retry": "Réessayer",
     "privacy": "Votre confidentialité est respectée.",
-    "loading": "Traitement…"
+    "loading": "Traitement…",
+    "accountReady": "Votre compte est prêt. Vous êtes connecté."
   },
   "regional": {
     "dateFormat": "Format de date",
     "numberFormat": "Format des nombres"
   },
   "security": {
-    "later": "Plus tard"
+    "later": "Plus tard",
+    "next": "Continuer",
+    "done": "Confirmer et entrer",
+    "eyebrow": "Sécurité Homa AI",
+    "stepAccount": "Choisissez le type de compte.",
+    "stepBusiness": "Saisissez le nom de l’entreprise.",
+    "stepMethod": "Votre PIN protège l’accès à l’application.",
+    "stepCredential": "Saisissez deux fois le même PIN à quatre chiffres.",
+    "stepReview": "Votre PIN est prêt ; confirmez pour entrer.",
+    "personal": "Compte personnel",
+    "business": "Compte professionnel",
+    "pin": "Code PIN à quatre chiffres",
+    "none": "Sans verrouillage",
+    "pending": "Disponible après la connexion",
+    "active": "Activé pour ce compte",
+    "summary": "Vérifiez les choix du compte et de sécurité avant de continuer.",
+    "progressStep": "Étape",
+    "progressOf": "sur",
+    "biometricStatus": "Enregistrez l’empreinte ou le verrouillage biométrique de votre appareil pour l’activer."
   },
   "language": {
     "title": "Choisir une langue",
