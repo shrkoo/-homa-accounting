@@ -153,7 +153,11 @@
     "progressStep": "الخطوة",
     "progressOf": "من",
     "biometricStatus": "سجّل بصمة جهازك أو قفله الحيوي لتفعيله.",
-    "autoLock": "القفل التلقائي للتطبيق"
+    "autoLock": "القفل التلقائي للتطبيق",
+    "lockImmediately": "فورًا",
+    "lock30s": "٣٠ ثانية",
+    "lock1m": "دقيقة واحدة",
+    "lock5m": "٥ دقائق"
   },
   "language": {
     "title": "اختر اللغة",
