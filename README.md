@@ -53,6 +53,7 @@ For an existing database, apply migrations in order:
 4. `migrations/0005_rate_limits.sql`
 5. `migrations/0006_password_reset_links.sql`
 6. `migrations/0012_financial_core.sql` (additive financial schema)
+7. `migrations/0013_password_reset_codes.sql` (additive six-digit email-code recovery; preserves legacy reset links)
 
 Migrations are additive and preserve existing user records.
 
