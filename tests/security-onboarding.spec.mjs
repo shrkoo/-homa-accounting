@@ -168,7 +168,7 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await expect(page.locator("#security-change-pin-error")).toContainText("PIN فعلی صحیح نیست");
  await page.locator("#security-old-pin").fill("4829");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#welcome-notice")).toContainText("PIN با موفقیت تغییر کرد");
+ await expect(page.locator("#global-alert-message")).toContainText("PIN با موفقیت تغییر کرد");
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}})).status()).toBe(200);
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
