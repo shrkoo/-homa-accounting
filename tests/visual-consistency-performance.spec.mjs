@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test";
 
 test("all HomaAi views use the same layered 3D visual system", async ({ page }) => {
-  await page.goto("/");
+  const pageResponse = await page.goto("/");
+  expect(pageResponse.headers()["referrer-policy"]).toBe("no-referrer");
+  expect(pageResponse.headers()["x-frame-options"]).toBe("DENY");
+  expect(pageResponse.headers()["x-content-type-options"]).toBe("nosniff");
   await expect(page.locator("#login")).toBeVisible();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true, { timeout: 20000 });
   await expect(page.locator("#go-register")).toBeEnabled();
