@@ -173,3 +173,23 @@ input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus
 .primary,.secondary,.language-trigger,.back-button,.sheet-close{
  transition:transform 120ms ease,border-color 120ms ease!important;
 }
+
+
+/* Desktop rendering budget: retain translucent glass while avoiding costly full-surface blur. */
+@media(min-width:701px){
+ .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
+  -webkit-backdrop-filter:blur(7px) saturate(112%)!important;
+  backdrop-filter:blur(7px) saturate(112%)!important;
+  box-shadow:0 12px 30px rgba(78,116,148,.13),inset 0 1px #ffffff!important;
+ }
+ .sheet-overlay,.regional-picker-overlay{backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+ .auth-layout{perspective:none!important;transform-style:flat!important}
+ .form-card,#account-dashboard,.security-lock-card{transform:none!important}
+ body:after{opacity:.12!important}
+}
+@media(max-width:700px){
+ .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
+  -webkit-backdrop-filter:blur(8px) saturate(118%)!important;
+  backdrop-filter:blur(8px) saturate(118%)!important;
+ }
+}
