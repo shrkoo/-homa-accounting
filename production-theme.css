@@ -134,3 +134,24 @@ body{flex-direction:column!important;align-items:center!important}
 .global-alert-timer span{display:block!important;height:100%!important;width:100%!important;transform-origin:left center!important}
 .recovery-success-icon{width:64px!important;height:64px!important;margin:0 auto 8px!important;border-radius:22px!important;display:grid!important;place-items:center!important;background:#EAF2FA!important;border:1px solid #D6E2EE!important;color:#2F6FD6!important;box-shadow:0 8px 20px rgba(34,58,79,.08)!important}
 .recovery-success-icon svg{width:30px!important;height:30px!important;fill:none!important;stroke:#2F6FD6!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* Normalize legacy per-component text colors to the single light palette. */
+body *:not(svg):not(path){color:#111418!important}
+body svg{color:#5F6B7A!important;stroke:#5F6B7A!important}
+body .brand-tagline,body .form-heading p,body .settings-box>p,body .security-lock-card>p,
+body .field label,body .field-hint,body .remember,body .switch-line,body .form-options,body .form-footer,
+body .finance-header p,body .finance-muted,body .finance-empty>p,body .finance-eyebrow,
+body .balance-bottom,body .security-progress,body .security-lock-footer,body .field-icon,
+body .toggle-pass,body .global-alert-close,body .global-alert-details,body .sheet-section-title{
+ color:#5F6B7A!important
+}
+body .text-link,body .switch-line .text-link,body .security-eyebrow,body .security-lock-footer a,
+body .global-alert-action{color:#2F6FD6!important}
+body .field-error,body .error,body .security-error,body .is-error-text,
+body .global-alert-icon,body .global-alert.is-error .global-alert-icon,
+body .tx-value.expense,body .tx-symbol.expense{color:#E5484D!important}
+body button.primary,body .primary,body #auth.form-card button.primary,body #welcome.form-card button.primary,
+body .security-navigation button.primary{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body .global-alert-action{background:#2F6FD6!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body .global-alert-icon svg{color:#E5484D!important;stroke:#E5484D!important}
+body .field-icon svg,body .toggle-pass svg{stroke:#5F6B7A!important}
