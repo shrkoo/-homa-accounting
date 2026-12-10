@@ -54,12 +54,12 @@ async function audit(page,label){
     const rawKeys=[],rawCodes=[];
     for(const el of elements){
       const text=String(el.childElementCount===0?el.textContent:"").trim();
-      if(/(?:^|\\s)[A-Za-z][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)+(?:$|\\s)/.test(text))rawKeys.push(text);
-      if(/\\bE-[A-Z0-9]+-\\d{2}\\b/.test(text))rawCodes.push(text);
+      if(/(?:^|\s)[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+(?:$|\s)/.test(text))rawKeys.push(text);
+      if(/\bE-[A-Z0-9]+-\d{2}\b/.test(text))rawCodes.push(text);
       for(const attr of ["aria-label","title","placeholder"]){
         const value=String(el.getAttribute(attr)||"").trim();
-        if(/(?:^|\\s)[A-Za-z][A-Za-z0-9_-]*(?:\\.[A-Za-z0-9_-]+)+(?:$|\\s)/.test(value))rawKeys.push(value);
-        if(/\\bE-[A-Z0-9]+-\\d{2}\\b/.test(value))rawCodes.push(value);
+        if(/(?:^|\s)[A-Za-z][A-Za-z0-9_-]*(?:\.[A-Za-z0-9_-]+)+(?:$|\s)/.test(value))rawKeys.push(value);
+        if(/\bE-[A-Z0-9]+-\d{2}\b/.test(value))rawCodes.push(value);
       }
     }
     const dark=[];
@@ -117,7 +117,7 @@ test("single light theme, readable forms, translated screens and alerts in all e
 
     await page.locator("#go-register").click();
     await expect(page.locator("#register-step1")).toBeVisible();
-    const progressText=await page.evaluate(()=>{const locale=document.documentElement.lang,digits=locale==="fa"?"۰۱۲۳۴۵۶۷۸۹":locale==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\\d/g,d=>digits[Number(d)]||d);return window.HomaI18n.t("security.progress").replace("{step}",n(1)).replace("{total}",n(4))});
+    const progressText=await page.evaluate(()=>{const locale=document.documentElement.lang,digits=locale==="fa"?"۰۱۲۳۴۵۶۷۸۹":locale==="ar"?"٠١٢٣٤٥٦٧٨٩":"0123456789",n=v=>String(v).replace(/\d/g,d=>digits[Number(d)]||d);return window.HomaI18n.t("security.progress").replace("{step}",n(1)).replace("{total}",n(4))});
     await expect(page.locator("#onboarding-global-step")).toHaveText(progressText);
     const runtimeLookups=await page.evaluate(()=>["forgot.sent","alert.error","errors.emailTaken","alert.login","alert.forgot","security.progress"].map(key=>window.HomaI18n.inspect(key)));
     expect(runtimeLookups.every(x=>x.dictionaryLoaded&&x.keyExists&&typeof x.value==="string"&&x.value!==x.path),"all auth translation lookups resolve in "+locale).toBeTruthy();
