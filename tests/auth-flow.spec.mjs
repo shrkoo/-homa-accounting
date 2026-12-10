@@ -123,6 +123,8 @@ test("duplicate email is rejected on signup step one with login and recovery act
   await expect(page.locator("#global-alert-actions button")).toHaveCount(2);
   await expect(page.locator("#global-alert-close")).toBeVisible();
   expect(await page.locator("#global-alert-progress").evaluate(el=>getComputedStyle(el).animationDuration)).toBe("20s");
+  await page.locator("#global-alert-close").click();await expect(page.locator("#global-alert")).toBeHidden();
+  await page.locator("#register-step1 button[type=submit]").click();await expect(page.locator("#global-alert")).toBeVisible();
   await page.locator('[data-alert-action="forgot"]').click();await expect(page.locator("#forgot")).toBeVisible();await expect(page.locator("#forgot-email")).toHaveValue(email);
   await page.locator("#forgot-back").click();await page.locator("#go-register").click();
   await page.locator("#reg-name").fill("Duplicate UI");await page.locator("#reg-email").fill(email);await page.locator("#regpass").fill(password);await page.locator("#regconfirm").fill(password);
@@ -130,6 +132,23 @@ test("duplicate email is rejected on signup step one with login and recovery act
   await expect(page.locator("#global-alert")).toBeVisible();await page.locator('[data-alert-action="login"]').click();await expect(page.locator("#login")).toBeVisible();await expect(page.locator("#login-email")).toHaveValue(email);
 });
 
+
+test("global alert scope persists across related auth steps and clears for unrelated screens",async({page},testInfo)=>{
+ if(testInfo.project.name!=="desktop")test.skip();
+ await page.goto("/");await waitForAppReady(page);
+ const scopes=await page.evaluate(()=>({
+  registrationStart:window.HomaAlertScopeForView("register-step1","auth"),
+  registrationNext:window.HomaAlertScopeForView("register-step2","auth"),
+  recoveryStart:window.HomaAlertScopeForView("forgot","auth"),
+  recoveryNext:window.HomaAlertScopeForView("reset","auth"),
+  login:window.HomaAlertScopeForView("login","auth"),
+  app:window.HomaAlertScopeForView("login","app")
+ }));
+ expect(scopes.registrationStart).toBe(scopes.registrationNext);
+ expect(scopes.recoveryStart).toBe(scopes.recoveryNext);
+ expect(scopes.login).not.toBe(scopes.recoveryStart);
+ expect(scopes.app).not.toBe(scopes.login);
+});
 
 test("expired or invalid recovery token opens the Persian request-new-link screen directly",async({page},testInfo)=>{
  if(testInfo.project.name!=="desktop")test.skip();
