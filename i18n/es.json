@@ -157,7 +157,12 @@
     "lockImmediately": "Inmediatamente",
     "lock30s": "30 segundos",
     "lock1m": "1 minuto",
-    "lock5m": "5 minutos"
+    "lock5m": "5 minutos",
+    "changePin": "Cambiar PIN",
+    "oldPin": "PIN actual",
+    "newPin": "Nuevo PIN",
+    "confirmPin": "Confirmar nuevo PIN",
+    "savePin": "Guardar nuevo PIN"
   },
   "language": {
     "title": "Elige un idioma",
