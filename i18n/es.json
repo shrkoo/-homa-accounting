@@ -150,8 +150,6 @@
     "pending": "Disponible después de iniciar sesión",
     "active": "Activado para esta cuenta",
     "summary": "Revisa las opciones de cuenta y seguridad antes de continuar.",
-    "progressStep": "Paso",
-    "progressOf": "de",
     "biometricStatus": "Registra la huella o el bloqueo biométrico de tu dispositivo para activarlo.",
     "autoLock": "Bloqueo automático de la aplicación",
     "lockImmediately": "Inmediatamente",
