@@ -168,7 +168,9 @@
     "pinReset": "PIN nuevo guardado. Introdúcelo para desbloquear.",
     "accountPasswordInvalid": "La contraseña de la cuenta no es correcta.",
     "pinMismatch": "El PIN debe tener exactamente cuatro dígitos y coincidir con la confirmación.",
-    "lockFooter": "Tu información está protegida mediante cifrado y la seguridad del dispositivo."
+    "lockFooter": "Tu información está protegida mediante cifrado y la seguridad del dispositivo.",
+    "progressStep": "Paso",
+    "progressOf": "de"
   },
   "language": {
     "title": "Elige un idioma",
