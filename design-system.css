@@ -23,13 +23,13 @@ body:after{opacity:.3!important;background:radial-gradient(ellipse at 50% 20%,#f
 }
 #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{border-radius:26px!important}
 .form-heading p,.field label,.field-hint,.remember,.switch-line,.form-options,.form-footer{color:#647b92!important}
-.input-wrap,.country-trigger,.regional-picker-trigger,.regional-preview,.regional-advanced-toggle,.app-settings,.sheet-search,.regional-picker-search,.otp-digit{
+.input-wrap,.country-trigger,.regional-picker-trigger,.regional-preview,.regional-advanced-toggle,.app-settings,.sheet-search,.regional-picker-search{
  background:linear-gradient(145deg,#ffffffed,#f3f9ffdf)!important;color:#203c58!important;border:1px solid #d5e6f3!important;border-radius:15px!important;
 }
-.input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input,.otp-digit{color:#203c58!important;caret-color:#4b9bd2!important}
+.input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input{color:#203c58!important;caret-color:#4b9bd2!important}
 .input-wrap input::placeholder,.sheet-search input::placeholder{color:#91a5b8!important}
 .input-wrap select option{background:#fff!important;color:#203c58!important}
-.input-wrap:focus-within,.otp-digit:focus{border-color:#8fc5ec!important;box-shadow:0 0 0 3px #83bce733!important;background:#fff!important}
+.input-wrap:focus-within,
 .field-icon,.toggle-pass,.sheet-search svg{color:#7994ad!important;stroke:#7994ad!important}
 .text-link,.switch-line .text-link{color:#398bc4!important}
 .primary,button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,.security-navigation button.primary{
