@@ -153,7 +153,11 @@
     "progressStep": "Adım",
     "progressOf": "/",
     "biometricStatus": "Etkinleştirmek için cihazınızın parmak izini veya biyometrik kilidini kaydedin.",
-    "autoLock": "Otomatik uygulama kilidi"
+    "autoLock": "Otomatik uygulama kilidi",
+    "lockImmediately": "Hemen",
+    "lock30s": "30 saniye",
+    "lock1m": "1 dakika",
+    "lock5m": "5 dakika"
   },
   "language": {
     "title": "Dil seçin",
