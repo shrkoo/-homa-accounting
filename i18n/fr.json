@@ -114,7 +114,10 @@
     "countryRequired": "Choisissez un pays valide.",
     "emailConfig": "L’envoi d’e-mails n’est pas encore configuré.",
     "emailFailed": "L’e-mail n’a pas pu être envoyé. Réessayez plus tard.",
-    "generic": "La demande n’a pas abouti. Veuillez réessayer."
+    "generic": "La demande n’a pas abouti. Veuillez réessayer.",
+    "emailTaken": "Cette adresse e-mail est déjà enregistrée.",
+    "rateLimit": "Trop de tentatives. Réessayez dans {minutes} min {seconds} s.",
+    "retryAvailable": "Vous pouvez réessayer maintenant."
   },
   "messages": {
     "emailSent": "Un code de vérification a été envoyé à votre adresse e-mail.",
@@ -126,7 +129,8 @@
     "retry": "Réessayer",
     "privacy": "Votre confidentialité est respectée.",
     "loading": "Traitement…",
-    "accountReady": "Votre compte est prêt. Vous êtes connecté."
+    "accountReady": "Votre compte est prêt. Vous êtes connecté.",
+    "pinEnabled": "Le verrouillage par code PIN est activé."
   },
   "regional": {
     "dateFormat": "Format de date",
@@ -156,5 +160,12 @@
   "language": {
     "title": "Choisir une langue",
     "search": "Rechercher une langue"
+  },
+  "alert": {
+    "error": "Erreur",
+    "notice": "Information",
+    "close": "Fermer",
+    "login": "Se connecter",
+    "forgot": "Mot de passe oublié"
   }
 }

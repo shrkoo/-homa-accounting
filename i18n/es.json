@@ -114,7 +114,10 @@
     "countryRequired": "Elige un país válido.",
     "emailConfig": "El envío de correo aún no está configurado.",
     "emailFailed": "No se pudo enviar el correo. Inténtalo más tarde.",
-    "generic": "No se pudo completar la solicitud. Inténtalo de nuevo."
+    "generic": "No se pudo completar la solicitud. Inténtalo de nuevo.",
+    "emailTaken": "Este correo electrónico ya está registrado.",
+    "rateLimit": "Demasiados intentos. Vuelve a intentarlo en {minutes} min y {seconds} s.",
+    "retryAvailable": "Ya puedes volver a intentarlo."
   },
   "messages": {
     "emailSent": "Se ha enviado un código de verificación a tu correo.",
@@ -126,7 +129,8 @@
     "retry": "Volver a intentar",
     "privacy": "Respetamos tu privacidad.",
     "loading": "Procesando…",
-    "accountReady": "Tu cuenta está lista. Ya estás dentro."
+    "accountReady": "Tu cuenta está lista. Ya estás dentro.",
+    "pinEnabled": "El bloqueo con PIN se activó correctamente."
   },
   "regional": {
     "dateFormat": "Formato de fecha",
@@ -156,5 +160,12 @@
   "language": {
     "title": "Elige un idioma",
     "search": "Buscar idiomas"
+  },
+  "alert": {
+    "error": "Error",
+    "notice": "Aviso",
+    "close": "Cerrar",
+    "login": "Iniciar sesión",
+    "forgot": "Olvidé mi contraseña"
   }
 }

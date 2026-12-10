@@ -114,7 +114,10 @@
     "countryRequired": "Geçerli bir ülke seçin.",
     "emailConfig": "E-posta gönderimi henüz yapılandırılmadı.",
     "emailFailed": "E-posta gönderilemedi. Daha sonra yeniden deneyin.",
-    "generic": "İstek tamamlanamadı. Yeniden deneyin."
+    "generic": "İstek tamamlanamadı. Yeniden deneyin.",
+    "emailTaken": "Bu e-posta adresi zaten kayıtlı.",
+    "rateLimit": "Çok fazla deneme. {minutes} dakika {seconds} saniye sonra tekrar deneyin.",
+    "retryAvailable": "Şimdi tekrar deneyebilirsiniz."
   },
   "messages": {
     "emailSent": "Doğrulama kodu e-posta adresinize gönderildi.",
@@ -126,7 +129,8 @@
     "retry": "Yeniden dene",
     "privacy": "Gizliliğinize saygı duyuyoruz.",
     "loading": "İşleniyor…",
-    "accountReady": "Hesabınız hazır. Uygulamaya girdiniz."
+    "accountReady": "Hesabınız hazır. Uygulamaya girdiniz.",
+    "pinEnabled": "PIN kilidi başarıyla etkinleştirildi."
   },
   "regional": {
     "dateFormat": "Tarih biçimi",
@@ -156,5 +160,12 @@
   "language": {
     "title": "Dil seçin",
     "search": "Dil ara"
+  },
+  "alert": {
+    "error": "Hata",
+    "notice": "Bildirim",
+    "close": "Kapat",
+    "login": "Giriş yap",
+    "forgot": "Şifremi unuttum"
   }
 }

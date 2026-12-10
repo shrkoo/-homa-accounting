@@ -114,7 +114,10 @@
     "countryRequired": "Wählen Sie ein gültiges Land aus.",
     "emailConfig": "Der E-Mail-Versand ist noch nicht eingerichtet.",
     "emailFailed": "Die E-Mail konnte nicht gesendet werden. Bitte später erneut versuchen.",
-    "generic": "Die Anfrage konnte nicht abgeschlossen werden. Bitte erneut versuchen."
+    "generic": "Die Anfrage konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
+    "emailTaken": "Diese E-Mail-Adresse ist bereits registriert.",
+    "rateLimit": "Zu viele Versuche. Bitte versuchen Sie es in {minutes} Min. {seconds} Sek. erneut.",
+    "retryAvailable": "Sie können es jetzt erneut versuchen."
   },
   "messages": {
     "emailSent": "Ein Bestätigungscode wurde an Ihre E-Mail gesendet.",
@@ -126,7 +129,8 @@
     "retry": "Erneut versuchen",
     "privacy": "Ihre Privatsphäre wird respektiert.",
     "loading": "Wird verarbeitet…",
-    "accountReady": "Ihr Konto ist bereit. Sie sind jetzt angemeldet."
+    "accountReady": "Ihr Konto ist bereit. Sie sind jetzt angemeldet.",
+    "pinEnabled": "PIN-Sperre wurde erfolgreich aktiviert."
   },
   "regional": {
     "dateFormat": "Datumsformat",
@@ -156,5 +160,12 @@
   "language": {
     "title": "Sprache auswählen",
     "search": "Sprachen suchen"
+  },
+  "alert": {
+    "error": "Fehler",
+    "notice": "Hinweis",
+    "close": "Schließen",
+    "login": "Anmelden",
+    "forgot": "Passwort vergessen"
   }
 }

@@ -114,7 +114,10 @@
     "countryRequired": "Choose a valid country.",
     "emailConfig": "Email delivery is not configured yet.",
     "emailFailed": "Email delivery failed. Please try again later.",
-    "generic": "The request could not be completed. Please try again."
+    "generic": "The request could not be completed. Please try again.",
+    "emailTaken": "An account with this email already exists.",
+    "rateLimit": "Too many attempts. Try again in {minutes} min {seconds} sec.",
+    "retryAvailable": "You can try again now."
   },
   "messages": {
     "emailSent": "A verification code has been sent to your email.",
@@ -126,7 +129,8 @@
     "retry": "Try again",
     "privacy": "Your privacy is respected.",
     "loading": "Working…",
-    "accountReady": "Your account is ready. You're in."
+    "accountReady": "Your account is ready. You're in.",
+    "pinEnabled": "PIN lock enabled successfully."
   },
   "regional": {
     "dateFormat": "Date format",
@@ -156,5 +160,12 @@
   "language": {
     "title": "Choose a language",
     "search": "Search languages"
+  },
+  "alert": {
+    "error": "Error",
+    "notice": "Notice",
+    "close": "Close",
+    "login": "Sign in",
+    "forgot": "Forgot password"
   }
 }
