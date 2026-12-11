@@ -68,6 +68,10 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const ownerLogin=await request.post("/api/auth/login",{data:{...guard(),email:emailA,password:"SecurePass123",remember:true}});
  expect(ownerLogin.status()).toBe(200);
  expect((await request.delete("/api/finance/transactions/"+activeTransactionId)).status()).toBe(200);
+ const transferDelete=await request.delete("/api/finance/transfers/"+transferId);expect(transferDelete.status()).toBe(200);
+ expect((await (await request.get("/api/finance/accounts/"+accountId)).json()).item.balance_minor).toBe(12500);
+ expect((await (await request.get("/api/finance/accounts/"+secondId)).json()).item.balance_minor).toBe(0);
+ expect((await request.get("/api/finance/transfers/"+transferId)).status()).toBe(404);
  expect((await request.delete("/api/finance/categories/"+categoryId)).status()).toBe(200);
  expect((await request.delete("/api/finance/accounts/"+accountId)).status()).toBe(200);
  expect((await request.delete("/api/finance/accounts/"+secondId)).status()).toBe(200);

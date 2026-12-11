@@ -1,1 +1,0 @@
-CREATE TABLE IF NOT EXISTS test_mailbox(id TEXT PRIMARY KEY,recipient TEXT NOT NULL,code TEXT NOT NULL,link_token TEXT,created_at INTEGER NOT NULL);

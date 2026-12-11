@@ -136,6 +136,7 @@ async function route(req,env,path){
    if(!a||!b||from===to||a.currency!==b.currency||!int(amount,1,9007199254740991)||!isoDate(date))return fail("حساب‌ها، ارز، مبلغ یا تاریخ انتقال معتبر نیست.");
    const transferId=crypto.randomUUID();await env.DB.prepare("INSERT INTO financial_transfers(id,user_id,from_account_id,to_account_id,amount_minor,currency,occurred_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(transferId,user.id,from,to,amount,a.currency,date,typeof body.note==="string"?body.note.trim().slice(0,1000):null,t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
   }
+  if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transfers SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("انتقال پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
  }
  if(resource==="settings"){
   if(method==="GET"){await env.DB.prepare("INSERT OR IGNORE INTO financial_settings(user_id,default_currency,week_start,calendar,locale,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(user.id,user.currency||"USD",Number(user.week_start??1),user.calendar||"gregory",user.language||"en",t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_settings WHERE user_id=?").bind(user.id).first()})}
