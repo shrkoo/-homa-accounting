@@ -27,3 +27,44 @@
 .welcome-topbar{background:linear-gradient(145deg,#ffffffed,#edf7ff)!important;border:1px solid #d5e6f3!important;box-shadow:0 10px 24px #7899b51a!important}
 .welcome-brand-mark{background:linear-gradient(145deg,#fff,#dceeff)!important;color:#4c9bd0!important;border:1px solid #c6e1f5!important}
 #logout{background:#ffffffd9!important;color:#34516d!important;border:1px solid #d5e6f3!important;box-shadow:0 5px 16px #7899b51a!important}
+
+/* Stage 5: compact, functional personal-finance dashboard */
+.finance-header{gap:14px}
+.finance-topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.finance-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.finance-logo{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#111418;color:#fff;font-size:20px;font-weight:800;box-shadow:0 8px 20px rgba(17,20,24,.13)}
+.finance-brand b{display:block;color:#111418;font-size:15px;line-height:1.2}
+.finance-brand small{display:block;color:#657384;font-size:10px;margin-top:3px}
+.finance-header-actions{display:flex;align-items:center;gap:8px}
+.finance-icon-button,.finance-avatar{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(95,107,122,.18);border-radius:50%;background:rgba(255,255,255,.72);color:#263341}
+.finance-icon-button svg{width:19px;height:19px}
+.finance-avatar{background:#111418;color:#fff;font-weight:700}
+.finance-heading{min-width:0}
+.finance-balance-card{position:relative;isolation:isolate}
+.finance-balance-card::after{content:"";position:absolute;z-index:0;pointer-events:none;inset-block-start:0;inset-inline-end:0;width:112px;height:112px;border-radius:0 24px 0 100%;background:radial-gradient(circle at 70% 20%,rgba(255,164,156,.32),rgba(255,203,170,.16) 42%,transparent 72%)}
+.finance-balance-card>*{position:relative;z-index:1}
+.balance-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#finance-balance-visibility{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.5);color:inherit}
+#finance-balance-visibility svg{width:18px;height:18px}
+.finance-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.finance-quick-actions .quick-action{min-width:0;padding:12px 6px;font-size:12px;white-space:nowrap}
+.finance-quick-actions .finance-plus-action{background:#111418!important;color:#fff!important;border-color:#111418!important;font-size:24px;font-weight:700;line-height:1}
+.finance-more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-4px}
+.finance-activity-search{margin:12px 0}
+.finance-activity-search input{width:100%;min-width:0;min-height:44px;border:1px solid rgba(95,107,122,.2);border-radius:14px;background:rgba(255,255,255,.86);padding:0 14px;color:#111418;font:inherit}
+.finance-day-group{margin:14px 0}
+.finance-day-group>h3{font-size:13px;color:#5f6b7a;margin:0 4px 8px}
+.finance-tx-row .tx-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px}
+.finance-tx-row .tx-actions button{padding:4px 5px;font-size:10px}
+.finance-detail-amount{font-size:28px;font-weight:800;text-align:center;padding:16px 0}
+.finance-detail-amount.income{color:#16845b}
+.finance-detail-amount.expense{color:#c14f56}
+.finance-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.finance-detail-grid>div{min-width:0;padding:12px;border-radius:14px;background:rgba(207,227,242,.3)}
+.finance-detail-grid dt{font-size:11px;color:#657384;margin-bottom:5px}
+.finance-detail-grid dd{margin:0;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.finance-detail-grid .detail-note{grid-column:1/-1}
+.finance-detail-actions{display:flex;gap:10px}
+.finance-detail-actions>*{flex:1}
+.finance-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:380px){.finance-quick-actions{gap:5px}.finance-quick-actions .quick-action{font-size:11px;padding-inline:3px}.finance-tx-row .tx-actions button{font-size:9px;padding-inline:3px}.finance-nav button{font-size:10px}}

@@ -11,6 +11,14 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  expect(security.status).toBe(200);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#finance-app-root")).toBeVisible();
+ await expect(page.locator(".finance-nav button")).toHaveCount(5);
+ await expect(page.locator(".finance-brand")).toContainText("HomaAi");
+ await expect(page.locator(".finance-header-actions [data-action=activity]")).toBeVisible();
+ for(const size of [{width:360,height:640},{width:390,height:844}]){
+  await page.setViewportSize(size);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ }
+ await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:testInfo.outputPath("finance-01-home.png"),fullPage:true});
  await expect(page.locator(".finance-empty")).toContainText("اولین حساب");
  await page.locator("[data-tab=accounts]").click();
@@ -21,6 +29,11 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-account-form input[name=opening]").fill("1000");
  await page.locator("#finance-account-form button[data-form-submit]").click();
  await expect(page.locator(".finance-account-card")).toContainText("Primary wallet");
+ const balanceBefore=await page.locator(".finance-balance-card strong").textContent();
+ await page.locator("#finance-balance-visibility").click();
+ await expect(page.locator(".finance-balance-card strong")).toContainText("••••");
+ await page.locator("#finance-balance-visibility").click();
+ await expect(page.locator(".finance-balance-card strong")).toHaveText(balanceBefore);
  await page.locator("#finance-account-form input[name=name]").fill("Euro wallet");
  await page.locator("#finance-account-form input[name=currency]").fill("EUR");
  await page.locator("#finance-account-form input[name=opening]").fill("100");
@@ -34,6 +47,12 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  createdAccounts=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});
  expect(createdAccounts.find(a=>a.name==="Euro wallet revised").balance_minor).toBe(10000);
  await page.locator("[data-tab=home]").click();
+ await page.locator('[data-action="more"]').click();
+ await expect(page.locator(".finance-more-menu [data-action=transfer]")).toBeVisible();
+ await page.locator('[data-action="more"]').click();
+ await page.locator('[data-action="new-transaction"]').click();
+ await expect(page.locator("#finance-transaction-form")).toBeVisible();
+ await page.locator(".sheet-x").click();
  await page.locator('.finance-quick-actions [data-action="expense"]').click();
  await expect(page.locator("#finance-transaction-form")).toBeVisible();
  await page.screenshot({path:testInfo.outputPath("finance-03-transaction-sheet.png"),fullPage:true});
@@ -49,7 +68,17 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await page.locator("[data-tab=activity]").click();
- await page.locator(".finance-tx-row [data-action=edit-tx]").first().click();
+ await expect(page.locator(".finance-day-group")).toHaveCount(1);
+ await page.locator("#finance-activity-search").fill("Primary wallet");
+ await expect(page.locator(".finance-tx-row")).toHaveCount(1);
+ await page.locator("#finance-activity-search").fill("");
+ await expect(page.locator(".finance-tx-row")).toHaveCount(2);
+ await page.locator(".finance-tx-row [data-action=view-tx]").first().click();
+ await expect(page.locator(".finance-detail-sheet")).toContainText("جزئیات تراکنش");
+ await page.locator(".finance-detail-sheet [data-action=edit-tx]").click();
+ await page.locator("#finance-transaction-form").locator("input[name=amount]").fill("25.00");
+ await page.locator('#finance-transaction-form button[data-form-submit]').click();
+
  await expect(page.locator("#finance-transaction-form")).toContainText("ذخیره تغییرات");
  await page.locator('#finance-transaction-form input[name=amount]').fill("25.00");
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
