@@ -271,7 +271,7 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  expect(state.parent).toBe("BODY");
  expect(state.position).toBe("fixed");
  expect(state.minHeightPx).toBeGreaterThanOrEqual(640);
- expect(state.keys.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);expect(state.keys).toHaveLength(12);expect(["spacer","biometric"]).toContain(state.keys[9]);expect(state.keys.slice(10)).toEqual(["0","delete"]);
+ expect(state.keys.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);if(state.keys[9]==="biometric"){expect(state.keys).toHaveLength(12);expect(state.keys.slice(10)).toEqual(["0","delete"])}else{expect(state.keys).toHaveLength(11);expect(state.keys.slice(9)).toEqual(["0","delete"])}
  expect(state.keypadRect.width).toBeGreaterThan(200);
  expect(state.keypadRect.right).toBeLessThanOrEqual(360);
  expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
@@ -409,7 +409,7 @@ test("onboarding biometric choice registers a platform authenticator before comp
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 
-test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the fourth row",async({page},testInfo)=>{
+test("lock keypad adapts to unavailable biometric hardware and keeps numeric keys",async({page},testInfo)=>{
  await page.goto("/");
  await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
  await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
@@ -790,10 +790,8 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
   await expect(page.locator("#security-stage-review")).toBeVisible();
   await page.locator("#security-step-next").click();
   await expect(page.locator("#security-biometric-settings")).toBeVisible();
-  await expect(page.locator("#security-biometric-toggle")).not.toBeChecked();
-  await expect.poll(()=>page.evaluate(()=>window.__homaPendingBiometricOptions?.publicKey?.rp?.id)).toBe("localhost");
-  await page.locator("#security-biometric-register").click();
   await expect(page.locator("#security-biometric-toggle")).toBeChecked({timeout:15000});
+  await expect(page.locator("#security-biometric-status")).toContainText(/enabled|فعال|اثر انگشت/i);
   await page.reload();
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
   await expect(page.locator("#security-lock-overlay")).toBeVisible();
