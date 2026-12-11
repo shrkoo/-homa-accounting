@@ -11,6 +11,20 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  expect(security.status).toBe(200);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#finance-app-root")).toBeVisible();
+ const nav=page.locator("#finance-app-root .finance-nav [data-tab]");
+ await expect(nav).toHaveCount(5);
+ await expect(nav).toHaveAttribute("aria-label","ناوبری اصلی");
+ for(const viewport of [{width:360,height:640},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  await expect(page.locator("#finance-app-root .finance-nav")).toBeVisible();
+  const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,navWidth:document.querySelector("#finance-app-root .finance-nav")?.getBoundingClientRect().width}));
+  expect(layout.scrollWidth,JSON.stringify(viewport)+" no horizontal page overflow").toBeLessThanOrEqual(layout.width);
+  expect(layout.navWidth,JSON.stringify(viewport)+" visible five-tab navigation").toBeGreaterThan(0);
+ }
+ await page.setViewportSize({width:390,height:844});
+ await page.locator("#finance-app-root [data-action=toggle-balance]").click();
+ await expect(page.locator("#finance-app-root .finance-balance-card strong")).toContainText("••••••");
+ await page.locator("#finance-app-root [data-action=toggle-balance]").click();
  await expect(page.locator(".finance-nav button")).toHaveCount(5);
  await expect(page.locator(".finance-brand")).toContainText("HomaAi");
  await expect(page.locator(".finance-header-actions [data-action=activity]")).toBeVisible();
