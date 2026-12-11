@@ -25,7 +25,6 @@ async function newUser(request,label){
  return email;
 }
 test("existing account without configured PIN opens its existing dashboard directly after login",async({request,page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email=await newUser(request,"legacy-login"),password="SecurePass123";
  const cleared=await request.post("/api/auth/security",{data:{action:"test-clear-legacy-settings"}});expect(cleared.status()).toBe(200);
  await request.post("/api/auth/logout",{data:guard()});
@@ -39,7 +38,6 @@ test("existing account without configured PIN opens its existing dashboard direc
 });
 
 test("successful password login enters the app immediately and locks only after the app is backgrounded",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-security-login-lock-"+randomUUID()+"@example.test",password="SecurePass123";
  const registered=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Login Lock Test",password,confirm:password,account_type:"personal"}});expect(registered.status()).toBe(200);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);
@@ -108,7 +106,6 @@ test("legacy pattern migration requires fresh password login and replaces the pa
 });
 
 test("no-lock choice persists without creating or changing a PIN hash",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-security-none-"+randomUUID()+"@example.test";const password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"No Lock Test",password,confirm:password,account_type:"personal"}});
  expect(reg.status()).toBe(200);
@@ -171,7 +168,6 @@ test("change PIN validates confirmation and wrong old PIN, then updates the cred
 });
 
 test("change PIN form rejects wrong old PIN and confirms a successful new PIN",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("#security-step-next").click();
  await page.locator("#security-step-next").click();
@@ -200,7 +196,6 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
 });
 
 test("premium onboarding: personal PIN mismatch is rejected, confirmation succeeds and reload locks",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("#security-step-next").click();
  await page.locator("[data-security-method='pin']").click();
@@ -231,7 +226,6 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  expect(cleanup.status).toBe(200);
 });
 test("premium onboarding: business name is required and business account completes with PIN",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await signInPageForSecurity(page);
  await page.locator("[data-account-choice='business']").click();
  await page.locator("#security-step-next").click();
@@ -251,7 +245,6 @@ test("premium onboarding: business name is required and business account complet
 });
 
 test("360x640 fa state machine: new session sees setup only, never PIN unlock",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  await page.evaluate(()=>window.HomaI18n.apply("fa"));
@@ -263,7 +256,6 @@ test("360x640 fa state machine: new session sees setup only, never PIN unlock",a
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed PIN account shows only standalone full-screen lock",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
@@ -288,7 +280,6 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed account without PIN lock opens app only",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-360")test.skip();
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"none",account_type:"personal"}});
@@ -304,7 +295,6 @@ test("360x640 fa state machine: completed account without PIN lock opens app onl
 });
 
 test("WebAuthn challenge, platform key registration and assertion are verified server-side",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await newUser(request,"webauthn");
  const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
@@ -346,7 +336,6 @@ test("WebAuthn challenge, platform key registration and assertion are verified s
 
 
 test("regional onboarding uses one Persian counter, collapsed defaults and searchable bottom sheets",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.locator("#go-register").click();
@@ -378,7 +367,6 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
 });
 
 test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the fourth row",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
  await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
@@ -397,7 +385,6 @@ test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the 
 
 
 test("password login opens the app directly, then locks after backgrounding and on reopen",async({request,page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-post-login-"+randomUUID()+"@example.test",password="SecurePass123";
  const reg=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Post Login Test",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
  const setup=await request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);expect(await setup.json()).toMatchObject({pinLength:4});
@@ -425,7 +412,6 @@ test("password login opens the app directly, then locks after backgrounding and 
 });
 
 test("legacy pattern account is asked to reauthenticate and create a PIN; no pattern controls remain",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email=await signInPageForSecurity(page);
  const seed=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"seed-legacy-pattern"})});return {status:r.status,body:await r.json()}});
  expect(seed.status).toBe(200);
@@ -463,7 +449,6 @@ test("legacy pattern account is asked to reauthenticate and create a PIN; no pat
 });
 
 test("welcome logout header and onboarding navigation remain inside the viewport in RTL and LTR",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.setViewportSize({width:390,height:844});
  await signInPageForSecurity(page);
  for(const direction of ["rtl","ltr"]){
@@ -486,7 +471,6 @@ test("welcome logout header and onboarding navigation remain inside the viewport
 
 
 test("security status failure never opens the authenticated home",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  const email="ci-security-fail-closed-"+randomUUID()+"@example.test",password="SecurePass123";
  const reg=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(data)});return r.status},{...guard(),...regional,email,name:"Fail Closed Test",password,confirm:password,account_type:"personal"});
@@ -503,7 +487,6 @@ test("security status failure never opens the authenticated home",async({page},t
 });
 
 test("successful biometric approval leaves the lock screen and opens the authenticated app",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  await page.route("**/api/auth/security",async route=>{
   const body=route.request().postDataJSON()||{};
@@ -569,7 +552,6 @@ test("forgotten PIN reset requires the account password and preserves the old PI
 });
 
 test("lock keypad uses circular sky-glass keys and forgotten PIN requires account password",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.setViewportSize({width:360,height:640});
  const email=await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
@@ -613,7 +595,6 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
 
 
 test("PIN UI normalization accepts Persian Arabic and Latin digits and rejects invalid input",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const result=await page.evaluate(()=>({
@@ -668,7 +649,6 @@ async function mockGoogleLogin(page,{isNewUser=false}={}){
 }
 
 test("Google sign-in for an existing account opens the app without an immediate security lock",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await mockGoogleLogin(page,{isNewUser:false});
  await expect(page.locator("#account-dashboard")).toBeVisible({timeout:15000});
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
@@ -677,7 +657,6 @@ test("Google sign-in for an existing account opens the app without an immediate 
 });
 
 test("Google sign-in for a new account starts onboarding without showing the lock screen",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await mockGoogleLogin(page,{isNewUser:true});
  await expect(page.locator("#register-step2")).toBeVisible({timeout:15000});
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
@@ -685,7 +664,6 @@ test("Google sign-in for a new account starts onboarding without showing the loc
 });
 
 test("forgotten and changed passcode screens are opaque and translated at 360x640 and 390x844 in all locales",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  test.setTimeout(240000);
  await page.setViewportSize({width:360,height:640});
  await signInPageForSecurity(page);
@@ -739,7 +717,6 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
 
 
 test("platform authenticator can be enrolled during PIN onboarding and unlocks the keypad",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const cdp=await page.context().newCDPSession(page);
  await cdp.send("WebAuthn.enable");
  const {authenticatorId}=await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{

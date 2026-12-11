@@ -245,7 +245,7 @@ jobs:
           NODE
 
   production-ui-smoke:
-    name: Production browser UI audit (8 locales, 2 mobile sizes)
+    name: Production browser UI audit (8 locales, 7 mobile sizes)
     needs: production-smoke
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04

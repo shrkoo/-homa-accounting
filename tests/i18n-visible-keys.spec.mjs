@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test";
 
 test("forgot confirmation and duplicate-email alert never expose raw i18n keys in all eight locales", async ({ page }, testInfo) => {
-  if (testInfo.project.name !== "desktop") test.skip();
   test.setTimeout(240000);
   const locales = ["fa", "en", "ckb", "ar", "tr", "es", "fr", "de"];
   const translationKeys = ["forgot.sent", "alert.error", "errors.emailTaken", "alert.login", "alert.forgot", "security.progress"];

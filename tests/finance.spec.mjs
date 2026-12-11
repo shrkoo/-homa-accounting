@@ -7,7 +7,6 @@ async function register(request,label){
  expect(r.status()).toBe(200);return email;
 }
 test("financial CRUD, exact balances, pagination and strict per-user isolation",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const emailA=await register(request,"owner-a");
  const empty=await request.get("/api/finance/transactions");
  expect(empty.status()).toBe(200);expect((await empty.json()).items).toEqual([]);

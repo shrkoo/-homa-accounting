@@ -33,7 +33,6 @@ test("email endpoint reports configured bridge", async ({ request }) => {
 });
 
 test("all 8 complete translations apply instantly with correct native labels and text direction", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(240000);
   const locales=["fa","en","ckb","ar","tr","es","fr","de"];
   const rtl=new Set(["fa","ckb","ar"]);
@@ -58,7 +57,6 @@ test("all 8 complete translations apply instantly with correct native labels and
   await expect(page.locator("#language-results .country-option small")).toHaveCount(0);
 });
 test("registration UI completes country selection and creates a session without email OTP", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="mobile-390") test.skip();
   const email = "ui-" + Date.now() + "@example.test";
   await page.goto("/");
   await waitForAppReady(page);
@@ -85,7 +83,6 @@ test("registration UI completes country selection and creates a session without 
 });
 
 test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey, Japan and India", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="desktop") test.skip();
   test.setTimeout(120000);
   await page.goto("/");
   await waitForAppReady(page);
@@ -145,7 +142,6 @@ test("country selection applies CLDR defaults for Iran, Iraq, Kurdistan, Turkey,
 });
 
 test("authentication views remain legible in light and dark color schemes", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="desktop") test.skip();
   await page.goto("/");
   await page.emulateMedia({ colorScheme: "dark" });
   await expect(page.locator("#login")).toBeVisible();
@@ -157,7 +153,6 @@ test("authentication views remain legible in light and dark color schemes", asyn
 });
 
 test("390x844 auth reference screenshots and navigation", async ({ page }, testInfo) => {
-  if(testInfo.project.name!=="mobile-390") test.skip();
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
   await waitForAppReady(page);
@@ -183,7 +178,6 @@ test("390x844 auth reference screenshots and navigation", async ({ page }, testI
   expect(size.s).toBeLessThanOrEqual(size.w+1);
 });
 test("password recovery uses a one-time email link and generic confirmation",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-390")test.skip();
  const email="forgot-link-ui-"+Date.now()+"@example.test",oldPassword="SecurePass123";
  const guard={website:"",startedAt:Date.now()-4000};
  const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
@@ -202,7 +196,6 @@ test("password recovery uses a one-time email link and generic confirmation",asy
  await page.locator("#request-reset-link").click();await expect(page.locator("#forgot")).toBeVisible();await page.locator("#forgot-back").click();await expect(page.locator("#login")).toBeVisible();await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill("NewSecurePass456");await page.locator("#login button[type=submit]").click();await expect(page.locator("#welcome")).toBeVisible();
 });
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
-  if(testInfo.project.name!=="desktop") test.skip();
   await page.addInitScript(()=>{
     window.google={accounts:{id:{
       initialize(options){window.__homaGoogleCallback=options.callback},
@@ -237,7 +230,6 @@ test("Google first-time account requires country setup before entering the app",
 
 
 test("all 249 ISO country flags plus Kurdistan custom flag exist locally",async({page,request},testInfo)=>{
-  if(testInfo.project.name!=="desktop")test.skip();
   await page.goto("/");
   await waitForAppReady(page);
   await page.locator("#go-register").click();
@@ -262,7 +254,6 @@ test("all 249 ISO country flags plus Kurdistan custom flag exist locally",async(
 
 
 test("all 249 ISO country flags plus Kurdistan load on canonical Production",async({page,request},testInfo)=>{
-  if(testInfo.project.name!=="desktop")test.skip();
   test.setTimeout(120000);
   await installStartupDiagnostics(page);
   await page.goto("https://homa-accounting-4as.pages.dev/");
@@ -297,7 +288,6 @@ test("all 249 ISO country flags plus Kurdistan load on canonical Production",asy
 
 
 test("login and Google errors are Persian and release the loading button",async({page},testInfo)=>{
-  if(testInfo.project.name!=="desktop")test.skip();
   await page.addInitScript(()=>{
     window.google={accounts:{id:{
       initialize(options){window.__homaGoogleCallback=options.callback},
@@ -376,7 +366,6 @@ test("Wrangler runtime supports 100000 and legacy 210000 PBKDF2 iterations",asyn
 
 
 test("installable PWA shell is declared and service worker activates",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-390")test.skip();
  await page.goto("/");
  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href","/manifest.webmanifest");
  const manifest=await page.evaluate(async()=>await(await fetch("/manifest.webmanifest")).json());
@@ -391,7 +380,6 @@ test("installable PWA shell is declared and service worker activates",async({pag
 
 
 test("canonical Production serves the current authentication UI and PWA assets",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const pageErrors=[];page.on("pageerror",error=>pageErrors.push(error.message));
  await page.goto("https://homa-accounting-4as.pages.dev/");
  await expect(page.locator("#login")).toBeVisible();
@@ -404,7 +392,6 @@ test("canonical Production serves the current authentication UI and PWA assets",
 
 
 test("Google Identity Services is removed immediately after login and stays absent on the dashboard",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  test.setTimeout(45000);
  await page.addInitScript(()=>{
   window.__gis={initialized:false,cancelled:false,autoSelectDisabled:false,promptCalls:0};
@@ -437,7 +424,6 @@ test("Google Identity Services is removed immediately after login and stays abse
 });
 
 test("optional UI modules are split and lazy-loaded on demand",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const requests=[];
  page.on("request",request=>requests.push(new URL(request.url()).pathname));
  await page.goto("/");

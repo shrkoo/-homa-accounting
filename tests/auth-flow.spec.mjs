@@ -25,7 +25,6 @@ async function createVerifiedUser(request,email){
  return password;
 }
 test("password recovery uses a hashed single-use email link and invalidates prior sessions",async({request,page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-reset-link-"+Date.now()+"@example.test";
  const oldPassword=await createVerifiedUser(request,email);
  const oldLogin=await request.post("/api/auth/login",{data:{...guard(),email,password:oldPassword,remember:true}});
@@ -72,7 +71,6 @@ test("legacy email recovery-code endpoints are disabled",async({request})=>{
 });
 
 test("passwords preserve punctuation and Persian characters; signup normalizes email and rejects duplicates",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="CI-MIXED-"+Date.now()+"@EXAMPLE.TEST";
  const password="گذرواژه# $ % & @123";
  const registration=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Mixed Password Test",password,confirm:password,account_type:"personal"}});
@@ -91,7 +89,6 @@ test("passwords preserve punctuation and Persian characters; signup normalizes e
 
 
 test("fifth failed password attempt returns a timed Persian rate-limit response",async({request},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="CI-LOCK-"+Date.now()+"@example.test",password="CorrectPass123";
  const register=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Login Lock Test",password,confirm:password,account_type:"personal"}});
  expect(register.status()).toBe(200);
@@ -111,7 +108,6 @@ test("fifth failed password attempt returns a timed Persian rate-limit response"
 
 
 test("duplicate email is rejected on signup step one with login and recovery actions",async({request,page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-duplicate-ui-"+Date.now()+"@example.test",password="SecurePass123";
  const created=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Duplicate UI",password,confirm:password,account_type:"personal"}});
  expect(created.status()).toBe(200);
@@ -134,7 +130,6 @@ test("duplicate email is rejected on signup step one with login and recovery act
 
 
 test("global alert scope persists across related auth steps and clears for unrelated screens",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/");await waitForAppReady(page);
  const scopes=await page.evaluate(()=>({
   registrationStart:window.HomaAlertScopeForView("register-step1","auth"),
@@ -151,7 +146,6 @@ test("global alert scope persists across related auth steps and clears for unrel
 });
 
 test("expired or invalid recovery token opens the Persian request-new-link screen directly",async({page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  await page.goto("/?token="+("A".repeat(40)));
  await expect(page.locator("#reset-link-invalid")).toBeVisible();
  await expect(page.locator("#login")).toBeHidden();
@@ -164,7 +158,6 @@ test("expired or invalid recovery token opens the Persian request-new-link scree
 
 
 test("login form shows a Persian retry countdown after the fifth incorrect attempt",async({request,page},testInfo)=>{
- if(testInfo.project.name!=="desktop")test.skip();
  const email="ci-countdown-ui-"+Date.now()+"@example.test",password="SecurePass123";
  const created=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Countdown UI",password,confirm:password,account_type:"personal"}});expect(created.status()).toBe(200);
  await request.post("/api/auth/logout",{data:guard()});

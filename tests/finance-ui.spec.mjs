@@ -2,7 +2,6 @@ import { test, expect } from "@playwright/test";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
 test("personal finance UI creates accounts and transactions and refreshes balance, activity and stats",async({page},testInfo)=>{
- if(testInfo.project.name!=="mobile-390")test.skip();
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const email="finance-ui-"+Date.now()+"@example.test",password="SecurePass123";

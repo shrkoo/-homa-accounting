@@ -211,7 +211,6 @@ test("single light theme tokens, field colors and alert surfaces are active", as
 });
 
 test("mobile keyboard-safe auth journey with 4x CPU throttling and stage screenshots", async ({ page }, testInfo) => {
-  if (!["mobile-390", "mobile-390-fa"].includes(testInfo.project.name)) test.skip();
   test.setTimeout(60000);
   const cdp = await page.context().newCDPSession(page);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
