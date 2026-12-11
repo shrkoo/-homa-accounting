@@ -366,12 +366,64 @@ test("regional onboarding uses one Persian counter, collapsed defaults and searc
  await expect(page.locator(".security-progress")).toHaveCount(0);
 });
 
+test("onboarding biometric choice registers a platform authenticator before completing setup",async({page},testInfo)=>{
+ await signInPageForSecurity(page);
+ let biometricActions=[];
+ await page.route("**/api/auth/security",async route=>{
+  const body=route.request().postDataJSON()||{};
+  if(body.action==="biometric-register-options"){
+   biometricActions.push(body.action);
+   return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rp:{id:"localhost",name:"Homa AI"},user:{id:"AQIDBA",name:"security-test@example.test",displayName:"Security Test"},pubKeyCredParams:[{type:"public-key",alg:-7}],timeout:60000,attestation:"none",authenticatorSelection:{authenticatorAttachment:"platform",residentKey:"discouraged",userVerification:"required"},excludeCredentials:[]}})});
+  }
+  if(body.action==="biometric-register-verify"){
+   biometricActions.push(body.action);
+   return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true,biometricEnabled:true})});
+  }
+  return route.continue();
+ });
+ await page.evaluate(()=>{
+  const FakeCredential=function(){};
+  FakeCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>true;
+  Object.defineProperty(window,"PublicKeyCredential",{configurable:true,value:FakeCredential});
+  Object.defineProperty(navigator,"credentials",{configurable:true,value:{
+   create:async({publicKey})=>({rawId:new Uint8Array([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).buffer,response:{
+    clientDataJSON:new TextEncoder().encode(JSON.stringify({type:"webauthn.create",challenge:"AQIDBA",origin:location.origin,crossOrigin:false})).buffer,
+    attestationObject:new Uint8Array([1,2,3]).buffer,
+    getTransports:()=>["internal"]
+   }})
+  }});
+ });
+ await page.locator("#security-step-next").click();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-onboarding-biometric-wrap")).toBeVisible();
+ await page.locator("#security-onboarding-biometric").check();
+ await pressPin(page,"security-pin-keypad","4829");
+ await pressPin(page,"security-pin-keypad","4829");
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#security-stage-review")).toBeVisible();
+ await page.locator("#security-step-next").click();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ expect(biometricActions).toEqual(["biometric-register-options","biometric-register-verify"]);
+ await expect(page.locator("#security-biometric-toggle")).toBeChecked();
+ await expect(page.locator("#security-biometric-status")).toContainText(/fingerprint|biometric|اثر انگشت|زیستی/i);
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
+});
+
 test("PIN keypad uses 1-2-3 rows and places fingerprint, zero and delete in the fourth row",async({page},testInfo)=>{
  await page.goto("/");
  await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
  await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
  await expect(page.locator("#security-unlock-biometric")).toHaveAttribute("aria-label","ورود با اثر انگشت");
  await expect(page.locator("#security-unlock-fallback,#security-unlock-submit,#security-unlock-biometric-wrap")).toHaveCount(0);
+ await page.evaluate(async()=>{
+  Object.defineProperty(window,"PublicKeyCredential",{configurable:true,value:undefined});
+  Object.defineProperty(navigator,"credentials",{configurable:true,value:{}});
+  await window.refreshPlatformAuthenticator();
+ });
+ await expect(page.locator("#security-unlock-biometric")).toBeHidden();
+ await expect(page.locator("#security-unlock-biometric-placeholder")).toBeHidden();
+ const unsupportedRow=await page.locator("#security-unlock-keypad").evaluate(el=>Array.from(el.children).filter(x=>!x.classList.contains("hidden")).slice(-2).map(x=>x.dataset.key));
+ expect(unsupportedRow).toEqual(["0","delete"]);
  await expect(page.locator("#security-unlock-keypad [data-key='1']")).toHaveCount(1);
  await expect(page.locator("#security-unlock-keypad [data-key='0']")).toHaveCount(1);
  await page.evaluate(()=>{document.querySelector("#welcome").classList.remove("hidden");document.querySelector("#security-lock-overlay").classList.remove("hidden");document.querySelector("#security-unlock-biometric").classList.remove("hidden");document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden")});
