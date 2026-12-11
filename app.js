@@ -215,8 +215,10 @@ async function registerDeviceBiometric(preloadedOptions=null){
  securityBiometricEnabled=true;if($("#security-biometric-toggle"))$("#security-biometric-toggle").checked=true;if($("#security-onboarding-biometric"))$("#security-onboarding-biometric").checked=true;if($("#security-biometric-status"))$("#security-biometric-status").textContent=$t("security.biometricEnabled");return true;
 }
 async function unlockWithBiometric(){
+ const button=$("#security-unlock-biometric"),placeholder=$("#security-unlock-biometric-placeholder");
+ if(button)button.disabled=true;
  try{
-  if(!window.PublicKeyCredential||!navigator.credentials?.get)throw Error("WebAuthn در این دستگاه پشتیبانی نمی‌شود.");
+  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials?.get)throw Error("WebAuthn در این دستگاه پشتیبانی نمی‌شود.");
   const options=await api("security",{action:"biometric-auth-options"}),pk=options.publicKey;
   const assertion=await navigator.credentials.get({publicKey:{...pk,challenge:webauthnBytes(pk.challenge),allowCredentials:pk.allowCredentials.map(x=>({...x,id:webauthnBytes(x.id)}))}});
   if(!assertion)throw Error("تأیید اثر انگشت لغو شد.");
@@ -224,8 +226,10 @@ async function unlockWithBiometric(){
   $("#security-lock-overlay").classList.add("hidden");$("#security-unlock-error").textContent="";securityWasHidden=false;unlockPin="";setAppScreen("app");
  }catch(err){
   $("#security-unlock-error").textContent=friendlyWebAuthnError(err);
-  $("#security-unlock-biometric").classList.add("hidden");
-  $("#security-unlock-biometric-placeholder").classList.remove("hidden");
+  if(button){button.classList.remove("hidden");button.disabled=false}
+  placeholder?.classList.add("hidden");
+ }finally{
+  if(button&&!$("#security-lock-overlay").classList.contains("hidden"))button.disabled=false;
  }
 }
 $("#legacy-pin-setup-form").onsubmit=async e=>{e.preventDefault();const pin=normalizePinDigits($("#legacy-pin-value").value),confirm=normalizePinDigits($("#legacy-pin-confirm").value),error=$("#legacy-pin-error"),button=e.target.querySelector('button[type="submit"]');error.textContent="";if(!validFourDigitPin(pin)){error.textContent="رمز عددی باید دقیقاً چهار رقم باشد.";return}if(pin!==confirm){error.textContent="دو رمز عددی یکسان نیستند.";return}button.disabled=true;try{await api("security",{action:"legacy-pin-setup",secret:pin,confirm});const current=await api("me",{},"GET");await showWelcome(current.user,false)}catch(err){error.textContent=err.message}finally{button.disabled=false}};

@@ -562,6 +562,39 @@ test("successful biometric approval leaves the lock screen and opens the authent
  await expect(page.locator("#account-dashboard")).toBeVisible();
 });
 
+test("cancelled biometric prompt keeps the keypad fingerprint button visible and retryable",async({page},testInfo)=>{
+ await page.goto("/");
+ let attempts=0;
+ await page.route("**/api/auth/security",async route=>{
+  const body=route.request().postDataJSON()||{};
+  if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
+  if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
+  return route.continue();
+ });
+ await page.evaluate(()=>{
+  window.PublicKeyCredential=window.PublicKeyCredential||function(){};
+  Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>{
+   window.__biometricAttempts=(window.__biometricAttempts||0)+1;
+   if(window.__biometricAttempts===1)throw new DOMException("User cancelled","NotAllowedError");
+   return {rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}};
+  }}});
+  window.setAppScreen("locked");
+  document.querySelector("#account-dashboard").classList.remove("hidden");
+  document.querySelector("#security-unlock-biometric").classList.remove("hidden");
+  document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
+ });
+ const button=page.locator("#security-unlock-biometric");
+ await button.click();
+ await expect(page.locator("#security-unlock-error")).not.toBeEmpty();
+ await expect(button).toBeVisible();
+ await expect(button).toBeEnabled();
+ await button.click();
+ await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect.poll(()=>page.evaluate(()=>window.__biometricAttempts)).toBe(2);
+});
+
 
 test("PIN validation normalizes Persian, Arabic and Latin digits in UI and API, and rejects non-four-digit values",async({request,page})=>{
  await newUser(request,"pin-digit-normalization");
