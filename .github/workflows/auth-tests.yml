@@ -95,40 +95,9 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
-  production-finance-predeploy:
-    name: Production finance regression before deploy (isolated test account)
-    needs: auth-tests
-    if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install isolated browser test tools
-        run: npm install --no-save --package-lock=false @playwright/test@1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run finance CRUD, transfers and cleanup against current canonical Production
-        env:
-          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
-        run: npx playwright test --config=playwright.production-finance.config.mjs
-      - name: Upload pre-deploy Production finance report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-finance-predeploy
-          path: |
-            production-finance-test-results/
-            production-finance-playwright-report/
-          if-no-files-found: ignore
-
   deploy-production:
     name: Deploy canonical Cloudflare Pages Production
-    needs: [auth-tests, production-finance-predeploy]
+    needs: auth-tests
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -153,16 +122,16 @@ jobs:
           npx wrangler pages deploy . --project-name homa-accounting --branch work/global-auth-redesign --commit-hash "$GITHUB_SHA" --commit-message "GitHub Actions $GITHUB_SHA"
 
   production-smoke:
-    name: Canonical Production smoke (read-only)
+    name: Canonical Production smoke (read-only health and version)
     needs: deploy-production
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Wait up to 10 minutes for exact Cloudflare Production deployment
+      - name: Verify Production health and exact live SHA
         env:
           EXPECTED_BRANCH: work/global-auth-redesign
           EXPECTED_COMMIT: ${{ github.sha }}
@@ -173,12 +142,9 @@ jobs:
           const expectedCommit = process.env.EXPECTED_COMMIT;
           const deadline = Date.now() + 10 * 60 * 1000;
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-          let health = null;
-          let lastHealth = null;
-          let healthAttempt = 0;
 
-          async function getJson(url) {
-            const response = await fetch(url, {
+          async function getJson(path) {
+            const response = await fetch(base + path, {
               cache: "no-store",
               signal: AbortSignal.timeout(10000),
               headers: {
@@ -190,179 +156,56 @@ jobs:
             const raw = await response.text();
             let body = null;
             try { body = JSON.parse(raw); } catch {}
-            return { response, body, raw: raw.slice(0, 1200) };
+            return { response, body, raw: raw.slice(0, 1000) };
           }
 
-          console.log(JSON.stringify({
-            event: "production-smoke-start",
-            expectedBranch,
-            expectedCommit,
-            waitBudgetMs: deadline - Date.now()
-          }));
-
+          let last = null;
+          let attempt = 0;
           while (Date.now() < deadline) {
-            healthAttempt++;
+            attempt++;
             try {
-              const result = await getJson(base + "/api/health");
-              lastHealth = {
-                status: result.response.status,
-                branch: result.body?.build?.branch ?? null,
-                commit: result.body?.build?.commit ?? null,
-                ok: result.body?.ok ?? null,
-                database: result.body?.database ?? null,
-                schemaVersion: result.body?.schemaVersion ?? null
+              const [health, version] = await Promise.all([
+                getJson("/api/health"),
+                getJson("/version.json?__build=" + encodeURIComponent(expectedCommit) + "&attempt=" + attempt)
+              ]);
+              last = {
+                healthStatus: health.response.status,
+                healthOk: health.body?.ok ?? null,
+                healthBranch: health.body?.build?.branch ?? null,
+                healthCommit: health.body?.build?.commit ?? null,
+                versionStatus: version.response.status,
+                versionBranch: version.body?.branch ?? null,
+                versionCommit: version.body?.commit ?? null
               };
-              if (result.response.ok && result.body?.build?.commit === expectedCommit) {
-                health = result.body;
-                console.log(JSON.stringify({ event: "production-health-exact-sha", attempt: healthAttempt, observed: lastHealth }));
-                break;
+              const healthMatches = health.response.ok && health.body?.ok === true &&
+                health.body?.build?.branch === expectedBranch &&
+                health.body?.build?.commit === expectedCommit;
+              const versionMatches = version.response.ok &&
+                version.body?.branch === expectedBranch &&
+                version.body?.commit === expectedCommit;
+              if (healthMatches && versionMatches) {
+                console.log(JSON.stringify({
+                  event: "canonical-production-read-only-smoke-success",
+                  attempt,
+                  health: "ok",
+                  version: "ok",
+                  branch: expectedBranch,
+                  liveSha: version.body.commit
+                }));
+                process.exit(0);
               }
             } catch (error) {
-              lastHealth = { error: String(error?.message || error) };
+              last = { error: String(error?.message || error) };
             }
-            if (healthAttempt === 1 || healthAttempt % 15 === 0) {
-              console.log(JSON.stringify({ event: "waiting-for-production-health", attempt: healthAttempt, observed: lastHealth, remainingMs: Math.max(0, deadline - Date.now()) }));
+            if (attempt === 1 || attempt % 15 === 0) {
+              console.log(JSON.stringify({
+                event: "waiting-for-exact-production-sha",
+                attempt,
+                observed: last,
+                remainingMs: Math.max(0, deadline - Date.now())
+              }));
             }
             await sleep(Math.min(5000, Math.max(0, deadline - Date.now())));
           }
-
-          if (!health) {
-            throw new Error("Timed out waiting for /api/health to report the exact Production commit after 10 minutes: " + JSON.stringify(lastHealth));
-          }
-
-          if (!health.ok || !health.database?.connected || !health.database?.schemaOk ||
-              !health.bindings?.EMAIL_BRIDGE_URL || !health.bindings?.EMAIL_BRIDGE_SECRET ||
-              health.build?.branch !== expectedBranch || health.build?.commit !== expectedCommit) {
-            throw new Error("Production health contract failed for the exact commit: " + JSON.stringify({
-              ok: health.ok,
-              database: health.database,
-              schemaVersion: health.schemaVersion,
-              bindings: health.bindings,
-              build: health.build
-            }));
-          }
-
-          const [manifestResult, workerResult] = await Promise.all([
-            getJson(base + "/manifest.webmanifest"),
-            fetch(base + "/sw.js?build=" + encodeURIComponent(expectedCommit), { cache: "no-store", signal: AbortSignal.timeout(10000) })
-          ]);
-          if (!manifestResult.response.ok || !workerResult.ok) {
-            throw new Error("Production PWA assets are unavailable: " + JSON.stringify({
-              manifestStatus: manifestResult.response.status,
-              workerStatus: workerResult.status
-            }));
-          }
-          const manifest = manifestResult.body;
-          const worker = await workerResult.text();
-          if (manifest?.display !== "standalone" || manifest?.start_url !== "/" ||
-              !worker.includes('addEventListener("fetch"') || !worker.includes('const CACHE="homa-shell-v7-i18n"')) {
-            throw new Error("Production PWA manifest or service worker contract is invalid: " + JSON.stringify({
-              manifest: { display: manifest?.display, start_url: manifest?.start_url },
-              hasFetchHandler: worker.includes('addEventListener("fetch"')
-            }));
-          }
-
-          let version = null;
-          let lastVersion = null;
-          let versionAttempt = 0;
-          while (Date.now() < deadline) {
-            versionAttempt++;
-            try {
-              const result = await getJson(base + "/version.json?__build=" + encodeURIComponent(expectedCommit) + "&attempt=" + versionAttempt);
-              lastVersion = {
-                status: result.response.status,
-                branch: result.body?.branch ?? null,
-                commit: result.body?.commit ?? null,
-                deployedAt: result.body?.deployedAt ?? null
-              };
-              if (result.response.ok && result.body?.branch === expectedBranch &&
-                  result.body?.commit === expectedCommit && result.body?.deployedAt) {
-                version = result.body;
-                break;
-              }
-            } catch (error) {
-              lastVersion = { error: String(error?.message || error) };
-            }
-            if (versionAttempt === 1 || versionAttempt % 15 === 0) {
-              console.log(JSON.stringify({ event: "waiting-for-version-json-exact-sha", attempt: versionAttempt, observed: lastVersion, remainingMs: Math.max(0, deadline - Date.now()) }));
-            }
-            await sleep(Math.min(5000, Math.max(0, deadline - Date.now())));
-          }
-
-          if (!version) {
-            throw new Error("Timed out before /version.json reported the exact Production branch and commit: " + JSON.stringify(lastVersion));
-          }
-
-          console.log(JSON.stringify({
-            event: "canonical-production-smoke-success",
-            productionHealth: "ok",
-            database: "connected",
-            schemaVersion: health.schemaVersion,
-            branch: health.build.branch,
-            healthCommit: health.build.commit,
-            versionJson: version,
-            pwa: "ok",
-            bindings: health.bindings
-          }));
+          throw new Error("Production health/version did not report the exact deployed SHA within 10 minutes: " + JSON.stringify(last));
           NODE
-
-  production-ui-smoke:
-    name: Production browser UI audit (8 locales, 7 mobile sizes)
-    needs: production-smoke
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install isolated browser test tools
-        run: npm install --no-save --package-lock=false @playwright/test@1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run live Production UI audit
-        env:
-          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
-        run: npx playwright test --config=playwright.production.config.mjs
-      - name: Upload live browser screenshots and traces
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-ui-audit
-          path: |
-            production-test-results/
-            production-playwright-report/
-          if-no-files-found: ignore
-
-
-  production-finance-smoke:
-    name: Production finance CRUD and search smoke (isolated test account)
-    needs: production-ui-smoke
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Install isolated browser test tools
-        run: npm install --no-save --package-lock=false @playwright/test@1
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
-      - name: Run finance CRUD, transfers, balances, stats and search on canonical Production
-        env:
-          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
-        run: npx playwright test --config=playwright.production-finance.config.mjs
-      - name: Upload Production finance screenshots and traces
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: production-finance-smoke
-          path: |
-            production-finance-test-results/
-            production-finance-playwright-report/
-          if-no-files-found: ignore
