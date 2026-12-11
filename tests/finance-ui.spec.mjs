@@ -38,7 +38,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  }
  await page.setViewportSize({width:390,height:844});
  await expect(page.locator(".finance-nav button")).toHaveCount(5);
- await expect(page.locator(".finance-brand")).toContainText("HomaAi");
+ await expect(page.locator(".finance-brand")).toContainText("هما");
  await expect(page.locator(".finance-header-actions [data-action=activity]")).toBeVisible();
  for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
   await page.setViewportSize(size);
