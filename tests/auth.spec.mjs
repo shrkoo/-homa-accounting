@@ -241,22 +241,29 @@ test("password recovery uses a one-time email link and generic confirmation",asy
 });
 test("Google first-time account requires country setup before entering the app", async ({page},testInfo) => {
   await page.addInitScript(()=>{
+    window.__homaGooglePromptCount=0;
     window.google={accounts:{id:{
-      initialize(options){window.__homaGoogleCallback=options.callback},
-      renderButton(element,options){window.__homaGoogleOptions=options;const button=document.createElement("button");button.id="mock-google";button.textContent="Continue with Google";button.style.cssText="position:absolute;inset:0;z-index:2;opacity:0";button.addEventListener("click",()=>window.__homaGoogleCallback({credential:"mock-google-id-token-for-ui-flow"}));element.append(button)}
+      initialize(options){window.__homaGoogleOptions=options;window.__homaGoogleCallback=options.callback},
+      prompt(){window.__homaGooglePromptCount++;window.__homaGoogleCallback({credential:"mock-google-id-token-for-ui-flow"})},
+      cancel(){},disableAutoSelect(){}
     }}};
   });
   await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
-  await page.route("**/api/auth/google",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:true,user:{id:"google-new",name:"Google User",email:"google-new@example.test",created_at:Date.now(),country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"}})}));
+  const googleAuthPayloads=[];
+  await page.route("**/api/auth/google",route=>{googleAuthPayloads.push(route.request().postDataJSON());return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:true,user:{id:"google-new",name:"Google User",email:"google-new@example.test",created_at:Date.now(),country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"}})})});
   let meRequests=0;
   await page.route("**/api/auth/me",route=>{meRequests++;if(meRequests===1)return route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})});return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",created_at:Date.now(),country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:null}})})});
   await page.route("**/api/auth/settings",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-new",name:"Google User",email:"google-new@example.test",country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",settings_updated_at:Date.now()}})}));
   await page.route("**/api/auth/security",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:false,method:"pin",pinLength:4,accountType:"personal",biometricEnabled:false})}));
   await page.goto("/");
   await waitForAppReady(page);
-  await expect(page.locator("#mock-google")).toBeVisible();
-  expect(await page.evaluate(()=>window.__homaGoogleOptions.theme)).toBe("filled_black");
-  await page.locator("#mock-google").click();
+  const googleButton=page.locator("#google-signin .google-action");
+  await expect(googleButton).toBeVisible();
+  await expect.poll(()=>page.evaluate(()=>window.__homaGoogleOptions?.auto_select)).toBe(false);
+  await googleButton.click();
+  await expect.poll(()=>page.evaluate(()=>window.__homaGooglePromptCount)).toBe(1);
+  await expect.poll(()=>googleAuthPayloads.length).toBe(1);
+  expect(googleAuthPayloads[0].credential).toBe("mock-google-id-token-for-ui-flow");
   await expect(page.locator("#register-step2")).toBeVisible();
   await expect(page.locator("#welcome")).toBeHidden();
   await page.reload();
@@ -435,36 +442,39 @@ test("canonical Production serves the current authentication UI and PWA assets",
 });
 
 
-test("Google Identity Services is removed immediately after login and stays absent on the dashboard",async({page},testInfo)=>{
+test("Google Identity Services is removed immediately after Google sign-in and stays absent on the dashboard",async({page},testInfo)=>{
  test.setTimeout(45000);
  await page.addInitScript(()=>{
   window.__gis={initialized:false,cancelled:false,autoSelectDisabled:false,promptCalls:0};
   window.google={accounts:{id:{
    initialize(options){window.__gis.initialized=true;window.__gis.callback=options.callback;window.__gis.autoSelect=options.auto_select},
-   renderButton(element){const button=document.createElement("button");button.id="mock-gis-login";button.textContent="Continue with Google";element.append(button)},
+   prompt(){window.__gis.promptCalls++;window.__gis.callback({credential:"mock-gis-login-id-token"})},
    cancel(){window.__gis.cancelled=true},
    disableAutoSelect(){window.__gis.autoSelectDisabled=true}
   }}};
  });
  await page.route("**/api/auth/me",route=>route.fulfill({status:401,contentType:"application/json",body:JSON.stringify({error:"not signed in"})}));
  await page.route("**/api/auth/config",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({googleEnabled:true,googleClientId:"test-client-id",emailEnabled:true})}));
- await page.route("**/api/auth/login",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({user:{id:"google-cleanup-test",name:"GIS Test",email:"gis-test@example.test",country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:Date.now()}})}));
+ const googleAuthPayloads=[];
+ await page.route("**/api/auth/google",route=>{googleAuthPayloads.push(route.request().postDataJSON());return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({isNewUser:false,user:{id:"google-cleanup-test",name:"GIS Test",email:"gis-test@example.test",created_at:Date.now(),country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"UTC",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn",settings_updated_at:Date.now()}})})});
  await page.route("**/api/auth/security",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({configured:true,method:"none",accountType:"personal",businessName:"",biometricEnabled:false,pinLength:4})}));
  await page.goto("/");
  await waitForAppReady(page);
- await expect(page.locator("#mock-gis-login")).toBeVisible();
+ const googleButton=page.locator("#google-signin .google-action");
+ await expect(googleButton).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.__gis.initialized)).toBeTruthy();
  expect(await page.evaluate(()=>window.__gis.autoSelect)).toBe(false);
- await page.locator("#login-email").fill("gis-test@example.test");
- await page.locator("#loginpass").fill("SecurePass123");
- await page.locator("#login button[type=submit]").click();
+ await googleButton.click();
+ await expect.poll(()=>page.evaluate(()=>window.__gis.promptCalls)).toBe(1);
+ await expect.poll(()=>googleAuthPayloads.length).toBe(1);
+ expect(googleAuthPayloads[0].credential).toBe("mock-gis-login-id-token");
  await expect(page.locator("#welcome")).toBeVisible();
  await expect(page.locator("#google-signin")).toBeHidden();
  await expect.poll(()=>page.evaluate(()=>window.__gis.cancelled)).toBeTruthy();
  await expect.poll(()=>page.evaluate(()=>window.__gis.autoSelectDisabled)).toBeTruthy();
  await page.waitForTimeout(30000);
- const state=await page.evaluate(()=>({scripts:[...document.querySelectorAll('script[data-google-identity]')].length,frames:[...document.querySelectorAll('iframe[src*="accounts.google.com/gsi/"]')].length,buttonVisible:!!document.querySelector("#google-signin:not(.hidden)"),welcomeVisible:!document.querySelector("#welcome").classList.contains("hidden")}));
- expect(state).toEqual({scripts:0,frames:0,buttonVisible:false,welcomeVisible:true});
+ const state=await page.evaluate(()=>({scripts:[...document.querySelectorAll('script[data-google-identity]')].length,frames:[...document.querySelectorAll('iframe[src*="accounts.google.com/gsi/"]')].length,authVisible:!document.querySelector("#auth").classList.contains("hidden"),welcomeVisible:!document.querySelector("#welcome").classList.contains("hidden")}));
+ expect(state).toEqual({scripts:0,frames:0,authVisible:false,welcomeVisible:true});
 });
 
 test("optional UI modules are split and lazy-loaded on demand",async({page},testInfo)=>{
