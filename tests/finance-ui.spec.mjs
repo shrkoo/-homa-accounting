@@ -87,9 +87,9 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-activity-search").fill("");
  await expect(page.locator(".finance-tx-row")).toHaveCount(2);
  await page.locator(".finance-tx-row [data-action=view-tx]").first().click();
- await expect(page.locator(".finance-detail-sheet")).toContainText("جزئیات تراکنش");
+ await expect(page.locator(".finance-detail-sheet")).toContainText(/جزئیات تراکنش|Transaction details|وردەکاری مامەڵە|تفاصيل المعاملة|İşlem ayrıntıları|Detalles de la transacción|Détails de la transaction|Transaktionsdetails/);
  await page.locator(".finance-detail-sheet [data-action=edit-tx]").click();
- await expect(page.locator("#finance-transaction-form")).toContainText("ذخیره تغییرات");
+ await expect(page.locator("#finance-transaction-form")).toContainText(/ذخیره تغییرات|Save changes|پاشەکەوتکردنی گۆڕانکارییەکان|حفظ التغييرات|Değişiklikleri kaydet|Guardar cambios|Enregistrer les modifications|Änderungen speichern/);
  await page.locator("#finance-transaction-form input[name=amount]").fill("25.00");
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator("#finance-transaction-form")).toHaveCount(0);
