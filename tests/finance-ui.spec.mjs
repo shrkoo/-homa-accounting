@@ -10,7 +10,21 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  expect(created.status).toBe(200);
  const security=await page.evaluate(async()=>{let r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});
  expect(security.status).toBe(200);
+ const initialFinanceLoad=Promise.all([
+  "accounts?limit=100",
+  "categories?limit=100",
+  "settings",
+  "transfers?limit=100",
+  "transactions?limit=100&offset=0"
+ ].map(path=>{
+  const [endpoint,query=""]=path.split("?");
+  return page.waitForResponse(response=>{
+   const request=response.request(),url=new URL(response.url());
+   return request.method()==="GET"&&url.pathname==="/api/finance/"+endpoint&&url.search===(query?"?"+query:"")&&response.status()===200;
+  });
+ }));
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await initialFinanceLoad;
  await expect(page.locator("#finance-app-root")).toBeVisible();
  const nav=page.locator("#finance-app-root .finance-nav");
  await expect(nav.locator("[data-tab]")).toHaveCount(5);
@@ -180,5 +194,10 @@ test.afterEach(async ({page}) => {
   for(const item of transactions.items||[])await remove("/api/finance/transactions/"+encodeURIComponent(item.id));
   for(const item of categories.items||[])await remove("/api/finance/categories/"+encodeURIComponent(item.id));
   for(const item of accounts.items||[])await remove("/api/finance/accounts/"+encodeURIComponent(item.id));
+  const authCleanup=await fetch("/api/auth/security",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({action:"test-cleanup"})});
+  const authResult=await authCleanup.json().catch(()=>({}));
+  if(!authCleanup.ok||authResult.success!==true)throw new Error("Finance smoke test-user cleanup failed ("+authCleanup.status+")");
+  const sessionCheck=await fetch("/api/auth/me",{credentials:"include",cache:"no-store"});
+  if(sessionCheck.status!==401)throw new Error("Finance smoke test session still exists after cleanup ("+sessionCheck.status+")");
  });
 });
