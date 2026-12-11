@@ -123,6 +123,8 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-transfer-form select[name=to_account_id]").selectOption(transferTo.id);
  await page.locator("#finance-transfer-form input[name=amount]").fill("5.00");
  await page.locator("#finance-transfer-form button[data-form-submit]").click();
+ await expect.poll(async()=>await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.id===id)?.balance_minor},transferFrom.id),{timeout:15000}).toBe(99500);
+ await expect.poll(async()=>await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.id===id)?.balance_minor},transferTo.id),{timeout:15000}).toBe(500);
  transferAccounts=await page.evaluate(async()=> (await (await fetch("/api/finance/accounts?limit=100")).json()).items);
  expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor).toBe(99500);
  expect(transferAccounts.find(a=>a.id===transferTo.id).balance_minor).toBe(500);
