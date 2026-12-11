@@ -70,8 +70,7 @@ export default defineConfig({
       name: "desktop",
       testIgnore: [
         ...sharedMobileIgnore,
-        "**/finance-ui.spec.mjs",
-        "**/finance.spec.mjs"
+        "**/finance-ui.spec.mjs"
       ],
       grepInvert: new RegExp(
         mobileAuthTitles.source + "|" +
