@@ -78,6 +78,8 @@ jobs:
           node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0014_financial_category_locales") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run responsive and authentication browser tests
         run: npx playwright test
+      - name: Run personal finance UI and end-to-end CRUD tests
+        run: npx playwright test --config=playwright.finance.config.mjs
       - name: Diagnostic logs
         if: failure()
         run: |
