@@ -6,6 +6,15 @@ async function register(request,label){
  const r=await request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Finance "+label,password,confirm:password,account_type:"personal"}});
  expect(r.status()).toBe(200);return email;
 }
+test("health contract reports localized financial category schema version",async({request})=>{
+ const response=await request.get("/api/health");
+ expect(response.status()).toBe(200);
+ const body=await response.json();
+ expect(body.schemaVersion).toBe("0014_financial_category_locales");
+ expect(body.database.schemaOk).toBe(true);
+ expect(body.database.missingColumns).toEqual({});
+});
+
 test("financial CRUD, exact balances, pagination and strict per-user isolation",async({request},testInfo)=>{
  const emailA=await register(request,"owner-a");
  const empty=await request.get("/api/finance/transactions");
