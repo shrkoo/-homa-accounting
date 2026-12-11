@@ -50,7 +50,7 @@ test("successful password login enters the app immediately and locks only after 
  await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});document.dispatchEvent(new Event("visibilitychange"));Object.defineProperty(document,"visibilityState",{configurable:true,value:"visible"});document.dispatchEvent(new Event("visibilitychange"));});
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  expect(await page.locator("#welcome").getAttribute("aria-hidden")).toBe("true");expect(await page.locator("#welcome").evaluate(el=>el.inert)).toBe(true);
- expect(await page.locator("#security-lock-overlay").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgb(245, 247, 249)");
+ expect(await page.locator("#security-lock-overlay").evaluate(el=>getComputedStyle(el).backgroundColor)).toBe("rgb(246, 247, 249)");
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 
@@ -689,7 +689,8 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
    await expect(page.locator("#security-lock-description")).toBeHidden();
    await expect(page.locator("#security-reset-title")).toBeVisible();
    const forgotten=await page.locator("#security-lock-overlay").innerText();
-   expect(forgotten,locale+" forgotten passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z][A-Za-z0-9_-]*\b/);
+   expect(forgotten,locale+" forgotten passcode text").not.toMatch(/\b[A-Za-z][A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\b/);
+   if(locale==="fa")expect(forgotten).toContain("تعیین رمز عددی جدید");
    expect(forgotten,locale+" must not display a misordered PIN label").not.toMatch(/\bPIN\b/i);
    const overlay=await page.locator("#security-lock-overlay").evaluate(el=>{
     const c=getComputedStyle(el).backgroundColor;

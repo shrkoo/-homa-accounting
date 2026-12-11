@@ -88,6 +88,9 @@ async function audit(page,label){
   });
   expect(result.scheme,label+" color scheme").toBe("light");
   expect(result.background,label+" page background").toContain("linear-gradient");
+  expect(result.background,label+" sky-blue gradient top").toContain("rgb(207, 227, 242)");
+  expect(result.background,label+" sky-blue gradient middle").toContain("rgb(220, 235, 245)");
+  expect(result.background,label+" neutral gradient bottom").toContain("rgb(246, 247, 249)");
   expect(result.green,label+" saturated green/lime computed colors").toEqual([]);
   expect(result.rawKeys,label+" raw translation keys").toEqual([]);
   expect(result.rawCodes,label+" raw error codes").toEqual([]);

@@ -1,15 +1,15 @@
 /* HomaAi single light glass theme. Loaded last; no dark theme or alternate palette. */
 :root{
  color-scheme:light!important;
- --bg:#F5F7F9;--surface:#FFFFFFD9;--surface-2:#FFFFFFED;--field:#FFFFFF;
+ --bg:#F6F7F9;--surface:#FFFFFFD9;--surface-2:#FFFFFFED;--field:#FFFFFF;
  --text:#111418;--muted:#5F6B7A;--muted-2:#8A93A0;--line:#D6E2EE;
  --green:#2F6FD6;--lime:#2F6FD6;--green-line:#D6E2EE;--danger:#E5484D;
  --homa-surface-border:#FFFFFFE6;--homa-elevation:0 16px 42px rgba(34,58,79,.12),inset 0 1px #fff;
 }
-html,body{min-height:100dvh;background:linear-gradient(180deg,#CFE0EC 0%,#DCE7EE 35%,#F5F7F9 100%)!important;color:#111418!important;color-scheme:light!important}
-html{background-color:#F5F7F9!important}
-body{min-height:100dvh;background:linear-gradient(180deg,#CFE0EC 0%,#F5F7F9 100%) fixed!important;color:#111418!important;background-attachment:fixed!important}
-body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 8%,#FFFFFFB8 0%,transparent 42%),radial-gradient(ellipse at 82% 26%,#B9D2E4A0 0%,transparent 44%),linear-gradient(180deg,#CFE0EC 0%,#F5F7F9 100%)!important;opacity:1!important;animation:none!important;transform:none!important;will-change:auto!important}
+html,body{min-height:100dvh;background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;color:#111418!important;color-scheme:light!important}
+html{background-color:#F6F7F9!important}
+body{min-height:100dvh;background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%) fixed!important;color:#111418!important;background-attachment:fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 8%,#FFFFFFB8 0%,transparent 42%),radial-gradient(ellipse at 82% 26%,#B9D2E4A0 0%,transparent 44%),linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;opacity:1!important;animation:none!important;transform:none!important;will-change:auto!important}
 body:after{display:none!important}
 .auth-layout,.form-side{background:transparent!important;color:#111418!important}
 .form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet,.language-sheet,#legacy-pin-setup,.account-choice,.security-method-choice{
@@ -21,7 +21,7 @@ body:after{display:none!important}
 .brand-name,.form-heading h1,.form-heading h2,.form-heading h3,.settings-box h3,.security-lock-card h2,#onboarding-security h2,#onboarding-security h3{color:#111418!important}
 .brand-tagline,.form-heading p,.settings-box>p,.security-lock-card>p,.premium-security .form-heading p{color:#5F6B7A!important}
 .logo-mark,.welcome-brand-mark,.reset-brand-mark,.reset-boot-mark,.security-lock-symbol,.finance-mark{
- background:linear-gradient(145deg,#FFFFFF,#F5F7F9)!important;border:1px solid #D6E2EE!important;color:#111418!important;-webkit-text-fill-color:#111418!important;
+ background:linear-gradient(145deg,#FFFFFF,#F6F7F9)!important;border:1px solid #D6E2EE!important;color:#111418!important;-webkit-text-fill-color:#111418!important;
  box-shadow:0 7px 20px rgba(34,58,79,.10),inset 0 1px #fff!important;text-shadow:none!important;
 }
 .language-trigger,.back-button,.secondary,.country-trigger,.regional-advanced-toggle,.language-sheet .sheet-close{
@@ -65,17 +65,17 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 .sheet-overlay,.regional-picker-overlay,.security-lock-overlay,#security-lock-overlay,#pattern-migration-overlay,#security-error-overlay,#auth-resolving-overlay{
  background:rgba(207,224,236,.78)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
 }
-.country-sheet,.regional-picker-sheet,.language-sheet{background:linear-gradient(155deg,#FFFFFF,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 18px 48px rgba(34,58,79,.16)!important}
+.country-sheet,.regional-picker-sheet,.language-sheet{background:linear-gradient(155deg,#FFFFFF,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 18px 48px rgba(34,58,79,.16)!important}
 .sheet-header h2,.sheet-section-title,.country-option,.regional-picker-option,.language-sheet .country-option{color:#111418!important}
 .country-option:hover,.country-option:focus-visible,.regional-picker-option:hover,.language-sheet .country-option.selected{background:#EAF2FA!important;border-color:#BFD3E5!important;color:#111418!important}
 .sheet-handle{background:#C7D2DC!important}
-.security-lock-card,#security-lock-overlay .security-lock-card{background:linear-gradient(145deg,#FFFFFFF2,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 20px 52px rgba(34,58,79,.18)!important}
+.security-lock-card,#security-lock-overlay .security-lock-card{background:linear-gradient(145deg,#FFFFFFF2,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 20px 52px rgba(34,58,79,.18)!important}
 .security-lock-card h2,.security-lock-card>p{color:#111418!important}
 .pin-keypad button,#security-lock-overlay #security-unlock-keypad button,#onboarding-security #security-pin-keypad button{
- background:linear-gradient(145deg,#FFFFFF,#F5F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.09)!important;
+ background:linear-gradient(145deg,#FFFFFF,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.09)!important;
 }
 .pin-dots i{border-color:#AAB8C5!important}.pin-dots i.filled{background:#2F6FD6!important;border-color:#2F6FD6!important}
-#reset-boot-screen{background:linear-gradient(180deg,#CFE0EC,#F5F7F9)!important;color:#111418!important}
+#reset-boot-screen{background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;color:#111418!important}
 #reset-boot-screen i{background:linear-gradient(90deg,transparent,#2F6FD6,transparent)!important}
 .reset-brand-panel{background:#FFFFFFD9!important;border:1px solid #D6E2EE!important;color:#111418!important}
 .reset-brand-copy strong,.reset-brand-copy small{color:#111418!important}
@@ -109,7 +109,7 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 .global-alert.hidden{display:none!important}
 @media(prefers-color-scheme:dark){
  :root{color-scheme:light!important}
- html,body{color-scheme:light!important;background:linear-gradient(180deg,#CFE0EC,#F5F7F9)!important;color:#111418!important}
+ html,body{color-scheme:light!important;background:linear-gradient(180deg,#CFE3F2,#F6F7F9)!important;color:#111418!important}
 }
 @media(max-width:700px){
  #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
@@ -129,7 +129,7 @@ body{flex-direction:column!important;align-items:center!important}
 .global-alert-content{flex:1 1 auto!important;min-width:0!important}
 .global-alert-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:10px!important}
 .global-alert-action{min-height:38px!important;padding:0 16px!important;font:600 12px Vazirmatn,sans-serif!important}
-.global-alert-close{flex:0 0 auto!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important;background:#F5F7F9!important;border:1px solid #D6E2EE!important}
+.global-alert-close{flex:0 0 auto!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important;background:#F6F7F9!important;border:1px solid #D6E2EE!important}
 .global-alert-timer{position:absolute!important;left:12px!important;right:12px!important;bottom:0!important;height:3px!important;overflow:hidden!important;border-radius:0 0 20px 20px!important}
 .global-alert-timer span{display:block!important;height:100%!important;width:100%!important;transform-origin:left center!important}
 .recovery-success-icon{width:64px!important;height:64px!important;margin:0 auto 8px!important;border-radius:22px!important;display:grid!important;place-items:center!important;background:#EAF2FA!important;border:1px solid #D6E2EE!important;color:#2F6FD6!important;box-shadow:0 8px 20px rgba(34,58,79,.08)!important}
@@ -169,7 +169,7 @@ body .field-icon svg,body .toggle-pass svg{stroke:#5F6B7A!important}
 
 /* Privacy lock, rounded inputs and full-height auth surfaces. */
 html,body,.auth-layout,.form-side{min-height:100dvh!important;background-attachment:fixed!important}
-#security-lock-overlay,.security-lock-overlay{position:fixed!important;inset:0!important;z-index:10000!important;min-height:100dvh!important;background:#F5F7F9!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#security-lock-overlay,.security-lock-overlay{position:fixed!important;inset:0!important;z-index:10000!important;min-height:100dvh!important;background:#F6F7F9!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #security-lock-overlay .security-lock-card{background:#FFFFFF!important;opacity:1!important}
 .input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input{border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important}
 .input-wrap input:-webkit-autofill,.input-wrap input:-webkit-autofill:hover,.input-wrap input:-webkit-autofill:focus{border:0!important;border-radius:inherit!important;-webkit-box-shadow:inset 0 0 0 1000px #FFFFFF!important;box-shadow:inset 0 0 0 1000px #FFFFFF!important}
@@ -184,8 +184,8 @@ html,body,.auth-layout,.form-side{min-height:100dvh!important;background-attachm
 /* Runtime polish: remove decorative corner glows and make the page background continuous. */
 html,body{
  min-height:100dvh!important;height:auto!important;
- background-color:#CFE0EC!important;
- background-image:linear-gradient(180deg,#CFE0EC 0%,#DCE7EE 35%,#F5F7F9 100%)!important;
+ background-color:#CFE3F2!important;
+ background-image:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 35%,#F6F7F9 100%)!important;
  background-size:100% 100%!important;background-repeat:no-repeat!important;
  border:0!important;box-shadow:none!important;
 }
