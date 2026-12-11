@@ -7,6 +7,12 @@ on:
     branches:
       - work/global-auth-redesign
   workflow_dispatch:
+    inputs:
+      grep:
+        description: "Optional Playwright test title or regular expression"
+        required: false
+        default: ""
+        type: string
 concurrency:
   group: auth-regression-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
@@ -17,6 +23,8 @@ jobs:
   auth-tests:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      PLAYWRIGHT_GREP: ${{ github.event.inputs.grep || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -77,11 +85,26 @@ jobs:
           curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
           node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0014_financial_category_locales") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
       - name: Run financial API CRUD and transfer regression tests
-        run: npx playwright test tests/finance.spec.mjs --project=desktop
+        run: |
+          if [ -n "$PLAYWRIGHT_GREP" ]; then
+            npx playwright test tests/finance.spec.mjs --project=desktop --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
+          else
+            npx playwright test tests/finance.spec.mjs --project=desktop
+          fi
       - name: Run responsive and authentication browser tests
-        run: npx playwright test
+        run: |
+          if [ -n "$PLAYWRIGHT_GREP" ]; then
+            npx playwright test --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
+          else
+            npx playwright test
+          fi
       - name: Run personal finance UI and end-to-end CRUD tests
-        run: npx playwright test --config=playwright.finance.config.mjs
+        run: |
+          if [ -n "$PLAYWRIGHT_GREP" ]; then
+            npx playwright test --config=playwright.finance.config.mjs --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
+          else
+            npx playwright test --config=playwright.finance.config.mjs
+          fi
       - name: Diagnostic logs
         if: failure()
         run: |
