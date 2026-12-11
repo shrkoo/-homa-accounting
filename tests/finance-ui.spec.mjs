@@ -84,6 +84,8 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.locator(".finance-day-group")).toHaveCount(1);
  await page.locator("#finance-activity-search").fill("Primary wallet");
  await expect(page.locator(".finance-tx-row")).toHaveCount(1);
+ await expect(page.locator(".finance-tx-row").first()).toContainText("Primary wallet");
+ await expect(page.locator(".finance-tx-row")).not.toContainText("Euro wallet revised");
  await page.locator("#finance-activity-search").fill("");
  await expect(page.locator(".finance-tx-row")).toHaveCount(2);
  await page.locator(".finance-tx-row [data-action=view-tx]").first().click();
