@@ -86,7 +86,9 @@
 .finance-day-group>h3{font-size:11px;color:#66788a;margin:15px 0 4px}
 .finance-tx-row{cursor:pointer}
 .tx-symbol{border-radius:50%;color:#376da8!important;background:#eaf3ff!important}
-.tx-value.income,.finance-detail-amount.income{color:#1A8F5E!important}
+.tx-value.income,.finance-detail-amount.income{color:#4C8068!important}
 .tx-value.expense,.finance-detail-amount.expense{color:#D63A41!important}
 .finance-loading{position:relative;overflow:hidden;color:transparent!important;background:linear-gradient(90deg,#ffffff80,#fff,#ffffff80)!important;background-size:200% 100%!important;animation:finance-skeleton 1.25s linear infinite}
 @keyframes finance-skeleton{to{background-position:-200% 0}}
+
+.tx-kind-label{font-size:8px;color:#8a97a5}
