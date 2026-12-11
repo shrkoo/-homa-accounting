@@ -5,6 +5,9 @@ let activeLocale="fa";
 
 async function ready(page){
  await page.goto("/");
+ await expect(page.locator("#google-signin .google-action")).toBeVisible({timeout:1000});
+ const googleStyle=await page.locator("#google-signin .google-action").evaluate(el=>({height:el.getBoundingClientRect().height,color:getComputedStyle(el).color,background:getComputedStyle(el).backgroundColor}));
+ expect(googleStyle.height).toBe(56);expect(googleStyle.color).toBe("rgb(17, 20, 24)");expect(googleStyle.background).toBe("rgb(255, 255, 255)");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaI18n?.supported?.length===8&&document.documentElement.dataset.localeStatus==="ready",{timeout:30000});
  await page.evaluate(()=>window.HomaI18n.ready);
 }
@@ -37,6 +40,7 @@ async function audit(page,label){
  expect(result.bottomBorder,label+" bottom separator").toBe("0px");
  expect(result.lookups.every(x=>x.locale===result.locale&&x.dictionaryLoaded&&x.keyExists&&!x.usedFallback&&typeof x.value==="string"&&x.value!==x.path),label+" locale-native translation lookups").toBeTruthy();
  expect(result.lookups.map(x=>x.namespace)).toEqual(["forgot","alert","errors","alert","alert","security"]);
+ expect(await page.locator(".brand-trust-tagline").first().textContent()).toBe(await page.evaluate(()=>window.HomaI18n.t("brand.trustTagline")));
 }
 async function shot(page,testInfo,locale,name){
  await page.screenshot({path:testInfo.outputPath(locale+"-"+name+".png"),fullPage:true,animations:"disabled"});
@@ -115,6 +119,10 @@ test("canonical Production renders all auth screens and alerts in eight locales"
    lock.classList.remove("hidden");lock.setAttribute("aria-hidden","false");
    document.body.dataset.appState="locked";
   });
+  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
+  const keypadDigit=locale==="fa"?"۱":locale==="ar"?"١":"1";
+  await expect(page.locator("#security-unlock-keypad [data-key=\"1\"]")).toHaveText(keypadDigit);
+  await expect(page.locator(".lock-trust-tagline")).toHaveText(await page.evaluate(()=>window.HomaI18n.t("brand.trustTagline")));
   await shot(page,testInfo,locale,"07-lock");
   await page.reload();
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaI18n?.supported?.length===8);

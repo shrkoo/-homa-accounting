@@ -6,7 +6,8 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "ذكاء في كل قرار مالي"
+    "tagline": "ذكاء في كل قرار مالي",
+    "trustTagline": "ذكاءٌ يمكنك الوثوق به."
   },
   "login": {
     "kicker": "مرحباً بعودتك",
@@ -190,7 +191,11 @@
     "pinMismatchRestart": "الرمزان غير متطابقين. ابدأ من جديد.",
     "unlockFailed": "تعذر فتح قفل التطبيق.",
     "businessNameRequired": "أدخل اسم النشاط التجاري.",
-    "biometricAvailableAfterLogin": "البصمة: يمكن تفعيلها بعد تسجيل الدخول."
+    "biometricAvailableAfterLogin": "البصمة: يمكن تفعيلها بعد تسجيل الدخول.",
+    "biometricDeviceSupported": "هذا الجهاز يدعم تسجيل الدخول بالبصمة",
+    "biometricDeviceUnsupported": "هذا الجهاز لا يدعم تسجيل الدخول بالبصمة",
+    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · أداة المصادقة المدمجة: {platform}",
+    "biometricEnableAfterPin": "أدخل رمز PIN أولاً لتفعيل تسجيل الدخول بالبصمة."
   },
   "language": {
     "title": "اختر اللغة",
@@ -207,5 +212,8 @@
   },
   "finance": {
     "settingsSaved": "تم حفظ الإعدادات المالية."
+  },
+  "auth": {
+    "googleContinue": "المتابعة باستخدام Google"
   }
 }

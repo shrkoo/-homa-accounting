@@ -6,7 +6,8 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "Intelligenz bei jeder Finanzentscheidung"
+    "tagline": "Intelligenz bei jeder Finanzentscheidung",
+    "trustTagline": "Intelligenz, der Sie vertrauen können."
   },
   "login": {
     "kicker": "WILLKOMMEN ZURÜCK",
@@ -190,7 +191,11 @@
     "pinMismatchRestart": "Die Codes stimmen nicht überein. Beginne erneut.",
     "unlockFailed": "Die App konnte nicht entsperrt werden.",
     "businessNameRequired": "Gib den Unternehmensnamen ein.",
-    "biometricAvailableAfterLogin": "Fingerabdruck: kann nach der Anmeldung aktiviert werden."
+    "biometricAvailableAfterLogin": "Fingerabdruck: kann nach der Anmeldung aktiviert werden.",
+    "biometricDeviceSupported": "Dieses Gerät unterstützt die Anmeldung per Fingerabdruck",
+    "biometricDeviceUnsupported": "Dieses Gerät unterstützt keine Anmeldung per Fingerabdruck",
+    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · Plattform-Authentifikator: {platform}",
+    "biometricEnableAfterPin": "Geben Sie zuerst Ihre PIN ein, um den Fingerabdruck zu aktivieren."
   },
   "language": {
     "title": "Sprache auswählen",
@@ -207,5 +212,8 @@
   },
   "finance": {
     "settingsSaved": "Finanzeinstellungen gespeichert."
+  },
+  "auth": {
+    "googleContinue": "Mit Google fortfahren"
   }
 }

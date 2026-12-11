@@ -124,6 +124,8 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  let transferAccounts=await page.evaluate(async()=> (await (await fetch("/api/finance/accounts?limit=100")).json()).items);
  const transferFrom=transferAccounts.find(a=>a.name==="Primary wallet"),transferTo=transferAccounts.find(a=>a.name==="Reserve wallet");
  expect(transferFrom&&transferTo).toBeTruthy();
+ await expect(page.locator("#finance-transfer-form select[name=from_account_id] option[value=\""+transferFrom.id+"\"]")).toHaveCount(1);
+ await expect(page.locator("#finance-transfer-form select[name=to_account_id] option[value=\""+transferTo.id+"\"]")).toHaveCount(1);
  await page.locator("#finance-transfer-form select[name=from_account_id]").selectOption(transferFrom.id);
  await page.locator("#finance-transfer-form select[name=to_account_id]").selectOption(transferTo.id);
  await page.locator("#finance-transfer-form input[name=amount]").fill("5.00");

@@ -6,7 +6,8 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "Her finansal kararda akıllı yaklaşım"
+    "tagline": "Her finansal kararda akıllı yaklaşım",
+    "trustTagline": "Güvenebileceğiniz zekâ."
   },
   "login": {
     "kicker": "YENİDEN HOŞ GELDİNİZ",
@@ -190,7 +191,11 @@
     "pinMismatchRestart": "Parolalar eşleşmedi. Baştan başlayın.",
     "unlockFailed": "Uygulamanın kilidi açılamadı.",
     "businessNameRequired": "İşletme adını girin.",
-    "biometricAvailableAfterLogin": "Parmak izi: giriş yaptıktan sonra etkinleştirilebilir."
+    "biometricAvailableAfterLogin": "Parmak izi: giriş yaptıktan sonra etkinleştirilebilir.",
+    "biometricDeviceSupported": "Bu cihaz parmak iziyle girişi destekliyor",
+    "biometricDeviceUnsupported": "Bu cihaz parmak iziyle girişi desteklemiyor",
+    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · Platform doğrulayıcı: {platform}",
+    "biometricEnableAfterPin": "Parmak izi girişini etkinleştirmek için önce PIN'inizi girin."
   },
   "language": {
     "title": "Dil seçin",
@@ -207,5 +212,8 @@
   },
   "finance": {
     "settingsSaved": "Finans ayarları kaydedildi."
+  },
+  "auth": {
+    "googleContinue": "Google ile devam et"
   }
 }

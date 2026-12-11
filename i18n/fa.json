@@ -6,7 +6,8 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "هوشمندی در تصمیم مالی"
+    "tagline": "هوشمندی در تصمیم مالی",
+    "trustTagline": "هوشمندی‌ای که می‌توان به آن اعتماد کرد."
   },
   "login": {
     "kicker": "خوش برگشتید",
@@ -190,7 +191,11 @@
     "pinMismatchRestart": "دو رمز یکسان نیستند؛ از ابتدا دوباره وارد کنید.",
     "unlockFailed": "قفل باز نشد.",
     "businessNameRequired": "نام کسب‌وکار را وارد کنید.",
-    "biometricAvailableAfterLogin": "اثر انگشت: پس از ورود قابل فعال‌سازی"
+    "biometricAvailableAfterLogin": "اثر انگشت: پس از ورود قابل فعال‌سازی",
+    "biometricDeviceSupported": "این دستگاه از اثر انگشت پشتیبانی می‌کند",
+    "biometricDeviceUnsupported": "این دستگاه از اثر انگشت پشتیبانی نمی‌کند",
+    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · احرازگر داخلی: {platform}",
+    "biometricEnableAfterPin": "برای فعال‌سازی، ابتدا رمز عددی را وارد کنید."
   },
   "language": {
     "title": "انتخاب زبان",
@@ -207,5 +212,8 @@
   },
   "finance": {
     "settingsSaved": "تنظیمات مالی ذخیره شد."
+  },
+  "auth": {
+    "googleContinue": "ادامه با Google"
   }
 }
