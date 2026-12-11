@@ -26,6 +26,50 @@ test("authentication page is responsive", async ({ page }) => {
   const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.width + 1);
 });
+test("Google sign-in buttons render on first paint, localize, and queue taps until GIS is ready", async ({ page }) => {
+  await page.route("**/api/auth/config", async route => {
+    await new Promise(resolve => setTimeout(resolve, 650));
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ googleClientId: "ci-google-client" }) });
+  });
+  await page.route("https://accounts.google.com/gsi/client", async route => {
+    await new Promise(resolve => setTimeout(resolve, 350));
+    await route.fulfill({ status: 200, contentType: "application/javascript", body: "window.google={accounts:{id:{initialize:function(){},prompt:function(){window.__homaGooglePromptCount=(window.__homaGooglePromptCount||0)+1},cancel:function(){},disableAutoSelect:function(){}}}};" });
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const loginButton = page.locator("#google-signin .google-action");
+  await expect(loginButton).toBeVisible({ timeout: 1000 });
+  expect(await page.evaluate(() => performance.now())).toBeLessThan(1000);
+  await page.waitForFunction(() => typeof window.setupGoogleSignIn === "function", { timeout: 1000 });
+  await expect(loginButton).toBeEnabled();
+  await loginButton.click();
+  await expect(loginButton).toHaveClass(/is-loading/);
+  await expect(loginButton.locator(".google-button-spinner")).toBeVisible();
+  await page.waitForFunction(() => window.__homaGooglePromptCount === 1, { timeout: 15000 });
+  await expect(loginButton).not.toHaveClass(/is-loading/);
+  await page.waitForFunction(() => window.HomaReady === true);
+  const prefixes = {
+    fa: "ادامه با", en: "Continue with", ckb: "بەردەوام بە بە", ar: "المتابعة باستخدام",
+    tr: "Şununla devam et", es: "Continuar con", fr: "Continuer avec", de: "Weiter mit"
+  };
+  for (const [locale, prefix] of Object.entries(prefixes)) {
+    await page.evaluate(async code => { await window.HomaI18n.apply(code); }, locale);
+    await expect(loginButton.locator('[data-i18n="login.googleContinue"]')).toHaveText(prefix);
+    await expect(loginButton.locator("bdi.google-brand-word")).toHaveText("Google");
+  }
+  const appearance = await loginButton.evaluate(button => {
+    const style = getComputedStyle(button);
+    return { height: style.height, background: style.backgroundColor, border: style.borderColor, radius: style.borderRadius, color: style.color, iconFilter: getComputedStyle(button.querySelector("svg")).filter };
+  });
+  expect(appearance).toMatchObject({ height: "56px", background: "rgb(255, 255, 255)", border: "rgb(214, 226, 238)", radius: "999px", color: "rgb(17, 20, 24)", iconFilter: "none" });
+  const logoColors = await page.locator("#google-brand-g path").evaluateAll(paths => paths.map(path => path.getAttribute("fill")).sort());
+  expect(logoColors).toEqual(["#34A853", "#4285F4", "#EA4335", "#FBBC05"].sort());
+  await page.locator("#go-register").click();
+  const registerButton = page.locator("#google-signin-register .google-action");
+  await expect(registerButton).toBeVisible();
+  await registerButton.click();
+  await page.waitForFunction(() => window.__homaGooglePromptCount === 2, { timeout: 10000 });
+});
+
 test("email endpoint reports configured bridge", async ({ request }) => {
   const response = await request.get("/api/auth/config");
   expect(response.ok()).toBeTruthy();

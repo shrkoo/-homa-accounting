@@ -7,26 +7,14 @@ function alertScopeForView(view=document.body.dataset.authView,state=document.bo
  return view||"auth";
 }
 window.HomaAlertScopeForView=alertScopeForView;
-let pendingEmail="",pendingResetToken="",alertTimer=null,alertScope="",authCountdownTimer=null,registration={},cldr={},timeZones=[],regionalDataReady=false,selectedRegion=null,regionalDefaults=null,languageCatalog=[],googleOnboarding=false,googleClientId="";
+let pendingEmail="",pendingResetToken="",alertTimer=null,alertScope="",authCountdownTimer=null,registration={},cldr={},timeZones=[],regionalDataReady=false,selectedRegion=null,regionalDefaults=null,languageCatalog=[],googleOnboarding=false,googleClientId="",googleSetupPromise=null,googlePromptPending=false;
 function securityAutoLockMs(){try{return Math.max(0,Number(localStorage.getItem("homa-security-auto-lock")??60000))}catch{return 180000}}let securityHiddenAt=0;
 const ISO_REGIONS="AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW".split(" ");
 const CUSTOM_REGIONS=["KU"];
 const RTL_SCRIPTS=new Set(["Arab","Hebr","Thaa","Nkoo","Adlm","Syrc","Mand","Rohg"]);
 const $t=(key)=>window.HomaI18n?.t(key)||key;const $format=(key,values={})=>Object.entries(values).reduce((s,[k,v])=>s.replaceAll("{"+k+"}",String(v)),String($t(key)));
-function refreshGoogleButton(){
- const box=$("#google-signin");
- if(!box||!googleClientId||!window.google?.accounts?.id)return;
- box.replaceChildren();
- box.classList.remove("hidden","fa-overlay");
- window.google.accounts.id.renderButton(box,{
-  type:"standard",
-  theme:"filled_black",
-  size:"large",
-  shape:"pill",
-  text:"continue_with",
-  width:Math.max(240,Math.min(360,Math.floor(box.getBoundingClientRect().width||320)))
- });
-}
+function refreshGoogleButton(){document.querySelectorAll(".google-signin").forEach(box=>box.classList.remove("hidden","fa-overlay"));if(googleClientId)$("#login .auth-divider")?.classList.remove("hidden")}
+function setGoogleButtonsLoading(on){document.querySelectorAll(".google-action").forEach(button=>{const active=!!button.closest(".view")&&!button.closest(".view").classList.contains("hidden");button.classList.toggle("is-loading",Boolean(on&&active));if(on&&active)button.setAttribute("aria-busy","true");else button.removeAttribute("aria-busy")})}
 async function lang(locale){let l=String(locale||window.HomaI18n?.defaultLocale||"").replace("_","-");const supported=window.HomaI18n?.supported||[];if(!supported.includes(l))l=window.HomaI18n?.defaultLocale;if(!l||!supported.includes(l))throw Error("Unsupported interface language");await window.HomaI18n.apply(l);const activeView=document.body.dataset.authView;if(activeView==="register-step1")setOnboardingProgress(1,4);else if(activeView==="register-step2")setOnboardingProgress(2,4);else if(authScreenState==="account-setup")setOnboardingProgress(3,4);else if(authScreenState==="legacy-pin-setup")setOnboardingProgress(4,4);try{localStorage.setItem("homa-locale",l)}catch{}document.documentElement.lang=l;document.documentElement.dir=window.HomaI18n.dirOf(l)||"ltr";document.documentElement.style.setProperty("--page-direction",document.documentElement.dir);document.querySelectorAll("#uiLang").forEach(x=>x.value=l);syncLanguageButton($("#uiLang"));refreshCountrySelect();fillWeekStartSelect($("#week-start"),$("#week-start")?.value,l);fillWeekStartSelect($("#settings-week-start"),$("#settings-week-start")?.value,l);refreshGoogleButton();return l}
 function localizedAuthError(value){const raw=String(value||"");if(!raw)return "";const code=raw.match(/\bE-([A-Z0-9]+)-\d{2}\b/);if(code)return code[1].startsWith("GOOGLE")?$t("errors.googleUnavailable"):code[1].startsWith("MAIL")?$t("errors.emailFailed"):$t("errors.generic");if(/origin[_ -]?mismatch/i.test(raw))return $t("errors.originMismatch");if(/Google Identity Services timed out|could not load|did not initialize/i.test(raw))return $t("errors.googleUnavailable");if(/Failed to fetch|NetworkError|Load failed/i.test(raw))return $t("errors.network");if(/GOOGLE_VERIFICATION_FAILED/i.test(raw))return $t("errors.googleVerification");const translatedKeys=["errors.emailTaken","errors.invalidEmail","errors.passwordPolicy","errors.passwordMismatch","errors.countryRequired","errors.emailConfig","errors.emailFailed","errors.generic","errors.network","errors.originMismatch","errors.googleUnavailable","errors.googleVerification","errors.biometric","security.currentPinInvalid","security.pinMismatch","security.unlockFailed","security.accountPasswordInvalid"];const isCurrentTranslation=translatedKeys.some(key=>$t(key)===raw);if(document.documentElement.lang!=="fa"&&/[\u0600-\u06FF]/.test(raw)&&!isCurrentTranslation)return $t("errors.generic");return raw}
 
@@ -169,48 +157,37 @@ async function showWelcome(u,lockOnLoad=false,securitySnapshot=null,newAccount=f
   setAppScreen("security-error");
  }
 }
-function googleAuthViewActive(){return !!$("#auth")&&!$("#auth").classList.contains("hidden")&&!!$("#login")&&!$("#login").classList.contains("hidden")&&!!$("#welcome")?.classList.contains("hidden")&&!!$("#security-lock-overlay")?.classList.contains("hidden")}
-function teardownGoogleIdentity(){try{window.google?.accounts?.id?.cancel();window.google?.accounts?.id?.disableAutoSelect()}catch{}document.querySelectorAll('script[data-google-identity],iframe[src*="accounts.google.com/gsi/"]').forEach(el=>el.remove());const box=$("#google-signin");if(box){box.replaceChildren();box.classList.add("hidden");box.classList.remove("fa-overlay");box.onclick=null}$(".auth-divider")?.classList.add("hidden");googleClientId=""}
-async function setupGoogleSignIn(){
- const box=$("#google-signin"),form=$("#login");
- if(!box||!form||!googleAuthViewActive())return;
- try{
-  const config=await api("config",{},"GET");
+function googleAuthForm(){const auth=$("#auth");if(!auth||auth.classList.contains("hidden"))return null;return ["#login","#register-step1"].map(selector=>$(selector)).find(form=>form&&!form.classList.contains("hidden"))||null}
+function googleAuthViewActive(){return !!googleAuthForm()&&!!$("#welcome")?.classList.contains("hidden")&&!!$("#security-lock-overlay")?.classList.contains("hidden")}
+function teardownGoogleIdentity(){try{window.google?.accounts?.id?.cancel();window.google?.accounts?.id?.disableAutoSelect()}catch{}document.querySelectorAll('iframe[src*="accounts.google.com/gsi/"]').forEach(el=>el.remove());setGoogleButtonsLoading(false);document.querySelectorAll(".google-signin").forEach(box=>box.classList.remove("hidden","fa-overlay"));$("#login .auth-divider")?.classList.add("hidden");googleClientId="";googlePromptPending=false}
+function loadGoogleIdentityScript(){if(window.google?.accounts?.id)return Promise.resolve();return new Promise((resolve,reject)=>{const script=document.createElement("script"),timeout=setTimeout(()=>{script.remove();reject(new Error("Google Identity Services timed out"))},12000);script.src="https://accounts.google.com/gsi/client";script.async=true;script.defer=true;script.dataset.googleIdentity="true";script.onload=()=>{clearTimeout(timeout);window.google?.accounts?.id?resolve():reject(new Error("Google Identity Services did not initialize"))};script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error("Google Identity Services could not load"))};document.head.append(script)})}
+async function setupGoogleSignIn(promptAfterReady=false){
+ const form=googleAuthForm();
+ if(!form)return;
+ if(promptAfterReady&&googleClientId&&window.google?.accounts?.id){window.google.accounts.id.prompt();return}
+ if(promptAfterReady){googlePromptPending=true;setGoogleButtonsLoading(true)}
+ if(googleSetupPromise){try{await googleSetupPromise}catch{}return}
+ googleSetupPromise=(async()=>{
+  const config=googleClientId?{googleClientId}:await api("config",{},"GET");
   if(!googleAuthViewActive())return;
-  if(!config.googleClientId){googleClientId="";box.classList.remove("hidden");box.classList.add("fa-overlay");box.innerHTML='<div class="google-visual" aria-hidden="true"><span>ادامه با گوگل</span></div>';box.onclick=()=>{box.onclick=null;void setupGoogleSignIn()};$(".auth-divider")?.classList.remove("hidden");message("E-GOOGLE-01: ورود با گوگل در تنظیمات سرور فعال نیست.");return}
-  if(!window.google?.accounts?.id){
-   await new Promise((resolve,reject)=>{
-    const existing=document.querySelector('script[data-google-identity]');
-    if(existing)existing.remove();
-    const script=document.createElement("script");
-    const timeout=setTimeout(()=>{script.remove();reject(new Error("Google Identity Services timed out"))},12000);
-    script.src="https://accounts.google.com/gsi/client";
-    script.async=true;script.defer=true;script.dataset.googleIdentity="true";
-    script.onload=()=>{clearTimeout(timeout);window.google?.accounts?.id?resolve():reject(new Error("Google Identity Services did not initialize"))};
-    script.onerror=()=>{clearTimeout(timeout);reject(new Error("Google Identity Services could not load"))};
-    document.head.append(script);
-   });
-  }
-  if(!googleAuthViewActive()){teardownGoogleIdentity();return}
+  if(!config.googleClientId)throw new Error("E-GOOGLE-01: ورود با گوگل در تنظیمات سرور فعال نیست.");
+  if(!window.google?.accounts?.id)await loadGoogleIdentityScript();
+  if(!googleAuthViewActive())return;
   window.google.accounts.id.initialize({client_id:config.googleClientId,auto_select:false,callback:async response=>{
    if(!response?.credential){message("گوگل اطلاعات ورود را برنگرداند.");return}
-   busy(form,true);
-   try{const result=await api("google",{credential:response.credential,...formGuard(form)});if(result.isNewUser){startCountryOnboarding(result.user)}else void showWelcome(result.user,false)}
+   const activeForm=googleAuthForm()||form;
+   busy(activeForm,true);
+   try{const result=await api("google",{credential:response.credential,...formGuard(activeForm)});if(result.isNewUser){startCountryOnboarding(result.user)}else void showWelcome(result.user,false)}
    catch(error){message(error.message,error)}
-   finally{busy(form,false)}
+   finally{busy(activeForm,false)}
   }});
   googleClientId=config.googleClientId;
-  $(".auth-divider")?.classList.remove("hidden");
   refreshGoogleButton();
- }catch(error){
-  if(!googleAuthViewActive()){teardownGoogleIdentity();return}
-  $(".auth-divider")?.classList.remove("hidden");
-  box.classList.remove("hidden");
-  box.classList.add("fa-overlay");
-  box.innerHTML='<div class="google-visual" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#111418" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#111418" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6c4.51-4.18 7.07-10.34 7.07-17.65z"/><path fill="#111418" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.6.27-3.14.75-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.89.93 7.56 2.57 10.78l7.96-6.19z"/><path fill="#111418" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.96 6.19C6.51 42.62 14.62 48 24 48z"/></svg><span>ادامه با گوگل</span></div>';
-  box.onclick=()=>{box.onclick=null;void setupGoogleSignIn()};
-  message("E-GOOGLE-08: اتصال گوگل بارگذاری نشد. برای تلاش دوباره روی دکمه بزنید.",error);
- }
+  if(googlePromptPending&&googleAuthViewActive()){googlePromptPending=false;window.google.accounts.id.prompt()}
+ })();
+ try{await googleSetupPromise}
+ catch(error){googlePromptPending=false;message(error.message||"E-GOOGLE-08: اتصال گوگل بارگذاری نشد.",error)}
+ finally{googleSetupPromise=null;setGoogleButtonsLoading(false)}
 }
 
 $("#onboarding-security").addEventListener("click",e=>{const ac=e.target.closest("[data-account-choice]"),sm=e.target.closest("[data-security-method]");if(ac)selectAccountType(ac.dataset.accountChoice);if(sm)selectSecurityMethod(sm.dataset.securityMethod)});
@@ -284,6 +261,6 @@ $("#security-error-retry").onclick=()=>location.reload();
 $("#security-error-logout").onclick=async()=>{const button=$("#security-error-logout");button.disabled=true;try{await api("logout");securityConfigured=false;securityMethod="pin";teardownGoogleIdentity();setAppScreen("auth");showView("login");void setupGoogleSignIn()}catch(e){$("#security-error-message").textContent="خروج امن انجام نشد؛ اتصال را بررسی و دوباره تلاش کنید."}finally{button.disabled=false}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#country-sheet").classList.contains("hidden"))closeCountrySheet();if(e.key==="Escape"&&!$("#language-sheet").classList.contains("hidden"))closeLanguageSheet();if(e.key==="Tab"&&!$("#country-sheet").classList.contains("hidden")){const items=[...$("#country-sheet").querySelectorAll("button:not([disabled]),input:not([disabled])")];if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 document.addEventListener("click",e=>{const b=e.target.closest(".toggle-pass");if(!b)return;const input=document.getElementById(b.dataset.target);input.type=input.type==="password"?"text":"password";const open=input.type!=="password";b.setAttribute("aria-label",open?$t("general.hidePassword"):$t("general.showPassword"));b.setAttribute("aria-pressed",String(open));b.innerHTML=open?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 6.2A10 10 0 0 1 12 6c6.1 0 9.5 6 9.5 6a15 15 0 0 1-3 3.6M6.2 6.8C3.8 8.3 2.5 12 2.5 12s3.4 6 9.5 6c1 0 2-.2 2.8-.5"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'});
-(async()=>{const resetRequested=new URLSearchParams(location.search).has("token");window.HomaReady=false;if(!resetRequested)showView("login");const startupControls=[...document.querySelectorAll("#go-register,#go-forgot,#language-open,#login button[type=submit],#google-signin .google-action,#register-step1 button[type=submit],#register-step2 button[type=submit],#forgot button[type=submit]")];startupControls.forEach(control=>control.disabled=true);let savedLocale="";try{savedLocale=localStorage.getItem("homa-locale")||""}catch{}bindAuthNavigation();setupLanguageSheet();regionalDataReady=true;window.HomaRegionalReady=true;buildLanguageCatalog();void loadCLDR().catch(()=>{regionalDataReady=true;window.HomaRegionalReady=true});setupCountries();$("#regional-advanced-toggle").onclick=e=>{window.HomaLoadRegionalPicker?.();const panel=$("#regional-advanced"),open=panel.classList.contains("hidden");panel.classList.toggle("hidden",!open);e.currentTarget.setAttribute("aria-expanded",String(open));e.currentTarget.querySelector("span").textContent=open?"⌃":"⌄"};$("#currency").addEventListener("change",()=>syncCurrencyUnitControl(selectedRegion,$("#currency").value,$("#currency-unit"),$("#currency-unit-wrap")));$("#settings-currency").addEventListener("change",()=>syncCurrencyUnitControl($("#settings-country").value,$("#settings-currency").value,$("#settings-currency-unit"),$("#settings-currency-unit-wrap")));$("#settings-country").addEventListener("change",()=>syncCurrencyUnitControl($("#settings-country").value,$("#settings-currency").value,$("#settings-currency-unit"),$("#settings-currency-unit-wrap")));if(regionalDataReady){fillLanguageSelect($("#uiLang"),languageCatalog,"fa");fillLanguageSelect($("#settings-language"),languageCatalog,"fa");fillLanguageSelect($("#language"),regionLanguages("IR"),"fa")}else $("#register-step2 button[type=submit]").disabled=true;fillNumberingSelect($("#settings-numbering"),"latn");$("#go-register").disabled=true;$("#register-step1 button[type=submit]").disabled=true;$("#register-step2 button[type=submit]").disabled=true;void (async()=>{await window.HomaI18n.ready;const initialLocale=savedLocale&&window.HomaI18n?.supported.includes(savedLocale)?savedLocale:(document.documentElement.lang||window.HomaI18n.defaultLocale);try{await lang(initialLocale)}catch{await lang(window.HomaI18n.defaultLocale||"fa")}window.HomaReady=true;startupControls.forEach(control=>control.disabled=false);if(await openResetLinkFromLocation()){document.documentElement.classList.remove("boot-reset");$("#reset-boot-screen")?.remove();return}document.documentElement.classList.remove("boot-reset");$("#reset-boot-screen")?.remove();let authenticated=false;try{const r=await api("me",{},"GET");authenticated=true;await showWelcome(r.user,true)}catch{}if(!authenticated&&!$("#auth").classList.contains("hidden"))void setupGoogleSignIn()})();})();
+(async()=>{const resetRequested=new URLSearchParams(location.search).has("token");window.HomaReady=false;if(!resetRequested)showView("login");const startupControls=[...document.querySelectorAll("#go-register,#go-forgot,#language-open,#login button[type=submit],#register-step1 button[type=submit],#register-step2 button[type=submit],#forgot button[type=submit]")];startupControls.forEach(control=>control.disabled=true);let savedLocale="";try{savedLocale=localStorage.getItem("homa-locale")||""}catch{}bindAuthNavigation();setupLanguageSheet();regionalDataReady=true;window.HomaRegionalReady=true;buildLanguageCatalog();void loadCLDR().catch(()=>{regionalDataReady=true;window.HomaRegionalReady=true});setupCountries();$("#regional-advanced-toggle").onclick=e=>{window.HomaLoadRegionalPicker?.();const panel=$("#regional-advanced"),open=panel.classList.contains("hidden");panel.classList.toggle("hidden",!open);e.currentTarget.setAttribute("aria-expanded",String(open));e.currentTarget.querySelector("span").textContent=open?"⌃":"⌄"};$("#currency").addEventListener("change",()=>syncCurrencyUnitControl(selectedRegion,$("#currency").value,$("#currency-unit"),$("#currency-unit-wrap")));$("#settings-currency").addEventListener("change",()=>syncCurrencyUnitControl($("#settings-country").value,$("#settings-currency").value,$("#settings-currency-unit"),$("#settings-currency-unit-wrap")));$("#settings-country").addEventListener("change",()=>syncCurrencyUnitControl($("#settings-country").value,$("#settings-currency").value,$("#settings-currency-unit"),$("#settings-currency-unit-wrap")));if(regionalDataReady){fillLanguageSelect($("#uiLang"),languageCatalog,"fa");fillLanguageSelect($("#settings-language"),languageCatalog,"fa");fillLanguageSelect($("#language"),regionLanguages("IR"),"fa")}else $("#register-step2 button[type=submit]").disabled=true;fillNumberingSelect($("#settings-numbering"),"latn");$("#go-register").disabled=true;$("#register-step1 button[type=submit]").disabled=true;$("#register-step2 button[type=submit]").disabled=true;void (async()=>{await window.HomaI18n.ready;const initialLocale=savedLocale&&window.HomaI18n?.supported.includes(savedLocale)?savedLocale:(document.documentElement.lang||window.HomaI18n.defaultLocale);try{await lang(initialLocale)}catch{await lang(window.HomaI18n.defaultLocale||"fa")}window.HomaReady=true;startupControls.forEach(control=>control.disabled=false);if(await openResetLinkFromLocation()){document.documentElement.classList.remove("boot-reset");$("#reset-boot-screen")?.remove();return}document.documentElement.classList.remove("boot-reset");$("#reset-boot-screen")?.remove();let authenticated=false;try{const r=await api("me",{},"GET");authenticated=true;await showWelcome(r.user,true)}catch{}if(!authenticated&&!$("#auth").classList.contains("hidden"))void setupGoogleSignIn()})();})();
 
 (()=>{let pickerPromise=null;const loadRegionalPicker=()=>{if(!pickerPromise)pickerPromise=import("/regional-picker.js").catch(()=>{pickerPromise=null});return pickerPromise};window.HomaLoadRegionalPicker=loadRegionalPicker;const maybeLoadPicker=e=>{if(e.target instanceof HTMLSelectElement)void loadRegionalPicker()};document.addEventListener("pointerdown",maybeLoadPicker,{capture:true,passive:true});document.addEventListener("focusin",maybeLoadPicker,true);const loadPremiumUI=()=>{void import("/premium-ui.js").catch(()=>{})};if(typeof window.requestIdleCallback==="function")window.requestIdleCallback(loadPremiumUI,{timeout:1600});else window.setTimeout(loadPremiumUI,700)})();

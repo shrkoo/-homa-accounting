@@ -105,7 +105,7 @@ textarea:-webkit-autofill,select:-webkit-autofill{
 .finance-empty .empty-mark,.choice-icon,.dashboard-meta-icon{background:#F1F6FA!important;color:#2F6FD6!important;border:1px solid #D6E2EE!important}
 .finance-stat .income,.finance-stat .positive{color:#2F6FD6!important}
 .error,.field-error,.security-error,.is-error-text{color:#E5484D!important}
-.google-action svg{filter:grayscale(1)!important}
+.google-action svg{filter:none!important}
 .global-alert.hidden{display:none!important}
 @media(prefers-color-scheme:dark){
  :root{color-scheme:light!important}
@@ -209,3 +209,17 @@ body:before,body:after{display:none!important;content:none!important}
 .biometric-onboarding-option b{font-size:12px;font-weight:700}
 .biometric-onboarding-option small{font-size:11px;line-height:1.7;color:#5F6B7A}
 .biometric-onboarding-option input:disabled{opacity:.45}
+
+
+/* Fixed, first-paint Google sign-in buttons; the provider script only handles credentials. */
+.google-logo-definitions{position:absolute;width:0;height:0;overflow:hidden}
+.google-signin,#google-signin,#google-signin-register{display:flex!important;width:100%;min-height:56px;margin-top:0;align-items:center;justify-content:center}
+.google-action{box-sizing:border-box;width:100%;height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;border:1px solid #D6E2EE!important;border-radius:999px!important;background:#FFFFFF!important;color:#111418!important;box-shadow:none!important;font:600 14px/1.2 Vazirmatn,sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}
+.google-action:hover{background:#F8FAFC!important;border-color:#C5D5E4!important}
+.google-action:focus-visible{outline:2px solid #2F6FD6;outline-offset:3px}
+.google-action svg.google-brand-mark{display:block;width:22px;height:22px;flex:0 0 22px;filter:none!important}
+.google-brand-word{direction:ltr;unicode-bidi:isolate;font-weight:600}
+.google-button-spinner{display:none;width:15px;height:15px;flex:0 0 15px;border:2px solid #D6E2EE;border-top-color:#111418;border-radius:50%;animation:google-button-spin .7s linear infinite}
+.google-action.is-loading .google-button-spinner{display:inline-block}
+.google-action.is-loading{cursor:progress}
+@keyframes google-button-spin{to{transform:rotate(360deg)}}
