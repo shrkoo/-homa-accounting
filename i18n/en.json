@@ -6,8 +6,7 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "Intelligence in every financial decision",
-    "trustTagline": "Intelligence you can trust."
+    "tagline": "Intelligence in every financial decision"
   },
   "login": {
     "kicker": "WELCOME BACK",
@@ -191,11 +190,7 @@
     "pinMismatchRestart": "The passcodes did not match. Start again.",
     "unlockFailed": "The app could not be unlocked.",
     "businessNameRequired": "Enter the business name.",
-    "biometricAvailableAfterLogin": "Fingerprint: available to enable after sign-in.",
-    "biometricDeviceSupported": "This device supports fingerprint sign-in",
-    "biometricDeviceUnsupported": "This device does not support fingerprint sign-in",
-    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · Platform authenticator: {platform}",
-    "biometricEnableAfterPin": "Enter your PIN first to enable fingerprint sign-in."
+    "biometricAvailableAfterLogin": "Fingerprint: available to enable after sign-in."
   },
   "language": {
     "title": "Choose a language",
@@ -212,8 +207,5 @@
   },
   "finance": {
     "settingsSaved": "Financial settings saved."
-  },
-  "auth": {
-    "googleContinue": "Continue with Google"
   }
 }

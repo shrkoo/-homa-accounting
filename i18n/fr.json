@@ -6,8 +6,7 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "L’intelligence dans chaque décision financière",
-    "trustTagline": "Une intelligence digne de confiance."
+    "tagline": "L’intelligence dans chaque décision financière"
   },
   "login": {
     "kicker": "HEUREUX DE VOUS REVOIR",
@@ -191,11 +190,7 @@
     "pinMismatchRestart": "Les codes ne correspondent pas. Recommencez.",
     "unlockFailed": "Impossible de déverrouiller l’application.",
     "businessNameRequired": "Saisissez le nom de l’entreprise.",
-    "biometricAvailableAfterLogin": "Empreinte digitale : activation possible après connexion.",
-    "biometricDeviceSupported": "Cet appareil prend en charge la connexion par empreinte",
-    "biometricDeviceUnsupported": "Cet appareil ne prend pas en charge la connexion par empreinte",
-    "biometricConditions": "HTTPS : {https} · WebAuthn : {webauthn} · Authentificateur de plateforme : {platform}",
-    "biometricEnableAfterPin": "Saisissez d’abord votre code PIN pour activer l’empreinte."
+    "biometricAvailableAfterLogin": "Empreinte digitale : activation possible après connexion."
   },
   "language": {
     "title": "Choisir une langue",
@@ -212,8 +207,5 @@
   },
   "finance": {
     "settingsSaved": "Paramètres financiers enregistrés."
-  },
-  "auth": {
-    "googleContinue": "Continuer avec Google"
   }
 }

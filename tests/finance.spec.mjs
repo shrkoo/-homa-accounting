@@ -68,6 +68,8 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  expect(crossWrite.status()).toBe(400);
  const crossTransfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:100,occurred_on:"2026-12-10"}});
  expect(crossTransfer.status()).toBe(400);
+ const crossDelete=await request.delete("/api/finance/transfers/"+transferId);
+ expect(crossDelete.status()).toBe(404);
  const own=await request.get("/api/finance/accounts");expect((await own.json()).items).toEqual([]);
  const settings=await request.get("/api/finance/settings");expect(settings.status()).toBe(200);
  expect((await settings.json()).item.user_id).toBeTruthy();

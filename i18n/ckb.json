@@ -6,8 +6,7 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "زیرەکی لە هەموو بڕیارێکی دارایی",
-    "trustTagline": "زیرەکییەک کە دەتوانیت متمانەی پێ بکەیت."
+    "tagline": "زیرەکی لە هەموو بڕیارێکی دارایی"
   },
   "login": {
     "kicker": "بەخێر هاتیتەوە",
@@ -191,11 +190,7 @@
     "pinMismatchRestart": "دوو وشەی نهێنییەکە یەکسان نین؛ لە سەرەتاوە دووبارە هەوڵ بدەوە.",
     "unlockFailed": "نەتوانرا قوفڵی ئەپەکە بکرێتەوە.",
     "businessNameRequired": "ناوی کارەکە بنووسە.",
-    "biometricAvailableAfterLogin": "پەنجەمۆر: دوای چوونەژوورەوە دەتوانیت چالاکی بکەیت.",
-    "biometricDeviceSupported": "ئەم ئامێرە پشتگیری پەنجەمۆر دەکات",
-    "biometricDeviceUnsupported": "ئەم ئامێرە پشتگیری پەنجەمۆر ناکات",
-    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · ناسێنەری ناوخۆیی: {platform}",
-    "biometricEnableAfterPin": "بۆ چالاککردن، سەرەتا وشەی نهێنی ژمارەیی بنووسە."
+    "biometricAvailableAfterLogin": "پەنجەمۆر: دوای چوونەژوورەوە دەتوانیت چالاکی بکەیت."
   },
   "language": {
     "title": "زمان هەڵبژێرە",
@@ -212,8 +207,5 @@
   },
   "finance": {
     "settingsSaved": "ڕێکخستنە داراییەکان پاشەکەوت کران."
-  },
-  "auth": {
-    "googleContinue": "بەردەوامبوون بە Google"
   }
 }

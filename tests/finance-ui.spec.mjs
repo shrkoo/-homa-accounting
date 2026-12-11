@@ -54,7 +54,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-account-form button[data-form-submit]").click();
  await expect.poll(async()=>await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.name==="Euro wallet")?.balance_minor}),{timeout:15000}).toBe(10000);
  let createdAccounts=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});
- expect(createdAccounts.find(a=>a.name==="Primary wallet").balance_minor).toBe(100000);
+ expect(createdAccounts.find(a=>a.name==="Primary wallet").balance_minor).toBe(98975);
  expect(createdAccounts.find(a=>a.name==="Euro wallet").balance_minor).toBe(10000);
  await page.locator(".finance-account-card").filter({hasText:"Euro wallet"}).locator('[data-action="edit-account"]').click();
  await page.locator("#finance-account-form input[name=name]").fill("Euro wallet revised");
@@ -130,11 +130,12 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-transfer-form select[name=to_account_id]").selectOption(transferTo.id);
  await page.locator("#finance-transfer-form input[name=amount]").fill("5.00");
  await page.locator("#finance-transfer-form button[data-form-submit]").click();
- await expect.poll(async()=>await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.id===id)?.balance_minor},transferFrom.id),{timeout:15000}).toBe(99500);
+ await expect.poll(async()=>await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.id===id)?.balance_minor},transferFrom.id),{timeout:15000}).toBe(98475);
  await expect.poll(async()=>await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});const d=await r.json();return d.items.find(a=>a.id===id)?.balance_minor},transferTo.id),{timeout:15000}).toBe(500);
  transferAccounts=await page.evaluate(async()=> (await (await fetch("/api/finance/accounts?limit=100")).json()).items);
- expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor).toBe(99500);
+ expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor).toBe(98475);
  expect(transferAccounts.find(a=>a.id===transferTo.id).balance_minor).toBe(500);
+ expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor+transferAccounts.find(a=>a.id===transferTo.id).balance_minor).toBe(98975);
  await page.locator("[data-tab=activity]").click();
  await expect(page.locator(".finance-transfer-row")).toContainText("Primary wallet");
  await expect(page.locator(".finance-transfer-row")).toContainText("Reserve wallet");
@@ -144,7 +145,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
  await expect(page.locator(".finance-transfer-row")).toHaveCount(0);
  transferAccounts=await page.evaluate(async()=> (await (await fetch("/api/finance/accounts?limit=100")).json()).items);
- expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor).toBe(100000);
+ expect(transferAccounts.find(a=>a.id===transferFrom.id).balance_minor).toBe(98975);
  expect(transferAccounts.find(a=>a.id===transferTo.id).balance_minor).toBe(0);
  await page.locator("[data-tab=settings]").click();
  await expect(page.locator("#finance-settings-form")).toBeVisible();

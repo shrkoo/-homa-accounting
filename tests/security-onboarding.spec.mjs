@@ -212,14 +212,10 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await pressPin(page,"security-pin-keypad","4829");
  await pressPin(page,"security-pin-keypad","4829");
  await expect(page.locator("#security-pin-hint")).toContainText("Passcode confirmed successfully.");
- await expect(page.locator("#security-onboarding-biometric-wrap")).toBeVisible();
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
  await expect(page.locator("#account-dashboard")).toBeVisible();
- await page.locator("#app-settings-details summary").click();
- await expect(page.locator("#security-biometric-toggle")).toBeVisible();
- await expect(page.locator("#security-biometric-device-status")).not.toBeEmpty();
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
  expect(status).toMatchObject({configured:true,method:"pin",accountType:"personal"});
  await page.reload();

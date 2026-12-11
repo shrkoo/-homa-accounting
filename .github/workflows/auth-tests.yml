@@ -93,9 +93,40 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+  production-finance-predeploy:
+    name: Production finance regression before deploy (isolated test account)
+    needs: auth-tests
+    if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test tools
+        run: npm install --no-save --package-lock=false @playwright/test@1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run finance CRUD, transfers and cleanup against current canonical Production
+        env:
+          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
+        run: npx playwright test --config=playwright.production-finance.config.mjs
+      - name: Upload pre-deploy Production finance report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-finance-predeploy
+          path: |
+            production-finance-test-results/
+            production-finance-playwright-report/
+          if-no-files-found: ignore
+
   deploy-production:
     name: Deploy canonical Cloudflare Pages Production
-    needs: auth-tests
+    needs: [auth-tests, production-finance-predeploy]
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
     runs-on: ubuntu-24.04
     timeout-minutes: 15

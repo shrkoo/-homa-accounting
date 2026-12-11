@@ -1467,11 +1467,3 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .welcome-topbar>*{flex:0 0 auto}
 [dir="rtl"] .auth-header,[dir="rtl"] .welcome-topbar{direction:rtl!important}
 [dir="ltr"] .auth-header,[dir="ltr"] .welcome-topbar{direction:ltr!important}
-
-.google-signin{display:flex!important;min-height:56px;margin-top:12px}
-.google-action{width:100%;height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #D6E2EE;border-radius:999px;background:#fff!important;color:#111418!important;-webkit-text-fill-color:#111418;font:600 14px Vazirmatn,Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px #1b4e7a0d}
-.google-action svg{width:21px;height:21px;flex:none}.google-action span{color:#111418!important;-webkit-text-fill-color:#111418}.google-action bdi{unicode-bidi:isolate;direction:ltr}
-.google-action.is-loading{cursor:progress;opacity:.82}.google-action.is-loading:after{content:"";width:15px;height:15px;border:2px solid #c8d8e8;border-top-color:#2468b4;border-radius:50%;animation:google-spin .7s linear infinite}@keyframes google-spin{to{transform:rotate(360deg)}}
-.brand-trust-tagline,.finance-trust-tagline{margin:5px auto 0;color:#111418;font-size:12.5px;font-weight:500;line-height:1.45;text-align:center;max-width:100%;unicode-bidi:plaintext}.lock-trust-tagline{margin:0 auto 8px}
-#security-biometric-device-status{display:block;color:#334155;font-size:11px;line-height:1.5}
-#security-unlock-biometric.is-disabled{opacity:.38;filter:grayscale(1)}

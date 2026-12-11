@@ -6,8 +6,7 @@
     "needsReview": false
   },
   "brand": {
-    "tagline": "Inteligencia en cada decisión financiera",
-    "trustTagline": "Inteligencia en la que puedes confiar."
+    "tagline": "Inteligencia en cada decisión financiera"
   },
   "login": {
     "kicker": "QUÉ BUENO VERTE",
@@ -191,11 +190,7 @@
     "pinMismatchRestart": "Los códigos no coinciden. Vuelve a empezar.",
     "unlockFailed": "No se pudo desbloquear la aplicación.",
     "businessNameRequired": "Introduce el nombre de la empresa.",
-    "biometricAvailableAfterLogin": "Huella digital: disponible para activar después de iniciar sesión.",
-    "biometricDeviceSupported": "Este dispositivo admite el acceso con huella",
-    "biometricDeviceUnsupported": "Este dispositivo no admite el acceso con huella",
-    "biometricConditions": "HTTPS: {https} · WebAuthn: {webauthn} · Autenticador de plataforma: {platform}",
-    "biometricEnableAfterPin": "Para activar la huella, primero introduce tu PIN."
+    "biometricAvailableAfterLogin": "Huella digital: disponible para activar después de iniciar sesión."
   },
   "language": {
     "title": "Elige un idioma",
@@ -212,8 +207,5 @@
   },
   "finance": {
     "settingsSaved": "Se guardaron los ajustes financieros."
-  },
-  "auth": {
-    "googleContinue": "Continuar con Google"
   }
 }
