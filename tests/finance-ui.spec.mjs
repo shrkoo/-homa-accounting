@@ -115,7 +115,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator("#finance-transaction-form")).toHaveCount(0);
  await page.locator("[data-tab=home]").click();
- await expect(page.locator(".finance-balance-card strong")).toBeVisible();
+ const balanceAmounts=page.locator(".finance-balance-card strong");await expect(balanceAmounts).toHaveCount(2);await expect(balanceAmounts.nth(0)).toBeVisible();await expect(balanceAmounts.nth(1)).toBeVisible();
  const afterExpense=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});expect(afterExpense.find(a=>a.name==="Primary wallet").balance_minor).toBe(98975);expect(afterExpense.find(a=>a.name==="Euro wallet revised").balance_minor).toBe(7500);
  await page.locator("[data-tab=activity]").click();
  await expect(page.locator(".finance-tx-row").first()).toContainText("−");
