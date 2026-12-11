@@ -144,3 +144,31 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-settings-form button[data-form-submit]").click();
  await expect(page.locator("#global-alert-message")).toContainText("Financial settings saved.");
 });
+
+
+test.afterEach(async ({page}) => {
+ if(!/^https?:\\/\\//.test(page.url())) return;
+ await page.evaluate(async()=>{
+  async function read(path){
+   const response=await fetch(path,{credentials:"include",cache:"no-store"});
+   if(response.status===401)return null;
+   if(!response.ok)throw new Error("Finance smoke cleanup read failed: "+path+" ("+response.status+")");
+   return response.json();
+  }
+  const [transfers,transactions,categories,accounts]=await Promise.all([
+   read("/api/finance/transfers?limit=100"),
+   read("/api/finance/transactions?limit=100&offset=0"),
+   read("/api/finance/categories?limit=100"),
+   read("/api/finance/accounts?limit=100")
+  ]);
+  if(!transfers||!transactions||!categories||!accounts)return;
+  async function remove(path){
+   const response=await fetch(path,{method:"DELETE",credentials:"include"});
+   if(!response.ok&&response.status!==404)throw new Error("Finance smoke cleanup delete failed: "+path+" ("+response.status+")");
+  }
+  for(const item of transfers.items||[])await remove("/api/finance/transfers/"+encodeURIComponent(item.id));
+  for(const item of transactions.items||[])await remove("/api/finance/transactions/"+encodeURIComponent(item.id));
+  for(const item of categories.items||[])await remove("/api/finance/categories/"+encodeURIComponent(item.id));
+  for(const item of accounts.items||[])await remove("/api/finance/accounts/"+encodeURIComponent(item.id));
+ });
+});
