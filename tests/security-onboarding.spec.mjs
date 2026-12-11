@@ -412,6 +412,7 @@ test("onboarding biometric choice registers a platform authenticator before comp
 
 test("lock keypad adapts to unavailable biometric hardware and keeps numeric keys",async({page},testInfo)=>{
  await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true);
  await expect(page.locator("#security-pin-keypad [data-key=fingerprint]")).toHaveCount(0);
  await expect(page.locator("#security-unlock-biometric svg.fingerprint-icon")).toHaveCount(1);
  await expect(page.locator("#security-unlock-biometric")).toHaveAttribute("aria-label","ورود با اثر انگشت");
