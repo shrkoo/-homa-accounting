@@ -52,3 +52,45 @@ test("forgot confirmation and duplicate-email alert never expose raw i18n keys i
 });
 
 // Keep the all-locale auth translation regression check in the push-triggered CI suite.
+
+
+test("trust tagline matches the exact approved copy in all eight locales on auth, country, reset, app and lock surfaces", async ({ page }) => {
+  test.setTimeout(180000);
+  const expected = {
+  "fa": "هوشمندی‌ای که می‌توان به آن اعتماد کرد.",
+  "en": "Intelligence you can trust.",
+  "ar": "ذكاءٌ يمكنك الوثوق به.",
+  "tr": "Güvenebileceğiniz zekâ.",
+  "es": "Inteligencia en la que puedes confiar.",
+  "fr": "Une intelligence digne de confiance.",
+  "de": "Intelligenz, der Sie vertrauen können.",
+  "ckb": "زیرەکییەک کە دەتوانیت متمانەی پێ بکەیت."
+};
+  const locales = ["fa", "en", "ar", "tr", "es", "fr", "de", "ckb"];
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/");
+  await page.waitForFunction(() => window.HomaReady === true);
+
+  for (const locale of locales) {
+    await page.evaluate(() => {
+      document.querySelector("#auth").classList.remove("hidden");
+      document.querySelector("#welcome").classList.add("hidden");
+      document.querySelector("#security-lock-overlay").classList.add("hidden");
+    });
+    await page.evaluate(async code => { await window.HomaI18n.apply(code); }, locale);
+    const footerTagline = page.locator(".form-footer homa-trust-tagline");
+    await expect(footerTagline).toHaveText(expected[locale]);
+    for (const view of ["login", "register-step1", "register-step2", "forgot", "reset-link-sent", "reset"]) {
+      await page.evaluate(id => window.showView(id), view);
+      await expect(footerTagline, locale + " " + view).toHaveText(expected[locale]);
+    }
+    await page.evaluate(() => {
+      document.querySelector("#welcome").classList.remove("hidden");
+      document.querySelector("#auth").classList.add("hidden");
+    });
+    await expect(footerTagline, locale + " app").toHaveText(expected[locale]);
+    await page.evaluate(() => document.querySelector("#security-lock-overlay").classList.remove("hidden"));
+    await expect(page.locator("#security-lock-overlay homa-trust-tagline"), locale + " lock").toHaveText(expected[locale]);
+    await page.evaluate(() => document.querySelector("#security-lock-overlay").classList.add("hidden"));
+  }
+});

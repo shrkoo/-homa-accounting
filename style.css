@@ -1467,3 +1467,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visi
 .welcome-topbar>*{flex:0 0 auto}
 [dir="rtl"] .auth-header,[dir="rtl"] .welcome-topbar{direction:rtl!important}
 [dir="ltr"] .auth-header,[dir="ltr"] .welcome-topbar{direction:ltr!important}
+
+
+/* Shared trust tagline component, immediately above privacy notices. */
+homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:inherit;font-size:12px;font-weight:500;line-height:1.35;letter-spacing:0;text-align:center}
+.form-footer{flex-direction:column;align-items:center;gap:4px;margin-top:4px;padding-top:4px}
+.form-footer span:last-child{text-align:center;line-height:1.35}
+.security-lock-card homa-trust-tagline{margin:0 auto 6px}
