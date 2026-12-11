@@ -1,7 +1,7 @@
 /* HomaAi single light glass theme. Loaded last; no dark theme or alternate palette. */
 :root{
  color-scheme:light!important;
- --bg:#F6F7F9;--surface:#FFFFFFD9;--surface-2:#FFFFFFED;--field:#FFFFFF;
+ --bg:#F5F7F9;--surface:#FFFFFFD9;--surface-2:#FFFFFFED;--field:#FFFFFF;
  --text:#111418;--muted:#5F6B7A;--muted-2:#8A93A0;--line:#D6E2EE;
  --green:#2F6FD6;--lime:#2F6FD6;--green-line:#D6E2EE;--danger:#E5484D;
  --homa-surface-border:#FFFFFFE6;--homa-elevation:0 16px 42px rgba(34,58,79,.12),inset 0 1px #fff;
