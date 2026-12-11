@@ -301,3 +301,35 @@ jobs:
             production-test-results/
             production-playwright-report/
           if-no-files-found: ignore
+
+
+  production-finance-smoke:
+    name: Production finance CRUD and search smoke (isolated test account)
+    needs: production-ui-smoke
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install isolated browser test tools
+        run: npm install --no-save --package-lock=false @playwright/test@1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run finance CRUD, transfers, balances, stats and search on canonical Production
+        env:
+          HOMA_PRODUCTION_URL: https://homa-accounting-4as.pages.dev
+        run: npx playwright test --config=playwright.production-finance.config.mjs
+      - name: Upload Production finance screenshots and traces
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-finance-smoke
+          path: |
+            production-finance-test-results/
+            production-finance-playwright-report/
+          if-no-files-found: ignore
