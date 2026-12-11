@@ -386,6 +386,7 @@ test("onboarding biometric choice registers a platform authenticator before comp
   FakeCredential.isUserVerifyingPlatformAuthenticatorAvailable=async()=>true;
   Object.defineProperty(window,"PublicKeyCredential",{configurable:true,value:FakeCredential});
   Object.defineProperty(navigator,"credentials",{configurable:true,value:{
+   get:async()=>null,
    create:async({publicKey})=>({rawId:new Uint8Array([1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]).buffer,response:{
     clientDataJSON:new TextEncoder().encode(JSON.stringify({type:"webauthn.create",challenge:"AQIDBA",origin:location.origin,crossOrigin:false})).buffer,
     attestationObject:new Uint8Array([1,2,3]).buffer,
