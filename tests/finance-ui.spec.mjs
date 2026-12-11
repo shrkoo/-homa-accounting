@@ -1,10 +1,11 @@
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
 test("personal finance UI creates accounts and transactions and refreshes balance, activity and stats",async({page},testInfo)=>{
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- const email="finance-ui-"+Date.now()+"@example.test",password="SecurePass123";
+ const email="finance-ui-"+randomUUID()+"@example.test",password="SecurePass123";
  const created=await page.evaluate(async data=>{let r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Finance UI",password,confirm:password,account_type:"personal"});
  expect(created.status).toBe(200);
  const security=await page.evaluate(async()=>{let r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});
