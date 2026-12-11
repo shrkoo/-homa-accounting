@@ -49,6 +49,14 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  expect(transfer.status()).toBe(201);const transferId=(await transfer.json()).item.id;
  const from=await request.get("/api/finance/accounts/"+accountId),to=await request.get("/api/finance/accounts/"+secondId);
  expect((await from.json()).item.balance_minor).toBe(7500);expect((await to.json()).item.balance_minor).toBe(5000);
+ expect((await from.json()).item.balance_minor+(await to.json()).item.balance_minor).toBe(12500);
+ // One canonical transfer row drives both balances. Rejecting its insert must
+ // leave both derived balances and the transfer collection unchanged.
+ const failedTransfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:1,occurred_on:"2026-12-10",note:"__homa_test_force_transfer_failure__"}});
+ expect(failedTransfer.status()).toBe(500);
+ const afterFailedFrom=await request.get("/api/finance/accounts/"+accountId),afterFailedTo=await request.get("/api/finance/accounts/"+secondId);
+ expect((await afterFailedFrom.json()).item.balance_minor).toBe(7500);expect((await afterFailedTo.json()).item.balance_minor).toBe(5000);
+ expect((await (await request.get("/api/finance/transfers")).json()).items).toHaveLength(1);
  const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
  const activeTx=await request.post("/api/finance/transactions",{data:{account_id:accountId,category_id:categoryId,kind:"expense",amount_minor:123,occurred_on:"2026-12-10"}});
  expect(activeTx.status()).toBe(201);const activeTransactionId=(await activeTx.json()).item.id;
@@ -58,6 +66,8 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  }
  const crossWrite=await request.post("/api/finance/transactions",{data:{account_id:accountId,kind:"expense",amount_minor:1,occurred_on:"2026-12-10"}});
  expect(crossWrite.status()).toBe(400);
+ const crossTransfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:100,occurred_on:"2026-12-10"}});
+ expect(crossTransfer.status()).toBe(400);
  const own=await request.get("/api/finance/accounts");expect((await own.json()).items).toEqual([]);
  const settings=await request.get("/api/finance/settings");expect(settings.status()).toBe(200);
  expect((await settings.json()).item.user_id).toBeTruthy();

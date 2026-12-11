@@ -58,6 +58,9 @@ async function listAccounts(env,userId,limit,offset){
 }
 async function route(req,env,path){
  if(!env.DB)return fail("پایگاه داده در دسترس نیست.",503,"FINANCE_DB_UNAVAILABLE");
+ // Financial reads and writes must observe the latest committed ledger state.
+ // Start on D1 primary and keep all statements in this request in one sequential session.
+ if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase();
  let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
