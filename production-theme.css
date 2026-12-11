@@ -1,0 +1,211 @@
+/* HomaAi single light glass theme. Loaded last; no dark theme or alternate palette. */
+:root{
+ color-scheme:light!important;
+ --bg:#F5F7F9;--surface:#FFFFFFD9;--surface-2:#FFFFFFED;--field:#FFFFFF;
+ --text:#111418;--muted:#5F6B7A;--muted-2:#8A93A0;--line:#D6E2EE;
+ --green:#2F6FD6;--lime:#2F6FD6;--green-line:#D6E2EE;--danger:#E5484D;
+ --homa-surface-border:#FFFFFFE6;--homa-elevation:0 16px 42px rgba(34,58,79,.12),inset 0 1px #fff;
+}
+html,body{min-height:100dvh;background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;color:#111418!important;color-scheme:light!important}
+html{background-color:#F6F7F9!important}
+body{min-height:100dvh;background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%) fixed!important;color:#111418!important;background-attachment:fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 18% 8%,#FFFFFFB8 0%,transparent 42%),radial-gradient(ellipse at 82% 26%,#B9D2E4A0 0%,transparent 44%),linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;opacity:1!important;animation:none!important;transform:none!important;will-change:auto!important}
+body:after{display:none!important}
+.auth-layout,.form-side{background:transparent!important;color:#111418!important}
+.form-card,#auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet,.language-sheet,#legacy-pin-setup,.account-choice,.security-method-choice{
+ color:#111418!important;border:1px solid #FFFFFFE6!important;border-radius:26px!important;
+ background:linear-gradient(145deg,#FFFFFFF2 0%,#FFFFFFD9 58%,#F5F8FBEF 100%)!important;
+ box-shadow:0 16px 42px rgba(34,58,79,.12),inset 0 1px #fff!important;
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.brand-name,.form-heading h1,.form-heading h2,.form-heading h3,.settings-box h3,.security-lock-card h2,#onboarding-security h2,#onboarding-security h3{color:#111418!important}
+.brand-tagline,.form-heading p,.settings-box>p,.security-lock-card>p,.premium-security .form-heading p{color:#5F6B7A!important}
+.logo-mark,.welcome-brand-mark,.reset-brand-mark,.reset-boot-mark,.security-lock-symbol,.finance-mark{
+ background:linear-gradient(145deg,#FFFFFF,#F6F7F9)!important;border:1px solid #D6E2EE!important;color:#111418!important;-webkit-text-fill-color:#111418!important;
+ box-shadow:0 7px 20px rgba(34,58,79,.10),inset 0 1px #fff!important;text-shadow:none!important;
+}
+.language-trigger,.back-button,.secondary,.country-trigger,.regional-advanced-toggle,.language-sheet .sheet-close{
+ background:#FFFFFFE8!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.07)!important;
+}
+.language-trigger svg,.back-button svg,.field-icon svg,.toggle-pass svg,.sheet-search svg{stroke:#5F6B7A!important}
+.form-heading p,.field label,.field-hint,.remember,.switch-line,.form-options,.form-footer{color:#5F6B7A!important}
+.input-wrap,.sheet-search,.regional-picker-search,.regional-picker-trigger,.regional-preview,.regional-advanced-toggle,.app-settings,
+.security-lock-card input,.pattern-migration-form input,.security-forgot-pin-form input,.field input,.field select,textarea{
+ background:#FFFFFF!important;color:#111418!important;border:1px solid #D6E2EE!important;border-radius:999px!important;
+}
+.input-wrap{min-height:54px}
+.input-wrap:focus-within,.field input:focus,.field select:focus,textarea:focus,.sheet-search:focus-within,.regional-picker-search:focus-within{
+ border-color:#8BB5F0!important;box-shadow:0 0 0 3px rgba(47,111,214,.14)!important;background:#FFFFFF!important;outline:none!important;
+}
+.input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input,.field input,.field select,textarea{
+ color:#111418!important;-webkit-text-fill-color:#111418!important;caret-color:#111418!important;background:transparent!important;
+}
+input::placeholder,textarea::placeholder,.input-wrap input::placeholder,.sheet-search input::placeholder,.regional-picker-search input::placeholder{color:#8A93A0!important;opacity:1!important}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,input:-webkit-autofill:active,
+textarea:-webkit-autofill,select:-webkit-autofill{
+ -webkit-text-fill-color:#111418!important;caret-color:#111418!important;
+ -webkit-box-shadow:0 0 0 1000px #FFFFFF inset!important;box-shadow:0 0 0 1000px #FFFFFF inset!important;
+ border:1px solid #D6E2EE!important;transition:background-color 99999s ease-out 0s!important;
+}
+.input-wrap input:-webkit-autofill{border-radius:inherit!important}
+.input-wrap select option{background:#FFFFFF!important;color:#111418!important}
+.field-icon,.toggle-pass,.sheet-search svg{color:#7B8794!important;stroke:#7B8794!important}
+.primary,button.primary,#auth.form-card button.primary,#welcome.form-card button.primary,.security-navigation button.primary{
+ min-height:54px!important;border:1px solid #0B0B0C!important;border-radius:999px!important;
+ background:#0B0B0C!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;
+ box-shadow:0 8px 18px rgba(17,20,24,.14)!important;
+}
+.primary:hover,button.primary:hover{background:#202124!important;filter:none!important}
+.primary:disabled,button.primary:disabled{background:#8A93A0!important;border-color:#8A93A0!important;color:#fff!important}
+.secondary{background:#FFFFFF!important;color:#111418!important;border:1px solid #D6E2EE!important;border-radius:999px!important;box-shadow:0 4px 12px rgba(34,58,79,.07)!important}
+.text-link,.switch-line .text-link,.security-eyebrow,.security-lock-footer a{color:#2F6FD6!important}
+.remember input,.field input[type=checkbox]{accent-color:#2F6FD6!important}
+.progress,.onboarding-global-progress .progress,.security-progress-track{background:#E4ECF2!important}
+.progress span,.onboarding-global-progress .progress span,.security-progress-track i{background:#2F6FD6!important}
+.sheet-overlay,.regional-picker-overlay,.security-lock-overlay,#security-lock-overlay,#pattern-migration-overlay,#security-error-overlay,#auth-resolving-overlay{
+ background:rgba(207,224,236,.78)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.country-sheet,.regional-picker-sheet,.language-sheet{background:linear-gradient(155deg,#FFFFFF,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 18px 48px rgba(34,58,79,.16)!important}
+.sheet-header h2,.sheet-section-title,.country-option,.regional-picker-option,.language-sheet .country-option{color:#111418!important}
+.country-option:hover,.country-option:focus-visible,.regional-picker-option:hover,.language-sheet .country-option.selected{background:#EAF2FA!important;border-color:#BFD3E5!important;color:#111418!important}
+.sheet-handle{background:#C7D2DC!important}
+.security-lock-card,#security-lock-overlay .security-lock-card{background:linear-gradient(145deg,#FFFFFFF2,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 20px 52px rgba(34,58,79,.18)!important}
+.security-lock-card h2,.security-lock-card>p{color:#111418!important}
+.pin-keypad button,#security-lock-overlay #security-unlock-keypad button,#onboarding-security #security-pin-keypad button{
+ background:linear-gradient(145deg,#FFFFFF,#F6F7F9)!important;color:#111418!important;border:1px solid #D6E2EE!important;box-shadow:0 4px 12px rgba(34,58,79,.09)!important;
+}
+.pin-dots i{border-color:#AAB8C5!important}.pin-dots i.filled{background:#2F6FD6!important;border-color:#2F6FD6!important}
+#reset-boot-screen{background:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 48%,#F6F7F9 100%)!important;color:#111418!important}
+#reset-boot-screen i{background:linear-gradient(90deg,transparent,#2F6FD6,transparent)!important}
+.reset-brand-panel{background:#FFFFFFD9!important;border:1px solid #D6E2EE!important;color:#111418!important}
+.reset-brand-copy strong,.reset-brand-copy small{color:#111418!important}
+.global-alert{
+ position:fixed!important;z-index:10000!important;top:calc(12px + env(safe-area-inset-top))!important;left:50%!important;right:auto!important;
+ transform:translateX(-50%)!important;width:min(calc(100% - 24px),560px)!important;max-width:560px!important;
+ padding:14px 16px!important;border:1px solid #D6E2EE!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#FFFFFFF5,#FFFFFFE8)!important;color:#111418!important;
+ box-shadow:0 14px 36px rgba(34,58,79,.16)!important;-webkit-backdrop-filter:blur(14px) saturate(125%)!important;backdrop-filter:blur(14px) saturate(125%)!important;
+}
+.global-alert strong,.global-alert p{color:#111418!important}
+.global-alert-icon{width:36px!important;height:36px!important;border-radius:50%!important;background:#FFF0F0!important;color:#E5484D!important;display:grid!important;place-items:center!important}
+.global-alert-icon svg{stroke:#E5484D!important;fill:none!important}
+.global-alert.is-error .global-alert-icon{background:#FFF0F0!important;color:#E5484D!important}
+.global-alert-action{background:#2F6FD6!important;color:#FFFFFF!important;border:1px solid #2F6FD6!important;border-radius:999px!important}
+.global-alert-close{color:#5F6B7A!important}
+.global-alert-timer{background:#EAF0F5!important}.global-alert-timer span{background:#2F6FD6!important;animation:global-alert-progress 20s linear forwards!important}
+.global-alert-details{color:#5F6B7A!important}
+.finance-header h2,.finance-section h3,.finance-tx-row b,.finance-empty>b,.tx-value,.finance-mark{color:#111418!important}
+.finance-header p,.finance-muted,.finance-empty>p,.finance-eyebrow{color:#5F6B7A!important}
+.finance-balance-card,.finance-section,.finance-nav,.finance-quick-actions button,.finance-stat,.finance-sheet,.finance-card{
+ background:#FFFFFFD9!important;color:#111418!important;border:1px solid #FFFFFFE6!important;border-radius:24px!important;box-shadow:0 12px 30px rgba(34,58,79,.10)!important;
+}
+.finance-nav{backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+.finance-nav button.active{background:#EAF2FA!important;color:#111418!important}
+.tx-symbol.income,.tx-value.income,.balance-dot,.finance-positive,.income,.text-income{color:#2F6FD6!important;background-color:#EAF2FA!important;box-shadow:none!important}
+.finance-empty .empty-mark,.choice-icon,.dashboard-meta-icon{background:#F1F6FA!important;color:#2F6FD6!important;border:1px solid #D6E2EE!important}
+.finance-stat .income,.finance-stat .positive{color:#2F6FD6!important}
+.error,.field-error,.security-error,.is-error-text{color:#E5484D!important}
+.google-action svg{filter:grayscale(1)!important}
+.global-alert.hidden{display:none!important}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:light!important}
+ html,body{color-scheme:light!important;background:linear-gradient(180deg,#CFE3F2,#F6F7F9)!important;color:#111418!important}
+}
+@media(max-width:700px){
+ #auth.form-card,#welcome.form-card,.settings-box,.premium-security,.security-lock-card,#account-dashboard,.app-settings,.country-sheet,.regional-picker-sheet{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}.form-card,.primary,.secondary,.pin-keypad button{transition:none!important;animation:none!important}}
+
+/* Keep the notification in document flow so it never covers the active form. */
+body{flex-direction:column!important;align-items:center!important}
+.global-alert{
+ position:sticky!important;top:calc(12px + env(safe-area-inset-top))!important;left:auto!important;right:auto!important;
+ transform:none!important;align-self:center!important;flex:0 0 auto!important;margin:12px auto 16px!important;
+ display:flex!important;align-items:flex-start!important;gap:12px!important;
+}
+.global-alert.hidden{display:none!important}
+.global-alert-content{flex:1 1 auto!important;min-width:0!important}
+.global-alert-actions{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:10px!important}
+.global-alert-action{min-height:38px!important;padding:0 16px!important;font:600 12px Vazirmatn,sans-serif!important}
+.global-alert-close{flex:0 0 auto!important;min-width:30px!important;min-height:30px!important;border-radius:50%!important;background:#F6F7F9!important;border:1px solid #D6E2EE!important}
+.global-alert-timer{position:absolute!important;left:12px!important;right:12px!important;bottom:0!important;height:3px!important;overflow:hidden!important;border-radius:0 0 20px 20px!important}
+.global-alert-timer span{display:block!important;height:100%!important;width:100%!important;transform-origin:left center!important}
+.recovery-success-icon{width:64px!important;height:64px!important;margin:0 auto 8px!important;border-radius:22px!important;display:grid!important;place-items:center!important;background:#EAF2FA!important;border:1px solid #D6E2EE!important;color:#2F6FD6!important;box-shadow:0 8px 20px rgba(34,58,79,.08)!important}
+.recovery-success-icon svg{width:30px!important;height:30px!important;fill:none!important;stroke:#2F6FD6!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* Normalize legacy per-component text colors to the single light palette. */
+body *:not(svg):not(path){color:#111418!important}
+body svg{color:#5F6B7A!important;stroke:#5F6B7A!important}
+body .brand-tagline,body .form-heading p,body .settings-box>p,body .security-lock-card>p,
+body .field label,body .field-hint,body .remember,body .switch-line,body .form-options,body .form-footer,
+body .finance-header p,body .finance-muted,body .finance-empty>p,body .finance-eyebrow,
+body .balance-bottom,body .security-progress,body .security-lock-footer,body .field-icon,
+body .toggle-pass,body .global-alert-close,body .global-alert-details,body .sheet-section-title{
+ color:#5F6B7A!important
+}
+body .text-link,body .switch-line .text-link,body .security-eyebrow,body .security-lock-footer a,
+body .global-alert-action{color:#2F6FD6!important}
+body .field-error,body .error,body .security-error,body .is-error-text,
+body .global-alert-icon,body .global-alert.is-error .global-alert-icon,
+body .tx-value.expense,body .tx-symbol.expense{color:#E5484D!important}
+body button.primary,body .primary,body #auth.form-card button.primary,body #welcome.form-card button.primary,
+body .security-navigation button.primary{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body .global-alert-action{background:#2F6FD6!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+body .global-alert-icon svg{color:#E5484D!important;stroke:#E5484D!important}
+body .field-icon svg,body .toggle-pass svg{stroke:#5F6B7A!important}
+
+/* Keep the interactive desktop path free of continuously composited decorative effects. */
+.onboarding-global-progress,.security-navigation{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.onboarding-global-progress .progress span:after,
+.security-progress-track i:after,
+.dashboard-skeleton span:after{
+ animation:none!important;
+}
+.auth-layout{perspective:none!important;transform-style:flat!important}
+
+/* Privacy lock, rounded inputs and full-height auth surfaces. */
+html,body,.auth-layout,.form-side{min-height:100dvh!important;background-attachment:fixed!important}
+#security-lock-overlay,.security-lock-overlay{position:fixed!important;inset:0!important;z-index:10000!important;min-height:100dvh!important;background:#F6F7F9!important;opacity:1!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#security-lock-overlay .security-lock-card{background:#FFFFFF!important;opacity:1!important}
+.input-wrap input,.input-wrap select,.sheet-search input,.regional-picker-search input{border:0!important;border-radius:inherit!important;background:transparent!important;box-shadow:none!important}
+.input-wrap input:-webkit-autofill,.input-wrap input:-webkit-autofill:hover,.input-wrap input:-webkit-autofill:focus{border:0!important;border-radius:inherit!important;-webkit-box-shadow:inset 0 0 0 1000px #FFFFFF!important;box-shadow:inset 0 0 0 1000px #FFFFFF!important}
+.form-card,.settings-box,.premium-security{overflow:hidden!important}
+#reset-link-sent-message{max-width:38ch;margin:12px auto 18px!important;line-height:2!important;text-align:center!important;overflow-wrap:anywhere!important}
+.security-reset-title{margin:0 0 4px!important;text-align:center!important;font-size:21px!important;font-weight:800!important}
+.security-reset-description{margin:0 0 14px!important;text-align:center!important;line-height:1.9!important;color:#5F6B7A!important}
+
+#security-lock-overlay.security-reset-mode #security-lock-symbol{display:none!important}
+
+
+/* Runtime polish: remove decorative corner glows and make the page background continuous. */
+html,body{
+ min-height:100dvh!important;height:auto!important;
+ background-color:#CFE3F2!important;
+ background-image:linear-gradient(180deg,#CFE3F2 0%,#DCEBF5 35%,#F6F7F9 100%)!important;
+ background-size:100% 100%!important;background-repeat:no-repeat!important;
+ border:0!important;box-shadow:none!important;
+}
+body{min-height:100dvh!important;overflow-x:hidden!important;overflow-y:auto!important;align-items:stretch!important}
+body:before,body:after{display:none!important;content:none!important}
+.form-card:before,.form-card:after,.premium-security:before,.premium-security:after,.security-lock-card:before,.security-lock-card:after,
+#auth.form-card:before,#auth.form-card:after,#welcome.form-card:before,#welcome.form-card:after,.settings-box:before,.settings-box:after,#account-dashboard:before,#account-dashboard:after{
+ display:none!important;background:none!important;opacity:0!important;
+}
+.form-card,.settings-box,.premium-security,.security-lock-card{overflow:hidden!important}
+.security-navigation,#onboarding-security .security-navigation{
+ background:transparent!important;border-top:0!important;box-shadow:none!important;
+}
+.biometric-onboarding-option{
+ width:100%;margin:14px auto 0;padding:12px 14px;
+ border:1px solid #D6E2EE;border-radius:16px;background:#FFFFFFE8;
+}
+.biometric-onboarding-option label{display:flex;align-items:center;gap:12px;cursor:pointer}
+.biometric-onboarding-option input{width:18px;height:18px;flex:0 0 auto;accent-color:#2F6FD6}
+.biometric-onboarding-option span{display:grid;gap:3px;min-width:0}
+.biometric-onboarding-option b{font-size:12px;font-weight:700}
+.biometric-onboarding-option small{font-size:11px;line-height:1.7;color:#5F6B7A}
+.biometric-onboarding-option input:disabled{opacity:.45}
