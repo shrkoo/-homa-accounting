@@ -39,7 +39,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.setViewportSize({width:390,height:844});
  await expect(page.locator('.finance-nav [data-testid^="finance-tab-"]')).toHaveCount(5);
  await expect(page.getByTestId("finance-brand")).toContainText(/هما|هۆما|Homa/i);
- await expect(page.getByTestId("finance-notifications")).toBeVisible();await page.getByTestId("finance-notifications").click();await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/اعلانی ندارید|No notifications/i);await page.locator(".finance-notifications-sheet .sheet-x").click();await expect(page.getByTestId("finance-profile")).toBeVisible();
+ await expect(page.getByTestId("finance-notifications")).toBeVisible();await page.getByTestId("finance-notifications").click();await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/اعلانی ندارید|No notifications|هیچ ئاگادارکردنەوەیەک نییە/i);await page.locator(".finance-notifications-sheet .sheet-x").click();await expect(page.getByTestId("finance-profile")).toBeVisible();
  for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
   await page.setViewportSize(size);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
