@@ -28,7 +28,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.locator(".finance-nav button")).toHaveCount(5);
  await expect(page.locator(".finance-brand")).toContainText("HomaAi");
  await expect(page.locator(".finance-header-actions [data-action=activity]")).toBeVisible();
- for(const size of [{width:360,height:640},{width:390,height:844}]){
+ for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
   await page.setViewportSize(size);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
  }
@@ -43,11 +43,13 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator("#finance-account-form input[name=opening]").fill("1000");
  await page.locator("#finance-account-form button[data-form-submit]").click();
  await expect(page.locator(".finance-account-card")).toContainText("Primary wallet");
+ await page.locator("[data-tab=home]").click();
  const balanceBefore=await page.locator(".finance-balance-card strong").textContent();
  await page.locator("#finance-balance-visibility").click();
  await expect(page.locator(".finance-balance-card strong")).toContainText("••••");
  await page.locator("#finance-balance-visibility").click();
  await expect(page.locator(".finance-balance-card strong")).toHaveText(balanceBefore);
+ await page.locator("[data-tab=accounts]").click();
  await page.locator("#finance-account-form input[name=name]").fill("Euro wallet");
  await page.locator("#finance-account-form input[name=currency]").fill("EUR");
  await page.locator("#finance-account-form input[name=opening]").fill("100");
@@ -90,12 +92,10 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator(".finance-tx-row [data-action=view-tx]").first().click();
  await expect(page.locator(".finance-detail-sheet")).toContainText("جزئیات تراکنش");
  await page.locator(".finance-detail-sheet [data-action=edit-tx]").click();
- await page.locator("#finance-transaction-form").locator("input[name=amount]").fill("25.00");
- await page.locator('#finance-transaction-form button[data-form-submit]').click();
-
  await expect(page.locator("#finance-transaction-form")).toContainText("ذخیره تغییرات");
- await page.locator('#finance-transaction-form input[name=amount]').fill("25.00");
+ await page.locator("#finance-transaction-form input[name=amount]").fill("25.00");
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
+ await expect(page.locator("#finance-transaction-form")).toHaveCount(0);
  await page.locator("[data-tab=home]").click();
  await expect(page.locator(".finance-balance-card strong")).toBeVisible();
  const afterExpense=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});expect(afterExpense.find(a=>a.name==="Primary wallet").balance_minor).toBe(98975);expect(afterExpense.find(a=>a.name==="Euro wallet revised").balance_minor).toBe(7500);
