@@ -50,6 +50,7 @@ test("canonical Production renders all auth screens and alerts in eight locales"
  await page.route("**/api/auth/check-email",route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:!duplicateMode})}));
  await page.route("**/api/auth/forgot",route=>activeLocale==="fa"?route.continue():route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true})}));
  for(const locale of locales){
+  duplicateMode=true;
   activeLocale=locale;
   await setLocale(page,locale);
   await shot(page,testInfo,locale,"01-login");

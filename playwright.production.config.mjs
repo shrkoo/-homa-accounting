@@ -18,6 +18,11 @@ export default defineConfig({
  },
  projects:[
   {name:"production-360",use:{viewport:{width:360,height:640},locale:"fa-IR",isMobile:true,hasTouch:true}},
-  {name:"production-390",use:{viewport:{width:390,height:844},locale:"fa-IR",isMobile:true,hasTouch:true}}
+  {name:"production-375",use:{viewport:{width:375,height:812},locale:"fa-IR",isMobile:true,hasTouch:true}},
+  {name:"production-390",use:{viewport:{width:390,height:844},locale:"fa-IR",isMobile:true,hasTouch:true}},
+  {name:"production-393",use:{viewport:{width:393,height:873},locale:"fa-IR",isMobile:true,hasTouch:true}},
+  {name:"production-412",use:{viewport:{width:412,height:915},locale:"fa-IR",isMobile:true,hasTouch:true}},
+  {name:"production-414",use:{viewport:{width:414,height:896},locale:"fa-IR",isMobile:true,hasTouch:true}},
+  {name:"production-430",use:{viewport:{width:430,height:932},locale:"fa-IR",isMobile:true,hasTouch:true}}
  ]
 });
