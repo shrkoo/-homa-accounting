@@ -147,7 +147,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
 
 
 test.afterEach(async ({page}) => {
- if(!/^https?:\\/\\//.test(page.url())) return;
+ if(!page.url().startsWith("http")) return;
  await page.evaluate(async()=>{
   async function read(path){
    const response=await fetch(path,{credentials:"include",cache:"no-store"});
