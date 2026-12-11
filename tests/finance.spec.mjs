@@ -14,10 +14,12 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  expect(defaultCats.status()).toBe(200);
  const cats=(await defaultCats.json()).items;
  expect(cats.some(x=>x.kind==="income"&&x.name_fa&&x.name_en&&x.name_ku)).toBe(true);
- const category=await request.post("/api/finance/categories",{data:{kind:"expense",name_fa:"آزمایشی",name_en:"Test",name_ku:"تاقیکردن"}});
+ const localizedFields=["name_fa","name_en","name_ku","name_ar","name_tr","name_es","name_fr","name_de"];
+ expect(cats.every(x=>localizedFields.every(field=>typeof x[field]==="string"&&x[field].length>0))).toBe(true);
+ const category=await request.post("/api/finance/categories",{data:{kind:"expense",name_fa:"آزمایشی",name_en:"Test",name_ku:"تاقیکردن",name_ar:"اختبار",name_tr:"Deneme",name_es:"Prueba",name_fr:"Essai",name_de:"Test"}});
  expect(category.status()).toBe(201);const categoryId=(await category.json()).item.id;
- const catUpdate=await request.patch("/api/finance/categories/"+categoryId,{data:{name_fa:"ویرایش‌شده"}});
- expect(catUpdate.status()).toBe(200);expect((await catUpdate.json()).item.name_fa).toBe("ویرایش‌شده");
+ const catUpdate=await request.patch("/api/finance/categories/"+categoryId,{data:{name_fa:"ویرایش‌شده",name_ar:"تم التعديل"}});
+ expect(catUpdate.status()).toBe(200);expect((await catUpdate.json()).item.name_fa).toBe("ویرایش‌شده");expect((await catUpdate.json()).item.name_ar).toBe("تم التعديل");
  const acc=await request.post("/api/finance/accounts",{data:{name:"Wallet A",account_type:"cash",currency:"USD",opening_balance_minor:12500}});
  expect(acc.status()).toBe(201);const accountId=(await acc.json()).item.id;
  const accUpdate=await request.patch("/api/finance/accounts/"+accountId,{data:{name:"Wallet Updated"}});
@@ -50,8 +52,10 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const own=await request.get("/api/finance/accounts");expect((await own.json()).items).toEqual([]);
  const settings=await request.get("/api/finance/settings");expect(settings.status()).toBe(200);
  expect((await settings.json()).item.user_id).toBeTruthy();
- const savedSettings=await request.patch("/api/finance/settings",{data:{default_currency:"USD",week_start:1,calendar:"gregory",locale:"en"}});
- expect(savedSettings.status()).toBe(200);expect((await savedSettings.json()).item.locale).toBe("en");
+ for(const locale of ["fa","en","ckb","ar","tr","es","fr","de"]){
+  const savedSettings=await request.patch("/api/finance/settings",{data:{default_currency:"USD",week_start:1,calendar:"gregory",locale}});
+  expect(savedSettings.status()).toBe(200);expect((await savedSettings.json()).item.locale).toBe(locale);
+ }
  const ownerLogin=await request.post("/api/auth/login",{data:{...guard(),email:emailA,password:"SecurePass123",remember:true}});
  expect(ownerLogin.status()).toBe(200);
  expect((await request.delete("/api/finance/transactions/"+activeTransactionId)).status()).toBe(200);

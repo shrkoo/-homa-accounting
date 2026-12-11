@@ -10,18 +10,18 @@ const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.trim().length<=max;
 const currencyExponent=code=>{try{if(!/^[A-Z]{3}$/.test(code))return null;return new Intl.NumberFormat("en",{style:"currency",currency:code}).resolvedOptions().maximumFractionDigits}catch{return null}};
 const defaults=[
- ["salary","income","حقوق و دستمزد","Salary","مووچە"],
- ["business","income","درآمد کسب‌وکار","Business income","داهاتی بازرگانی"],
- ["gift","income","هدیه","Gift","دیاری"],
- ["other_income","income","سایر درآمدها","Other income","داهاتی تر"],
- ["food","expense","خوراک و مواد غذایی","Food & groceries","خواردن و پێداویستی"],
- ["housing","expense","مسکن","Housing","نیشتەجێبوون"],
- ["transport","expense","حمل‌ونقل","Transport","گواستنەوە"],
- ["health","expense","سلامت و درمان","Health","تەندروستی"],
- ["shopping","expense","خرید","Shopping","کڕین"],
- ["bills","expense","قبوض و خدمات","Bills & utilities","پسولە و خزمەتگوزاری"],
- ["education","expense","آموزش","Education","خوێندن"],
- ["other_expense","expense","سایر هزینه‌ها","Other expenses","خەرجی تر"]
+ ["salary","income","حقوق و دستمزد","Salary","مووچە","الراتب","Maaş","Salario","Salaire","Gehalt"],
+ ["business","income","درآمد کسب‌وکار","Business income","داهاتی بازرگانی","دخل الأعمال","İşletme geliri","Ingresos del negocio","Revenus d’entreprise","Geschäftseinnahmen"],
+ ["gift","income","هدیه","Gift","دیاری","هدية","Hediye","Regalo","Cadeau","Geschenk"],
+ ["other_income","income","سایر درآمدها","Other income","داهاتی تر","دخل آخر","Diğer gelir","Otros ingresos","Autres revenus","Sonstige Einnahmen"],
+ ["food","expense","خوراک و مواد غذایی","Food & groceries","خواردن و پێداویستی","الطعام والبقالة","Yiyecek ve market","Alimentación y supermercado","Alimentation et courses","Lebensmittel"],
+ ["housing","expense","مسکن","Housing","نیشتەجێبوون","السكن","Konut","Vivienda","Logement","Wohnen"],
+ ["transport","expense","حمل‌ونقل","Transport","گواستنەوە","النقل","Ulaşım","Transporte","Transport","Verkehr"],
+ ["health","expense","سلامت و درمان","Health","تەندروستی","الصحة","Sağlık","Salud","Santé","Gesundheit"],
+ ["shopping","expense","خرید","Shopping","کڕین","التسوق","Alışveriş","Compras","Achats","Einkaufen"],
+ ["bills","expense","قبوض و خدمات","Bills & utilities","پسولە و خزمەتگوزاری","الفواتير والخدمات","Faturalar ve hizmetler","Facturas y servicios","Factures et services","Rechnungen und Versorger"],
+ ["education","expense","آموزش","Education","خوێندن","التعليم","Eğitim","Educación","Éducation","Bildung"],
+ ["other_expense","expense","سایر هزینه‌ها","Other expenses","خەرجی تر","مصروفات أخرى","Diğer giderler","Otros gastos","Autres dépenses","Sonstige Ausgaben"]
 ];
 async function currentUser(req,env){
  const raw=cookie(req,"homa_session");if(!raw)return null;
@@ -39,7 +39,7 @@ async function seedCategories(env,userId){
  const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_categories WHERE user_id=?").bind(userId).first();
  if(Number(existing?.n||0)>0)return;
  const t=now();
- await env.DB.batch(defaults.map(([key,kind,fa,en,ku])=>env.DB.prepare("INSERT OR IGNORE INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,1,?,?)").bind(crypto.randomUUID(),userId,key,kind,fa,en,ku,t,t)));
+ await env.DB.batch(defaults.map(([key,kind,fa,en,ku,ar,tr,es,fr,de])=>env.DB.prepare("INSERT OR IGNORE INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,name_ar,name_tr,name_es,name_fr,name_de,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,1,?,?)").bind(crypto.randomUUID(),userId,key,kind,fa,en,ku,ar,tr,es,fr,de,t,t)));
 }
 async function validAccountRef(env,userId,id){
  const a=await account(env,userId,id);return a;
@@ -96,17 +96,17 @@ async function route(req,env,path){
    return json({items:await rows(env,sql,kind?[user.id,kind,limit,offset]:[user.id,limit,offset]),limit,offset});
   }
   if(method==="POST"){
-   const kind=String(body.kind||""),fa=String(body.name_fa||"").trim(),en=String(body.name_en||"").trim(),ku=String(body.name_ku||"").trim();
-   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80))return fail("نوع و نام دسته در هر سه زبان الزامی است.");
-   const categoryId=crypto.randomUUID(),key="custom_"+categoryId.replace(/-/g,"");await env.DB.prepare("INSERT INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,0,?,?)").bind(categoryId,user.id,key,kind,fa,en,ku,t,t).run();return json({item:await category(env,user.id,categoryId)},201);
+   const kind=String(body.kind||""),fa=String(body.name_fa||"").trim(),en=String(body.name_en||"").trim(),ku=String(body.name_ku||"").trim(),ar=String(body.name_ar||en).trim(),tr=String(body.name_tr||en).trim(),es=String(body.name_es||en).trim(),fr=String(body.name_fr||en).trim(),de=String(body.name_de||en).trim();
+   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80)||![ar,tr,es,fr,de].every(x=>text(x,80)))return fail("نوع و نام دسته در زبان‌های پشتیبانی‌شده معتبر نیست.");
+   const categoryId=crypto.randomUUID(),key="custom_"+categoryId.replace(/-/g,"");await env.DB.prepare("INSERT INTO financial_categories(id,user_id,category_key,kind,name_fa,name_en,name_ku,name_ar,name_tr,name_es,name_fr,name_de,is_default,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,0,?,?)").bind(categoryId,user.id,key,kind,fa,en,ku,ar,tr,es,fr,de,t,t).run();return json({item:await category(env,user.id,categoryId)},201);
   }
   if(!id)return fail("شناسه دسته لازم است.");
   const old=await category(env,user.id,id);if(!old)return fail("دسته پیدا نشد.",404,"NOT_FOUND");
   if(method==="PATCH"||method==="PUT"){
-   const kind=body.kind===undefined?old.kind:String(body.kind),fa=body.name_fa===undefined?old.name_fa:String(body.name_fa).trim(),en=body.name_en===undefined?old.name_en:String(body.name_en).trim(),ku=body.name_ku===undefined?old.name_ku:String(body.name_ku).trim();
-   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80))return fail("اطلاعات دسته معتبر نیست.");
+   const kind=body.kind===undefined?old.kind:String(body.kind),fa=body.name_fa===undefined?old.name_fa:String(body.name_fa).trim(),en=body.name_en===undefined?old.name_en:String(body.name_en).trim(),ku=body.name_ku===undefined?old.name_ku:String(body.name_ku).trim(),ar=body.name_ar===undefined?(old.name_ar||en):String(body.name_ar).trim(),tr=body.name_tr===undefined?(old.name_tr||en):String(body.name_tr).trim(),es=body.name_es===undefined?(old.name_es||en):String(body.name_es).trim(),fr=body.name_fr===undefined?(old.name_fr||en):String(body.name_fr).trim(),de=body.name_de===undefined?(old.name_de||en):String(body.name_de).trim();
+   if(!["income","expense"].includes(kind)||!text(fa,80)||!text(en,80)||!text(ku,80)||![ar,tr,es,fr,de].every(x=>text(x,80)))return fail("اطلاعات دسته معتبر نیست.");
    if(kind!==old.kind){const used=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transactions WHERE user_id=? AND category_id=? AND deleted_at IS NULL").bind(user.id,id).first();if(Number(used?.n||0)>0)return fail("نوع دسته‌ای که تراکنش دارد قابل تغییر نیست.",409)}
-   await env.DB.prepare("UPDATE financial_categories SET kind=?,name_fa=?,name_en=?,name_ku=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(kind,fa,en,ku,t,id,user.id).run();return json({item:await category(env,user.id,id)});
+   await env.DB.prepare("UPDATE financial_categories SET kind=?,name_fa=?,name_en=?,name_ku=?,name_ar=?,name_tr=?,name_es=?,name_fr=?,name_de=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(kind,fa,en,ku,ar,tr,es,fr,de,t,id,user.id).run();return json({item:await category(env,user.id,id)});
   }
   if(method==="DELETE"){await env.DB.prepare("UPDATE financial_categories SET archived_at=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
  }
@@ -141,7 +141,7 @@ async function route(req,env,path){
   if(method==="GET"){await env.DB.prepare("INSERT OR IGNORE INTO financial_settings(user_id,default_currency,week_start,calendar,locale,created_at,updated_at) VALUES(?,?,?,?,?,?,?)").bind(user.id,user.currency||"USD",Number(user.week_start??1),user.calendar||"gregory",user.language||"en",t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_settings WHERE user_id=?").bind(user.id).first()})}
   if(method==="PATCH"||method==="PUT"){
    const currency=String(body.default_currency||user.currency||"USD").toUpperCase(),exponent=currencyExponent(currency),week=body.week_start??Number(user.week_start??1),calendar=String(body.calendar||user.calendar||"gregory"),locale=String(body.locale||user.language||"en");
-   if(exponent===null||!int(week,0,6)||!["gregory","persian","islamic","islamic-umalqura"].includes(calendar)||!["fa","en","ku"].includes(locale))return fail("تنظیمات مالی معتبر نیست.");
+   if(exponent===null||!int(week,0,6)||!["gregory","persian","islamic","islamic-umalqura"].includes(calendar)||!["fa","en","ckb","ar","tr","es","fr","de"].includes(locale))return fail("تنظیمات مالی معتبر نیست.");
    await env.DB.prepare("INSERT INTO financial_settings(user_id,default_currency,week_start,calendar,locale,created_at,updated_at) VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id) DO UPDATE SET default_currency=excluded.default_currency,week_start=excluded.week_start,calendar=excluded.calendar,locale=excluded.locale,updated_at=excluded.updated_at").bind(user.id,currency,week,calendar,locale,t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_settings WHERE user_id=?").bind(user.id).first()});
   }
  }
