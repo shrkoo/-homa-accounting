@@ -68,3 +68,25 @@
 .finance-detail-actions>*{flex:1}
 .finance-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:380px){.finance-quick-actions{gap:5px}.finance-quick-actions .quick-action{font-size:11px;padding-inline:3px}.finance-tx-row .tx-actions button{font-size:9px;padding-inline:3px}.finance-nav button{font-size:10px}}
+
+/* Finance home and transaction sheet refinements */
+.finance-quick-actions{display:flex!important;align-items:center;gap:8px}
+.finance-quick-actions .quick-action{min-height:45px;border:1px solid #D6E2EE!important;border-radius:999px!important;background:#fff!important}
+.finance-quick-actions .finance-plus-action{width:48px;height:48px;min-height:48px;flex:0 0 48px;border-radius:50%!important;background:#08090b!important;color:#fff!important}
+.finance-sheet{background:#fff!important;border-radius:28px 28px 0 0;max-height:88dvh;overscroll-behavior:contain}
+.finance-sheet.is-expanded{height:96dvh;max-height:96dvh}
+.sheet-handle{width:42px;height:5px;cursor:ns-resize;touch-action:pan-y}
+.finance-more-actions{display:grid;gap:8px}
+.finance-more-actions button{width:100%;min-height:48px}
+.finance-activity-toolbar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 8px}
+.finance-tool-button{width:38px;height:38px;border:0;border-radius:50%;background:#eef2f5;color:#526273;font-size:20px}
+.finance-activity-search{margin:8px 0}
+.finance-filter{max-height:0;overflow:hidden;opacity:0;transition:max-height .2s ease,opacity .2s ease}
+.finance-filter.is-expanded{max-height:64px;opacity:1;margin:8px 0}
+.finance-day-group>h3{font-size:11px;color:#66788a;margin:15px 0 4px}
+.finance-tx-row{cursor:pointer}
+.tx-symbol{border-radius:50%;color:#376da8!important;background:#eaf3ff!important}
+.tx-value.income,.finance-detail-amount.income{color:#1A8F5E!important}
+.tx-value.expense,.finance-detail-amount.expense{color:#D63A41!important}
+.finance-loading{position:relative;overflow:hidden;color:transparent!important;background:linear-gradient(90deg,#ffffff80,#fff,#ffffff80)!important;background-size:200% 100%!important;animation:finance-skeleton 1.25s linear infinite}
+@keyframes finance-skeleton{to{background-position:-200% 0}}

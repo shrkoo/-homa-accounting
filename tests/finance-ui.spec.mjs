@@ -39,7 +39,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.setViewportSize({width:390,height:844});
  await expect(page.locator('.finance-nav [data-testid^="finance-tab-"]')).toHaveCount(5);
  await expect(page.getByTestId("finance-brand")).toContainText(/هما|هۆما|Homa/i);
- await expect(page.getByTestId("finance-notifications")).toBeVisible();await expect(page.getByTestId("finance-profile")).toBeVisible();
+ await expect(page.getByTestId("finance-notifications")).toBeVisible();await page.getByTestId("finance-notifications").click();await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/اعلانی ندارید|No notifications/i);await page.locator(".finance-notifications-sheet .sheet-x").click();await expect(page.getByTestId("finance-profile")).toBeVisible();
  for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
   await page.setViewportSize(size);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
@@ -85,9 +85,12 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.getByTestId("finance-action-receive")).toBeVisible();
  await expect(page.getByTestId("finance-action-new-transaction")).toBeVisible();
  await page.getByTestId("finance-action-more").click();
- await expect(page.getByTestId("finance-action-transfer")).toBeVisible();
- await page.getByTestId("finance-action-more").click();
+ await expect(page.getByTestId("finance-more-sheet")).toBeVisible();
+ await expect(page.getByTestId("finance-more-sheet").locator("[data-action=transfer]")).toBeVisible();
+ await page.locator(".finance-more-sheet .sheet-x").click();
  await page.getByTestId("finance-action-new-transaction").click();
+ await expect(page.getByTestId("finance-quick-sheet")).toBeVisible();
+ await page.locator(".finance-quick-sheet [data-action=expense]").click();
  await expect(page.locator("#finance-transaction-form")).toBeVisible();
  await page.locator(".sheet-x").click();
  await page.getByTestId("finance-action-pay").click();
@@ -160,7 +163,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.getByTestId("finance-tab-activity").click();
  await expect(page.locator(".finance-transfer-row")).toContainText("Primary wallet");
  await expect(page.locator(".finance-transfer-row")).toContainText("Reserve wallet");
- await page.locator("[data-filter=transfer]").click();
+ await page.locator("[data-action=toggle-filters]").click();await page.locator("[data-filter=transfer]").click();
  await expect(page.locator(".finance-transfer-row")).toHaveCount(1);
  page.once("dialog",dialog=>dialog.accept());
  await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
