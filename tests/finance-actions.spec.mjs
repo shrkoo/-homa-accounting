@@ -41,7 +41,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
     await expect(page.locator("#finance-account-form")).toBeVisible();
     await page.getByTestId("finance-account-sheet").locator("[data-action=close-sheet]").click();
   }
-  await expect(page.getByTestId("finance-add-account")).toHaveCount(1);
+  await expect(page.getByTestId("finance-first-transaction")).toHaveCount(1);
 
   await page.getByTestId("finance-action-pay").click();
   await page.locator("#finance-account-form input[name=name]").fill("Action wallet");
