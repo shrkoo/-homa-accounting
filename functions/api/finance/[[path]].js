@@ -56,7 +56,45 @@ async function listAccounts(env,userId,limit,offset){
  - COALESCE((SELECT SUM(x.amount_minor) FROM financial_transfers x WHERE x.user_id=a.user_id AND x.from_account_id=a.id AND x.deleted_at IS NULL),0) AS balance_minor
  FROM financial_accounts a WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.created_at DESC LIMIT ? OFFSET ?`,[userId,limit,offset]);
 }
+async function publicUsdtTomanRate(req){
+ // Official public Nobitex market data: GET /market/stats?srcCurrency=usdt&dstCurrency=rls.
+ // The market's RLS quote is Iranian rial; convert exactly once to toman (1 toman = 10 rials).
+ // Source documentation: https://apidocs.nobitex.ir/#market-stats
+ const source="Nobitex";
+ const sourceUrl="https://apidocs.nobitex.ir/#market-stats";
+ const cacheKey=new Request(new URL("/_internal/cache/nobitex-usdt-irt",req.url).toString());
+ const cache=globalThis.caches?.default;
+ let cached=null;
+ try{
+  if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}
+ }catch{}
+ const current=Date.now();
+ if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000){
+  return json({...cached,stale:false});
+ }
+ try{
+  const upstream=await fetch("https://apiv2.nobitex.ir/market/stats?srcCurrency=usdt&dstCurrency=rls",{
+   method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)
+  });
+  if(!upstream.ok)throw new Error("NOBITEX_HTTP_"+upstream.status);
+  const data=await upstream.json();
+  const latest=Number(data?.stats?.["usdt-rls"]?.latest);
+  if(data?.status!=="ok"||!Number.isFinite(latest)||latest<=0)throw new Error("NOBITEX_INVALID_MARKET_DATA");
+  const payload={available:true,symbol:"USDT",price_toman:latest/10,unit:"IRT",source,sourceUrl,fetchedAt:current,stale:false};
+  if(cache){
+   try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=3600"}}))}catch{}
+  }
+  return json(payload);
+ }catch(error){
+  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<3600000){
+   return json({...cached,stale:true});
+  }
+  console.error("NOBITEX_RATE_UNAVAILABLE",String(error?.message||"UPSTREAM_ERROR").slice(0,120));
+  return json({available:false,symbol:"USDT",source,sourceUrl,error:"RATE_UNAVAILABLE"},503);
+ }
+}
 async function route(req,env,path){
+ if(path==="rates/usdt"&&req.method.toUpperCase()==="GET")return publicUsdtTomanRate(req);
  if(!env.DB)return fail("پایگاه داده در دسترس نیست.",503,"FINANCE_DB_UNAVAILABLE");
  // Financial reads and writes must observe the latest committed ledger state.
  // Start on D1 primary and keep all statements in this request in one sequential session.
