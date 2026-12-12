@@ -280,3 +280,16 @@ body:has(#finance-app-root) .auth-layout,body:has(#finance-app-root) .form-side,
 body:has(#finance-app-root) #finance-app-root,body:has(#finance-app-root) #finance-app-root>.finance-view{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
 body:has(#finance-app-root) .finance-activity-sheet,body:has(#finance-app-root) .finance-activity-content{height:auto!important;max-height:none!important;overflow:visible!important}
 @media(max-width:699px){body.finance-home-active #finance-app-root,body.finance-home-active #finance-app-root>.finance-view,body.finance-home-active .finance-home-transactions{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}#finance-sheet-root .finance-sheet{width:100%!important;max-height:calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 6px)!important}}
+
+
+/* Keep the home balance card aligned with the header at narrow mobile widths. */
+@media(max-width:699px){
+ body.finance-home-active .finance-balance-carousel{
+  width:calc(100% - 4px)!important;margin:0 2px 8px!important;padding:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+ }
+ body.finance-home-active .finance-balance-card{
+  flex:0 0 100%!important;width:100%!important;min-width:100%!important;max-width:100%!important;
+  height:180px!important;min-height:180px!important;max-height:180px!important;
+ }
+}
