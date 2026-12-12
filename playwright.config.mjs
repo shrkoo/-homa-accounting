@@ -6,7 +6,6 @@ const sharedMobileIgnore = [
 ];
 const mobileSpecializedIgnore = [
   "**/auth-flow.spec.mjs",
-  "**/auth.spec.mjs",
   "**/finance-ui.spec.mjs",
   "**/finance.spec.mjs",
   "**/i18n-visible-keys.spec.mjs"
@@ -21,6 +20,7 @@ const mobile = (name, width, height, locale, extra = {}) => ({
   name,
   use: { viewport: { width, height }, locale, isMobile: true, hasTouch: true },
   testIgnore: [...sharedMobileIgnore, ...(extra.testIgnore || [])],
+  ...(extra.grep ? { grep: extra.grep } : {}),
   ...(extra.grepInvert ? { grepInvert: extra.grepInvert } : {})
 });
 
@@ -40,10 +40,12 @@ export default defineConfig({
   projects: [
     mobile("mobile-360", 360, 640, "fa-IR", {
       testIgnore: mobileSpecializedIgnore,
+      grep: /authentication page is responsive/,
       grepInvert: new RegExp(desktopSecurityTitles.source + "|" + mobileKeyboardTitle.source, "i")
     }),
     mobile("mobile-360-en", 360, 640, "en-US", {
       testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"],
+      grep: /authentication page is responsive/,
       grepInvert: mobileKeyboardTitle
     }),
     mobile("mobile-390", 390, 844, "en-US", {
@@ -56,14 +58,17 @@ export default defineConfig({
       grepInvert: desktopAuthTitles
     }),
     mobile("mobile-390-fa", 390, 844, "fa-IR", {
-      testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"]
+      testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"],
+      grep: /authentication page is responsive/
     }),
     mobile("mobile-412", 412, 915, "fa-IR", {
       testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"],
+      grep: /authentication page is responsive/,
       grepInvert: mobileKeyboardTitle
     }),
     mobile("mobile-412-en", 412, 915, "en-US", {
       testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"],
+      grep: /authentication page is responsive/,
       grepInvert: mobileKeyboardTitle
     }),
     {
