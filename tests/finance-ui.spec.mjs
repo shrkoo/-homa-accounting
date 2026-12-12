@@ -66,6 +66,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  const balanceBefore=await page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]').textContent();
  await page.getByTestId("finance-balance-visibility").first().click();
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toContainText("••••");
+ await expect(page.locator(".finance-month-overview .finance-month-metric b").first()).toHaveText("••••");
  await page.getByTestId("finance-balance-visibility").first().click();
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toHaveText(balanceBefore);
  await page.getByTestId("finance-tab-accounts").click();
@@ -87,10 +88,20 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.getByTestId("finance-balance-card")).toHaveCount(2);
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toBeVisible();
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="EUR"]')).toBeVisible();
+ await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toHaveText("۱٬۰۰۰ دلار آمریکا");
+ await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="EUR"]')).toHaveText("۱۰۰ یورو");
  await expect(page.getByTestId("finance-balance-visibility")).toHaveCount(2);
+ await expect(page.locator(".finance-month-overview .finance-month-metric")).toHaveCount(2);
+ await expect(page.locator(".finance-month-overview")).not.toContainText("0.00");
  await expect(page.getByTestId("finance-action-pay")).toBeVisible();
  await expect(page.getByTestId("finance-action-receive")).toBeVisible();
  await expect(page.getByTestId("finance-action-new-transaction")).toBeVisible();
+ const euroAccountId=createdAccounts.find(a=>a.name==="Euro wallet revised").id;
+ await page.getByTestId("finance-balance-carousel").evaluate(carousel=>{carousel.scrollLeft=carousel.scrollWidth;carousel.dispatchEvent(new Event("scroll"))});
+ await expect.poll(()=>page.locator('[data-testid="finance-balance-card"].is-selected').getAttribute("data-balance-account")).toBe(euroAccountId);
+ await page.getByTestId("finance-action-pay").click();
+ await expect(page.locator("#finance-transaction-form select[name=account_id]")).toHaveValue(euroAccountId);
+ await page.locator(".finance-transaction-sheet .sheet-x").click();
  await page.getByTestId("finance-action-more").click();
  await expect(page.getByTestId("finance-more-sheet")).toBeVisible();
  await expect(page.getByTestId("finance-more-sheet").locator("[data-action=transfer]")).toBeVisible();
@@ -107,6 +118,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.locator("[data-amount-currency]")).toHaveText("USD");
  await page.locator('#finance-transaction-form input[name=amount]').fill("10.25");
  await page.locator('#finance-transaction-form select[name=category_id]').selectOption({index:1});
+ await page.locator('#finance-transaction-form input[name=note]').fill("Lunch expense");
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator("#finance-transaction-form")).toHaveCount(0);
  await page.getByTestId("finance-action-pay").click();
@@ -132,6 +144,10 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.locator('#finance-transaction-form button[data-form-submit]').click();
  await expect(page.locator("#finance-transaction-form")).toHaveCount(0);
  await page.getByTestId("finance-tab-home").click();
+ const homeDate=await page.evaluate(()=>{const day=new Date().toISOString().slice(0,10);return new Intl.DateTimeFormat("fa-IR-u-ca-persian-nu-arabext",{dateStyle:"medium",timeZone:"UTC"}).format(new Date(day+"T12:00:00Z"))});
+ const homeExpense=page.getByTestId("finance-transaction-row").filter({hasText:"Lunch expense"});
+ await expect(homeExpense.locator(".tx-copy b")).toHaveText("Lunch expense");
+ await expect(homeExpense.locator(".tx-copy small").first()).toContainText(homeDate);
  const balanceAmounts=page.getByTestId("finance-balance-amount");await expect(balanceAmounts).toHaveCount(2);await expect(balanceAmounts.nth(0)).toBeVisible();await expect(balanceAmounts.nth(1)).toBeVisible();
  const afterExpense=await page.evaluate(async()=>{let r=await fetch("/api/finance/accounts?limit=100");return (await r.json()).items});expect(afterExpense.find(a=>a.name==="Primary wallet").balance_minor).toBe(98975);expect(afterExpense.find(a=>a.name==="Euro wallet revised").balance_minor).toBe(7500);
  await page.getByTestId("finance-tab-activity").click();
