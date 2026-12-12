@@ -863,14 +863,15 @@ test("PIN lock keypad keeps biometric, zero and delete in the final three column
    },supported);
    const state=await page.evaluate(()=>{
     const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),grid=overlay.querySelector("#security-unlock-keypad"),zero=grid.querySelector('[data-key="0"]'),del=grid.querySelector('[data-key="delete"]'),bio=grid.querySelector("#security-unlock-biometric"),space=grid.querySelector(".key-spacer"),rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right}},visible=e=>!e.classList.contains("hidden")&&getComputedStyle(e).display!=="none";
-    return {zero:rect(zero),del:rect(del),bio:rect(bio),space:rect(space),bioVisible:visible(bio),spaceVisible:visible(space),card:rect(card),link:rect(document.querySelector("#security-forgot-pin-open")),footer:rect(document.querySelector(".security-lock-footer")),scroll:overlay.scrollHeight>overlay.clientHeight+1,cardScroll:card.scrollHeight>card.clientHeight+1,gridChildren:[...grid.children].filter(visible).length};
+    return {viewport:{width:innerWidth,height:innerHeight},document:{scrollHeight:document.documentElement.scrollHeight,clientHeight:document.documentElement.clientHeight},cardMetrics:{scrollHeight:card.scrollHeight,clientHeight:card.clientHeight},zero:rect(zero),del:rect(del),bio:rect(bio),space:rect(space),bioVisible:visible(bio),spaceVisible:visible(space),card:rect(card),link:rect(document.querySelector("#security-forgot-pin-open")),footer:rect(document.querySelector(".security-lock-footer")),scroll:overlay.scrollHeight>overlay.clientHeight+1,cardScroll:card.scrollHeight>card.clientHeight+1,gridChildren:[...grid.children].filter(visible).length};
    });
    expect(state.bioVisible).toBe(supported);expect(state.spaceVisible).toBe(!supported);
    const eight=await page.locator("#security-unlock-keypad [data-key=\"8\"]").boundingBox();expect(Math.abs(state.zero.x+state.zero.width/2-(eight.x+eight.width/2))).toBeLessThan(2);
    const lastCell=supported?state.bio:state.space;expect(Math.abs(state.zero.y-state.del.y)).toBeLessThan(2);expect(Math.abs(state.zero.y-lastCell.y)).toBeLessThan(2);
    expect(state.zero.right).toBeLessThanOrEqual(width);expect(state.bio.right).toBeLessThanOrEqual(width);expect(state.del.right).toBeLessThanOrEqual(width);
    expect(state.link.bottom).toBeLessThanOrEqual(state.card.bottom+1);expect(state.footer.bottom).toBeLessThanOrEqual(state.card.bottom+1);
-   expect(state.scroll).toBe(false);expect(state.cardScroll).toBe(false);
+   console.log("PIN lock scroll diagnostics",JSON.stringify({project:testInfo.project.name,supported,viewport:state.viewport,document:state.document,card:state.cardMetrics,overlayScroll:state.scroll,cardScroll:state.cardScroll,overlayOverflow:state.document.scrollHeight-state.document.clientHeight,cardOverflow:state.cardMetrics.scrollHeight-state.cardMetrics.clientHeight}));
+    expect(state.scroll).toBe(false);expect(state.cardScroll).toBe(false);
   }
  }
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
