@@ -27,7 +27,7 @@ function home(){
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
  const currencies=[...new Set([...S.accounts.map(x=>x.currency),...S.transactions.map(x=>x.currency)])];
  if(!currencies.length)currencies.push(S.settings?.default_currency||"USD");
- const currencyLabel=c=>c==="IRR"||c==="IRT"?"تومان":c;
+ const currencyLabel=c=>c==="IRR"?"ریال":c==="IRT"?"تومان":c;
  const month=today().slice(0,7);
  const money=(minorUnits,c)=>{const digits=exp(c),n=Number(minorUnits||0)/Math.pow(10,digits);return new Intl.NumberFormat(loc(),{minimumFractionDigits:0,maximumFractionDigits:digits}).format(n)+" "+currencyLabel(c)};
  const country=String(window.HomaRegional?.preferences?.country||$("#country")?.value||"").toUpperCase();
@@ -40,15 +40,21 @@ function home(){
   const region=(c==="IRR"||c==="IRT")?"IR":(country||currencyRegion[c]||"");
   const flag=region?(region==="KU"?"/flags/kurdistan.svg":"/flags/"+region.toLowerCase()+".svg"):"";
   const accountLabel=x?(x.name||"حساب اصلی"):"هنوز حسابی ندارید";
+  const accountTypeLabel=x?({cash:"نقدی",bank:"بانکی",credit:"اعتباری",investment:"سرمایه‌گذاری",other:"سایر"})[x.account_type]||"حساب":"";
   return '<article class="finance-balance-card '+(!x?"finance-empty-balance-card":"")+'" data-testid="finance-balance-card" data-currency="'+esc(c)+'" '+(x?'data-balance-account="'+esc(x.id)+'"':"")+'>'+
    '<div class="balance-top"><span class="finance-currency-chip">'+(flag?'<img src="'+flag+'" alt="" aria-hidden="true" width="20" height="20" loading="lazy" decoding="async">':"")+'<b>'+esc(currencyLabel(c))+'</b></span></div>'+
    '<div class="finance-balance-main"><div class="finance-balance-copy"><small class="finance-balance-label">موجودی شما</small><strong data-testid="finance-balance-amount" data-currency="'+esc(c)+'">'+(masked?"••••••":money(balance,c))+'</strong></div><button type="button" data-testid="finance-balance-visibility" class="finance-balance-eye" data-action="toggle-balance" aria-label="'+financeText(masked?"نمایش موجودی":"پنهان‌کردن موجودی")+'">'+eye+'</button></div>'+
-   '<div class="finance-balance-footer"><span class="finance-account-reference"><small>حساب اصلی</small><b>'+esc(accountLabel)+'</b></span><div class="finance-month-summary"><span class="income"><small>درآمد این ماه ↙</small><b class="tx-value income">'+(masked?"••••":money(income,c))+'</b></span><span class="expense"><small>هزینه این ماه ↗</small><b>'+(masked?"••••":money(expense,c))+'</b></span></div></div>'+
+   '<div class="finance-balance-footer"><span class="finance-account-reference"><small>'+esc(accountTypeLabel)+'</small><b>'+esc(accountLabel)+'</b></span></div>'+
   '</article>';
  }).join("");
- const headerMarkup='<header class="finance-header finance-home-header" data-testid="finance-home-header"><div class="finance-topbar"><div class="finance-brand" data-testid="finance-brand"><span class="finance-logo finance-logo-mark">H</span><b>'+financeText("هما")+'</b></div><div class="finance-header-actions"><button type="button" data-action="notifications" data-testid="finance-notifications" class="finance-icon-button" aria-label="'+financeText("اعلان‌ها")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><i></i></button><button type="button" data-action="settings" data-testid="finance-profile" class="finance-avatar" aria-label="'+financeText("پروفایل")+'">'+esc(Array.from(profile)[0]||"H")+'</button></div></div><div class="finance-heading"><p class="finance-eyebrow">'+financeText("نمای مالی شما")+'</p><h2>'+greeting+'</h2><p class="finance-home-tagline"><span>'+financeText("هوشمندی‌ای که می‌توان به آن اعتماد کرد.")+'</span></p></div></header>';
+ const headerMarkup='<header class="finance-header finance-home-header" data-testid="finance-home-header"><div class="finance-topbar"><div class="finance-brand" data-testid="finance-brand"><span class="finance-logo finance-logo-mark">H</span><b>'+financeText("هما")+'</b></div><div class="finance-header-actions"><button type="button" data-action="notifications" data-testid="finance-notifications" class="finance-icon-button" aria-label="'+financeText("اعلان‌ها")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><i></i></button><button type="button" data-action="settings" data-testid="finance-profile" class="finance-avatar" aria-label="'+financeText("پروفایل")+'">'+esc(Array.from(profile)[0]||"H")+'</button></div></div><div class="finance-heading"><p class="finance-eyebrow">'+financeText("نمای مالی شما")+'</p><h2>'+greeting+'</h2><p class="finance-home-tagline"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 4.7-2.8 8-7 10-4.2-2-7-5.3-7-10V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+financeText("هوشمندی‌ای که می‌توان به آن اعتماد کرد")+'</span></p></div></header>';
+ const homeCurrency=selected?.currency||S.settings?.default_currency||currencies[0];
+ const homeMonthRows=S.transactions.filter(t=>t.currency===homeCurrency&&String(t.occurred_on||"").startsWith(month));
+ const homeIncome=homeMonthRows.filter(t=>t.kind==="income").reduce((n,t)=>n+Number(t.amount_minor||0),0),homeExpense=homeMonthRows.filter(t=>t.kind==="expense").reduce((n,t)=>n+Number(t.amount_minor||0),0);
+ const monthOverview='<section class="finance-month-overview" aria-label="درآمد و هزینه این ماه"><article class="finance-month-metric income"><small>درآمد ماه</small><b>'+(masked?"••••":money(homeIncome,homeCurrency))+'</b></article><article class="finance-month-metric expense"><small>هزینه ماه</small><b>'+(masked?"••••":money(homeExpense,homeCurrency))+'</b></article></section>';
  return headerMarkup+
   '<div class="finance-balance-carousel" data-testid="finance-balance-carousel" aria-label="'+financeText("حساب‌های مالی")+'">'+cards+'</div>'+
+  monthOverview+
   '<div class="finance-quick-actions" data-testid="finance-quick-actions">'+
    btn('<span data-testid="btn-pay">'+financeText("پرداخت")+'</span> <span aria-hidden="true">↗</span>',"expense","quick-action",null,"finance-action-pay")+
    btn('<span data-testid="btn-receive">'+financeText("دریافت")+'</span> <span aria-hidden="true">↙</span>',"income","quick-action",null,"finance-action-receive")+
@@ -264,6 +270,66 @@ body.finance-home-active .finance-home-transactions .finance-load-more{display:n
  body.finance-home-active .finance-quick-actions button{font-size:11px!important}
 }
 @media(prefers-reduced-motion:reduce){body.finance-home-active .finance-nav,body.finance-home-active .finance-home-transactions{scroll-behavior:auto!important}}
+
+/* Final responsive home layout: natural page scrolling, safe-area navigation and keyboard-safe sheets. */
+body.finance-home-active{background:linear-gradient(180deg,#DCEBF5 0%,#F7FAFC 56%,#FFFFFF 100%) fixed!important}
+body.finance-home-active:before{background:linear-gradient(180deg,#DCEBF5 0%,#F7FAFC 56%,#FFFFFF 100%)!important}
+body.finance-home-active #account-dashboard{overflow:visible!important}
+body.finance-home-active #finance-app-root{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important;padding:8px 14px calc(104px + env(safe-area-inset-bottom))!important}
+body.finance-home-active #finance-app-root>.finance-view{display:flex!important;flex-direction:column!important;gap:14px!important;height:auto!important;min-height:0!important;overflow:visible!important}
+body.finance-home-active .finance-home-header{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important;margin:0 2px 2px!important;padding:0!important}
+body.finance-home-active .finance-home-header .finance-topbar{height:auto!important;min-height:40px!important;margin:0 0 14px!important}
+body.finance-home-active .finance-home-header .finance-logo{width:40px!important;height:40px!important;min-height:40px!important;flex-basis:40px!important;border-radius:13px!important}
+body.finance-home-active .finance-home-header .finance-icon-button,body.finance-home-active .finance-home-header .finance-avatar{width:40px!important;height:40px!important;min-height:40px!important;border-radius:50%!important;line-height:1.35!important;overflow:visible!important}
+body.finance-home-active .finance-home-header .finance-heading{max-height:none!important;overflow:visible!important;gap:5px!important}
+body.finance-home-active .finance-home-header .finance-heading h2{font-size:clamp(22px,6vw,28px)!important;line-height:1.55!important;overflow:visible!important;padding-bottom:2px!important}
+body.finance-home-active .finance-home-header .finance-home-tagline{display:flex!important;align-items:center!important;gap:7px!important;margin:2px 0 0!important;font-size:12px!important;line-height:1.7!important;color:#314b60!important}
+body.finance-home-active .finance-home-tagline svg{width:18px!important;height:18px!important;flex:0 0 18px!important;stroke:#2F6FD0!important}
+body.finance-home-active .finance-balance-carousel{flex:0 0 auto!important;width:100%!important;height:auto!important;min-height:0!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;padding:3px 1px 10px!important;margin:0!important;gap:10px!important}
+body.finance-home-active .finance-balance-card{flex:0 0 91%!important;width:91%!important;height:auto!important;min-height:184px!important;max-height:none!important;padding:16px!important;background:linear-gradient(135deg,#FFFFFFF2 0%,#EAF4FBF2 100%)!important;border:1px solid #FFFFFF!important;box-shadow:0 12px 30px rgba(48,91,125,.12)!important}
+body.finance-home-active .finance-balance-card:before,body.finance-home-active .finance-balance-card:after{opacity:.35!important}
+body.finance-home-active .finance-balance-card .finance-balance-main{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important}
+body.finance-home-active .finance-balance-card .finance-balance-copy{min-width:0!important;flex:1 1 auto!important}
+body.finance-home-active .finance-balance-card [data-testid=finance-balance-amount]{display:block!important;max-width:100%!important;font-size:clamp(23px,6vw,31px)!important;line-height:1.5!important;overflow-wrap:anywhere!important}
+body.finance-home-active .finance-balance-footer{display:flex!important;align-items:end!important;justify-content:space-between!important;gap:10px!important;margin-top:18px!important}
+body.finance-home-active .finance-account-reference{display:grid!important;gap:4px!important;min-width:0!important}
+body.finance-home-active .finance-account-reference small{font-size:10px!important;color:#607589!important}
+body.finance-home-active .finance-account-reference b{font-size:12px!important;overflow-wrap:anywhere!important}
+body.finance-home-active .finance-month-overview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
+body.finance-home-active .finance-month-metric{display:grid!important;gap:7px!important;min-width:0!important;padding:13px 14px!important;border:1px solid #FFFFFF!important;border-radius:18px!important;background:#FFFFFFD9!important;box-shadow:0 7px 20px rgba(48,91,125,.07)!important}
+body.finance-home-active .finance-month-metric small{font-size:11px!important;color:#62788A!important}
+body.finance-home-active .finance-month-metric b{font-size:clamp(13px,3.8vw,18px)!important;line-height:1.6!important;overflow-wrap:anywhere!important;direction:rtl!important;text-align:right!important}
+body.finance-home-active .finance-month-metric.income b{color:#2F6FD0!important}
+body.finance-home-active .finance-month-metric.expense b{color:#111418!important}
+body.finance-home-active .finance-quick-actions{display:flex!important;flex:0 0 auto!important;grid-template-columns:none!important;align-items:center!important;gap:7px!important;height:44px!important;min-height:44px!important;margin:0!important}
+body.finance-home-active .finance-quick-actions .quick-action{height:44px!important;min-height:44px!important;border:1px solid #D6E2EE!important;border-radius:13px!important;background:#FFFFFF!important;color:#111418!important}
+body.finance-home-active .finance-quick-actions .finance-more-action{width:44px!important;min-width:44px!important;height:44px!important;flex:0 0 44px!important}
+body.finance-home-active .finance-quick-actions .finance-plus-action{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px!important;border-radius:50%!important;background:#0B0B0B!important;color:#FFFFFF!important}
+body.finance-home-active .finance-home-transactions{position:relative!important;top:auto!important;left:auto!important;right:auto!important;flex:0 0 auto!important;width:calc(100% + 28px)!important;min-height:220px!important;height:auto!important;max-height:none!important;overflow:visible!important;margin:0 -14px!important;padding:14px 14px calc(24px + env(safe-area-inset-bottom))!important;border:1px solid #FFFFFF!important;border-bottom:0!important;border-radius:25px 25px 0 0!important;background:#FFFFFF!important;box-shadow:0 -7px 24px rgba(45,76,99,.07)!important}
+body.finance-home-active .finance-home-transactions .finance-activity-content{flex:0 0 auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+body.finance-home-active .finance-home-transactions .finance-activity-head{margin:5px 0 10px!important}
+body.finance-home-active .finance-home-transactions .finance-empty{min-height:0!important;padding:18px 8px!important}
+body.finance-home-active .finance-home-transactions .finance-empty .primary{min-height:38px!important;height:38px!important}
+body.finance-home-active .finance-nav{position:fixed!important;z-index:9999!important;left:50%!important;right:auto!important;bottom:0!important;top:auto!important;transform:translateX(-50%)!important;width:min(480px,100%)!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom))!important;min-height:calc(64px + env(safe-area-inset-bottom))!important;border-radius:20px 20px 0 0!important;background:#FFFFFFF2!important}
+body.finance-home-active .finance-nav button{min-height:48px!important;height:auto!important;padding-bottom:2px!important;gap:3px!important;line-height:1.4!important}
+body.finance-home-active .finance-nav button span{line-height:1.5!important;overflow:visible!important}
+.finance-sheet{max-height:calc(100dvh - env(safe-area-inset-top) - 8px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding-bottom:calc(20px + env(safe-area-inset-bottom))!important;background:#FFFFFF!important;color:#111418!important}
+.finance-sheet select,.finance-form select{color-scheme:light!important;appearance:auto!important;-webkit-appearance:menulist!important;background-color:#FFFFFF!important;color:#2F6FD0!important;border:1px solid #D6E2EE!important}
+.finance-form select option{background:#FFFFFF!important;color:#2F6FD0!important}
+.finance-sheet .finance-form button[data-form-submit]{position:sticky!important;bottom:0!important;z-index:2!important;width:100%!important;margin-top:12px!important;padding-block:10px!important;background:#0B0B0B!important;color:#FFFFFF!important;box-shadow:0 -8px 18px rgba(255,255,255,.92)!important}
+@media(max-width:699px){
+ body.finance-home-active #finance-app-root{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.finance-home-active #finance-app-root>.finance-view{height:auto!important;overflow:visible!important}
+ body.finance-home-active .finance-home-header{height:auto!important;min-height:0!important;overflow:visible!important}
+ body.finance-home-active .finance-home-transactions{overflow:visible!important}
+}
+@media(max-width:380px){
+ body.finance-home-active #finance-app-root{padding-inline:10px!important}
+ body.finance-home-active .finance-home-transactions{width:calc(100% + 20px)!important;margin-inline:-10px!important}
+ body.finance-home-active .finance-home-header .finance-heading h2{font-size:22px!important}
+ body.finance-home-active .finance-quick-actions{gap:5px!important}
+ body.finance-home-active .finance-quick-actions .quick-action{padding-inline:5px!important;font-size:10px!important}
+}
 `;
 function installHomeScreenStyle(){if(document.getElementById("homa-finance-home-style"))return;const style=document.createElement("style");style.id="homa-finance-home-style";style.textContent=HOME_SCREEN_STYLE;document.head.append(style)}
 function render(){let el=root();if(!el)return;installHomeScreenStyle();document.body.classList.toggle("finance-home-active",S.tab==="home");document.body.classList.toggle("finance-settings-active",S.tab==="settings");const legacySettings=$("#app-settings-details");if(legacySettings)legacySettings.open=S.tab==="settings";document.querySelectorAll("body > .finance-nav[data-finance-portal]").forEach(n=>n.remove());let view=S.tab==="home"?home():S.tab==="stats"?stats():S.tab==="accounts"?accounts():S.tab==="activity"?activity():settings();el.innerHTML=localizeFinanceMarkup((S.loading?'<div class="finance-loading">در حال بارگذاری اطلاعات مالی…</div>':"")+(S.error?'<div class="finance-error" role="alert">'+esc(S.error)+' '+btn("تلاش دوباره","retry","text-action")+'</div>':"")+'<div class="finance-view" data-finance-panel="'+S.tab+'">'+view+'</div>'+nav()+'<div id="finance-sheet-root">'+(S.sheet?transactionForm(S.sheet.kind,S.sheet.item):"")+'</div>');bindFormButtons(el);const navEl=el.querySelector(".finance-nav");if(navEl){navEl.dataset.financePortal="true";document.body.append(navEl)}const search=$("#finance-activity-search");if(search){const updateSearch=e=>{const pos=e.target.selectionStart,value=e.target.value;if(S.search===value)return;S.search=value;S.activityPage=1;render();const next=$("#finance-activity-search");if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch{}}};search.oninput=updateSearch;search.onchange=updateSearch;}
