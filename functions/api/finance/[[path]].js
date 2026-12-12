@@ -57,39 +57,34 @@ async function listAccounts(env,userId,limit,offset){
  FROM financial_accounts a WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.created_at DESC LIMIT ? OFFSET ?`,[userId,limit,offset]);
 }
 async function publicUsdtTomanRate(req){
- // Official public Nobitex market data: GET /market/stats?srcCurrency=usdt&dstCurrency=rls.
- // The market's RLS quote is Iranian rial; convert exactly once to toman (1 toman = 10 rials).
- // Source documentation: https://apidocs.nobitex.ir/#market-stats
- const source="Nobitex";
- const sourceUrl="https://apidocs.nobitex.ir/#market-stats";
- const cacheKey=new Request(new URL("/_internal/cache/nobitex-usdt-irt",req.url).toString());
+ // Official public Wallex market data: GET /v1/markets, market USDTTMN.
+ // USDTTMN is quoted in TMN (Toman), so stats.lastPrice is already Toman; do not divide by 10.
+ // Source documentation: https://api-docs.wallex.ir/ (Markets -> GET /v1/markets).
+ // Nobitex's official getting-started guide requests Iran-origin IPs; Wallex is used here for the
+ // Cloudflare server-side request path so the source is not dependent on an Iran egress IP.
+ const source="Wallex";
+ const sourceUrl="https://api-docs.wallex.ir/";
+ const cacheKey=new Request(new URL("/_internal/cache/wallex-usdt-toman",req.url).toString());
  const cache=globalThis.caches?.default;
  let cached=null;
- try{
-  if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}
- }catch{}
+ try{if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}}catch{}
  const current=Date.now();
- if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000){
-  return json({...cached,stale:false});
- }
+ if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000)return json({...cached,stale:false});
  try{
-  const upstream=await fetch("https://apiv2.nobitex.ir/market/stats?srcCurrency=usdt&dstCurrency=rls",{
+  const upstream=await fetch("https://api.wallex.ir/v1/markets",{
    method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)
   });
-  if(!upstream.ok)throw new Error("NOBITEX_HTTP_"+upstream.status);
+  if(!upstream.ok)throw new Error("WALLEX_HTTP_"+upstream.status);
   const data=await upstream.json();
-  const latest=Number(data?.stats?.["usdt-rls"]?.latest);
-  if(data?.status!=="ok"||!Number.isFinite(latest)||latest<=0)throw new Error("NOBITEX_INVALID_MARKET_DATA");
-  const payload={available:true,symbol:"USDT",price_toman:latest/10,unit:"IRT",source,sourceUrl,fetchedAt:current,stale:false};
-  if(cache){
-   try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=3600"}}))}catch{}
-  }
+  const market=data?.result?.symbols?.USDTTMN;
+  const latest=Number(market?.stats?.lastPrice);
+  if(data?.success!==true||market?.symbol!=="USDTTMN"||market?.quoteAsset!=="TMN"||!Number.isFinite(latest)||latest<=0)throw new Error("WALLEX_INVALID_MARKET_DATA");
+  const payload={available:true,symbol:"USDT",price_toman:latest,unit:"TMN",source,sourceUrl,fetchedAt:current,stale:false};
+  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=3600"}}))}catch{}}
   return json(payload);
  }catch(error){
-  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<3600000){
-   return json({...cached,stale:true});
-  }
-  console.error("NOBITEX_RATE_UNAVAILABLE",String(error?.message||"UPSTREAM_ERROR").slice(0,120));
+  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<3600000)return json({...cached,stale:true});
+  console.error("WALLEX_RATE_UNAVAILABLE",String(error?.message||"UPSTREAM_ERROR").slice(0,120));
   return json({available:false,symbol:"USDT",source,sourceUrl,error:"RATE_UNAVAILABLE"},503);
  }
 }
