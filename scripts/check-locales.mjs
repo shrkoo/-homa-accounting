@@ -87,6 +87,25 @@ const colorToHsl=token=>{
   if(delta){if(max===r)hue=60*(((g-b)/delta)%6);else if(max===g)hue=60*((b-r)/delta+2);else hue=60*((r-g)/delta+4);if(hue<0)hue+=360;}
   return {hue,saturation};
 };
+
+const incomeTokenRules=[];
+for(const file of themeSourceFiles){
+  const absolute=path.join(root,file);
+  if(!fs.existsSync(absolute))continue;
+  const source=fs.readFileSync(absolute,"utf8");
+  for(const match of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)){
+    if(!match[2].includes("var(--income)"))continue;
+    const selector=match[1].trim().replace(/\s+/g," ");
+    const declarations=match[2].trim();
+    const allowed=file==="finance-ui.css"&&selector===".tx-value.income,.finance-detail-amount.income"&&/^color\s*:\s*var\(--income\)\s*!important;?$/.test(declarations);
+    if(!allowed)errors.push(file+": --income may only color transaction income amounts and labels");
+    else incomeTokenRules.push(file+":"+selector);
+  }
+}
+const incomeDeclaration=fs.readFileSync(path.join(root,"design-system.css"),"utf8").match(/--income\s*:\s*#1A8F5E\s*;/g)||[];
+if(incomeDeclaration.length!==1)errors.push("design-system.css: expected exactly one named --income token set to #1A8F5E");
+if(incomeTokenRules.length!==1)errors.push("Expected exactly one scoped --income use for transaction income amounts and labels");
+
 for(const file of themeSourceFiles){
   const absolute=path.join(root,file);
   if(!fs.existsSync(absolute))continue;
@@ -96,8 +115,10 @@ for(const file of themeSourceFiles){
   for(const match of source.matchAll(/#[0-9a-fA-F]{3,8}\b/g)){
     const token=match[0],color=colorToHsl(token);
     const insideGoogleLogo=Boolean(googleLogo&&match.index>=googleLogo.index&&match.index<googleLogo.index+googleLogo[0].length);
+    const lineStart=source.lastIndexOf("\n",match.index)+1,lineEnd=source.indexOf("\n",match.index),line=source.slice(lineStart,lineEnd<0?source.length:lineEnd);
+    const approvedIncomeToken=file==="design-system.css"&&token.toUpperCase()==="#1A8F5E"&&/--income\s*:\s*#1A8F5E\s*;/.test(line);
     const approvedGoogleGreen=file==="index.html"&&token.toUpperCase()==="#34A853"&&insideGoogleLogo;
-    if(color&&color.hue>=60&&color.hue<=160&&color.saturation>.45&&!approvedGoogleGreen)errors.push(file+": saturated green/lime color remains: "+token);
+    if(color&&color.hue>=60&&color.hue<=160&&color.saturation>.45&&!approvedGoogleGreen&&!approvedIncomeToken)errors.push(file+": saturated green/lime color remains: "+token);
   }
 }
 

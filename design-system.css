@@ -2,7 +2,7 @@
 :root{
  color-scheme:light;--bg:#f5faff;--surface:#ffffffc9;--surface-strong:#ffffffed;--surface-soft:#f5faffcc;--field:#ffffffd9;
  --text:#172b42;--muted:#61768d;--muted-2:#8ca0b4;--line:#d8e7f4;--line-strong:#b9d3e8;
- --green:#63a9dc;--income:#219b76;--expense:#df6472;--warning:#c58b36;--lime:#8cc9ef;
+ --green:#63a9dc;--income:#1A8F5E;--expense:#df6472;--warning:#c58b36;--lime:#8cc9ef;
  --green-line:#c6deef;--danger:#d95d6b;--radius:22px;
  --homa-surface-border:#ffffffd9;--homa-surface-top:#ffffffed;--homa-surface-bottom:#f2f8ffcc;
  --homa-elevation:0 18px 48px #7ca6c51f,inset 0 1px #ffffff,inset 0 -1px #d7e8f5,0 2px 12px #a8c6df22;
