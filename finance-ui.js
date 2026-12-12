@@ -365,7 +365,7 @@ body.finance-home-active .finance-home-transactions{position:relative!important;
 @media(max-width:699px) and (max-height:699px){
  body.finance-home-active #finance-app-root>.finance-view{gap:5px!important}
  body.finance-home-active .finance-home-header{height:auto!important;min-height:0!important;margin:0!important;padding:0!important}
- body.finance-home-active .finance-home-header .finance-topbar{height:36px!important;min-height:36px!important;margin:0 0 4px!important}
+ body.finance-home-active .finance-home-header .finance-topbar{height:36px!important;min-height:36px!important;margin:0 0 4px!important;padding-inline:4px!important}
  body.finance-home-active .finance-home-header .finance-heading{max-height:none!important;gap:2px!important}
  body.finance-home-active .finance-home-header .finance-heading h2{font-size:21px!important;line-height:1.2!important}
  body.finance-home-active .finance-home-header .finance-home-tagline{display:none!important}
