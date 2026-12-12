@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: "**/finance-ui.spec.mjs",
+  testMatch: ["**/finance-ui.spec.mjs", "**/finance-actions.spec.mjs"],
   outputDir: "finance-test-results",
   reporter: [["list"], ["html", { outputFolder: "finance-playwright-report", open: "never" }]],
   timeout: 60000,

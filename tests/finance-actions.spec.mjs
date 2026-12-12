@@ -1,0 +1,152 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
+const regional = {
+  country: "US", language: "en", currency: "USD", currency_unit: "standard",
+  calendar: "gregory", timezone: "America/New_York", week_start: 1,
+  date_locale: "en", number_locale: "en", numbering_system: "latn"
+};
+
+test("finance action sheets handle no-account, expense, income, transfer and validation", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  const email = "finance-actions-" + randomUUID() + "@example.test";
+  const password = "SecurePass123";
+  const registration = await page.evaluate(async data => {
+    const response = await fetch("/api/auth/register", {
+      method: "POST", headers: { "content-type": "application/json" },
+      credentials: "include", body: JSON.stringify(data)
+    });
+    return { status: response.status, body: await response.json() };
+  }, { ...guard(), ...regional, email, name: "Finance Actions", password, confirm: password, account_type: "personal" });
+  expect(registration.status).toBe(200);
+  const security = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/security", {
+      method: "POST", headers: { "content-type": "application/json" },
+      credentials: "include", body: JSON.stringify({ action: "setup", method: "none", account_type: "personal" })
+    });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(security.status).toBe(200);
+
+  await page.reload();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  await expect(page.locator("#finance-app-root")).toBeVisible();
+  await page.evaluate(async () => { await window.HomaI18n.apply("en"); });
+
+  for (const action of ["finance-action-pay", "finance-action-receive", "finance-action-more", "finance-action-new-transaction"]) {
+    await page.getByTestId(action).click();
+    await expect(page.getByTestId("finance-account-sheet")).toBeVisible();
+    await expect(page.locator("#finance-account-form")).toBeVisible();
+    await page.getByTestId("finance-account-sheet").locator("[data-action=close-sheet]").click();
+  }
+  await expect(page.getByTestId("finance-add-account")).toHaveCount(1);
+
+  await page.getByTestId("finance-action-pay").click();
+  await page.locator("#finance-account-form input[name=name]").fill("Action wallet");
+  await page.locator("#finance-account-form input[name=currency]").fill("USD");
+  await page.locator("#finance-account-form input[name=opening]").fill("1000");
+  await page.locator("#finance-account-form [data-form-submit]").click();
+  await expect(page.getByTestId("finance-account-sheet")).toHaveCount(0);
+  const accountId = await page.evaluate(async () => {
+    const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
+    return (await response.json()).items.find(item => item.name === "Action wallet")?.id;
+  });
+  expect(accountId).toBeTruthy();
+
+  await page.getByTestId("finance-action-pay").click();
+  await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
+  await page.getByTestId("transaction-submit").click();
+  await expect(page.locator('#finance-transaction-form [data-error-for="amount"]')).not.toBeEmpty();
+  await page.getByTestId("transaction-amount").fill("25.00");
+  await page.getByTestId("transaction-submit").click();
+  await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
+  await expect.poll(async () => page.evaluate(async id => {
+    const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
+    return (await response.json()).item.balance_minor;
+  }, accountId)).toBe(97500);
+
+  await page.getByTestId("finance-action-receive").click();
+  await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
+  await expect(page.locator("#finance-transaction-form [data-kind=income]")).toHaveClass(/active/);
+  await page.getByTestId("transaction-amount").fill("10.00");
+  await page.getByTestId("transaction-submit").click();
+  await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
+  await expect.poll(async () => page.evaluate(async id => {
+    const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
+    return (await response.json()).item.balance_minor;
+  }, accountId)).toBe(98500);
+
+  await page.getByTestId("finance-tab-accounts").click();
+  await page.locator("#finance-account-form input[name=name]").fill("Destination wallet");
+  await page.locator("#finance-account-form input[name=currency]").fill("USD");
+  await page.locator("#finance-account-form input[name=opening]").fill("0");
+  await page.locator("#finance-account-form [data-form-submit]").click();
+  const destinationId = await page.evaluate(async () => {
+    const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
+    return (await response.json()).items.find(item => item.name === "Destination wallet")?.id;
+  });
+  expect(destinationId).toBeTruthy();
+
+  await page.getByTestId("finance-tab-home").click();
+  await page.getByTestId("finance-action-more").click();
+  await page.locator(".finance-more-sheet [data-action=transfer]").click();
+  await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
+  await page.getByTestId("transfer-from").selectOption(accountId);
+  await page.getByTestId("transfer-to").selectOption(accountId);
+  await page.getByTestId("transfer-amount").fill("5.00");
+  await page.getByTestId("transfer-submit").click();
+  await expect(page.locator('#finance-transfer-form [data-error-for="to_account_id"]')).not.toBeEmpty();
+
+  await page.getByTestId("transfer-to").selectOption(destinationId);
+  await page.getByTestId("transfer-submit").click();
+  await expect(page.getByTestId("finance-transfer-form")).toHaveCount(0);
+  const balances = await page.evaluate(async ids => {
+    const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
+    const items = (await response.json()).items;
+    return ids.map(id => items.find(item => item.id === id)?.balance_minor);
+  }, [accountId, destinationId]);
+  expect(balances).toEqual([98000, 500]);
+  await page.getByTestId("finance-tab-activity").click();
+  await expect(page.locator(".finance-transfer-row")).toContainText("Action wallet");
+  await expect(page.locator(".finance-transfer-row")).toContainText("Destination wallet");
+});
+
+test.afterEach(async ({ page }) => {
+  if (!page.url().startsWith("http")) return;
+  await page.evaluate(async () => {
+    const read = async path => {
+      const response = await fetch(path, { credentials: "include", cache: "no-store" });
+      if (response.status === 401) return null;
+      if (!response.ok) throw new Error("Finance actions cleanup read failed: " + path);
+      return response.json();
+    };
+    const [transfers, transactions, categories, accounts] = await Promise.all([
+      read("/api/finance/transfers?limit=100"),
+      read("/api/finance/transactions?limit=100&offset=0"),
+      read("/api/finance/categories?limit=100"),
+      read("/api/finance/accounts?limit=100")
+    ]);
+    if (!transfers || !transactions || !categories || !accounts) return;
+    for (const [path, items] of [
+      ["/api/finance/transfers/", transfers.items || []],
+      ["/api/finance/transactions/", transactions.items || []],
+      ["/api/finance/categories/", categories.items || []],
+      ["/api/finance/accounts/", accounts.items || []]
+    ]) {
+      for (const item of items) {
+        const response = await fetch(path + encodeURIComponent(item.id), { method: "DELETE", credentials: "include" });
+        if (!response.ok && response.status !== 404) throw new Error("Finance actions cleanup failed: " + path);
+      }
+    }
+    const cleanup = await fetch("/api/auth/security", {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "test-cleanup" })
+    });
+    const body = await cleanup.json().catch(() => ({}));
+    if (!cleanup.ok || body.success !== true) throw new Error("Finance actions test-user cleanup failed");
+    const session = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
+    if (session.status !== 401) throw new Error("Finance actions test session still exists");
+  });
+});

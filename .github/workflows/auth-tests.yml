@@ -53,6 +53,8 @@ jobs:
           echo "Auth regression revision: $GITHUB_SHA (auth-ui) "
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
+      - name: Verify every Playwright spec is syntax-valid and included in CI configs
+        run: node scripts/check-spec-coverage.mjs
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
@@ -104,6 +106,13 @@ jobs:
             npx playwright test --config=playwright.finance.config.mjs --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
           else
             npx playwright test --config=playwright.finance.config.mjs
+          fi
+      - name: Run production UI regression against isolated local Pages
+        run: |
+          if [ -n "$PLAYWRIGHT_GREP" ]; then
+            HOMA_PRODUCTION_URL=http://127.0.0.1:8788 npx playwright test --config=playwright.production.config.mjs --project=production-360 --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
+          else
+            HOMA_PRODUCTION_URL=http://127.0.0.1:8788 npx playwright test --config=playwright.production.config.mjs --project=production-360
           fi
       - name: Diagnostic logs
         if: failure()
