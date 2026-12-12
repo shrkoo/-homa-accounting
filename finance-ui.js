@@ -445,7 +445,7 @@ body.finance-home-active .finance-nav button{min-width:0!important;min-height:54
  body.finance-home-active .finance-home-header .finance-topbar{margin-bottom:4px!important}
  body.finance-home-active .finance-home-header .finance-heading{gap:0!important}
  body.finance-home-active .finance-home-header .finance-heading h2{font-size:20px!important;line-height:1.35!important}
- body.finance-home-active .finance-balance-card{height:160px!important;min-height:160px!important;max-height:160px!important;padding:12px 14px!important}
+ body.finance-home-active .finance-balance-card{height:180px!important;min-height:180px!important;max-height:180px!important;padding:12px 14px!important}
  body.finance-home-active .finance-balance-carousel{margin:0!important}
  body.finance-home-active .finance-month-metric{min-height:56px!important;padding:7px 10px!important}
  body.finance-home-active .finance-home-transactions{max-height:calc(100dvh - 390px - 80px)!important}
