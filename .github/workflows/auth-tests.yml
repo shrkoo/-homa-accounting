@@ -69,13 +69,23 @@ jobs:
         id: changed
         shell: bash
         run: |
-          BASE="${{ github.event.before }}"
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+          BASE=""
+          if [ "${{ github.event_name }}" = "push" ]; then
+            LIVE_SHA="$(curl -fsS --max-time 10 https://homa-accounting-4as.pages.dev/version.json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{process.stdout.write(JSON.parse(s).commit||"")}catch{}})' || true)"
+            if [ -n "$LIVE_SHA" ] && git cat-file -e "$LIVE_SHA^{commit}" 2>/dev/null && git merge-base --is-ancestor "$LIVE_SHA" "$GITHUB_SHA"; then
+              BASE="$LIVE_SHA"
+            fi
+          fi
+          if [ -z "$BASE" ]; then
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             BASE="$(git rev-parse HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD)"
           fi
+          echo "Changed-area baseline: $BASE"
           git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs)$' /tmp/changed-files.txt; then
+          if grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/.*|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "finance=true" >> "$GITHUB_OUTPUT"
           else
             echo "finance=false" >> "$GITHUB_OUTPUT"
@@ -85,7 +95,7 @@ jobs:
           else
             echo "locale=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
+          if grep -Eq '^(functions/api/auth/.*|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
             echo "auth=true" >> "$GITHUB_OUTPUT"
           else
             echo "auth=false" >> "$GITHUB_OUTPUT"
