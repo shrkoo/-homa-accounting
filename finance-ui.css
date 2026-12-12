@@ -297,3 +297,18 @@ body:has(#finance-app-root) .finance-activity-sheet,body:has(#finance-app-root) 
   height:180px!important;min-height:180px!important;max-height:180px!important;
  }
 }
+
+/* Keep transaction form actions visible while the form fields scroll, including above the mobile keyboard. */
+#finance-sheet-root .finance-transaction-sheet{
+ height:min(520px,calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 8px))!important;
+ max-height:min(520px,calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 8px))!important;
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;
+}
+#finance-sheet-root .finance-transaction-sheet>.sheet-heading{flex:0 0 auto!important}
+#finance-sheet-root .finance-transaction-form{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important;
+}
+#finance-sheet-root .finance-transaction-fields{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#finance-sheet-root .finance-transaction-form [data-form-submit]{
+ position:static!important;flex:0 0 auto!important;display:block!important;width:100%!important;min-height:50px!important;margin:12px 0 0!important;
+}
