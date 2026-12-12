@@ -275,7 +275,7 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  expect(state.parent).toBe("BODY");
  expect(state.position).toBe("fixed");
  expect(state.minHeightPx).toBeGreaterThanOrEqual(640);
- expect(state.keys.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);if(state.keys[9]==="biometric"){expect(state.keys).toHaveLength(12);expect(state.keys.slice(10)).toEqual(["0","delete"])}else{expect(state.keys).toHaveLength(11);expect(state.keys.slice(9)).toEqual(["0","delete"])}
+ expect(state.keys.slice(0,9)).toEqual(["1","2","3","4","5","6","7","8","9"]);expect(state.keys.slice(-2)).toEqual(["0","delete"]);expect(state.keys.filter(x=>x==="spacer")).toHaveLength(state.keys.includes("biometric")?0:1);
  expect(state.keypadRect.width).toBeGreaterThan(200);
  expect(state.keypadRect.right).toBeLessThanOrEqual(360);
  expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
@@ -846,4 +846,33 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
   await cdp.detach().catch(()=>{});
   await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}}).catch(()=>{});
  }
+});
+
+
+test("PIN lock keypad keeps biometric, zero and delete in the final three columns at mobile sizes",async({page},testInfo)=>{
+ const email="ci-keypad-grid-"+randomUUID()+"@example.test",password="SecurePass123";
+ const reg=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Keypad Grid",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
+ const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ for(const width of [360,390,412]){
+  await page.setViewportSize({width,height:width===360?640:width===390?844:915});
+  await expect(page.locator("#security-lock-overlay")).toBeVisible();
+  for(const supported of [true,false]){
+   await page.evaluate(supported=>{
+    const biometric=document.querySelector("#security-unlock-biometric"),placeholder=document.querySelector("#security-unlock-biometric-placeholder");
+    biometric.classList.toggle("hidden",!supported);placeholder.classList.toggle("hidden",supported);
+   },supported);
+   const state=await page.evaluate(()=>{
+    const overlay=document.querySelector("#security-lock-overlay"),card=overlay.querySelector(".security-lock-card"),grid=overlay.querySelector("#security-unlock-keypad"),zero=grid.querySelector('[data-key="0"]'),del=grid.querySelector('[data-key="delete"]'),bio=grid.querySelector("#security-unlock-biometric"),space=grid.querySelector(".key-spacer"),rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,bottom:r.bottom,right:r.right}},visible=e=>!e.classList.contains("hidden")&&getComputedStyle(e).display!=="none";
+    return {zero:rect(zero),del:rect(del),bio:rect(bio),space:rect(space),bioVisible:visible(bio),spaceVisible:visible(space),card:rect(card),link:rect(document.querySelector("#security-forgot-pin-open")),footer:rect(document.querySelector(".security-lock-footer")),scroll:overlay.scrollHeight>overlay.clientHeight+1,cardScroll:card.scrollHeight>card.clientHeight+1,gridChildren:[...grid.children].filter(visible).length};
+   });
+   expect(state.bioVisible).toBe(supported);expect(state.spaceVisible).toBe(!supported);
+   expect(Math.abs(state.zero.x+state.zero.width/2-(state.bio.x+state.bio.width/2))).toBeLessThan(2);
+   expect(Math.abs(state.zero.y-state.del.y)).toBeLessThan(2);expect(Math.abs(state.zero.y-state.bio.y)).toBeLessThan(2);
+   expect(state.zero.right).toBeLessThanOrEqual(width);expect(state.bio.right).toBeLessThanOrEqual(width);expect(state.del.right).toBeLessThanOrEqual(width);
+   expect(state.link.bottom).toBeLessThanOrEqual(state.card.bottom+1);expect(state.footer.bottom).toBeLessThanOrEqual(state.card.bottom+1);
+   expect(state.scroll).toBe(false);expect(state.cardScroll).toBe(false);
+  }
+ }
+ await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
