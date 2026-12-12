@@ -867,7 +867,7 @@ test("PIN lock keypad keeps biometric, zero and delete in the final three column
     return {zero:rect(zero),del:rect(del),bio:rect(bio),space:rect(space),bioVisible:visible(bio),spaceVisible:visible(space),card:rect(card),link:rect(document.querySelector("#security-forgot-pin-open")),footer:rect(document.querySelector(".security-lock-footer")),scroll:overlay.scrollHeight>overlay.clientHeight+1,cardScroll:card.scrollHeight>card.clientHeight+1,gridChildren:[...grid.children].filter(visible).length};
    });
    expect(state.bioVisible).toBe(supported);expect(state.spaceVisible).toBe(!supported);
-   expect(Math.abs(state.zero.x+state.zero.width/2-(state.bio.x+state.bio.width/2))).toBeLessThan(2);
+   const eight=await page.locator("#security-unlock-keypad [data-key=\"8\"]").boundingBox();expect(Math.abs(state.zero.x+state.zero.width/2-(eight.x+eight.width/2))).toBeLessThan(2);
    expect(Math.abs(state.zero.y-state.del.y)).toBeLessThan(2);expect(Math.abs(state.zero.y-state.bio.y)).toBeLessThan(2);
    expect(state.zero.right).toBeLessThanOrEqual(width);expect(state.bio.right).toBeLessThanOrEqual(width);expect(state.del.right).toBeLessThanOrEqual(width);
    expect(state.link.bottom).toBeLessThanOrEqual(state.card.bottom+1);expect(state.footer.bottom).toBeLessThanOrEqual(state.card.bottom+1);
