@@ -323,6 +323,9 @@ body.finance-home-active .finance-nav button span{line-height:1.5!important;over
  body.finance-home-active .finance-home-header{height:auto!important;min-height:0!important;overflow:visible!important}
  body.finance-home-active .finance-home-transactions{overflow:visible!important}
 }
+/* Keep home quick actions above the transaction panel hit area. */
+body.finance-home-active .finance-quick-actions{position:relative!important;z-index:2!important}
+body.finance-home-active .finance-home-transactions{position:relative!important;z-index:1!important}
 @media(max-width:380px){
  body.finance-home-active #finance-app-root{padding-inline:10px!important}
  body.finance-home-active .finance-home-transactions{width:calc(100% + 20px)!important;margin-inline:-10px!important}
