@@ -245,3 +245,11 @@ body.finance-home-active #finance-app-root:before{content:"";position:absolute;i
   .finance-home-transactions .finance-empty{padding:6px 8px!important;gap:8px!important}
   .finance-home-transactions .finance-empty .primary{min-height:36px!important;height:36px!important}
 }
+
+/* Regression fix: the home logo must keep its opaque white identity surface. */
+body.finance-home-active #finance-app-root .finance-logo{
+  background:rgba(255,255,255,.94)!important;
+  color:#0B0B0C!important;
+  -webkit-text-fill-color:#0B0B0C!important;
+  border:1px solid rgba(255,255,255,.98)!important;
+}
