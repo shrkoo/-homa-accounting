@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = {
@@ -110,10 +112,12 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
       };
     });
     const attachmentName = "sheet-measure-" + state + "-" + viewport.width + "x" + viewport.height + ".json";
-    await testInfo.attach(attachmentName, {
-      body: Buffer.from(JSON.stringify(result, null, 2)),
-      contentType: "application/json"
-    });
+    const json = JSON.stringify(result, null, 2);
+    const outputPath = testInfo.outputPath(attachmentName);
+    mkdirSync(dirname(outputPath), { recursive: true });
+    writeFileSync(outputPath, json, "utf8");
+    await testInfo.attach(attachmentName, { path: outputPath, contentType: "application/json" });
+    console.log("FINANCE_SHEET_MEASURE " + state + " " + viewport.width + "x" + viewport.height + " " + JSON.stringify(result));
     testInfo.annotations.push({
       type: "sheet-measure",
       description: state + " " + viewport.width + "x" + viewport.height + ": " + JSON.stringify(result)
