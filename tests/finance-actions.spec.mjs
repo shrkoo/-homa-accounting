@@ -83,6 +83,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.locator("#finance-account-form input[name=currency]").fill("USD");
   await page.locator("#finance-account-form input[name=opening]").fill("0");
   await page.locator("#finance-account-form [data-form-submit]").click();
+  await expect(page.locator(".finance-account-card").filter({ hasText: "Destination wallet" })).toBeVisible();
   const destinationId = await page.evaluate(async () => {
     const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
     return (await response.json()).items.find(item => item.name === "Destination wallet")?.id;
