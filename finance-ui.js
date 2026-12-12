@@ -139,9 +139,10 @@ function transferForm(){
 }
 function accounts(){
  const cards=S.accounts.map(a=>'<article class="finance-account-card" data-account-id="'+esc(a.id)+'"><div class="section-heading"><div><b>'+esc(a.name)+'</b><small>'+financeText(({cash:"نقدی",bank:"بانکی",credit:"اعتباری",investment:"سرمایه‌گذاری",other:"سایر"})[a.account_type]||"حساب")+' · '+esc(a.currency)+'</small></div><b>'+cash(a.balance_minor,a.currency,Number(a.currency_exponent??exp(a.currency)))+'</b></div><div class="finance-account-actions">'+btn(financeText("ویرایش"),"edit-account","text-action",a.id)+btn(financeText("بایگانی"),"archive-account","text-action danger",a.id)+'</div></article>').join("");
+ const transferPanel=S.accounts.length>1?'<section class="finance-section"><h3>'+financeText("انتقال بین حساب‌ها")+'</h3>'+transferForm()+'</section>':"";
  return header(financeText("حساب‌های شما"),financeText("حساب‌های بانکی، نقدی و ارزی"))+
   '<section class="finance-section"><div class="section-heading"><h3>'+financeText("افزودن حساب")+'</h3></div>'+accountForm(null)+'</section>'+
-  '<section class="finance-section"><h3>'+financeText("حساب‌های شما")+'</h3>'+(cards||'<div class="finance-empty"><b>'+financeText("هنوز حسابی ندارید")+'</b><p>'+financeText("یک حساب نقدی یا بانکی اضافه کنید.")+'</p></div>')+'</section>';
+  '<section class="finance-section"><h3>'+financeText("حساب‌های شما")+'</h3>'+(cards||'<div class="finance-empty"><b>'+financeText("هنوز حسابی ندارید")+'</b><p>'+financeText("یک حساب نقدی یا بانکی اضافه کنید.")+'</p></div>')+'</section>'+transferPanel;
 }
 function stats(){
  const currencies=[...new Set([...S.accounts.map(a=>a.currency),...S.transactions.map(t=>t.currency)])];
