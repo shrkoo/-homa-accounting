@@ -870,7 +870,6 @@ test("PIN lock keypad keeps biometric, zero and delete in the final three column
    const lastCell=supported?state.bio:state.space;expect(Math.abs(state.zero.y-state.del.y)).toBeLessThan(2);expect(Math.abs(state.zero.y-lastCell.y)).toBeLessThan(2);
    expect(state.zero.right).toBeLessThanOrEqual(width);expect(state.bio.right).toBeLessThanOrEqual(width);expect(state.del.right).toBeLessThanOrEqual(width);
    expect(state.link.bottom).toBeLessThanOrEqual(state.card.bottom+1);expect(state.footer.bottom).toBeLessThanOrEqual(state.card.bottom+1);
-   console.log("PIN lock scroll diagnostics",JSON.stringify({project:testInfo.project.name,supported,viewport:state.viewport,document:state.document,card:state.cardMetrics,overlayScroll:state.scroll,cardScroll:state.cardScroll,overlayOverflow:state.overlayMetrics.scrollHeight-state.overlayMetrics.clientHeight,overlayRect:state.overlayMetrics.rect,cardRect:state.card,cardOverflow:state.cardMetrics.scrollHeight-state.cardMetrics.clientHeight}));
     expect(state.scroll).toBe(false);expect(state.cardScroll).toBe(false);
   }
  }
