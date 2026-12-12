@@ -92,3 +92,5 @@
 @keyframes finance-skeleton{to{background-position:-200% 0}}
 
 .tx-kind-label{font-size:8px;color:#8a97a5}
+
+.finance-brand .finance-logo-mark{background:rgba(255,255,255,.94);color:#0B0B0C;-webkit-text-fill-color:#0B0B0C;border:1px solid rgba(255,255,255,.98);box-shadow:0 8px 20px rgba(17,20,24,.13);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}

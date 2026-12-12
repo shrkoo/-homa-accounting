@@ -26,18 +26,25 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await initialFinanceLoad;
  await expect(page.locator("#finance-app-root")).toBeVisible();
- const nav=page.locator("#finance-app-root .finance-nav");
+ const nav=page.getByTestId("bottom-nav");
  await expect(nav.locator("[data-tab]")).toHaveCount(5);
  await expect(nav).toHaveAttribute("aria-label","ناوبری اصلی");
  for(const viewport of [{width:360,height:640},{width:390,height:844}]){
   await page.setViewportSize(viewport);
-  await expect(page.locator("#finance-app-root .finance-nav")).toBeVisible();
-  const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,navWidth:document.querySelector("#finance-app-root .finance-nav")?.getBoundingClientRect().width}));
+  await expect(page.getByTestId("bottom-nav")).toBeVisible();
+  const layout=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,navWidth:document.querySelector("[data-testid=bottom-nav]")?.getBoundingClientRect().width}));
   expect(layout.scrollWidth,JSON.stringify(viewport)+" no horizontal page overflow").toBeLessThanOrEqual(layout.width);
   expect(layout.navWidth,JSON.stringify(viewport)+" visible five-tab navigation").toBeGreaterThan(0);
  }
  await page.setViewportSize({width:390,height:844});
- await expect(page.locator('.finance-nav [data-testid^="finance-tab-"]')).toHaveCount(5);
+ await expect(nav.locator('[data-testid^="finance-tab-"]')).toHaveCount(5);
+ for(const [tab,panel] of [["home","home"],["stats","stats"],["accounts","accounts"],["activity","activity"],["settings","settings"]]){
+  const control=page.getByTestId("finance-tab-"+tab);await control.click();
+  await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel",panel);
+  await expect(control).toHaveClass(/active/);
+  await expect.poll(()=>control.evaluate(el=>getComputedStyle(el).color)).toBe("rgb(8, 9, 11)");
+ }
+ await page.getByTestId("finance-tab-home").click();await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","home");
  await expect(page.getByTestId("finance-brand")).toContainText(/هما|هۆما|Homa/i);
  await expect(page.getByTestId("finance-notifications")).toBeVisible();await page.getByTestId("finance-notifications").click();await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/اعلانی ندارید|No notifications|هیچ ئاگادارکردنەوەیەک نییە/i);await page.locator(".finance-notifications-sheet .sheet-x").click();await expect(page.getByTestId("finance-profile")).toBeVisible();
  for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
