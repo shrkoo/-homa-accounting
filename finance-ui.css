@@ -46,7 +46,7 @@
 .balance-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #finance-balance-visibility{width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.38);border-radius:50%;background:rgba(255,255,255,.5);color:inherit}
 #finance-balance-visibility svg{width:18px;height:18px}
-.finance-quick-actions{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.finance-quick-actions{transform:translateX(-2px);grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .finance-quick-actions .quick-action{min-width:0;padding:12px 6px;font-size:12px;white-space:nowrap}
 .finance-quick-actions .finance-plus-action{background:#111418!important;color:#fff!important;border-color:#111418!important;font-size:24px;font-weight:700;line-height:1}
 .finance-more-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:-4px}
@@ -163,7 +163,7 @@ body.finance-home-active #finance-app-root:before{content:"";position:absolute;i
 .finance-home-header .finance-heading h2{margin:0;color:#0B0B0C!important;font-size:30px;line-height:1.45;font-weight:850;letter-spacing:-.6px}
 .finance-home-header .finance-home-tagline{display:flex;align-items:center;gap:7px;margin:5px 0 0;color:#26313b!important;font-size:17px;font-weight:600;line-height:1.7}
 .finance-home-tagline svg{width:19px;height:19px;flex:0 0 19px;color:#334b60}
-.finance-balance-carousel{display:flex!important;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 7px!important;margin:0 0 12px!important;direction:rtl;overscroll-behavior-inline:contain}
+.finance-balance-carousel{transform:translateX(-2px);display:flex!important;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 0 7px!important;margin:0 0 12px!important;direction:rtl;overscroll-behavior-inline:contain}
 .finance-balance-carousel::-webkit-scrollbar{display:none}
 .finance-balance-card{flex:0 0 88%!important;min-width:0;min-height:190px!important;height:auto!important;padding:17px 17px 14px!important;border:1px solid #ffffffc9!important;border-radius:28px!important;background:linear-gradient(135deg,#ffffffc9 0%,#e8f2fbd9 42%,#eeeafbce 72%,#fff0f0a8 100%)!important;box-shadow:0 12px 28px rgba(75,105,128,.10),inset 0 1px #fff!important;color:#0B0B0C!important;backdrop-filter:blur(5px) saturate(110%);-webkit-backdrop-filter:blur(5px) saturate(110%);scroll-snap-align:start;display:flex;flex-direction:column;justify-content:space-between}
 .finance-balance-card:after{display:none!important}
