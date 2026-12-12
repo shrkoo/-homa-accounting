@@ -1,3 +1,25 @@
+test("crypto rates use a verified exchange source and never invent prices",async({request})=>{
+ const response=await request.get("/api/finance/rates");
+ expect([200,503]).toContain(response.status());
+ const data=await response.json();
+ if(data.available){
+  expect(["Wallex","Nobitex"]).toContain(data.source);
+  expect(data.sourceUrl).toMatch(/^https:\/\//);
+  expect(data.fetchedAt).toBeGreaterThan(0);
+  expect(data.rates.length).toBeLessThanOrEqual(50);
+  for(const symbol of ["USDT","BTC","ETH"]){
+   const item=data.rates.find(rate=>rate.symbol===symbol);
+   expect(item,symbol+" live price").toBeTruthy();
+   expect(Number(item.price_toman)).toBeGreaterThan(0);
+  }
+ }else{
+  expect(response.status()).toBe(503);
+  expect(data.rates).toEqual([]);
+  expect(data.providers.map(provider=>provider.name)).toEqual(["Wallex","Nobitex"]);
+  expect(data.providers.every(provider=>provider.endpoint.startsWith("https://"))).toBe(true);
+ }
+});
+
 import { test, expect } from "@playwright/test";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};

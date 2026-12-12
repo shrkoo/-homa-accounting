@@ -75,7 +75,8 @@ async function publicCryptoRates(req){
   }
   const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol));
   const ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);
-  const payload={available:ordered.some(x=>x.symbol==="USDT"&&x.price_toman>0),rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]};
+  if(!["USDT","BTC","ETH"].every(symbol=>ordered.some(rate=>rate.symbol===symbol&&Number.isFinite(rate.price_toman)&&rate.price_toman>0)))throw new Error("WALLEX_MISSING_REQUIRED_MARKETS");
+  const payload={available:true,rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]};
   if(!payload.available)throw new Error("WALLEX_NO_VALID_RATES");
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
   return json(payload);
