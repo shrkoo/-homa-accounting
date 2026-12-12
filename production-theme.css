@@ -136,7 +136,7 @@ body{flex-direction:column!important;align-items:center!important}
 .recovery-success-icon svg{width:30px!important;height:30px!important;fill:none!important;stroke:#2F6FD6!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 
 /* Normalize legacy per-component text colors to the single light palette. */
-body *:not(svg):not(path){color:#111418!important}
+body *:not(svg):not(path):not(.finance-logo-mark){color:#111418!important}
 body svg{color:#5F6B7A!important;stroke:#5F6B7A!important}
 body .brand-tagline,body .form-heading p,body .settings-box>p,body .security-lock-card>p,
 body .field label,body .field-hint,body .remember,body .switch-line,body .form-options,body .form-footer,
