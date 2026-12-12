@@ -412,7 +412,7 @@ body.finance-home-active .finance-balance-card .finance-balance-copy{min-width:0
 body.finance-home-active .finance-balance-card .finance-balance-eye{order:0!important;flex:0 0 36px!important;width:36px!important;height:36px!important}
 body.finance-home-active .finance-month-overview{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin:0!important}
 body.finance-home-active .finance-month-metric{min-width:0!important;min-height:64px!important;padding:10px 12px!important;overflow:visible!important}
-body.finance-home-active .finance-month-metric.income b{color:#1A8F5E!important}
+body.finance-home-active .finance-month-metric.income b{color:rgb(26,143,94)!important}
 body.finance-home-active .finance-month-metric.expense b{color:#D63A41!important}
 body.finance-home-active .finance-quick-actions{position:relative!important;z-index:3!important;display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:stretch!important;gap:8px!important;width:100%!important;height:48px!important;min-height:48px!important;margin:0 0 2px!important;padding:0!important;overflow:visible!important}
 body.finance-home-active .finance-quick-actions .quick-action{height:44px!important;min-height:44px!important;max-height:44px!important;flex:1 1 0!important;min-width:0!important;padding:0 5px!important;border-radius:14px!important;white-space:nowrap!important}
@@ -430,7 +430,7 @@ body.finance-home-active .finance-home-transactions .finance-empty{min-height:0!
 body.finance-home-active .finance-home-transactions .finance-empty .empty-mark{display:none!important}
 body.finance-home-active .finance-home-transactions .finance-empty>p{margin:0!important;font-size:10px!important;line-height:1.45!important}
 body.finance-home-active .finance-home-transactions .finance-empty .primary{height:34px!important;min-height:34px!important}
-body.finance-home-active .finance-home-transactions .tx-value.income{color:#1A8F5E!important}
+body.finance-home-active .finance-home-transactions .tx-value.income{color:rgb(26,143,94)!important}
 body.finance-home-active .finance-home-transactions .tx-value.expense{color:#D63A41!important}
 body.finance-home-active .finance-nav{position:fixed!important;z-index:9999!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;transform:none!important;width:100%!important;height:calc(72px + env(safe-area-inset-bottom))!important;min-height:72px!important;margin:0!important;padding:6px 12px calc(6px + env(safe-area-inset-bottom))!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#fff!important;border:0!important;border-radius:18px 18px 0 0!important;box-shadow:0 -5px 22px rgba(44,65,79,.08)!important}
 body.finance-home-active .finance-nav button{min-width:0!important;min-height:54px!important}
