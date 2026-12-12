@@ -117,6 +117,8 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            finance-playwright-report/
+            finance-test-results/
           if-no-files-found: ignore
   deploy-production:
     name: Deploy canonical Cloudflare Pages Production
