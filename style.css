@@ -1161,6 +1161,23 @@ body{height:100dvh!important;min-height:0!important;overflow:hidden!important;al
  #security-lock-overlay #security-unlock-keypad{gap:6px!important;margin:12px auto!important}
 }
 
+/* Compact standalone PIN lock on short screens without reducing touch targets. */
+@media(max-height:700px){
+ #security-lock-overlay{align-items:center!important;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+ #security-lock-overlay .security-lock-card{padding:clamp(10px,2dvh,14px) 16px!important}
+ #security-lock-overlay .security-lock-symbol{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0 auto 4px!important;font-size:22px!important}
+ #security-lock-overlay .security-lock-card h2{font-size:clamp(17px,2.8dvh,19px)!important;line-height:1.2!important;margin:0 0 4px!important}
+ #security-lock-overlay .security-lock-card>p{font-size:11px!important;line-height:1.3!important;margin:4px 0!important}
+ #security-lock-overlay .pin-dots{margin:6px auto 4px!important}
+ #security-lock-overlay #security-unlock-keypad{grid-template-rows:repeat(4,48px)!important;gap:4px!important;margin:8px auto!important}
+ #security-lock-overlay #security-unlock-keypad button,
+ #security-lock-overlay #security-unlock-keypad .key-spacer{height:48px!important;min-height:48px!important}
+ #security-lock-overlay #security-unlock-error{min-height:16px!important}
+}
+@media(max-height:700px) and (max-width:390px){
+ #security-lock-overlay .security-lock-card{padding-inline:14px!important}
+}
+
 /* Keep legacy onboarding display overrides subordinate to the exclusive state machine. */
 #onboarding-security.hidden,#account-dashboard.hidden,#auth.hidden{display:none!important}
 
