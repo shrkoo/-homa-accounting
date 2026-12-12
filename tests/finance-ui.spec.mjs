@@ -144,7 +144,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.getByTestId("finance-tab-activity").click();
  await expect(page.getByTestId("finance-transaction-row").filter({hasText:"Primary wallet"}).first()).toBeVisible();
  await page.screenshot({path:testInfo.outputPath("finance-05-activity.png"),fullPage:true});
- for(let i=0;i<2;i++){page.once("dialog",dialog=>dialog.accept());await page.locator('[data-action="delete-tx"]').first().click();await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1-i);}
+ for(let i=0;i<2;i++){await page.getByTestId("finance-transaction-row").first().click();await expect(page.locator(".finance-detail-sheet")).toBeVisible();page.once("dialog",dialog=>dialog.accept());await page.locator(".finance-detail-sheet [data-action=delete-tx]").click();await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1-i);}
  await expect(page.locator(".finance-empty")).toBeVisible();
  await page.getByTestId("finance-tab-accounts").click();
  await page.locator("#finance-account-form input[name=name]").fill("Reserve wallet");
