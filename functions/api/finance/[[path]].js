@@ -57,10 +57,30 @@ async function listAccounts(env,userId,limit,offset){
  FROM financial_accounts a WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.created_at DESC LIMIT ? OFFSET ?`,[userId,limit,offset]);
 }
 const POPULAR_RATE_ASSETS=["BTC","ETH","BNB","XRP","SOL","DOGE","ADA","TRX","AVAX","LINK","DOT","MATIC","LTC","BCH","ATOM","UNI","ETC","XLM","FIL","APT","NEAR","OP","ARB","SUI","ICP","AAVE","MKR","SHIB","PEPE","TON","XMR","EOS","ALGO","VET","FTM","SAND","MANA","AXS","GALA","CHZ","CRV","COMP","SNX","DYDX","INJ","TIA","SEI","WLD","RUNE"];
+const FRANKFURTER_METALS=new Set(["XAU","XAG","XPT","XPD"]);
+const FRANKFURTER_CRYPTO=new Set(["BTC","ETH","SOL","XRP","USDT","USDC"]);
+async function publicFrankfurterRates(req){
+ const cacheKey=new Request(new URL("/_internal/cache/frankfurter-rates",req.url).toString()),cache=globalThis.caches?.default;
+ try{
+  if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<21600000)return cached}}
+  const endpoint="https://api.frankfurter.dev/v2/rates?base=USD",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw new Error("HTTP_"+response.status);
+  const data=await response.json();if(!Array.isArray(data))throw new Error("INVALID_FRANKFURTER_RESPONSE");
+  const rates=data.filter(row=>row&&typeof row.quote==="string"&&Number.isFinite(Number(row.rate))&&Number(row.rate)>0).map(row=>{
+   const symbol=String(row.quote).toUpperCase(),metal=FRANKFURTER_METALS.has(symbol),crypto=FRANKFURTER_CRYPTO.has(symbol),asset=metal||crypto;
+   return {symbol,name:symbol,category:metal?"metal":crypto?"crypto":"currency",display_base:asset?symbol:"USD",display_quote:asset?"USD":symbol,display_rate:asset?1/Number(row.rate):Number(row.rate),date:String(row.date||""),source:"Frankfurter"};
+  });
+  const payload={available:rates.length>0,rates,source:"Frankfurter",fetchedAt:Date.now()};
+  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=21600"}}))}catch{}}
+  return payload;
+ }catch(error){console.error("FRANKFURTER_RATES_UNAVAILABLE",String(error?.message||error));return {available:false,rates:[],source:"Frankfurter",fetchedAt:0,error:"FRANKFURTER_UNAVAILABLE"}}
+}
+async function withFrankfurterRates(payload,req){const global=await publicFrankfurterRates(req);return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available}}
+
 async function publicCryptoRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/crypto-rates",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
  try{if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}}catch{}
- const current=Date.now();if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<30000)return json({...cached,stale:false});
+ const current=Date.now();if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<30000)return json(await withFrankfurterRates({...cached,stale:false},req));
  const providers=[];
  try{
   const endpoint="https://api.wallex.ir/v1/markets",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
@@ -76,7 +96,7 @@ async function publicCryptoRates(req){
   const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol));
   const ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);
   if(!["USDT","BTC","ETH"].every(symbol=>ordered.some(rate=>rate.symbol===symbol&&Number.isFinite(rate.price_toman)&&rate.price_toman>0)))throw new Error("WALLEX_MISSING_REQUIRED_MARKETS");
-  const payload={available:true,rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]};
+  const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]},req);
   if(!payload.available)throw new Error("WALLEX_NO_VALID_RATES");
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
   return json(payload);
@@ -88,13 +108,13 @@ async function publicCryptoRates(req){
   const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const market=data?.[asset+"IRT"],rial=Number(market?.lastTradePrice),toman=rial/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}
   const order=["USDT","BTC","ETH"],ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...rates.filter(r=>!order.includes(r.symbol))].slice(0,50);
   if(!ordered.some(x=>x.symbol==="USDT")||!ordered.some(x=>x.symbol==="BTC")||!ordered.some(x=>x.symbol==="ETH"))throw new Error("NOBITEX_MISSING_REQUIRED_MARKETS");
-  const payload={available:true,rates:ordered,source:"Nobitex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[...providers,{name:"Nobitex",endpoint,status:response.status,reason:"OK"}]};
+  const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Nobitex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[...providers,{name:"Nobitex",endpoint,status:response.status,reason:"OK"}]},req);
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
   return json(payload);
  }catch(error){providers.push({name:"Nobitex",endpoint:"https://apiv2.nobitex.ir/v3/orderbook/all",status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||0,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100)})}
-  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000)return json({...cached,stale:true,providers});
+  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
   console.error("CRYPTO_RATES_UNAVAILABLE",JSON.stringify(providers));
-  return json({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},503);
+  return json(await withFrankfurterRates({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},req),503);
 }
 async function publicUsdtTomanRate(req){const response=await publicCryptoRates(req),data=await response.json(),usdt=(data.rates||[]).find(x=>x.symbol==="USDT");return json(data.available&&usdt?{available:true,symbol:"USDT",price_toman:usdt.price_toman,unit:"TMN",source:data.source,sourceUrl:data.sourceUrl,fetchedAt:data.fetchedAt,stale:data.stale,providers:data.providers}:data,response.status)}
 

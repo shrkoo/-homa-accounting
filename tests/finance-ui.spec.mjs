@@ -24,7 +24,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
   });
  }));
  let rateRequests=0;
- await page.route("**/api/finance/rates",async route=>{rateRequests++;await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:true,rates:[{symbol:"USDT",name:"Tether",price_toman:125000},{symbol:"BTC",name:"Bitcoin",price_toman:4200000000},{symbol:"ETH",name:"Ethereum",price_toman:125000000}],source:"Wallex",sourceUrl:"https://api.wallex.ir/v1/markets",fetchedAt:Date.now(),stale:false})})}); await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
+ await page.route("**/api/finance/rates",async route=>{rateRequests++;await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:true,rates:[{symbol:"USDT",name:"Tether",price_toman:125000},{symbol:"BTC",name:"Bitcoin",price_toman:4200000000},{symbol:"ETH",name:"Ethereum",price_toman:125000000}],source:"Wallex",sourceUrl:"https://api.wallex.ir/v1/markets",fetchedAt:Date.now(),stale:false,globalRates:[{symbol:"EUR",name:"Euro",category:"currency",display_base:"USD",display_quote:"EUR",display_rate:0.92,date:"2026-12-12"},{symbol:"XAU",name:"Gold",category:"metal",display_base:"XAU",display_quote:"USD",display_rate:4200,date:"2026-12-12"}]})})}); await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await initialFinanceLoad;
  await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.getByTestId("finance-rate-USDT")).toBeVisible();
@@ -35,6 +35,11 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.getByTestId("finance-rates-search").fill("BTC");
  await expect(page.getByTestId("finance-rates-row")).toHaveCount(1);
  await expect(page.getByTestId("finance-rates-row").first()).toContainText("BTC");
+ await page.getByTestId("finance-rates-search").fill("EUR");
+ await expect(page.getByTestId("finance-rates-row")).toHaveCount(1);
+ await expect(page.getByTestId("finance-rates-row").first()).toContainText("1 USD = 0.92 EUR");
+ await page.getByTestId("finance-rates-search").fill("XAU");
+ await expect(page.getByTestId("finance-rates-row")).toContainText("1 XAU = 4,200 USD");
  await page.locator(".finance-rates-sheet .sheet-x").click();
  const rateRequestBeforeRetry=rateRequests;
  await page.getByTestId("finance-rate-retry").click();
