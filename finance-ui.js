@@ -28,9 +28,7 @@ function home(){
  const shield='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 6v5c0 5-3.4 8.5-8 10-4.6-1.5-8-5-8-10V6l8-3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
  const currencies=[...new Set([...S.accounts.map(x=>x.currency),...S.transactions.map(x=>x.currency)])];
  if(!currencies.length)currencies.push(S.settings?.default_currency||"USD");
- const currency=selected?.currency||S.settings?.default_currency||currencies[0];
  const currencyLabel=c=>c==="IRR"||c==="IRT"?"تومان":c;
- const money=(minorUnits,c)=>{const digits=exp(c),n=Number(minorUnits||0)/Math.pow(10,digits);return new Intl.NumberFormat(loc(),{minimumFractionDigits:0,maximumFractionDigits:digits}).format(n)+" "+currencyLabel(c)};
  const month=today().slice(0,7),count=new Intl.NumberFormat(loc()).format(S.accounts.length);
  const currencyOptions=c=>currencies.map(v=>'<option value="'+esc(v)+'" '+(v===c?"selected":"")+'>'+esc(currencyLabel(v))+'</option>').join("");
  const money=(minorUnits,c)=>{const digits=exp(c),n=Number(minorUnits||0)/Math.pow(10,digits);return new Intl.NumberFormat(loc(),{minimumFractionDigits:0,maximumFractionDigits:digits}).format(n)+" "+currencyLabel(c)};
