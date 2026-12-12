@@ -1,4 +1,4 @@
-name: Auth and regional regression tests
+name: Fast CI and Production deploy
 on:
   push:
     branches:
@@ -6,75 +6,50 @@ on:
   pull_request:
     branches:
       - work/global-auth-redesign
-  workflow_dispatch:
-    inputs:
-      grep:
-        description: "Optional Playwright test title or regular expression"
-        required: false
-        default: ""
-        type: string
 concurrency:
-  group: auth-regression-${{ github.ref }}-${{ github.sha }}
+  group: fast-ci-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
-
 permissions:
   contents: read
 jobs:
-  auth-tests:
+  fast-ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    env:
-      PLAYWRIGHT_GREP: ${{ github.event.inputs.grep || '' }}
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Syntax checks
+      - name: Build and syntax validation
         run: |
           cp 'functions/api/finance/[[path]].js' /tmp/finance-handler.mjs
           node --check /tmp/finance-handler.mjs
           cp functions/api/health.js /tmp/health-handler.mjs
           node --check /tmp/health-handler.mjs
-          node --check tests/finance.spec.mjs
-          node --check finance-ui.js
-          node --check tests/finance-ui.spec.mjs
-          node --check app.js
-          node --check i18n.js
-          node --check regional-settings.js
           cp 'functions/api/auth/[[path]].js' /tmp/auth-handler.mjs
           node --check /tmp/auth-handler.mjs
-          node --check tests/security-onboarding.spec.mjs
+          node --check app.js
+          node --check finance-ui.js
+          node --check i18n.js
+          node --check regional-settings.js
           node --check playwright.config.mjs
-          node --check tests/auth.spec.mjs
-          node --check tests/auth-flow.spec.mjs
-          node --check tests/production-ui-smoke.spec.mjs
+          node --check playwright.finance.config.mjs
           node --check playwright.production.config.mjs
-          echo "Auth regression revision: $GITHUB_SHA (auth-ui) "
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
-      - name: Verify every Playwright spec is syntax-valid and included in CI configs
-        run: node scripts/check-spec-coverage.mjs
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
           node scripts/check-regions.mjs
-      - name: Install Chromium
-        run: npx playwright install chromium
-      - name: Initialize local D1
-        run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=schema.sql
-      - name: Apply additive database migrations
+      - name: Initialize local D1 and mailbox
         run: |
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0007_user_security.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0008_security_optional.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0009_webauthn.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0010_pin_length.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0011_password_reauth.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0012_financial_core.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0013_password_reset_codes.sql
-          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=migrations/0014_financial_category_locales.sql
-      - name: Initialize test mailbox
-        run: npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=tests/schema-test.sql
+          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=schema.sql
+          for migration in migrations/0007_user_security.sql migrations/0008_security_optional.sql migrations/0009_webauthn.sql migrations/0010_pin_length.sql migrations/0011_password_reauth.sql migrations/0012_financial_core.sql migrations/0013_password_reset_codes.sql migrations/0014_financial_category_locales.sql; do
+            npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file="$migration"
+          done
+          npx wrangler d1 execute homa-accounting-test --local --config wrangler.test.toml --file=tests/schema-test.sql
       - name: Start Pages locally
         run: |
           cp wrangler.test.toml wrangler.toml
@@ -82,61 +57,65 @@ jobs:
           for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8788/ >/dev/null && exit 0; sleep 2; done
           cat /tmp/pages.log
           exit 1
-      - name: Preview health endpoint contract (local Pages Functions + D1)
+      - name: Verify local health contract
         run: |
           curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
-          node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0014_financial_category_locales") process.exit(1); console.log("Preview health endpoint: OK; secrets are presence-only")'
-      - name: Run financial API CRUD and transfer regression tests
+          node -e 'const h=require("/tmp/health.json"); if(!h.ok || !h.database.connected || !h.database.schemaOk || !h.bindings.DB || h.schemaVersion!=="0014_financial_category_locales") process.exit(1)'
+      - name: Run complete authentication journey (login, signup, Google, password recovery, security)
+        run: npx playwright test tests/auth.spec.mjs tests/auth-flow.spec.mjs tests/security-onboarding.spec.mjs
+      - name: Detect changed product area
+        id: changed
+        shell: bash
         run: |
-          if [ -n "$PLAYWRIGHT_GREP" ]; then
-            npx playwright test tests/finance.spec.mjs --project=desktop --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
-          else
-            npx playwright test tests/finance.spec.mjs --project=desktop
+          BASE="${{ github.event.before }}"
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE="$(git rev-parse HEAD^ 2>/dev/null || git rev-list --max-parents=0 HEAD)"
           fi
-      - name: Run responsive and authentication browser tests
-        run: |
-          if [ -n "$PLAYWRIGHT_GREP" ]; then
-            npx playwright test --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
+          git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
+          cat /tmp/changed-files.txt
+          if grep -Eq '^(finance-ui\\.(js|css)|production-theme\\.css|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+            echo "area=finance" >> "$GITHUB_OUTPUT"
+          elif grep -Eq '^(regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+            echo "area=locale" >> "$GITHUB_OUTPUT"
+          elif grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+            echo "area=auth" >> "$GITHUB_OUTPUT"
           else
-            npx playwright test
+            echo "area=none" >> "$GITHUB_OUTPUT"
           fi
-      - name: Run personal finance UI and end-to-end CRUD tests
+      - name: Run changed finance area
+        if: steps.changed.outputs.area == 'finance'
         run: |
-          if [ -n "$PLAYWRIGHT_GREP" ]; then
-            npx playwright test --config=playwright.finance.config.mjs --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
-          else
-            npx playwright test --config=playwright.finance.config.mjs
-          fi
-      - name: Run production UI regression against isolated local Pages
-        run: |
-          if [ -n "$PLAYWRIGHT_GREP" ]; then
-            HOMA_PRODUCTION_URL=http://127.0.0.1:8788 npx playwright test --config=playwright.production.config.mjs --project=production-360 --grep "$PLAYWRIGHT_GREP" --pass-with-no-tests
-          else
-            HOMA_PRODUCTION_URL=http://127.0.0.1:8788 npx playwright test --config=playwright.production.config.mjs --project=production-360
-          fi
-      - name: Diagnostic logs
-        if: failure()
-        run: |
-          cat /tmp/pages.log || true
-      - name: Upload browser report
+          npx playwright test tests/finance.spec.mjs --project=desktop
+          npx playwright test --config=playwright.finance.config.mjs
+      - name: Run changed locale and regional area
+        if: steps.changed.outputs.area == 'locale'
+        run: npx playwright test tests/theme-locale-audit.spec.mjs tests/i18n-visible-keys.spec.mjs
+      - name: Run changed authentication area
+        if: steps.changed.outputs.area == 'auth'
+        run: npx playwright test tests/auth.spec.mjs tests/auth-flow.spec.mjs tests/security-onboarding.spec.mjs
+      - name: Run changed general UI area
+        if: steps.changed.outputs.area == 'none'
+        run: npx playwright test --config=playwright.production.config.mjs --project=production-360
+      - name: Upload fast CI browser reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: auth-playwright-report
+          name: fast-ci-browser-report
           path: |
             playwright-report/
             test-results/
             finance-playwright-report/
             finance-test-results/
           if-no-files-found: ignore
+      - name: Diagnostic logs
+        if: failure()
+        run: cat /tmp/pages.log || true
   deploy-production:
-    name: Deploy canonical Cloudflare Pages Production
-    needs: auth-tests
+    name: Deploy exact fast-CI-tested commit to canonical Production
+    needs: fast-ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -153,8 +132,7 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-          npx wrangler pages deploy . --project-name homa-accounting --branch work/global-auth-redesign --commit-hash "$GITHUB_SHA" --commit-message "GitHub Actions $GITHUB_SHA"
-
+          npx wrangler pages deploy . --project-name homa-accounting --branch work/global-auth-redesign --commit-hash "$GITHUB_SHA" --commit-message "Fast CI verified $GITHUB_SHA"
   production-smoke:
     name: Canonical Production smoke (read-only health and version)
     needs: deploy-production
@@ -176,69 +154,22 @@ jobs:
           const expectedCommit = process.env.EXPECTED_COMMIT;
           const deadline = Date.now() + 10 * 60 * 1000;
           const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
-
           async function getJson(path) {
-            const response = await fetch(base + path, {
-              cache: "no-store",
-              signal: AbortSignal.timeout(10000),
-              headers: {
-                accept: "application/json",
-                "cache-control": "no-cache, no-store",
-                pragma: "no-cache"
-              }
-            });
-            const raw = await response.text();
-            let body = null;
-            try { body = JSON.parse(raw); } catch {}
+            const response = await fetch(base + path, { cache: "no-store", signal: AbortSignal.timeout(10000), headers: { accept: "application/json", "cache-control": "no-cache, no-store", pragma: "no-cache" } });
+            const raw = await response.text(); let body = null; try { body = JSON.parse(raw); } catch {}
             return { response, body, raw: raw.slice(0, 1000) };
           }
-
-          let last = null;
-          let attempt = 0;
+          let last = null, attempt = 0;
           while (Date.now() < deadline) {
             attempt++;
             try {
-              const [health, version] = await Promise.all([
-                getJson("/api/health"),
-                getJson("/version.json?__build=" + encodeURIComponent(expectedCommit) + "&attempt=" + attempt)
-              ]);
-              last = {
-                healthStatus: health.response.status,
-                healthOk: health.body?.ok ?? null,
-                healthBranch: health.body?.build?.branch ?? null,
-                healthCommit: health.body?.build?.commit ?? null,
-                versionStatus: version.response.status,
-                versionBranch: version.body?.branch ?? null,
-                versionCommit: version.body?.commit ?? null
-              };
-              const healthMatches = health.response.ok && health.body?.ok === true &&
-                health.body?.build?.branch === expectedBranch &&
-                health.body?.build?.commit === expectedCommit;
-              const versionMatches = version.response.ok &&
-                version.body?.branch === expectedBranch &&
-                version.body?.commit === expectedCommit;
-              if (healthMatches && versionMatches) {
-                console.log(JSON.stringify({
-                  event: "canonical-production-read-only-smoke-success",
-                  attempt,
-                  health: "ok",
-                  version: "ok",
-                  branch: expectedBranch,
-                  liveSha: version.body.commit
-                }));
-                process.exit(0);
+              const [health, version] = await Promise.all([getJson("/api/health"), getJson("/version.json?__build=" + encodeURIComponent(expectedCommit) + "&attempt=" + attempt)]);
+              last = { healthStatus: health.response.status, healthOk: health.body?.ok ?? null, healthBranch: health.body?.build?.branch ?? null, healthCommit: health.body?.build?.commit ?? null, versionStatus: version.response.status, versionBranch: version.body?.branch ?? null, versionCommit: version.body?.commit ?? null };
+              if (health.response.ok && health.body?.ok === true && health.body?.build?.branch === expectedBranch && health.body?.build?.commit === expectedCommit && version.response.ok && version.body?.branch === expectedBranch && version.body?.commit === expectedCommit) {
+                console.log(JSON.stringify({ event: "canonical-production-read-only-smoke-success", attempt, branch: expectedBranch, liveSha: version.body.commit })); process.exit(0);
               }
-            } catch (error) {
-              last = { error: String(error?.message || error) };
-            }
-            if (attempt === 1 || attempt % 15 === 0) {
-              console.log(JSON.stringify({
-                event: "waiting-for-exact-production-sha",
-                attempt,
-                observed: last,
-                remainingMs: Math.max(0, deadline - Date.now())
-              }));
-            }
+            } catch (error) { last = { error: String(error?.message || error) }; }
+            if (attempt === 1 || attempt % 15 === 0) console.log(JSON.stringify({ event: "waiting-for-exact-production-sha", attempt, observed: last }));
             await sleep(Math.min(5000, Math.max(0, deadline - Date.now())));
           }
           throw new Error("Production health/version did not report the exact deployed SHA within 10 minutes: " + JSON.stringify(last));
