@@ -151,7 +151,7 @@ body.finance-home-active #finance-app-root:before{content:"";position:absolute;i
 .finance-home-header{display:block!important;margin:0 2px 16px!important;padding:0!important}
 .finance-home-header .finance-topbar{min-height:42px;margin-bottom:18px}
 .finance-home-header .finance-brand{gap:10px}
-.finance-home-header .finance-logo{width:40px;height:40px;border-radius:13px;background:#ffffffdc!important;color:#0B0B0C!important;border:1px solid #ffffff!important;box-shadow:0 5px 15px #718da51a}
+.finance-home-header .finance-logo{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.94)!important;color:#0B0B0C!important;border:1px solid #ffffff!important;box-shadow:0 5px 15px #718da51a}
 .finance-home-header .finance-brand b{font-size:16px;color:#0B0B0C}
 .finance-home-header .finance-header-actions{gap:10px}
 .finance-home-header .finance-icon-button,.finance-home-header .finance-avatar{width:40px;height:40px;background:#ffffffd9!important;color:#0B0B0C!important;border:1px solid #ffffff!important;box-shadow:0 5px 15px #718da51a}
