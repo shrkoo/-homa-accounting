@@ -94,15 +94,30 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.getByTestId("finance-action-more").click();
   await page.locator(".finance-more-sheet [data-action=transfer]").click();
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
-  await page.getByTestId("transfer-from").selectOption(accountId);
-  await page.getByTestId("transfer-to").selectOption(accountId);
+  const transferForm = page.locator("#finance-sheet-root #finance-transfer-form");
+  const fromSelect = transferForm.getByTestId("transfer-from"), toSelect = transferForm.getByTestId("transfer-to");
+  await fromSelect.selectOption(accountId);
+  await toSelect.selectOption(accountId);
+  await expect(fromSelect).toHaveValue(accountId);
+  await expect(toSelect).toHaveValue(accountId);
   await page.getByTestId("transfer-amount").fill("5.00");
   await page.getByTestId("transfer-submit").click();
-  await expect(page.locator('#finance-transfer-form [data-error-for="to_account_id"]')).not.toBeEmpty();
+  await expect(transferForm.locator('[data-error-for="to_account_id"]')).not.toBeEmpty();
 
-  await page.getByTestId("transfer-to").selectOption(destinationId);
+  await toSelect.selectOption(destinationId);
+  await expect(fromSelect).toHaveValue(accountId);
+  await expect(toSelect).toHaveValue(destinationId);
+  const transferRequestId = await transferForm.locator('input[name="request_id"]').inputValue();
+  const transferDate = await transferForm.locator('input[name="occurred_on"]').inputValue();
   await page.getByTestId("transfer-submit").click();
   await expect(page.getByTestId("finance-transfer-form")).toHaveCount(0);
+  const replay = await page.evaluate(async payload => {
+    const response = await fetch("/api/finance/transfers", { method: "POST", headers: { "content-type": "application/json" }, credentials: "include", body: JSON.stringify(payload) });
+    return { status: response.status, body: await response.json() };
+  }, { from_account_id: accountId, to_account_id: destinationId, amount_minor: 500, occurred_on: transferDate, note: "", request_id: transferRequestId });
+  expect(replay.status).toBe(200); expect(replay.body.replayed).toBe(true);
+  const transferCount = await page.evaluate(async () => (await (await fetch("/api/finance/transfers?limit=100")).json()).items.length);
+  expect(transferCount).toBe(1);
   const balances = await page.evaluate(async ids => {
     const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
     const items = (await response.json()).items;
@@ -112,6 +127,17 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.getByTestId("finance-tab-activity").click();
   await expect(page.locator(".finance-transfer-row")).toContainText("Action wallet");
   await expect(page.locator(".finance-transfer-row")).toContainText("Destination wallet");
+  await page.locator(".finance-transfer-row [data-action=edit-transfer]").click();
+  await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
+  await page.getByTestId("transfer-amount").fill("6.00");
+  await page.getByTestId("transfer-submit").click();
+  await expect(page.getByTestId("finance-transfer-form")).toHaveCount(0);
+  const editedBalances = await page.evaluate(async ids => { const items=(await (await fetch("/api/finance/accounts?limit=100",{cache:"no-store"})).json()).items; return ids.map(id=>items.find(item=>item.id===id)?.balance_minor); }, [accountId,destinationId]);
+  expect(editedBalances).toEqual([97900,600]);
+  await page.getByTestId("finance-tab-activity").click();
+  page.once("dialog", dialog => dialog.accept());
+  await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
+  await expect.poll(async()=>page.evaluate(async ids=>{const items=(await (await fetch("/api/finance/accounts?limit=100",{cache:"no-store"})).json()).items;return ids.map(id=>items.find(item=>item.id===id)?.balance_minor)},[accountId,destinationId])).toEqual([98500,0]);
 });
 
 test.afterEach(async ({ page }) => {

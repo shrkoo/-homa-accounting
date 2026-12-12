@@ -21,6 +21,7 @@ test("crypto rates use a verified exchange source and never invent prices",async
 });
 
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 const guard=()=>({website:"",startedAt:Date.now()-4000});
 const regional={country:"US",language:"en",currency:"USD",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn"};
 async function register(request,label){
@@ -65,13 +66,29 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  account=await request.get("/api/finance/accounts/"+accountId);expect((await account.json()).item.balance_minor).toBe(9500);
  const deletedTx=await request.delete("/api/finance/transactions/"+transactionId);expect(deletedTx.status()).toBe(200);
  account=await request.get("/api/finance/accounts/"+accountId);expect((await account.json()).item.balance_minor).toBe(12500);
+ const income=await request.post("/api/finance/transactions",{data:{account_id:accountId,kind:"income",amount_minor:2000,occurred_on:"2026-12-10",source:"manual"}});
+ expect(income.status()).toBe(201);const incomeId=(await income.json()).item.id;
+ expect((await (await request.get("/api/finance/accounts/"+accountId)).json()).item.balance_minor).toBe(14500);
+ const incomeEdit=await request.patch("/api/finance/transactions/"+incomeId,{data:{amount_minor:2500}});
+ expect(incomeEdit.status()).toBe(200);
+ expect((await (await request.get("/api/finance/accounts/"+accountId)).json()).item.balance_minor).toBe(15000);
+ expect((await request.delete("/api/finance/transactions/"+incomeId)).status()).toBe(200);
+ expect((await (await request.get("/api/finance/accounts/"+accountId)).json()).item.balance_minor).toBe(12500);
  const second=await request.post("/api/finance/accounts",{data:{name:"Wallet B",account_type:"bank",currency:"USD",opening_balance_minor:0}});
  expect(second.status()).toBe(201);const secondId=(await second.json()).item.id;
- const transfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:5000,occurred_on:"2026-12-10"}});
+ const requestId=randomUUID(),transferPayload={from_account_id:accountId,to_account_id:secondId,amount_minor:5000,occurred_on:"2026-12-10",request_id:requestId};
+ const transfer=await request.post("/api/finance/transfers",{data:transferPayload});
  expect(transfer.status()).toBe(201);const transferId=(await transfer.json()).item.id;
+ const duplicateTransfer=await request.post("/api/finance/transfers",{data:transferPayload});
+ expect(duplicateTransfer.status()).toBe(200);expect((await duplicateTransfer.json()).replayed).toBe(true);
+ expect((await (await request.get("/api/finance/transfers")).json()).items).toHaveLength(1);
  const from=await request.get("/api/finance/accounts/"+accountId),to=await request.get("/api/finance/accounts/"+secondId);
  expect((await from.json()).item.balance_minor).toBe(7500);expect((await to.json()).item.balance_minor).toBe(5000);
  expect((await from.json()).item.balance_minor+(await to.json()).item.balance_minor).toBe(12500);
+ const editedTransfer=await request.patch("/api/finance/transfers/"+transferId,{data:{amount_minor:6000}});
+ expect(editedTransfer.status()).toBe(200);expect((await editedTransfer.json()).item.amount_minor).toBe(6000);
+ expect((await (await request.get("/api/finance/accounts/"+accountId)).json()).item.balance_minor).toBe(6500);
+ expect((await (await request.get("/api/finance/accounts/"+secondId)).json()).item.balance_minor).toBe(6000);
  // One canonical transfer row drives both balances. Rejecting its insert must
  // leave both derived balances and the transfer collection unchanged.
  const failedTransfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:1,occurred_on:"2026-12-10",note:"__homa_test_force_transfer_failure__"}});

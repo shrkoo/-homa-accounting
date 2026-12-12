@@ -1,3 +1,4 @@
+import { ACCOUNT_BALANCE_SQL } from "./ledger.mjs";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const fail=(message,status=400,code="FINANCE_INVALID")=>json({error:message,code},status);
 const enc=s=>new TextEncoder().encode(s);
@@ -49,11 +50,7 @@ async function validateCategory(env,userId,id,kind){
  const c=await category(env,userId,id);if(!c||c.kind!==kind)return false;return c;
 }
 async function listAccounts(env,userId,limit,offset){
- return rows(env,`SELECT a.*,
- a.opening_balance_minor
- + COALESCE((SELECT SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END) FROM financial_transactions t WHERE t.user_id=a.user_id AND t.account_id=a.id AND t.deleted_at IS NULL),0)
- + COALESCE((SELECT SUM(x.amount_minor) FROM financial_transfers x WHERE x.user_id=a.user_id AND x.to_account_id=a.id AND x.deleted_at IS NULL),0)
- - COALESCE((SELECT SUM(x.amount_minor) FROM financial_transfers x WHERE x.user_id=a.user_id AND x.from_account_id=a.id AND x.deleted_at IS NULL),0) AS balance_minor
+ return rows(env,`SELECT a.*, ${ACCOUNT_BALANCE_SQL} AS balance_minor
  FROM financial_accounts a WHERE a.user_id=? AND a.archived_at IS NULL ORDER BY a.created_at DESC LIMIT ? OFFSET ?`,[userId,limit,offset]);
 }
 const POPULAR_RATE_ASSETS=["BTC","ETH","BNB","XRP","SOL","DOGE","ADA","TRX","AVAX","LINK","DOT","MATIC","LTC","BCH","ATOM","UNI","ETC","XLM","FIL","APT","NEAR","OP","ARB","SUI","ICP","AAVE","MKR","SHIB","PEPE","TON","XMR","EOS","ALGO","VET","FTM","SAND","MANA","AXS","GALA","CHZ","CRV","COMP","SNX","DYDX","INJ","TIA","SEI","WLD","RUNE"];
@@ -198,9 +195,21 @@ async function route(req,env,path){
  if(resource==="transfers"){
   if(method==="GET"){if(id){const item=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();return item?json({item}):fail("انتقال پیدا نشد.",404,"NOT_FOUND")}return json({items:await rows(env,"SELECT * FROM financial_transfers WHERE user_id=? AND deleted_at IS NULL ORDER BY occurred_on DESC,created_at DESC LIMIT ? OFFSET ?",[user.id,limit,offset]),limit,offset})}
   if(method==="POST"){
-   const from=String(body.from_account_id||""),to=String(body.to_account_id||""),a=await validAccountRef(env,user.id,from),b=await validAccountRef(env,user.id,to),amount=body.amount_minor,date=String(body.occurred_on||"");
+   const from=String(body.from_account_id||""),to=String(body.to_account_id||""),a=await validAccountRef(env,user.id,from),b=await validAccountRef(env,user.id,to),amount=body.amount_minor,date=String(body.occurred_on||""),note=typeof body.note==="string"?body.note.trim().slice(0,1000):null,requestId=String(body.request_id||"");
    if(!a||!b||from===to||a.currency!==b.currency||!int(amount,1,9007199254740991)||!isoDate(date))return fail("حساب‌ها، ارز، مبلغ یا تاریخ انتقال معتبر نیست.");
-   const transferId=crypto.randomUUID();await env.DB.prepare("INSERT INTO financial_transfers(id,user_id,from_account_id,to_account_id,amount_minor,currency,occurred_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(transferId,user.id,from,to,amount,a.currency,date,typeof body.note==="string"?body.note.trim().slice(0,1000):null,t,t).run();return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
+   if(requestId&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId))return fail("شناسه یکتای درخواست معتبر نیست.");
+   const transferId=requestId||crypto.randomUUID(),same=x=>x&&x.from_account_id===from&&x.to_account_id===to&&Number(x.amount_minor)===amount&&x.currency===a.currency&&x.occurred_on===date&&(x.note||null)===note;
+   if(requestId){const existing=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first();if(existing)return same(existing)?json({item:existing,replayed:true}):fail("این شناسه قبلاً برای انتقال دیگری استفاده شده است.",409,"IDEMPOTENCY_KEY_REUSED")}
+   try{await env.DB.prepare("INSERT INTO financial_transfers(id,user_id,from_account_id,to_account_id,amount_minor,currency,occurred_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(transferId,user.id,from,to,amount,a.currency,date,note,t,t).run()}
+   catch(error){if(requestId){const existing=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first();if(same(existing))return json({item:existing,replayed:true})}throw error}
+   return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
+  }
+  if((method==="PATCH"||method==="PUT")&&id){
+   const old=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("انتقال پیدا نشد.",404,"NOT_FOUND");
+   const from=String(body.from_account_id??old.from_account_id),to=String(body.to_account_id??old.to_account_id),a=await validAccountRef(env,user.id,from),b=await validAccountRef(env,user.id,to),amount=body.amount_minor??old.amount_minor,date=String(body.occurred_on??old.occurred_on),note=body.note===undefined?(old.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null);
+   if(!a||!b||from===to||a.currency!==b.currency||!int(amount,1,9007199254740991)||!isoDate(date))return fail("حساب‌ها، ارز، مبلغ یا تاریخ انتقال معتبر نیست.");
+   await env.DB.prepare("UPDATE financial_transfers SET from_account_id=?,to_account_id=?,amount_minor=?,currency=?,occurred_on=?,note=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(from,to,amount,a.currency,date,note,t,id,user.id).run();
+   return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(id,user.id).first()});
   }
   if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transfers SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("انتقال پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
  }

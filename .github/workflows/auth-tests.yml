@@ -111,6 +111,7 @@ jobs:
       - name: Run changed finance area
         if: steps.changed.outputs.finance == 'true'
         run: |
+          node --experimental-sqlite --test tests/finance-ledger.unit.mjs
           npx playwright test tests/finance.spec.mjs --project=desktop
           npx playwright test --config=playwright.finance.config.mjs
           npx playwright test tests/finance-responsive-calendar.spec.mjs --project=desktop
