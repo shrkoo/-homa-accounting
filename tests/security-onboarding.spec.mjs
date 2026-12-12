@@ -850,8 +850,7 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
 
 
 test("PIN lock keypad keeps biometric, zero and delete in the final three columns at mobile sizes",async({page},testInfo)=>{
- const email="ci-keypad-grid-"+randomUUID()+"@example.test",password="SecurePass123";
- const reg=await page.request.post("/api/auth/register",{data:{...guard(),...regional,email,name:"Keypad Grid",password,confirm:password,account_type:"personal"}});expect(reg.status()).toBe(200);
+ await signInPageForSecurity(page);
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});expect(setup.status()).toBe(200);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  for(const width of [360,390,412]){
