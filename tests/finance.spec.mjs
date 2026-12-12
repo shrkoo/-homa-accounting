@@ -94,7 +94,7 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const failedTransfer=await request.post("/api/finance/transfers",{data:{from_account_id:accountId,to_account_id:secondId,amount_minor:1,occurred_on:"2026-12-10",note:"__homa_test_force_transfer_failure__"}});
  expect(failedTransfer.status()).toBe(500);
  const afterFailedFrom=await request.get("/api/finance/accounts/"+accountId),afterFailedTo=await request.get("/api/finance/accounts/"+secondId);
- expect((await afterFailedFrom.json()).item.balance_minor).toBe(7500);expect((await afterFailedTo.json()).item.balance_minor).toBe(5000);
+ expect((await afterFailedFrom.json()).item.balance_minor).toBe(6500);expect((await afterFailedTo.json()).item.balance_minor).toBe(6000);
  expect((await (await request.get("/api/finance/transfers")).json()).items).toHaveLength(1);
  const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
  const activeTx=await request.post("/api/finance/transactions",{data:{account_id:accountId,category_id:categoryId,kind:"expense",amount_minor:123,occurred_on:"2026-12-10"}});
