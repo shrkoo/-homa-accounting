@@ -33,7 +33,10 @@ for (const config of activeConfigs) {
     process.stderr.write(output);
     throw new Error("Playwright test discovery failed for " + config);
   }
-  for (const match of output.matchAll(/(?:^|\s)([A-Za-z0-9_./-]+\.spec\.[A-Za-z0-9]+):\d+/gm)) discovered.add(match[1].replaceAll("\\", "/"));
+  for (const spec of specs) {
+    const shortPath = spec.startsWith("tests/") ? spec.slice("tests/".length) : spec;
+    if (output.includes(spec) || output.includes(shortPath)) discovered.add(spec);
+  }
 }
 
 const missing = specs.filter(spec => !discovered.has(spec));
