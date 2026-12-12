@@ -39,6 +39,8 @@ jobs:
           node --check playwright.production.config.mjs
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
+      - name: Install Chromium
+        run: npx playwright install chromium
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
@@ -73,11 +75,11 @@ jobs:
           fi
           git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Eq '^(finance-ui\\.(js|css)|production-theme\\.css|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+          if grep -Eq '^(finance-ui\.(js|css)|production-theme\.css|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "area=finance" >> "$GITHUB_OUTPUT"
-          elif grep -Eq '^(regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+          elif grep -Eq '^(regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "area=locale" >> "$GITHUB_OUTPUT"
-          elif grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+          elif grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
             echo "area=auth" >> "$GITHUB_OUTPUT"
           else
             echo "area=none" >> "$GITHUB_OUTPUT"
