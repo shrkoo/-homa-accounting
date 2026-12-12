@@ -75,22 +75,22 @@ jobs:
           fi
           git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Eq '^(finance-ui\\.(js|css)|app\\.js|production-theme\\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+          if grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "finance=true" >> "$GITHUB_OUTPUT"
           else
             echo "finance=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Eq '^(regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+          if grep -Eq '^(regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "locale=true" >> "$GITHUB_OUTPUT"
           else
             echo "locale=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+          if grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
             echo "auth=true" >> "$GITHUB_OUTPUT"
           else
             echo "auth=false" >> "$GITHUB_OUTPUT"
           fi
-          if ! grep -Eq '^(finance-ui\\.(js|css)|app\\.js|production-theme\\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs|regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs|functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+          if ! grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs|regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs|functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
             echo "general=true" >> "$GITHUB_OUTPUT"
           else
             echo "general=false" >> "$GITHUB_OUTPUT"
