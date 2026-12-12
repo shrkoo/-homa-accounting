@@ -67,7 +67,7 @@ async function publicFrankfurterRates(req){
   if(!response.ok)throw new Error("HTTP_"+response.status);
   const data=await response.json();if(!Array.isArray(data))throw new Error("INVALID_FRANKFURTER_RESPONSE");
   const rates=data.filter(row=>row&&typeof row.quote==="string"&&Number.isFinite(Number(row.rate))&&Number(row.rate)>0).map(row=>{
-   const symbol=String(row.quote).toUpperCase(),metal=FRANKFURTER_METALS.has(symbol),crypto=FRANKFURTER_CRYPTO.has(symbol),asset=metal||crypto;
+   const rawQuote=String(row.quote).toUpperCase(),base=String(row.base||"USD").toUpperCase(),symbol=rawQuote.endsWith(base)&&rawQuote.length>base.length?rawQuote.slice(0,-base.length):rawQuote,metal=FRANKFURTER_METALS.has(symbol),crypto=FRANKFURTER_CRYPTO.has(symbol),asset=metal||crypto;
    return {symbol,name:symbol,category:metal?"metal":crypto?"crypto":"currency",display_base:asset?symbol:"USD",display_quote:asset?"USD":symbol,display_rate:asset?1/Number(row.rate):Number(row.rate),date:String(row.date||""),source:"Frankfurter"};
   });
   const payload={available:rates.length>0,rates,source:"Frankfurter",fetchedAt:Date.now()};
