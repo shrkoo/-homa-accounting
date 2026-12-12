@@ -73,7 +73,7 @@ function home(){
  const homeIncome=homeMonthRows.filter(t=>t.kind==="income").reduce((n,t)=>n+Number(t.amount_minor||0),0),homeExpense=homeMonthRows.filter(t=>t.kind==="expense").reduce((n,t)=>n+Number(t.amount_minor||0),0);
  const monthOverview='<section class="finance-month-overview" aria-label="'+homeText("درآمد و هزینه این ماه")+'"><article class="finance-month-metric income"><small>'+homeText("درآمد ماه")+'</small><b>'+(masked?"••••":money(homeIncome,homeCurrency))+'</b></article><article class="finance-month-metric expense"><small>'+homeText("هزینه ماه")+'</small><b>'+(masked?"••••":money(homeExpense,homeCurrency))+'</b></article></section>';
  const rate=S.usdtRate,rateTime=rate?.fetchedAt?new Intl.DateTimeFormat(numberLocale(),{dateStyle:"short",timeStyle:"short"}).format(new Date(rate.fetchedAt)):"";
- const rateContent=rate?.available?'<b class="finance-rate-value">'+new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(Math.round(rate.price_toman))+' '+homeText("تومان")+'</b><small>'+homeText(rate.stale?"آخرین مقدار ذخیره‌شده":"آخرین به‌روزرسانی")+' · '+esc(rateTime)+'</small>':'<b class="finance-rate-unavailable">'+homeText("در دسترس نیست")+'</b><small>'+homeText("منبع")+' · Nobitex</small>';
+ const rateContent=rate?.available?'<b class="finance-rate-value">'+new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(Math.round(rate.price_toman))+' '+homeText("تومان")+'</b><small>'+homeText(rate.stale?"آخرین مقدار ذخیره‌شده":"آخرین دریافت")+' · '+esc(rateTime)+'</small>':'<b class="finance-rate-unavailable">'+homeText("در دسترس نیست")+'</b><small>'+homeText("منبع")+' · Wallex</small>';
  const rateMarkup='<section class="finance-home-rate" data-testid="finance-usdt-rate"><div class="finance-rate-heading"><span>'+homeText("نرخ لحظه‌ای")+'</span><b>USDT</b></div><div class="finance-rate-data">'+(S.rateLoading&&!rate?'<span>'+homeText("در حال دریافت نرخ…")+'</span>':rateContent)+'</div><button type="button" data-action="retry-rate" class="finance-rate-refresh" aria-label="'+homeText("تلاش مجدد")+'" title="'+homeText("تلاش مجدد")+'">↻</button></section>';
  return headerMarkup+
   '<div class="finance-balance-carousel" data-testid="finance-balance-carousel" aria-label="'+homeText("حساب‌های مالی")+'">'+cards+'</div>'+
@@ -141,6 +141,7 @@ const HOME_TEXT_ROWS=[
 ["نرخ لحظه‌ای","Live rate","نرخی ڕاستەوخۆ","السعر المباشر","Anlık kur","Cotización en vivo","Cours en direct","Live-Kurs"],
 ["تومان","Toman","تومان","تومان","Toman","Toman","Toman","Toman"],
 ["آخرین به‌روزرسانی","Updated","نوێکردنەوەی دوا","آخر تحديث","Son güncelleme","Última actualización","Dernière mise à jour","Zuletzt aktualisiert"],
+["آخرین دریافت","Last fetched","دوا وەرگرتن","آخر استلام","Son alım","Última consulta","Dernière récupération","Zuletzt abgerufen"],
 ["آخرین مقدار ذخیره‌شده","Last cached value","دوا نرخ پاشەکەوتکراو","آخر قيمة محفوظة","Son önbellek değeri","Último valor guardado","Dernière valeur enregistrée","Letzter gespeicherter Wert"],
 ["در دسترس نیست","Unavailable","بەردەست نییە","غير متاح","Kullanılamıyor","No disponible","Indisponible","Nicht verfügbar"],
 ["تلاش مجدد","Retry","هەوڵدانەوە","إعادة المحاولة","Yeniden dene","Reintentar","Réessayer","Erneut versuchen"],
@@ -174,7 +175,7 @@ const HOME_TEXT_ROWS=[
 ["در حال بارگذاری حساب‌ها…","Loading accounts…","هەژمارەکان بار دەکرێن…","جارٍ تحميل الحسابات…","Hesaplar yükleniyor…","Cargando cuentas…","Chargement des comptes…","Konten werden geladen…"],
 ["نمایش موجودی","Show balance","پیشاندانی باڵانس","إظهار الرصيد","Bakiyeyi göster","Mostrar saldo","Afficher le solde","Kontostand anzeigen"],
 ["پنهان‌کردن موجودی","Hide balance","شاردنەوەی باڵانس","إخفاء الرصيد","Bakiyeyi gizle","Ocultar saldo","Masquer le solde","Kontostand ausblenden"],
-["نوبیتکس","Nobitex","نۆبیتەکس","نوبيتكس","Nobitex","Nobitex","Nobitex","Nobitex"]
+["والکس","Wallex","Wallex","والکس","Wallex","Wallex","Wallex","Wallex"]
 ];
 function homeText(value){const index=loc()==="prs"?0:loc()==="kmr"?2:["fa","en","ckb","ar","tr","es","fr","de"].indexOf(loc()),row=HOME_TEXT_ROWS.find(item=>item[0]===value);if(row)return row[index]||row[1]||value;const shared=FINANCE_TRANSLATIONS.find(item=>item[0]===value);return shared?(shared[index]||shared[1]||value):value}
 
