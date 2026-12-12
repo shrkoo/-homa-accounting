@@ -13,7 +13,7 @@
 .finance-balance-card p{color:#6b8198!important}.finance-balance-card>strong{color:#203c58!important}
 .finance-quick-actions button,.finance-section,.finance-stat,.finance-account-card{border:1px solid #d5e6f3!important;background:linear-gradient(145deg,#ffffffed,#f0f8ffdf 78%)!important;color:#34516d!important;box-shadow:0 12px 28px #7899b51a,inset 0 1px #ffffff!important}
 .finance-tx-row{border-color:#e0ebf4!important}.tx-symbol{background:#edf6fd!important}.tx-symbol.income{color:#2F6FD6!important;background:#2F6FD6!important}.tx-symbol.expense{color:#d96572!important;background:#fff0f1!important}
-.tx-value.income,.finance-detail-amount.income{color:var(--income)!important}.tx-value.expense{color:#d96572!important}.text-action{color:#398bc4!important}.text-action.danger{color:#d96572!important}
+.tx-value.income{color:#2F6FD6!important}.tx-value.expense{color:#d96572!important}.text-action{color:#398bc4!important}.text-action.danger{color:#d96572!important}
 .finance-nav{border:1px solid #d3e5f2!important;background:#ffffffed!important;box-shadow:0 12px 30px #7899b526!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
 .finance-nav button{color:#7890a7!important}.finance-nav button.active{background:#e7f4ff!important;color:#287cb6!important}
 .finance-stat{background:linear-gradient(145deg,#ffffff,#f0f8ff)!important}.finance-stat.income b{color:#2F6FD6!important}.finance-stat.expense b{color:#d96572!important}
