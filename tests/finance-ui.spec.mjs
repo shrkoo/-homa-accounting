@@ -170,7 +170,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.getByTestId("finance-tab-activity").click();
  await expect(page.locator(".finance-transfer-row")).toContainText("Primary wallet");
  await expect(page.locator(".finance-transfer-row")).toContainText("Reserve wallet");
- await page.locator("[data-action=toggle-filters]").click();await page.locator("[data-filter=transfer]").click();
+ await page.locator("[data-action=toggle-filters]").click();await page.getByTestId("finance-filter-type").selectOption("transfer");
  await expect(page.locator(".finance-transfer-row")).toHaveCount(1);
  page.once("dialog",dialog=>dialog.accept());
  await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
