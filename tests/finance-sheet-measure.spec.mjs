@@ -44,7 +44,7 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
   });
   await expect(page.locator("#finance-app-root")).toBeVisible();
   await expect(page.getByTestId("finance-transactions-sheet")).toBeVisible();
-  await expect(page.getByTestId("finance-add-account")).toBeVisible();
+  await expect(page.getByTestId("finance-first-transaction")).toBeVisible();
 
   const measure = async (state, viewport) => {
     await page.setViewportSize(viewport);
@@ -91,7 +91,7 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
         emptyRect.bottom > sheet.getBoundingClientRect().bottom + 1 ||
         emptyElements.some(item => item.top < sheet.getBoundingClientRect().top - 1 || item.bottom > sheet.getBoundingClientRect().bottom + 1)
       );
-      const addButton = sheet.querySelector('[data-testid="finance-add-account"]');
+      const addButton = sheet.querySelector('[data-testid="finance-first-transaction"]');
       return {
         viewport: { width: window.innerWidth, height: window.innerHeight },
         sheet: {
