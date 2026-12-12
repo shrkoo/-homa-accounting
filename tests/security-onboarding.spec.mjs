@@ -180,8 +180,9 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  expect(setup.status()).toBe(200);
  await page.reload();
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
+ // showWelcome restores the account locale after HomaReady; switch only after that async hydration settles.
+ await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#account-dashboard")).toBeVisible();
  await expect(page.getByTestId("finance-tab-settings")).toBeVisible();await page.getByTestId("finance-tab-settings").click();
