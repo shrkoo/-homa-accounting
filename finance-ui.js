@@ -25,8 +25,10 @@ function calendarMonthSeries(iso,count){const out=[calendarMonthRange(iso)];whil
 function inCalendarMonth(item,range){const day=String(item?.occurred_on||"");return !!range&&day>=range.start&&day<=range.end}
 function calendarMonthLabel(range,year="numeric"){return new Intl.DateTimeFormat(loc(),{calendar:financeCalendar(),timeZone:"UTC",month:"short",year}).format(new Date(range.start+"T12:00:00Z"))}
 function date(s){try{return new Intl.DateTimeFormat(loc(),{dateStyle:"medium",calendar:financeCalendar(),timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"))}catch{return s}}
-function homeDate(s){return date(s)}
-function homeTimestampDate(value){try{const n=Number(value),d=new Date(n>1e12?n:n*1000);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(numberLocale(),{dateStyle:"medium",calendar:financeCalendar(),timeZone:"UTC"}).format(d):"—"}catch{return "—"}}
+function homeCalendar(){return ["fa","prs"].includes(loc())?"persian":"gregory"}
+function homeDateInputLang(){return loc()==="prs"?"fa-AF":loc()==="fa"?"fa-IR":"en-US"}
+function homeDate(s){try{return new Intl.DateTimeFormat(numberLocale(),{dateStyle:"medium",calendar:homeCalendar(),timeZone:"UTC"}).format(new Date(s+"T12:00:00Z"))}catch{return s}}
+function homeTimestampDate(value){try{const n=Number(value),d=new Date(n>1e12?n:n*1000);return Number.isFinite(d.getTime())?new Intl.DateTimeFormat(numberLocale(),{dateStyle:"medium",calendar:homeCalendar(),timeZone:"UTC"}).format(d):"—"}catch{return "—"}}
 function account(id){return S.accounts.find(x=>String(x.id)===String(id))}
 function cat(id){return S.categories.find(x=>x.id===id)}
 function catLabel(c){if(!c)return "—";const field=({fa:"name_fa",prs:"name_fa",en:"name_en",ckb:"name_ku",kmr:"name_ku",ar:"name_ar",tr:"name_tr",es:"name_es",fr:"name_fr",de:"name_de"})[loc()]||"name_en";return c[field]||c.name_en||c.name_fa||"—"}
