@@ -75,28 +75,39 @@ jobs:
           fi
           git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Eq '^(finance-ui\.(js|css)|production-theme\.css|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs)$' /tmp/changed-files.txt; then
-            echo "area=finance" >> "$GITHUB_OUTPUT"
-          elif grep -Eq '^(regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs)$' /tmp/changed-files.txt; then
-            echo "area=locale" >> "$GITHUB_OUTPUT"
-          elif grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
-            echo "area=auth" >> "$GITHUB_OUTPUT"
+          if grep -Eq '^(finance-ui\\.(js|css)|app\\.js|production-theme\\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+            echo "finance=true" >> "$GITHUB_OUTPUT"
           else
-            echo "area=none" >> "$GITHUB_OUTPUT"
+            echo "finance=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -Eq '^(regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs)$' /tmp/changed-files.txt; then
+            echo "locale=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "locale=false" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -Eq '^(functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+            echo "auth=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "auth=false" >> "$GITHUB_OUTPUT"
+          fi
+          if ! grep -Eq '^(finance-ui\\.(js|css)|app\\.js|production-theme\\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\\.spec\\.mjs|tests/finance\\.spec\\.mjs|regional-settings\\.js|i18n\\.js|tests/(theme-locale-audit|i18n-visible-keys)\\.spec\\.mjs|functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\\.spec\\.mjs)' /tmp/changed-files.txt; then
+            echo "general=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "general=false" >> "$GITHUB_OUTPUT"
           fi
       - name: Run changed finance area
-        if: steps.changed.outputs.area == 'finance'
+        if: steps.changed.outputs.finance == 'true'
         run: |
           npx playwright test tests/finance.spec.mjs --project=desktop
           npx playwright test --config=playwright.finance.config.mjs
       - name: Run changed locale and regional area
-        if: steps.changed.outputs.area == 'locale'
+        if: steps.changed.outputs.locale == 'true'
         run: npx playwright test tests/theme-locale-audit.spec.mjs tests/i18n-visible-keys.spec.mjs
       - name: Run changed authentication area
-        if: steps.changed.outputs.area == 'auth'
+        if: steps.changed.outputs.auth == 'true'
         run: npx playwright test tests/auth.spec.mjs tests/auth-flow.spec.mjs tests/security-onboarding.spec.mjs
       - name: Run changed general UI area
-        if: steps.changed.outputs.area == 'none'
+        if: steps.changed.outputs.general == 'true'
         run: npx playwright test --config=playwright.production.config.mjs --project=production-360
       - name: Upload fast CI browser reports
         if: always()
