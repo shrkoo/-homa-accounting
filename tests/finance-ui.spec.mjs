@@ -209,6 +209,26 @@ test("finance home layout stays inside mobile viewport and follows the selected 
  for(const action of ["finance-action-pay","finance-action-receive","finance-action-more","finance-action-new-transaction"]){await page.getByTestId(action).click();await expect(page.locator(".finance-sheet")).toContainText(/افزودن حساب|Add account|Ajouter un compte/);await page.locator(".finance-sheet [data-action=close-sheet]").first().click()}
 });
 
+
+test("transaction history sheet supports search, filters, day grouping and expansion",async({page})=>{
+ await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ const email="finance-history-"+randomUUID()+"@example.test",password="SecurePass123";
+ const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Finance History",password,confirm:password,account_type:"personal"});expect(created.status).toBe(200);
+ const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});expect(security.status).toBe(200);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("fa");document.documentElement.lang="fa";document.documentElement.dir="rtl"});
+ await page.getByTestId("finance-action-pay").click();await page.locator("#finance-account-form input[name=name]").fill("کیف پول آزمایشی");await page.locator("#finance-account-form input[name=currency]").fill("USD");await page.locator("#finance-account-form input[name=opening]").fill("100");await page.locator("#finance-account-form [data-form-submit]").click();await expect(page.locator(".finance-account-card").filter({hasText:"کیف پول آزمایشی"})).toBeVisible();
+ await page.getByTestId("finance-action-pay").click();await page.getByTestId("transaction-amount").fill("12.00");await page.locator("#finance-transaction-form input[name=note]").fill("خرید آزمایشی");await page.getByTestId("transaction-submit").click();
+ await page.getByTestId("finance-tab-activity").click();const sheet=page.getByTestId("finance-transactions-sheet");await expect(sheet).toBeVisible();await expect(sheet).toContainText("تراکنش‌ها");await expect(sheet).toContainText("امروز");
+ await page.getByTestId("finance-transactions-handle").click();await expect(sheet).toHaveClass(/is-expanded/);await page.getByTestId("finance-transactions-handle").click();
+ await page.getByTestId("finance-transactions-filter").click();await expect(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
+ await page.getByTestId("finance-filter-type").selectOption("expense");await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
+ await page.getByTestId("finance-filter-account").selectOption({label:"کیف پول آزمایشی"});await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
+ await page.getByTestId("finance-transactions-search").fill("خرید آزمایشی");await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);await page.getByTestId("finance-search-clear").click();await expect(page.getByTestId("finance-transactions-search")).toHaveValue("");
+ await page.getByTestId("finance-filter-clear").click();await expect(page.getByTestId("finance-filter-type")).toHaveValue("all");
+ await expect(page.locator("body")).not.toContainText("Bonjour");await expect(page.locator("body")).not.toContainText("Aperçu financier");
+ for(const viewport of [{width:360,height:640},{width:390,height:844}]){await page.setViewportSize(viewport);const dims=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(dims.s).toBeLessThanOrEqual(dims.w);await expect(page.getByTestId("bottom-nav")).toBeVisible()}
+});
+
 test.afterEach(async ({page}) => {
  if(!page.url().startsWith("http")) return;
  await page.evaluate(async()=>{
