@@ -281,6 +281,10 @@ body:has(#finance-app-root) #finance-app-root,body:has(#finance-app-root) #finan
 body:has(#finance-app-root) .finance-activity-sheet,body:has(#finance-app-root) .finance-activity-content{height:auto!important;max-height:none!important;overflow:visible!important}
 @media(max-width:699px){body.finance-home-active #finance-app-root,body.finance-home-active #finance-app-root>.finance-view,body.finance-home-active .finance-home-transactions{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}#finance-sheet-root .finance-sheet{width:100%!important;max-height:calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 6px)!important}}
 
+#finance-sheet-root .finance-transaction-sheet{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#finance-sheet-root .finance-transaction-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#finance-sheet-root .finance-transaction-fields{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#finance-sheet-root .finance-transaction-form [data-form-submit]{position:static!important;flex:0 0 auto!important}
 
 /* Keep the home balance card aligned with the header at narrow mobile widths. */
 @media(max-width:699px){
