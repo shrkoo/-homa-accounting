@@ -110,6 +110,7 @@ jobs:
         run: |
           npx playwright test tests/finance.spec.mjs --project=desktop
           npx playwright test --config=playwright.finance.config.mjs
+          npx playwright test tests/finance-responsive-calendar.spec.mjs --project=desktop
       - name: Run changed locale and regional area
         if: steps.changed.outputs.locale == 'true'
         run: npx playwright test tests/theme-locale-audit.spec.mjs tests/i18n-visible-keys.spec.mjs
