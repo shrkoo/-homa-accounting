@@ -179,7 +179,7 @@ body.finance-home-active #finance-app-root:before{content:"";position:absolute;i
 .finance-month-chip{display:flex;flex-direction:column;gap:4px;min-width:0;padding:7px 9px;border-radius:14px;background:#ffffff8c}
 .finance-month-chip small{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:10px;color:#596773}
 .finance-month-chip strong{overflow-wrap:anywhere;font-size:12px;font-weight:750;color:#0B0B0C}
-.finance-month-chip.income small b,.finance-month-chip.income strong{color:var(--income)}
+.finance-month-chip.income small b{color:inherit}.finance-month-chip strong.tx-value{display:block;max-width:none;text-align:start}
 .finance-month-chip.expense small b,.finance-month-chip.expense strong{color:#E5484D}
 .finance-balance-card .balance-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:#697783!important;font-size:10px}
 .finance-balance-card .balance-bottom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
