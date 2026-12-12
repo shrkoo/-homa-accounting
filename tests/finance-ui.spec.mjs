@@ -23,7 +23,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
    return request.method()==="GET"&&url.pathname==="/api/finance/"+endpoint&&url.search===(query?"?"+query:"")&&response.status()===200;
   });
  }));
- await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await initialFinanceLoad;
  await expect(page.locator("#finance-app-root")).toBeVisible();
  const nav=page.locator("#finance-app-root .finance-nav");

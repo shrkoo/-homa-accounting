@@ -179,6 +179,8 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  const setup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(setup.status()).toBe(200);
  await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#account-dashboard")).toBeVisible();
@@ -649,6 +651,7 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  expect(passwordLogin).toBe(200);
  await page.reload();
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  const key=await page.locator("#security-unlock-keypad [data-key='1']").evaluate(el=>({width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height,radius:getComputedStyle(el).borderRadius,background:getComputedStyle(el).backgroundImage}));
  expect(Math.abs(key.width-key.height)).toBeLessThanOrEqual(1);
