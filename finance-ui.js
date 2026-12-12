@@ -356,7 +356,7 @@ body.finance-home-active .finance-nav button span{line-height:1.5!important;over
 body.finance-home-active .finance-quick-actions{position:relative!important;z-index:2!important}
 body.finance-home-active .finance-home-transactions{position:relative!important;z-index:1!important}
 @media(max-width:380px){
- body.finance-home-active #finance-app-root{padding-inline:10px!important}
+ body.finance-home-active #finance-app-root{padding-inline:14px!important}
  body.finance-home-active .finance-home-transactions{width:100%!important;margin:0!important}
  body.finance-home-active .finance-home-header .finance-heading h2{font-size:22px!important}
  body.finance-home-active .finance-quick-actions{gap:5px!important}
