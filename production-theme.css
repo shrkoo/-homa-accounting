@@ -223,3 +223,14 @@ body:before,body:after{display:none!important;content:none!important}
 .google-action.is-loading .google-button-spinner{display:inline-block}
 .google-action.is-loading{cursor:progress}
 @keyframes google-button-spin{to{transform:rotate(360deg)}}
+
+
+/* Mobile home alignment: use one 15px safe gutter for header, card, actions and activity. */
+@media(max-width:699px){
+ body.finance-home-active #finance-app-root{padding-left:15px!important;padding-right:15px!important}
+ body.finance-home-active .finance-home-header{margin-left:0!important;margin-right:0!important}
+ body.finance-home-active .finance-balance-carousel{width:100%!important;margin-left:0!important;margin-right:0!important}
+ body.finance-home-active .finance-balance-card{width:100%!important;min-width:100%!important;max-width:100%!important;flex-basis:100%!important}
+ body.finance-home-active .finance-quick-actions{margin-left:0!important;margin-right:0!important}
+ body.finance-home-active .finance-home-transactions{margin-left:0!important;margin-right:0!important}
+}
