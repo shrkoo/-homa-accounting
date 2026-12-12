@@ -312,3 +312,24 @@ body:has(#finance-app-root) .finance-activity-sheet,body:has(#finance-app-root) 
 #finance-sheet-root .finance-transaction-form [data-form-submit]{
  position:static!important;flex:0 0 auto!important;display:block!important;width:100%!important;min-height:50px!important;margin:12px 0 0!important;
 }
+
+/* Personal home live-rate strip and searchable market sheet. */
+.finance-home-rate{display:grid;gap:10px;min-width:0;padding:14px 0!important;border:0!important;background:transparent!important}
+.finance-home-rate .finance-rate-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.finance-home-rate .finance-rate-heading>span{font-weight:800;color:#172330;font-size:14px}
+.finance-home-rate .finance-rate-heading button{border:0;background:transparent;color:#246db8;font:700 11px Vazirmatn, sans-serif}
+.finance-rate-strip{display:flex;gap:9px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 1px 8px}
+.finance-rate-strip::-webkit-scrollbar{display:none}
+.finance-rate-card{flex:0 0 138px;min-width:138px;display:grid;gap:8px;padding:13px;border:1px solid #ffffffeb;border-radius:18px;background:linear-gradient(135deg,#ffffffdc,#eaf4ffbd);box-shadow:0 9px 24px rgba(45,82,120,.10)}
+.finance-rate-card b{font:800 12px Inter,sans-serif;color:#415a70}
+.finance-rate-card strong{font-size:13px;color:#101820;white-space:nowrap}
+.finance-rate-meta{display:flex;flex-wrap:wrap;gap:4px 12px;color:#748394;font-size:10px}
+.finance-rate-error{display:block;color:#a94a50;font-size:10px;overflow-wrap:anywhere}
+.finance-rate-refresh{justify-self:start;border:1px solid #d7e4ef;border-radius:999px;background:#ffffffbd;color:#46617a;padding:6px 12px;font:600 10px Vazirmatn,sans-serif}
+.finance-rates-sheet{display:flex!important;flex-direction:column!important;gap:12px!important;height:min(76dvh,640px)!important;max-height:min(76dvh,640px)!important;overflow:hidden!important}
+.finance-rates-sheet>input{flex:0 0 auto;width:100%;min-height:44px;border:1px solid #d9e4ee;border-radius:13px;padding:10px 12px;background:#fff;color:#172330}
+.finance-rates-list{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:0}
+.finance-rates-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 3px;border-bottom:1px solid #e7edf3;font-size:12px}
+.finance-rates-row b{font:800 12px Inter,sans-serif;color:#31485d}
+.finance-rates-row span{color:#182633;font-weight:700;direction:ltr}
+.finance-empty-rates{padding:18px;text-align:center;color:#7a8794;font-size:12px}
