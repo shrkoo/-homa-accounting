@@ -1511,3 +1511,9 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
  #security-lock-overlay #security-forgot-pin-open{min-height:32px;margin:0 auto 4px}
  #security-lock-overlay .security-lock-footer{margin-top:5px;padding-top:5px}
 }
+/* Final short-viewport lock fit: retain 48px CSS touch targets while fitting the safe area. */
+@media(max-height:700px){
+ #security-lock-overlay .security-lock-card{zoom:.96!important}
+ #security-lock-overlay{overflow-y:hidden!important;align-items:center!important;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
+ #security-lock-overlay .security-lock-card{margin:auto!important}
+}
