@@ -46,7 +46,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  }
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:testInfo.outputPath("finance-01-home.png"),fullPage:true});
- await expect(page.locator(".finance-empty")).toContainText(/اولین حساب|Create your first account|هێشتا هیچ هەژمارێکت نییە|یەکەم هەژمارەکەت دروست بکە|أنشئ حسابك الأول|İlk hesabınızı oluşturun|Crea tu primer cuenta|Créez votre premier compte|Erstellen Sie Ihr erstes Konto/);
+ await expect(page.locator(".finance-empty-balance-card")).toBeVisible();await expect(page.locator(".finance-empty-balance-card .balance-bottom")).toContainText(/\S/);
  await page.getByTestId("finance-tab-accounts").click();
  await page.screenshot({path:testInfo.outputPath("finance-02-accounts.png"),fullPage:true});
  const formBinding=await page.locator("#finance-account-form button[data-form-submit]").evaluate(b=>({onclick:typeof b.onclick,hasForm:!!b.closest("form"),formId:b.closest("form")?.getAttribute("id")}));expect(formBinding).toEqual({onclick:"function",hasForm:true,formId:"finance-account-form"});

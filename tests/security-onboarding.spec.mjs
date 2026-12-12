@@ -126,6 +126,7 @@ async function signInPageForSecurity(page){
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#welcome")).toBeVisible();
  await expect(page.locator("#onboarding-security")).toBeVisible();
+ await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  return email;
 }
 async function pressPin(page,id,value){
@@ -181,6 +182,7 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.getByTestId("finance-tab-settings")).toBeVisible();await page.getByTestId("finance-tab-settings").click();
  await page.locator(".security-change-pin summary").click();
  await page.locator("#security-old-pin").fill("1111");
  await page.locator("#security-new-pin").fill("5731");
@@ -790,6 +792,7 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
    await pressPin(page,"security-unlock-keypad","4829");
    await expect(page.locator("#security-lock-overlay")).toBeHidden();
    await expect(page.locator("#account-dashboard")).toBeVisible();
+   await expect(page.getByTestId("finance-tab-settings")).toBeVisible();await page.getByTestId("finance-tab-settings").click();
    await page.locator(".security-change-pin summary").click();
    await expect(page.locator("#security-change-pin-form")).toBeVisible();
    await page.locator("#security-change-pin-form").scrollIntoViewIfNeeded();
@@ -824,6 +827,7 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
   await page.locator("#security-step-next").click();
   await expect(page.locator("#security-stage-review")).toBeVisible();
   await page.locator("#security-step-next").click();
+  await expect(page.getByTestId("finance-tab-settings")).toBeVisible();await page.getByTestId("finance-tab-settings").click();
   await expect(page.locator("#security-biometric-settings")).toBeVisible();
   await expect(page.locator("#security-biometric-toggle")).toBeChecked({timeout:15000});
   await expect(page.locator("#security-biometric-status")).toContainText(/enabled|فعال|اثر انگشت/i);
