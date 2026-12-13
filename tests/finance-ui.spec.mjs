@@ -75,6 +75,13 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.getByTestId("finance-profile").locator("img")).toBeVisible();
  const savedAvatar=await page.evaluate(async()=>{const r=await fetch("/api/finance/profile",{credentials:"include",cache:"no-store"});return (await r.json()).avatar});
  expect(savedAvatar).toContain("data:image/");
+ await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await expect(page.getByTestId("finance-profile").locator("img")).toBeVisible();
+ await page.getByTestId("finance-profile").click();
+ await page.getByTestId("finance-avatar-camera-action").click();
+ await page.locator("#finance-avatar-camera").setInputFiles({name:"camera.png",mimeType:"image/png",buffer:png});
+ await expect(page.getByTestId("finance-profile").locator("img")).toBeVisible();
  await page.getByTestId("finance-profile").click();
  page.once("dialog",dialog=>dialog.accept());
  await page.getByTestId("finance-avatar-delete").click();
