@@ -60,7 +60,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
   const control=page.getByTestId("finance-tab-"+tab);await control.click();
   await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel",panel);
   await expect(control).toHaveClass(/active/);
-  await expect.poll(()=>control.evaluate(el=>getComputedStyle(el).color)).toBe("rgb(8, 9, 11)");
+  await expect.poll(()=>control.evaluate(el=>getComputedStyle(el).color)).toBe("rgb(7, 88, 63)");
  }
  await page.getByTestId("finance-tab-home").click();await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","home");
  await expect(page.getByTestId("finance-brand")).toContainText(/هما|هۆما|Homa/i);
