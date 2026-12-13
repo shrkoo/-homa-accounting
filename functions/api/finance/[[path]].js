@@ -205,7 +205,18 @@ async function route(req,env,path){
   if(method==="PATCH"||method==="PUT"){
    const name=body.name===undefined?old.name:String(body.name).trim(),type=body.account_type===undefined?old.account_type:String(body.account_type),currency=body.currency===undefined?old.currency:String(body.currency).toUpperCase(),exponent=currencyExponent(currency),opening=body.opening_balance_minor===undefined?old.opening_balance_minor:body.opening_balance_minor;
    if(!text(name,100)||!["cash","bank","credit","investment","other"].includes(type)||exponent===null||!int(opening,-9007199254740991,9007199254740991))return fail("اطلاعات حساب معتبر نیست.");
-   if(currency!==old.currency){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
+   const relabelToToman=body.confirm_currency_relabel===true&&user.country==="IR"&&old.currency==="EUR"&&currency==="IRR";
+   if(currency!==old.currency&&!relabelToToman){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
+   if(relabelToToman){
+    await env.DB.batch([
+     env.DB.prepare("UPDATE financial_transactions SET currency='IRR',updated_at=? WHERE user_id=? AND account_id=? AND deleted_at IS NULL").bind(t,user.id,id),
+     env.DB.prepare("UPDATE financial_transfers SET currency='IRR',updated_at=? WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL").bind(t,user.id,id,id),
+     env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency='IRR',currency_exponent=0,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id),
+     env.DB.prepare("UPDATE users SET currency='IRR',currency_unit='IRT',settings_updated_at=? WHERE id=? AND country='IR'").bind(t,user.id),
+     env.DB.prepare("UPDATE financial_settings SET default_currency='IRR',updated_at=? WHERE user_id=? AND default_currency='EUR'").bind(t,user.id)
+    ]);
+    return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===id),currencyRelabeled:true,amountsConverted:false});
+   }
    await env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency=?,currency_exponent=?,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,currency,exponent,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id).run();
    return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===id)});
   }
