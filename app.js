@@ -112,7 +112,7 @@ async function showWelcome(u,lockOnLoad=false,securitySnapshot=null,newAccount=f
  let preferredLocale=u.language||window.HomaI18n?.defaultLocale;
  try{const saved=localStorage.getItem("homa-locale");if(window.HomaI18n?.supported.includes(saved))preferredLocale=saved}catch{}
  await lang(preferredLocale);
- const displayPreferences={...u,language:preferredLocale,number_locale:preferredLocale,numbering_system:numberingDefault(preferredLocale)};
+ const displayPreferences={...u,language:preferredLocale,number_locale:u.number_locale||preferredLocale,numbering_system:u.numbering_system||numberingDefault(u.number_locale||preferredLocale)};
  window.HomaRegional?.setPreferences(displayPreferences);
  $("#dashboard-loading-skeleton")?.classList.remove("hidden");
  $("#profile").textContent=[u.name,u.email,u.country,u.currency].filter(Boolean).join(" · ");
