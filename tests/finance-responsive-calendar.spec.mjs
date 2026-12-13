@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-const regional={country:"IR",language:"fa",currency:"IRR",currency_unit:"IRR",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa",number_locale:"fa",numbering_system:"arabext"};
+const regional={country:"IR",language:"fa",currency:"IRR",currency_unit:"IRT",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa",number_locale:"fa",numbering_system:"arabext"};
 async function enterFinance(page){
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
@@ -33,23 +33,27 @@ test("360x740 finance scrolling, visible form actions, account card and Persian 
  const accountSubmit=page.locator("#finance-account-form [data-form-submit]");await expect(accountSubmit).toBeVisible();await expect(accountSubmit).toBeInViewport();await simulateKeyboardViewport(page,accountSubmit);
  await page.locator('#finance-account-form input[name="name"]').fill("NOVYRA Tam");
  await page.locator('#finance-account-form input[name="currency"]').fill("IRR");
- await page.locator('#finance-account-form input[name="opening"]').fill("0");
+ await page.locator('#finance-account-form input[name="opening"]').fill("20000");
  await accountSubmit.click();await expect(accountSheet).toHaveCount(0);await expect(page.getByTestId("finance-balance-card")).toContainText("NOVYRA Tam");
  await page.getByTestId("finance-action-pay").click();await expect(nav).toBeHidden();await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
- await expect(page.locator("[data-amount-currency]")).toHaveText("ریال");
+ await expect(page.locator("[data-amount-currency]")).toHaveText("تومان");
  const expenseSubmit=page.getByTestId("transaction-submit");await expect(expenseSubmit).toBeVisible();await expect(expenseSubmit).toBeInViewport();await simulateKeyboardViewport(page,expenseSubmit);
- await page.getByTestId("transaction-amount").fill("100");await expenseSubmit.click();await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
+ await page.getByTestId("transaction-amount").fill("10000");await expenseSubmit.click();await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
+ const testAccountId=await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(a=>a.name==="NOVYRA Tam")?.id});
+ const afterTomanExpense=await page.evaluate(async id=>{const r=await fetch("/api/finance/accounts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"});return (await r.json()).item.balance_minor},testAccountId);
+ expect(afterTomanExpense).toBe(10000);
  await page.getByTestId("finance-action-receive").click();await expect(nav).toBeHidden();await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
  const incomeSubmit=page.getByTestId("transaction-submit");await expect(incomeSubmit).toBeVisible();await expect(incomeSubmit).toBeInViewport();await simulateKeyboardViewport(page,incomeSubmit);
- await page.getByTestId("transaction-amount").fill("50");await incomeSubmit.click();await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);await expect(nav).toBeVisible();
+ await page.getByTestId("transaction-amount").fill("5000");await incomeSubmit.click();await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);await expect(nav).toBeVisible();
  const accountId=await page.evaluate(async()=>{const response=await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"});return (await response.json()).items.find(item=>item.name==="NOVYRA Tam")?.id});
  expect(accountId).toBeTruthy();
- for(let i=0;i<18;i++){const status=await page.evaluate(async({accountId,i})=>{const response=await fetch("/api/finance/transactions",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({account_id:accountId,kind:i%2?"income":"expense",amount_minor:100+i,occurred_on:"2026-12-12",note:"scroll row "+i,source:"manual"})});return response.status},{accountId,i});expect(status).toBe(201)}
+ for(let i=0;i<30;i++){const status=await page.evaluate(async({accountId,i})=>{const response=await fetch("/api/finance/transactions",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({account_id:accountId,kind:i%2?"income":"expense",amount_minor:100+i,occurred_on:"2026-12-12",note:"scroll row "+i,source:"manual"})});return response.status},{accountId,i});expect(status).toBe(201)}
  await page.evaluate(()=>window.HomaFinance.refresh());
  const quick=await page.getByTestId("finance-quick-actions").boundingBox(),transactions=await page.getByTestId("finance-transactions-sheet").boundingBox();
  expect(quick).not.toBeNull();expect(transactions).not.toBeNull();expect(quick.y+quick.height).toBeLessThanOrEqual(transactions.y+2);
- const homeScroll=await page.evaluate(()=>({height:document.documentElement.scrollHeight,viewport:document.documentElement.clientHeight}));expect(homeScroll.height).toBeGreaterThan(homeScroll.viewport);
- await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await expect.poll(()=>page.evaluate(()=>window.scrollY)).toBeGreaterThan(0);
+ const homeScroll=await page.evaluate(()=>({height:document.documentElement.scrollHeight,viewport:document.documentElement.clientHeight,scrollY:window.scrollY}));expect(homeScroll.scrollY).toBe(0);expect(homeScroll.height).toBeLessThanOrEqual(homeScroll.viewport+2);
+ const activityBody=page.locator(".finance-home-transactions .finance-activity-content");await expect.poll(()=>activityBody.evaluate(el=>getComputedStyle(el).overflowY)).toMatch(/auto|scroll/);const metrics=await activityBody.evaluate(el=>({height:el.clientHeight,scrollHeight:el.scrollHeight}));expect(metrics.scrollHeight).toBeGreaterThan(metrics.height);await activityBody.evaluate(el=>{el.scrollTop=el.scrollHeight});await expect.poll(()=>activityBody.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+ await page.getByTestId("finance-transactions-filter").click();await expect(page.getByTestId("finance-filter-type-expense")).toBeVisible();await page.getByTestId("finance-filter-type-income").click();await expect(page.getByTestId("finance-filter-type-income")).toHaveClass(/active/);await page.getByTestId("finance-filter-range-month").click();await page.getByTestId("finance-filter-clear").click();
  await page.getByTestId("finance-tab-activity").click();await expect(page.getByTestId("finance-transaction-row").first()).toBeVisible();
  await expect(page.getByTestId("finance-transaction-row").first()).toContainText("۲۱ آذر ۱۴۰۵");
  const activityScroll=await page.evaluate(()=>({height:document.documentElement.scrollHeight,viewport:document.documentElement.clientHeight}));expect(activityScroll.height).toBeGreaterThan(activityScroll.viewport);

@@ -10,7 +10,7 @@ const regional = {
   date_locale: "en", number_locale: "en", numbering_system: "latn"
 };
 
-test("diagnostic: measure finance home sheet in empty and populated states at three mobile sizes", async ({ page }, testInfo) => {
+test("home transaction sheet scrolls internally and keeps bottom navigation clear", async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
@@ -146,7 +146,7 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
     if (accountResponse.status !== 201) throw new Error("Could not create diagnostic account: " + accountResponse.status);
     const account = (await accountResponse.json()).item;
     const occurred_on = new Date().toISOString().slice(0, 10);
-    for (let index = 0; index < 4; index++) {
+    for (let index = 0; index < 30; index++) {
       const response = await fetch("/api/finance/transactions", {
         method: "POST", credentials: "include", headers: { "content-type": "application/json" },
         body: JSON.stringify({
@@ -156,9 +156,9 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
       });
       if (response.status !== 201) throw new Error("Could not create diagnostic transaction " + (index + 1) + ": " + response.status);
     }
-    return { accountId: account.id, transactionCount: 4 };
+    return { accountId: account.id, transactionCount: 30 };
   });
-  expect(populated.transactionCount).toBe(4);
+  expect(populated.transactionCount).toBe(30);
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
@@ -171,4 +171,17 @@ test("diagnostic: measure finance home sheet in empty and populated states at th
   await expect(page.getByTestId("finance-transaction-row").first()).toBeVisible();
 
   for (const viewport of viewports) await measure("transactions", viewport);
+
+  const sheet = page.getByTestId("finance-transactions-sheet");
+  const scrollBody = sheet.locator(".finance-activity-content");
+  await expect.poll(() => scrollBody.evaluate(el => getComputedStyle(el).overflowY)).toMatch(/auto|scroll/);
+  const metrics = await scrollBody.evaluate(el => ({ clientHeight: el.clientHeight, scrollHeight: el.scrollHeight }));
+  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
+  await scrollBody.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect.poll(() => scrollBody.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  const lastRow = page.getByTestId("finance-transaction-row").last();
+  await expect(lastRow).toBeVisible();
+  const [lastBox, navBox] = await Promise.all([lastRow.boundingBox(), page.getByTestId("bottom-nav").boundingBox()]);
+  expect(lastBox).not.toBeNull(); expect(navBox).not.toBeNull();
+  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(navBox.y + 1);
 });

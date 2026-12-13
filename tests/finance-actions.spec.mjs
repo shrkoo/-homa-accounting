@@ -97,8 +97,9 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   expect(destinationId).toBeTruthy();
 
   await page.getByTestId("finance-tab-home").click();
-  await page.getByTestId("finance-action-more").click();
-  await page.locator(".finance-more-sheet [data-action=transfer]").click();
+  await page.getByTestId("finance-action-new-transaction").click();
+  await expect(page.locator(".finance-quick-sheet button[data-action]")).toHaveCount(4);
+  await page.locator(".finance-quick-sheet [data-action=transfer]").click();
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
   const transferForm = page.locator("#finance-sheet-root #finance-transfer-form");
   const fromSelect = transferForm.getByTestId("transfer-from"), toSelect = transferForm.getByTestId("transfer-to");
