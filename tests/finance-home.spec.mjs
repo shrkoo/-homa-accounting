@@ -34,6 +34,12 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     return response.status;
   });
   expect(security).toBe(200);
+  const securityState = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/security", { credentials: "include" });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(securityState.status).toBe(200);
+  expect(securityState.body.configured).toBe(true);
 
   const dates = await page.evaluate(() => {
     const today = new Date();
@@ -74,7 +80,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(created.results.every(item => item.status === 201)).toBe(true);
 
   await page.reload();
-  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true && document.body.dataset.appState === "app");
   const home = page.locator("#homa-personal-shadow-host");
   await expect(home).toBeVisible();
   await expect(home.locator(".homa-personal-home")).toBeVisible();
