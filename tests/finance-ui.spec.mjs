@@ -113,7 +113,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.getByTestId("finance-balance-card")).toHaveCount(2);
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toBeVisible();
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="EUR"]')).toBeVisible();
- await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toHaveText("1,000 US Dollar");
+ await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="USD"]')).toHaveText("$ 1,000");
  await expect(page.locator('[data-testid="finance-balance-amount"][data-currency="EUR"]')).toHaveText("100 Euro");
  await expect(page.getByTestId("finance-balance-visibility")).toHaveCount(2);
  await expect(page.locator(".finance-month-overview .finance-month-metric")).toHaveCount(2);
