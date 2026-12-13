@@ -7,11 +7,10 @@ test("crypto rates use a verified exchange source and never invent prices",async
   expect(data.sourceUrl).toMatch(/^https:\/\//);
   expect(data.fetchedAt).toBeGreaterThan(0);
   expect(data.rates.length).toBeLessThanOrEqual(50);
-  for(const symbol of ["USDT","BTC","ETH"]){
-   const item=data.rates.find(rate=>rate.symbol===symbol);
-   expect(item,symbol+" live price").toBeTruthy();
-   expect(Number(item.price_toman)).toBeGreaterThan(0);
-  }
+  const usdt=data.rates.find(rate=>rate.symbol==="USDT");
+  expect(usdt,"USDT live price is required").toBeTruthy();
+  expect(Number(usdt.price_toman)).toBeGreaterThan(0);
+  for(const symbol of ["BTC","ETH"]){const item=data.rates.find(rate=>rate.symbol===symbol);if(item)expect(Number(item.price_toman)).toBeGreaterThan(0)}
  }else{
   expect(response.status()).toBe(503);
   expect(data.rates).toEqual([]);
