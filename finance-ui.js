@@ -55,6 +55,13 @@ function home(){
  const expenseRows=monthRows.filter(t=>!["income","receivable"].includes(kindOf(t)));
  const sum=rows=>rows.reduce((n,t)=>n+Number(t.amount_minor||0),0);
  const incomeTotal=sum(incomeRows),expenseTotal=sum(expenseRows);
+ const previousDate=new Date();previousDate.setMonth(previousDate.getMonth()-1);
+ const previousKey=previousDate.getFullYear()+"-"+String(previousDate.getMonth()+1).padStart(2,"0")+"-01";
+ const previousRange=calendarMonthRange(previousKey);
+ const previousRows=S.transactions.filter(t=>t.currency===currency&&inCalendarMonth(t,previousRange)&&!["income","receivable"].includes(kindOf(t)));
+ const previousExpense=sum(previousRows);
+ const expenseChange=previousRows.length&&previousExpense>0?((expenseTotal-previousExpense)/previousExpense)*100:null;
+ const changeMarkup=expenseChange===null?"":'<small class="finance-month-change">'+(expenseChange>0?"↑ ":"↓ ")+new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:1}).format(Math.abs(expenseChange))+"% "+homeText("نسبت به ماه قبل")+'</small>';
  const money=(n,c)=>homeMoney(n,c);
  const cardAccounts=S.accounts.length?S.accounts:[null];
  const cards=cardAccounts.map(x=>{
@@ -78,7 +85,7 @@ function home(){
  const hasChart=monthRows.length>=2&&daily.some(v=>v>0);
  const maxDaily=Math.max(1,...daily),points=daily.map((v,i)=>(i*32)+","+(48-(v/maxDaily)*40)).join(" ");
  const chart=hasChart?'<div class="finance-home-chart" aria-label="'+homeText("روند هزینه‌های هفت روز اخیر")+'"><svg viewBox="0 0 192 52" role="img"><polyline points="'+points+'" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>'+homeText("۷ روز اخیر")+'</span></div>':'';
- const monthStats='<section class="finance-month-summary" data-testid="finance-month-summary"><article class="finance-month-card expense"><span>'+homeText("هزینه این ماه")+'</span><strong dir="auto">'+(masked?"••••":money(expenseTotal,currency))+'</strong></article><article class="finance-month-card income"><span>'+homeText("درآمد این ماه")+'</span><strong dir="auto">'+(masked?"••••":money(incomeTotal,currency))+'</strong></article></section>';
+ const monthStats='<section class="finance-month-summary" data-testid="finance-month-summary"><article class="finance-month-card expense"><span>'+homeText("هزینه این ماه")+'</span><strong dir="auto">'+(masked?"••••":money(expenseTotal,currency))+'</strong>'+changeMarkup+'</article><article class="finance-month-card income"><span>'+homeText("درآمد این ماه")+'</span><strong dir="auto">'+(masked?"••••":money(incomeTotal,currency))+'</strong></article></section>';
  const rateBySymbol=new Map((S.cryptoRates||[]).filter(x=>Number.isFinite(Number(x.price_toman))&&Number(x.price_toman)>0).map(x=>[String(x.symbol||"").toUpperCase(),x]));
  const primaryRates=["USDT","BTC","ETH"].map(symbol=>rateBySymbol.get(symbol)).filter(Boolean);
  const rateCards=primaryRates.length?primaryRates.map(rate=>'<article class="finance-rate-card" data-testid="finance-rate-'+esc(rate.symbol)+'"><b>'+esc(rate.symbol)+'</b><strong>'+new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(Math.round(Number(rate.price_toman)))+' '+homeText("تومان")+'</strong></article>').join(""):'<div class="finance-rate-unavailable" data-testid="finance-rate-unavailable">'+(S.rateLoading?homeText("در حال دریافت نرخ…"):homeText("در دسترس نیست"))+'</div>';
@@ -91,7 +98,7 @@ function home(){
   '<button type="button" data-action="scan-receipt" data-testid="finance-action-scan"><span class="finance-action-icon">'+actionIcon('<path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3M4 16v3a1 1 0 0 0 1 1h3m8 0h3a1 1 0 0 0 1-1v-3M7 12h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>')+'</span><b>'+homeText("اسکن رسید")+'</b><small>'+homeText("به‌زودی")+'</small></button></section>';
  const assistant='<button type="button" class="finance-ai-card" data-action="homa-assistant" data-testid="finance-ai-assistant"><span class="finance-ai-mark">H</span><span><b>Homa AI</b><small>'+homeText("دستیار هوشمند مالی شما")+'</small><em>'+homeText("به‌زودی")+'</em></span><span class="finance-ai-arrow">←</span></button>';
  const recent='<section class="finance-home-recent"><div class="finance-home-section-title"><b>'+homeText("آخرین فعالیت‌ها")+'</b><div class="finance-home-recent-actions"><button type="button" data-action="activity">'+homeText("مشاهده همه")+'</button><button type="button" data-action="more" data-testid="finance-action-more">'+homeText("بیشتر")+'</button><button type="button" data-action="plus-menu" data-testid="finance-action-new-transaction">'+homeText("ثبت سریع")+'</button></div></div>'+activity(true)+'</section>'
- return headerMarkup+'<section class="finance-home-balance"><div class="finance-home-section-title"><b>'+homeText("موجودی کل")+'</b><span>'+homeText("حساب‌های شما")+'</span></div><div class="finance-balance-carousel" data-testid="finance-balance-carousel" aria-label="'+homeText("حساب‌های مالی")+'">'+cards+'</div>'+chart+'</section>'+monthStats+ratesMarkup+actions+assistant+recent;
+ return headerMarkup+'<section class="finance-home-balance"><div class="finance-home-section-title"><b>'+homeText("موجودی کل")+'</b><span>'+homeText("حساب‌های شما")+'</span></div><div class="finance-balance-carousel" data-testid="finance-balance-carousel" aria-label="'+homeText("حساب‌های مالی")+'">'+cards+'</div>'+chart+'</section>'+monthStats+actions+assistant+ratesMarkup+recent;
 }
 function quickDateRange(key){const end=new Date(),start=new Date(end);const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(key==="today")return {from:iso(end),to:iso(end)};if(key==="week"){const first=Number(S.settings?.week_start??1);start.setDate(start.getDate()-((start.getDay()-first+7)%7));return {from:iso(start),to:iso(end)}}if(key==="month"){start.setDate(1);return {from:iso(start),to:iso(end)}}return {from:"",to:""}}
 function activity(homeSheet=false){

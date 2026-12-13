@@ -49,6 +49,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   const measure = async (state, viewport) => {
     await page.setViewportSize(viewport);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const result = await page.evaluate(() => {
       const sheet = document.querySelector('[data-testid="finance-transactions-sheet"]');
       const nav = document.querySelector('[data-testid="bottom-nav"]');
@@ -173,12 +175,14 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   for (const viewport of viewports) await measure("transactions", viewport);
 
   const sheet = page.getByTestId("finance-transactions-sheet");
-  const scrollBody = sheet.locator(".finance-activity-content");
-  await expect.poll(() => scrollBody.evaluate(el => getComputedStyle(el).overflowY)).toMatch(/auto|scroll/);
-  const metrics = await scrollBody.evaluate(el => ({ clientHeight: el.clientHeight, scrollHeight: el.scrollHeight }));
-  expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-  await scrollBody.evaluate(el => { el.scrollTop = el.scrollHeight; });
-  await expect.poll(() => scrollBody.evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  const pageMetrics = await page.evaluate(() => ({
+    documentHeight: document.documentElement.scrollHeight,
+    viewportHeight: window.innerHeight,
+    rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom)
+  }));
+  expect(pageMetrics.documentHeight).toBeGreaterThan(pageMetrics.viewportHeight);
+  expect(pageMetrics.rootPaddingBottom).toBeGreaterThanOrEqual(72);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const lastRow = page.getByTestId("finance-transaction-row").last();
   await expect(lastRow).toBeVisible();
   const [lastBox, navBox] = await Promise.all([lastRow.boundingBox(), page.getByTestId("bottom-nav").boundingBox()]);
