@@ -9,6 +9,7 @@ function ledger(){
   CREATE TABLE financial_accounts(id TEXT PRIMARY KEY,user_id TEXT,opening_balance_minor INTEGER);
   CREATE TABLE financial_transactions(id TEXT PRIMARY KEY,user_id TEXT,account_id TEXT,kind TEXT,amount_minor INTEGER,deleted_at INTEGER);
   CREATE TABLE financial_transfers(id TEXT PRIMARY KEY,user_id TEXT,from_account_id TEXT,to_account_id TEXT,amount_minor INTEGER,deleted_at INTEGER);
+  CREATE TABLE financial_checks(id TEXT PRIMARY KEY,user_id TEXT,account_id TEXT,direction TEXT,amount_minor INTEGER,status TEXT,deleted_at INTEGER);
  `);
  const addAccount=db.prepare("INSERT INTO financial_accounts VALUES(?,?,?)");
  addAccount.run("a","u",100000);addAccount.run("b","u",5000);
@@ -43,4 +44,18 @@ test("transfer create, edit and delete debit source and credit destination exact
  db.prepare("UPDATE financial_transfers SET deleted_at=1 WHERE id=?").run("transfer-1");
  assert.equal(balance("a"),100000);assert.equal(balance("b"),5000);
  assert.equal(balance("a")+balance("b"),105000);
+});
+
+test("only collected incoming and paid outgoing checks affect the account balance",()=>{
+ const {db,balance}=ledger();
+ const add=db.prepare("INSERT INTO financial_checks VALUES(?,?,?,?,?,?,NULL)");
+ add.run("incoming-pending","u","a","incoming",8000,"pending");
+ add.run("incoming-collected","u","a","incoming",12000,"collected");
+ add.run("outgoing-pending","u","a","outgoing",4000,"pending");
+ add.run("outgoing-paid","u","a","outgoing",3000,"paid");
+ assert.equal(balance("a"),109000);
+ db.prepare("UPDATE financial_checks SET status='paid' WHERE id='incoming-pending'").run();
+ assert.equal(balance("a"),109000);
+ db.prepare("UPDATE financial_checks SET deleted_at=1 WHERE id='outgoing-paid'").run();
+ assert.equal(balance("a"),112000);
 });
