@@ -66,13 +66,13 @@ function home(){
   const previousExpense=previousRows.filter(t=>kindOf(t)==="expense");
   const percent=(now,before,hasNow,hasBefore)=>{if(!hasNow||!hasBefore||!(before>0))return null;const value=((now-before)/before)*100;return Number.isFinite(value)&&Math.abs(value)<=999.9?value:null};
   const formatPercent=value=>new Intl.NumberFormat("en-US",{maximumFractionDigits:1,signDisplay:"never"}).format(Math.abs(value))+"%";
-  const change=(value,key="")=>value===null?"":'<span class="pill '+(value>0?"up":"down")+'"'+(key?' data-bind="'+key+'"':"")+'>'+(value>0?"↑ ":"↓ ")+formatPercent(value)+'</span>';
+  const change=(value,key="",reverse=false)=>value===null?"":'<span class="pill '+((reverse?value<0:value>0)?"up":"down")+'"'+(key?' data-bind="'+key+'"':"")+'>'+(value>0?"↑ ":"↓ ")+formatPercent(value)+'</span>';
   const expensePct=percent(expenseTotal,sum(previousExpense),expenseRows.length>0,previousExpense.length>0);
   const incomePct=percent(incomeTotal,sum(previousIncome),incomeRows.length>0,previousIncome.length>0);
   const netFlow=incomeTotal-expenseTotal,balanceBeforeMonth=balance-netFlow;
   const balancePct=percent(balance,balanceBeforeMonth,monthRows.length>0,balanceBeforeMonth>0);
   const money=(n,c)=>homeMoney(n,c,selected?.currency_exponent??exp(c),true);
-  const accountCaption=selected?.name||selected?.account_name||selected?.display_name||homeText("حساب");
+  const accountCaption=currencyAccounts.map(a=>a.name||a.account_name||a.display_name||homeText("حساب")).filter(Boolean).join("، ")||homeText("هنوز حسابی ندارید");
   const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':esc(Array.from(profile||"H")[0]||"H");
   const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
   const daysWithTransactions=new Set(S.transactions.filter(t=>String(t.currency||"").toUpperCase()===currency&&t.occurred_on>=dailyDateKey(6)&&t.occurred_on<=today()).map(t=>t.occurred_on)).size;
@@ -91,7 +91,7 @@ function home(){
   const header='<header><span class="logo">H</span><span class="brand">HomaAi</span><button class="bell" type="button" aria-label="'+homeText("اعلان‌ها")+'" data-action="notifications"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>'+(S.unreadNotifications?'<i class="homa-home-unread"></i>':"")+'</button><button class="avatar" data-bind="avatar" type="button" aria-label="'+homeText("پروفایل")+'" data-action="choose-avatar">'+avatar+'</button></header>'+
   '<h1>'+homeText("سلام،")+' <span data-bind="name">'+name+'</span></h1><p class="sub">'+homeText("وضعیت مالی شما در این ماه")+'</p><p class="motto">'+homeText("هوشمندی‌ای که می‌توان به آن اعتماد کرد")+'</p>';
   const balanceCard='<section class="card balance"><div class="top"><button type="button" aria-label="'+homeText(masked?"نمایش موجودی":"مخفی کردن موجودی")+'" data-action="toggle-balance">'+eye+'</button><span dir="rtl">'+homeText("موجودی کل")+'</span></div><div class="amount" data-bind="balance">'+(masked?"••••••":money(balance,currency))+'</div><div class="account-name" data-bind="account">'+esc(accountCaption)+'</div>'+(!masked?change(balancePct,"balanceChange"):"") + chart+'</section>';
-  const stats='<div class="pair"><section class="card stat"><h2>'+homeText("هزینه این ماه")+'</h2><b data-bind="expense">'+(masked?"••••":money(expenseTotal,currency))+'</b>'+(!masked?change(expensePct,"expenseChange"):"")+'</section><section class="card stat"><h2>'+homeText("درآمد این ماه")+'</h2><b data-bind="income">'+(masked?"••••":money(incomeTotal,currency))+'</b>'+(!masked?change(incomePct,"incomeChange"):"")+'</section></div>';
+  const stats='<div class="pair"><section class="card stat"><h2>'+homeText("هزینه این ماه")+'</h2><b data-bind="expense">'+(masked?"••••":money(expenseTotal,currency))+'</b>'+(!masked?change(expensePct,"expenseChange",true):"")+'</section><section class="card stat"><h2>'+homeText("درآمد این ماه")+'</h2><b data-bind="income">'+(masked?"••••":money(incomeTotal,currency))+'</b>'+(!masked?change(incomePct,"incomeChange"):"")+'</section></div>';
   const actionIcon=path=>'<i><svg viewBox="0 0 24 24">'+path+'</svg></i>';
   const actions='<div class="card actions">'+
     '<button type="button" data-action="expense">'+actionIcon('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>')+homeText("ثبت هزینه")+'</button>'+
