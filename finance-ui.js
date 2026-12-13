@@ -69,7 +69,7 @@ function home(){
  const expensePct=percent(expenseTotal,sum(previousExpense),expenseRows.length>0,previousExpense.length>0);
  const incomePct=percent(incomeTotal,sum(previousIncome),incomeRows.length>0,previousIncome.length>0);
  const netFlow=incomeTotal-expenseTotal,balanceBeforeMonth=balance-netFlow;
- const balancePct=percent(balance,balanceBeforeMonth,monthRows.length>0,balanceBeforeMonth>0);
+ const balancePct=percent(balance,balanceBeforeMonth,monthRows.length>0&&previousRows.length>0,balanceBeforeMonth>0);
  const money=(n,c)=>homeMoney(n,c,selected?.currency_exponent??exp(c),true);
  const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':esc(Array.from(profile||"H")[0]||"H");
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
