@@ -82,13 +82,12 @@ async function publicCryptoRates(req){
  try{
   const endpoint="https://api.wallex.ir/v1/markets",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw new Error("HTTP_"+response.status);
-  const data=await response.json(),rawSymbols=data?.result?.symbols??data?.result?.markets??data?.symbols??{},symbols=Array.isArray(rawSymbols)?Object.fromEntries(rawSymbols.map(m=>[String(m?.symbol||m?.market||"").toUpperCase(),m]).filter(([key])=>key)):rawSymbols;
-  const lastPrice=market=>Number(market?.stats?.lastPrice??market?.stats?.last_price??market?.lastPrice??market?.last_trade_price),usdtMarket=symbols?.USDTTMN??symbols?.USDTIRT??symbols?.USDTIRR,quote=String(usdtMarket?.quoteAsset||usdtMarket?.quote_asset||"TMN").toUpperCase(),rawUsdt=lastPrice(usdtMarket),usdtToman=quote==="IRR"?rawUsdt/10:rawUsdt;
-  if(data?.success!==true||!["TMN","IRT","IRR"].includes(quote)||!Number.isFinite(usdtToman)||usdtToman<=0)throw new Error("INVALID_USDTTMN_RESPONSE");
+  const data=await response.json(),symbols=data?.result?.symbols,usdtMarket=symbols?.USDTTMN,usdtToman=Number(usdtMarket?.stats?.lastPrice);
+  if(data?.success!==true||usdtMarket?.quoteAsset!=="TMN"||!Number.isFinite(usdtToman)||usdtToman<=0)throw new Error("INVALID_USDTTMN_RESPONSE");
   const rates=[{symbol:"USDT",name:"Tether",price_toman:usdtToman}];
   for(const asset of POPULAR_RATE_ASSETS){
-   const direct=symbols?.[asset+"TMN"]??symbols?.[asset+"IRT"]??symbols?.[asset+"IRR"],pair=symbols?.[asset+"USDT"],directQuote=String(direct?.quoteAsset||direct?.quote_asset||"TMN").toUpperCase(),directRaw=lastPrice(direct),directPrice=directQuote==="IRR"?directRaw/10:directRaw,pairPrice=lastPrice(pair);
-   const price=["TMN","IRT","IRR"].includes(directQuote)&&Number.isFinite(directPrice)&&directPrice>0?directPrice:pair&&String(pair?.quoteAsset||pair?.quote_asset||"USDT").toUpperCase()==="USDT"&&Number.isFinite(pairPrice)&&pairPrice>0?pairPrice*usdtToman:null;
+   const direct=symbols?.[asset+"TMN"],pair=symbols?.[asset+"USDT"],directPrice=Number(direct?.stats?.lastPrice),pairPrice=Number(pair?.stats?.lastPrice);
+   const price=direct?.quoteAsset==="TMN"&&Number.isFinite(directPrice)&&directPrice>0?directPrice:pair?.quoteAsset==="USDT"&&Number.isFinite(pairPrice)&&pairPrice>0?pairPrice*usdtToman:null;
    if(Number.isFinite(price)&&price>0)rates.push({symbol:asset,name:pair?.faBaseAsset||direct?.faBaseAsset||asset,price_toman:price});
   }
   const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol));
@@ -102,8 +101,8 @@ async function publicCryptoRates(req){
  try{
   const endpoint="https://apiv2.nobitex.ir/v3/orderbook/all",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw new Error("HTTP_"+response.status);
-  const data=await response.json();if(String(data?.status||"").toLowerCase()!=="ok")throw new Error("INVALID_ORDERBOOK_RESPONSE");
-  const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const pairKey=[asset+"IRT",asset+"IRR",asset+"TMN"].find(key=>data?.[key]),market=pairKey?data[pairKey]:null,raw=Number(market?.lastTradePrice??market?.lastPrice??market?.last_trade_price),toman=pairKey?.endsWith("TMN")?raw:raw/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}
+  const data=await response.json();if(data?.status!=="ok")throw new Error("INVALID_ORDERBOOK_RESPONSE");
+  const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const market=data?.[asset+"IRT"],rial=Number(market?.lastTradePrice),toman=rial/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}
   const order=["USDT","BTC","ETH"],ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...rates.filter(r=>!order.includes(r.symbol))].slice(0,50);
   if(!ordered.some(x=>x.symbol==="USDT"&&Number.isFinite(x.price_toman)&&x.price_toman>0))throw new Error("NOBITEX_MISSING_USDT_MARKET");
   const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Nobitex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[...providers,{name:"Nobitex",endpoint,status:response.status,reason:"OK"}]},req);
