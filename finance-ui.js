@@ -682,7 +682,7 @@ body.finance-home-active #finance-app-root:before{background:radial-gradient(ell
 #finance-sheet-root .finance-transaction-form [data-form-submit]{position:sticky!important;bottom:0!important;z-index:6!important;display:block!important;flex:0 0 auto!important;width:100%!important;min-height:50px!important;margin:12px 0 0!important}
 
 /* Home reference polish: logical alignment, responsive cards and compact controls. */
-body.finance-home-active #finance-app-root{background:linear-gradient(155deg,#d9efff 0%,#edf7ff 34%,#f5fff9 72%,#fff 100%)!important}
+body.finance-home-active #finance-app-root{background:linear-gradient(155deg,#d9efff 0%,#edf7ff 34%,#f7fbff 72%,#fff 100%)!important}
 body.finance-home-active #finance-app-root .finance-home-header{padding-block:8px 18px!important}
 body.finance-home-active #finance-app-root .finance-home-header .finance-topbar{margin-block-end:16px!important}
 body.finance-home-active #finance-app-root .finance-home-header .finance-logo{width:44px!important;height:44px!important;flex-basis:44px!important;border-radius:13px!important}
