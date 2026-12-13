@@ -357,6 +357,7 @@ body.finance-home-active #finance-app-root .finance-month-metric{min-height:42px
 
 /* Align the mobile home header with the balance card and quick actions. */
 @media(max-width:699px){
-  body.finance-home-active .finance-home-header[data-testid="finance-home-header"]{position:static!important;inset-inline:auto!important;transform:none!important;width:auto!important;margin-block:0!important;margin-inline:4px!important;padding-inline:0!important}
+  body.finance-home-active .finance-home-header[data-testid="finance-home-header"]{position:static!important;inset-inline:auto!important;transform:none!important;width:auto!important;margin-block:0!important;margin-inline:0!important;padding-inline:0!important}
+  body.finance-home-active #finance-app-root .finance-balance-carousel{width:auto!important;margin-inline:0!important}
   body.finance-home-active #finance-app-root .finance-home-transactions{position:relative!important;inset-inline:auto!important;width:calc(100% + 22px)!important;max-width:none!important;margin-block:0!important;margin-inline:-11px!important;box-sizing:border-box!important;border-inline:0!important}
 }
