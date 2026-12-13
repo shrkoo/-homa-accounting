@@ -177,6 +177,32 @@ async function route(req,env,path){
  }
  let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
  const {limit,offset}=pageParams(url);
+ if(resource==="checks"){
+  if(method==="GET"){
+   const filters=["user_id=?","deleted_at IS NULL"],params=[user.id],status=url.searchParams.get("status");
+   if(status){if(!["pending","collected","paid","bounced","cancelled"].includes(status))return fail("وضعیت چک معتبر نیست.");filters.push("status=?");params.push(status)}
+   const items=await rows(env,"SELECT * FROM financial_checks WHERE "+filters.join(" AND ")+" ORDER BY CASE WHEN status='pending' THEN 0 ELSE 1 END,due_date ASC,created_at DESC LIMIT ?",[...params,Math.min(limit,200)]);
+   return json({items,limit:Math.min(limit,200)});
+  }
+  if(method==="POST"){
+   const accountId=String(body.account_id||""),a=await validAccountRef(env,user.id,accountId),direction=String(body.direction||""),amount=body.amount_minor,issueDate=String(body.issue_date||""),dueDate=String(body.due_date||""),checkNumber=typeof body.check_number==="string"?body.check_number.trim().slice(0,100):null,counterparty=typeof body.counterparty==="string"?body.counterparty.trim().slice(0,120):null,note=typeof body.note==="string"?body.note.trim().slice(0,1000):null;
+   if(!a||!["incoming","outgoing"].includes(direction)||!int(amount,1,9007199254740991)||!isoDate(issueDate)||!isoDate(dueDate)||dueDate<issueDate)return fail("حساب، جهت، مبلغ یا تاریخ چک معتبر نیست.");
+   const checkId=crypto.randomUUID();
+   await env.DB.prepare("INSERT INTO financial_checks(id,user_id,account_id,direction,amount_minor,currency,check_number,counterparty,issue_date,due_date,status,settled_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,'pending',NULL,?,?,?)").bind(checkId,user.id,accountId,direction,amount,a.currency,checkNumber,counterparty,issueDate,dueDate,note,t,t).run();
+   return json({item:await env.DB.prepare("SELECT * FROM financial_checks WHERE id=? AND user_id=?").bind(checkId,user.id).first()},201);
+  }
+  if(!id)return fail("شناسه چک لازم است.");
+  const old=await env.DB.prepare("SELECT * FROM financial_checks WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("چک پیدا نشد.",404,"CHECK_NOT_FOUND");
+  if(method==="PATCH"||method==="PUT"){
+   const status=String(body.status??old.status),settledOn=["collected","paid"].includes(status)?String(body.settled_on||new Date(t).toISOString().slice(0,10)):null;
+   if(!["pending","collected","paid","bounced","cancelled"].includes(status))return fail("وضعیت چک معتبر نیست.");
+   if(old.direction==="incoming"&&status==="paid"||old.direction==="outgoing"&&status==="collected")return fail("وضعیت وصول یا پرداخت با جهت چک سازگار نیست.");
+   if(settledOn&&(!isoDate(settledOn)||settledOn>new Date(t).toISOString().slice(0,10)))return fail("تاریخ وصول یا پرداخت نمی‌تواند در آینده باشد.");
+   await env.DB.prepare("UPDATE financial_checks SET status=?,settled_on=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(status,settledOn,t,id,user.id).run();
+   return json({item:await env.DB.prepare("SELECT * FROM financial_checks WHERE id=? AND user_id=?").bind(id,user.id).first()});
+  }
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_checks SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+ }
  if(resource==="profile"){
   if(method==="GET"){const item=await env.DB.prepare("SELECT avatar_data FROM users WHERE id=?").bind(user.id).first();return json({avatar:item?.avatar_data||null})}
   if(method==="PUT"){const avatar=body.avatar;if(typeof avatar!=="string"||avatar.length>280000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar))return fail("عکس پروفایل معتبر نیست یا بیش از حد بزرگ است.",413,"AVATAR_INVALID");const raw=avatar.slice(avatar.indexOf(",")+1);if(Math.floor(raw.length*3/4)>210000)return fail("حجم عکس باید حداکثر ۲۰۰ کیلوبایت باشد.",413,"AVATAR_TOO_LARGE");await env.DB.prepare("UPDATE users SET avatar_data=? WHERE id=?").bind(avatar,user.id).run();return json({success:true,avatar})}
@@ -206,12 +232,13 @@ async function route(req,env,path){
    const name=body.name===undefined?old.name:String(body.name).trim(),type=body.account_type===undefined?old.account_type:String(body.account_type),currency=body.currency===undefined?old.currency:String(body.currency).toUpperCase(),exponent=currencyExponent(currency),opening=body.opening_balance_minor===undefined?old.opening_balance_minor:body.opening_balance_minor;
    if(!text(name,100)||!["cash","bank","credit","investment","other"].includes(type)||exponent===null||!int(opening,-9007199254740991,9007199254740991))return fail("اطلاعات حساب معتبر نیست.");
    const relabelToToman=body.confirm_currency_relabel===true&&user.country==="IR"&&old.currency==="EUR"&&currency==="IRR";
-   if(currency!==old.currency&&!relabelToToman){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
+   if(currency!==old.currency&&!relabelToToman){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_checks WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id,user.id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
    if(relabelToToman){
     const linked=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL").bind(user.id,id,id).first();
     if(Number(linked?.n||0)>0)return fail("این حساب انتقال بین‌حسابی دارد؛ برای جلوگیری از ناهماهنگی، تغییر واحد خودکار انجام نشد.",409,"ACCOUNT_CURRENCY_RELABEL_HAS_TRANSFERS");
     await env.DB.batch([
      env.DB.prepare("UPDATE financial_transactions SET currency='IRR',updated_at=? WHERE user_id=? AND account_id=? AND deleted_at IS NULL").bind(t,user.id,id),
+     env.DB.prepare("UPDATE financial_checks SET currency='IRR',updated_at=? WHERE user_id=? AND account_id=? AND deleted_at IS NULL").bind(t,user.id,id),
      env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency='IRR',currency_exponent=0,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id),
      env.DB.prepare("UPDATE users SET currency='IRR',currency_unit='IRT',settings_updated_at=? WHERE id=? AND country='IR'").bind(t,user.id),
      env.DB.prepare("UPDATE financial_settings SET default_currency='IRR',updated_at=? WHERE user_id=? AND default_currency='EUR'").bind(t,user.id)
