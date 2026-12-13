@@ -127,7 +127,43 @@ async function route(req,env,path){
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
+ if(resource==="balance-history"&&method==="GET"){
+  const currency=String(url.searchParams.get("currency")||"").toUpperCase(),to=String(url.searchParams.get("to")||new Date(t).toISOString().slice(0,10));
+  if(!/^[A-Z]{3}$/.test(currency)||!isoDate(to))return fail("پارامترهای نمودار معتبر نیست.",400,"BALANCE_HISTORY_INVALID");
+  const endDate=new Date(to+"T12:00:00Z"),fromDefault=new Date(endDate);fromDefault.setUTCDate(fromDefault.getUTCDate()-29);
+  const from=String(url.searchParams.get("from")||fromDefault.toISOString().slice(0,10));
+  if(!isoDate(from)||from>to||Math.floor((endDate-new Date(from+"T12:00:00Z"))/86400000)>29)return fail("بازه نمودار باید ۳۰ روز باشد.",400,"BALANCE_HISTORY_RANGE_INVALID");
+  const active=(await listAccounts(env,user.id,100,0)).filter(a=>String(a.currency||"").toUpperCase()===currency),current=active.reduce((n,a)=>n+Number(a.balance_minor||0),0);
+  const [tx,checks,transfers]=await Promise.all([
+   env.DB.prepare("SELECT t.occurred_on AS day,SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END) AS delta FROM financial_transactions t JOIN financial_accounts a ON a.id=t.account_id AND a.user_id=t.user_id AND a.archived_at IS NULL WHERE t.user_id=? AND t.currency=? AND t.deleted_at IS NULL AND t.occurred_on>=? AND t.occurred_on<=? GROUP BY t.occurred_on").bind(user.id,currency,from,to).all(),
+   env.DB.prepare("SELECT c.settled_on AS day,SUM(CASE WHEN c.direction='incoming' THEN c.amount_minor ELSE -c.amount_minor END) AS delta FROM financial_checks c JOIN financial_accounts a ON a.id=c.account_id AND a.user_id=c.user_id AND a.archived_at IS NULL WHERE c.user_id=? AND c.currency=? AND c.deleted_at IS NULL AND c.settled_on>=? AND c.settled_on<=? AND ((c.direction='incoming' AND c.status='collected') OR (c.direction='outgoing' AND c.status='paid')) GROUP BY c.settled_on").bind(user.id,currency,from,to).all(),
+   env.DB.prepare("SELECT x.occurred_on AS day,SUM((CASE WHEN to_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)-(CASE WHEN from_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)) AS delta FROM financial_transfers x LEFT JOIN financial_accounts from_a ON from_a.id=x.from_account_id AND from_a.user_id=x.user_id AND from_a.archived_at IS NULL AND from_a.currency=? LEFT JOIN financial_accounts to_a ON to_a.id=x.to_account_id AND to_a.user_id=x.user_id AND to_a.archived_at IS NULL AND to_a.currency=? WHERE x.user_id=? AND x.currency=? AND x.deleted_at IS NULL AND x.occurred_on>=? AND x.occurred_on<=? GROUP BY x.occurred_on").bind(currency,currency,user.id,currency,from,to).all()
+  ]);
+  const deltas=new Map();for(const group of [tx.results||[],checks.results||[],transfers.results||[]])for(const item of group){const day=String(item.day||"");if(day)deltas.set(day,(deltas.get(day)||0)+Number(item.delta||0))}
+  let running=current-[...deltas.values()].reduce((n,v)=>n+v,0),items=[];const cursor=new Date(from+"T12:00:00Z"),last=new Date(to+"T12:00:00Z");
+  while(cursor<=last){const day=cursor.toISOString().slice(0,10);running+=deltas.get(day)||0;items.push({date:day,balance_minor:running});cursor.setUTCDate(cursor.getUTCDate()+1)}
+  return json({currency,from,to,items});
+ }
  if(resource==="receipts"){
+  if(method==="POST"&&id==="scan"){
+   if(!env.AI)return fail("اسکن هوشمند فعلاً در دسترس نیست؛ OCR محلی و ورود دستی فعال می‌ماند.",503,"RECEIPT_AI_UNAVAILABLE");
+   const form=await req.formData(),file=form.get("file");
+   if(!(file instanceof File)||!file.size||file.size>204800||!["image/jpeg","image/png","image/webp"].includes(file.type))return fail("تصویر برای اسکن هوشمند معتبر نیست.",413,"RECEIPT_AI_IMAGE_INVALID");
+   const categories=await rows(env,"SELECT id,category_key,name_fa,name_en,name_ku FROM financial_categories WHERE user_id=? AND kind='expense' AND archived_at IS NULL ORDER BY is_default DESC LIMIT 100",[user.id]);
+   const bytes=new Uint8Array(await file.arrayBuffer());let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const image64=btoa(binary);
+   const prompt="این تصویر رسید خرید است. فقط اطلاعاتی را استخراج کن که به‌وضوح روی خود رسید دیده می‌شود. هیچ مبلغ، تاریخ، فروشنده یا دسته‌ای را حدس نزن. مبلغ فقط جمع نهایی/قابل پرداخت است، نه مالیات یا مبلغ جزء. تاریخ را فقط اگر صریحاً روی رسید دیده می‌شود به میلادی ISO YYYY-MM-DD تبدیل کن؛ اگر تبدیل دقیق نیست null بده. دسته را فقط از فهرست زیر با id دقیق انتخاب کن و اگر مطمئن نیستی null بده. خروجی فقط JSON معتبر با ساختار {\"amount\":{\"value\":string|null,\"confidence\":\"high|medium|low\",\"evidence\":string},\"date\":{\"value\":string|null,\"confidence\":\"high|medium|low\",\"evidence\":string},\"category\":{\"value\":string|null,\"confidence\":\"high|medium|low\",\"evidence\":string},\"merchant\":{\"value\":string|null,\"confidence\":\"high|medium|low\",\"evidence\":string}}. اگر فیلد نامطمئن است value را null بگذار و confidence را low کن. فهرست دسته‌ها: "+JSON.stringify(categories.map(c=>({id:c.id,name:c.name_fa||c.name_en||c.category_key,english:c.name_en||""})))+" .";
+   try{
+    const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_tokens:500,chat_template_kwargs:{enable_thinking:false}});
+    const raw=typeof result==="string"?result:result?.response||result?.choices?.[0]?.message?.content||result?.result||"";const textOut=Array.isArray(raw)?raw.map(x=>x.text||"").join("\n"):String(raw);const match=textOut.match(/\{[\s\S]*\}/);if(!match)throw new Error("AI_JSON_MISSING");const parsed=JSON.parse(match[0]);
+    const field=(v)=>{const value=v&&typeof v==="object"?v.value:v,confidence=String(v?.confidence||"low").toLowerCase();return {value:value==null?null:String(value).trim()||null,confidence:["high","medium","low"].includes(confidence)?confidence:"low",evidence:String(v?.evidence||"").slice(0,180)}};
+    const fields={amount:field(parsed.amount),date:field(parsed.date),category:field(parsed.category),merchant:field(parsed.merchant)};
+    if(fields.amount.value&&!/^[\d۰-۹٠-٩٬,٫.\s]+$/.test(fields.amount.value))fields.amount={...fields.amount,value:null,confidence:"low"};
+    if(fields.date.value&&!isoDate(fields.date.value))fields.date={...fields.date,value:null,confidence:"low"};
+    if(fields.category.value&&!categories.some(c=>c.id===fields.category.value))fields.category={...fields.category,value:null,confidence:"low"};
+    if(fields.merchant.value&&fields.merchant.value.length>160)fields.merchant.value=fields.merchant.value.slice(0,160);
+    return json({success:true,model:"@cf/google/gemma-4-26b-a4b-it",fields});
+   }catch(error){console.error("RECEIPT_AI_SCAN_FAILED",String(error?.message||"AI_FAILED").slice(0,160));return fail("اسکن هوشمند انجام نشد؛ OCR محلی و ورود دستی را ادامه دهید.",503,"RECEIPT_AI_QUOTA_OR_UNAVAILABLE");}
+  }
   if(!env.RECEIPTS_DB)return fail("فضای رایگان ذخیره‌سازی رسید در دسترس نیست.",503,"RECEIPT_STORAGE_UNAVAILABLE");
   if(method==="POST"){
    const form=await req.formData(),file=form.get("file");
@@ -215,7 +251,7 @@ async function route(req,env,path){
   if(method==="PATCH"||method==="PUT"){
    const name=body.name===undefined?old.name:String(body.name).trim(),type=body.account_type===undefined?old.account_type:String(body.account_type),currency=body.currency===undefined?old.currency:String(body.currency).toUpperCase(),exponent=currencyExponent(currency),opening=body.opening_balance_minor===undefined?old.opening_balance_minor:body.opening_balance_minor;
    if(!text(name,100)||!["cash","bank","credit","investment","other"].includes(type)||exponent===null||!int(opening,-9007199254740991,9007199254740991))return fail("اطلاعات حساب معتبر نیست.");
-   const relabelToToman=body.confirm_currency_relabel===true&&user.country==="IR"&&old.currency==="EUR"&&currency==="IRR";
+   const relabelToToman=body.confirm_currency_relabel===true&&user.country==="IR"&&old.currency!=="IRR"&&currency==="IRR";
    if(currency!==old.currency&&!relabelToToman){const used=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL)+(SELECT COUNT(*) FROM financial_checks WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS n").bind(user.id,id,user.id,id,id,user.id,id).first();if(Number(used?.n||0)>0)return fail("ارز حسابی که تراکنش دارد قابل تغییر نیست.",409,"ACCOUNT_CURRENCY_IN_USE")}
    if(relabelToToman){
     const linked=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL").bind(user.id,id,id).first();
@@ -225,7 +261,7 @@ async function route(req,env,path){
      env.DB.prepare("UPDATE financial_checks SET currency='IRR',updated_at=? WHERE user_id=? AND account_id=? AND deleted_at IS NULL").bind(t,user.id,id),
      env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency='IRR',currency_exponent=0,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id),
      env.DB.prepare("UPDATE users SET currency='IRR',currency_unit='IRT',settings_updated_at=? WHERE id=? AND country='IR'").bind(t,user.id),
-     env.DB.prepare("UPDATE financial_settings SET default_currency='IRR',updated_at=? WHERE user_id=? AND default_currency='EUR'").bind(t,user.id)
+     env.DB.prepare("UPDATE financial_settings SET default_currency='IRR',updated_at=? WHERE user_id=?").bind(t,user.id)
     ]);
     return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===id),currencyRelabeled:true,amountsConverted:false});
    }
@@ -266,13 +302,13 @@ async function route(req,env,path){
   }
   if(method==="POST"||method==="PATCH"||method==="PUT"){
    const old=id?await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first():null;if(id&&!old)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");
-   const kind=String(body.kind??old?.kind??""),accountId=String(body.account_id??old?.account_id??""),a=await validAccountRef(env,user.id,accountId),amount=body.amount_minor??old?.amount_minor,date=String(body.occurred_on??old?.occurred_on??""),categoryId=body.category_id===undefined?(old?.category_id||null):(body.category_id||null),c=await validateCategory(env,user.id,categoryId,kind),source=String(body.source??old?.source??"manual"),note=body.note===undefined?(old?.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null);
+   const kind=String(body.kind??old?.kind??""),accountId=String(body.account_id??old?.account_id??""),a=await validAccountRef(env,user.id,accountId),amount=body.amount_minor??old?.amount_minor,date=String(body.occurred_on??old?.occurred_on??""),categoryId=body.category_id===undefined?(old?.category_id||null):(body.category_id||null),c=await validateCategory(env,user.id,categoryId,kind),source=String(body.source??old?.source??"manual"),note=body.note===undefined?(old?.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null),merchant=body.merchant===undefined?(old?.merchant||null):(typeof body.merchant==="string"?body.merchant.trim().slice(0,160)||null:null);
    if(!["income","expense"].includes(kind)||!a||!int(amount,1,9007199254740991)||!isoDate(date)||!["manual","voice","receipt","import","assistant"].includes(source)||c===false)return fail("اطلاعات تراکنش معتبر نیست.");
    if(body.category_id&&c===null)return fail("دسته معتبر نیست.",404,"CATEGORY_NOT_FOUND");
    let receiptId=body.receipt_id===undefined?null:(body.receipt_id||null);if(receiptId){try{const receipt=env.RECEIPTS_DB?await env.RECEIPTS_DB.prepare("SELECT id,transaction_id FROM receipt_images WHERE id=? AND user_id=? AND expires_at>?").bind(receiptId,user.id,t).first():null;if(!receipt||receipt.transaction_id&&receipt.transaction_id!==id)receiptId=null}catch{receiptId=null}}
    const transactionId=id||crypto.randomUUID();
-   if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,note,source,t,id,user.id).run();
-   else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,note,source,t,t).run();
+   if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,merchant=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,merchant,note,source,t,id,user.id).run();
+   else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,merchant,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,merchant,note,source,t,t).run();
    if(receiptId){try{await env.RECEIPTS_DB.prepare("UPDATE receipt_images SET transaction_id=? WHERE id=? AND user_id=? AND expires_at>?").bind(transactionId,receiptId,user.id,t).run()}catch(error){receiptId=null;console.error("RECEIPT_LINK_FAILED",String(error?.message||error))}}if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item,receipt_id:receiptId},id?200:201);
   }
   if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transactions SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");return json({success:true})}

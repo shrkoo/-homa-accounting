@@ -12,7 +12,7 @@ const REQUIRED_COLUMNS={
  financial_accounts:["id","user_id","name","account_type","currency","currency_exponent","opening_balance_minor","created_at","updated_at","archived_at"],
  financial_categories:["id","user_id","category_key","kind","name_fa","name_en","name_ku","name_ar","name_tr","name_es","name_fr","name_de","is_default","created_at","updated_at","archived_at"],
  financial_transfers:["id","user_id","from_account_id","to_account_id","amount_minor","currency","occurred_on","created_at","updated_at","deleted_at"],
- financial_transactions:["id","user_id","account_id","category_id","transfer_id","kind","amount_minor","currency","occurred_on","source","created_at","updated_at","deleted_at"],
+ financial_transactions:["id","user_id","account_id","category_id","transfer_id","kind","amount_minor","currency","occurred_on","merchant","source","created_at","updated_at","deleted_at"],
  financial_settings:["user_id","default_currency","week_start","calendar","locale","created_at","updated_at"],
  financial_receipts:["id","user_id","object_key","mime_type","size_bytes","transaction_id","created_at"],
  financial_checks:["id","user_id","account_id","direction","amount_minor","currency","check_number","counterparty","issue_date","due_date","status","settled_on","note","created_at","updated_at","deleted_at"],
@@ -31,7 +31,8 @@ export async function onRequestGet({request,env}){
   EMAIL_BRIDGE_URL:!!env.EMAIL_BRIDGE_URL,
   EMAIL_BRIDGE_SECRET:!!env.EMAIL_BRIDGE_SECRET,
   TEST_EMAIL_CAPTURE:env.TEST_EMAIL_CAPTURE==="1",
-  RECEIPT_STORAGE:!!env.RECEIPTS_DB
+  RECEIPT_STORAGE:!!env.RECEIPTS_DB,
+  WORKERS_AI:!!env.AI
  };
  let connected=false,missingTables=[],missingColumns={},receiptStorageConnected=false,receiptStorageSchemaOk=false,receiptStorageMissing=[];
  if(env.DB){
@@ -50,5 +51,5 @@ export async function onRequestGet({request,env}){
  }
  if(env.RECEIPTS_DB){try{const probe=await env.RECEIPTS_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='receipt_images'").first();if(probe){const info=await env.RECEIPTS_DB.prepare("PRAGMA table_info(receipt_images)").all(),actual=new Set((info.results||[]).map(x=>x.name));const required=["id","user_id","transaction_id","mime_type","size_bytes","image_blob","created_at","expires_at"];receiptStorageMissing=required.filter(x=>!actual.has(x));receiptStorageSchemaOk=receiptStorageMissing.length===0;receiptStorageConnected=true}else receiptStorageMissing=["receipt_images"]}catch{receiptStorageConnected=false}}
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length&&receiptStorageConnected&&receiptStorageSchemaOk;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0018_separate_receipt_images",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,storage:{receiptsConfigured:vars.RECEIPT_STORAGE,database:"separate-d1",schemaOk:receiptStorageSchemaOk,connected:receiptStorageConnected,missingColumns:receiptStorageMissing,maxImageBytes:204800,maxTotalBytes:419430400,maxImagesPerUserRolling30Days:10,retentionDays:30,cleanup:"on-upload"},ocr:{mode:"browser-local",languages:["fas","eng"]},build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0019_transaction_merchant_and_receipt_ai",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,storage:{receiptsConfigured:vars.RECEIPT_STORAGE,database:"separate-d1",schemaOk:receiptStorageSchemaOk,connected:receiptStorageConnected,missingColumns:receiptStorageMissing,maxImageBytes:204800,maxTotalBytes:419430400,maxImagesPerUserRolling30Days:10,retentionDays:30,cleanup:"on-upload"},ocr:{mode:env.AI?"workers-ai-with-local-fallback":"browser-local-fallback",model:"@cf/google/gemma-4-26b-a4b-it",aiConfigured:!!env.AI,languages:["fas","eng"]},build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }

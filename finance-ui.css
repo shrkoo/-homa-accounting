@@ -534,3 +534,14 @@ body.finance-sheet-open .finance-nav{display:none!important}
 
 
 .finance-receipt-download{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 14px;border-radius:12px;text-decoration:none;font:inherit;cursor:pointer}
+
+/* Clear top notices, persistent undo, and non-obstructive transaction sheet */
+#finance-sheet-root .finance-transaction-sheet{overflow-x:hidden!important;overflow-y:auto!important;max-height:calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 8px)!important}
+#finance-sheet-root .finance-transaction-form{display:grid!important;flex:0 0 auto!important;min-height:0!important;overflow:visible!important;padding-bottom:10px!important}
+#finance-sheet-root .finance-transaction-form [data-form-submit]{position:sticky!important;bottom:0!important;z-index:8!important;margin-top:10px!important;min-height:50px!important;box-shadow:0 -8px 16px rgba(255,255,255,.92)!important}
+.finance-date-readable{display:block;color:#536c5f;font-size:11px;line-height:1.7;font-weight:600}
+.finance-merchant-field{display:grid;gap:6px}
+.finance-toast{position:fixed;z-index:13000;top:calc(12px + env(safe-area-inset-top));left:50%;right:auto;transform:translateX(-50%);width:min(calc(100% - 28px),430px);padding:11px 15px;border:1px solid #dcebe2;border-radius:14px;background:#f7fcf8;color:#173c2b;box-shadow:0 8px 24px rgba(20,66,44,.13);font:600 12px/1.8 Vazirmatn,sans-serif;text-align:center;pointer-events:none}
+.finance-undo-toast{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;background:#f7fcf8!important;color:#173c2b!important;border:1px solid #dcebe2!important;box-shadow:0 8px 24px rgba(20,66,44,.13)!important}
+.finance-undo-toast button{color:#0b7049!important;font-weight:800!important;text-decoration:underline!important}
+.homa-home-chart{right:0!important;left:0!important;width:100%!important;height:76px!important;filter:drop-shadow(0 4px 7px rgba(19,138,94,.18))!important}
