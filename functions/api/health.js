@@ -31,9 +31,9 @@ export async function onRequestGet({request,env}){
   EMAIL_BRIDGE_URL:!!env.EMAIL_BRIDGE_URL,
   EMAIL_BRIDGE_SECRET:!!env.EMAIL_BRIDGE_SECRET,
   TEST_EMAIL_CAPTURE:env.TEST_EMAIL_CAPTURE==="1",
-  RECEIPT_STORAGE:!!env.RECEIPTS||!!(env.YEAP_S3_ENDPOINT&&env.YEAP_S3_BUCKET&&env.YEAP_S3_ACCESS_KEY_ID&&env.YEAP_S3_SECRET_ACCESS_KEY)
+  RECEIPT_STORAGE:!!env.RECEIPTS_DB
  };
- let connected=false,missingTables=[],missingColumns={};
+ let connected=false,missingTables=[],missingColumns={},receiptStorageConnected=false,receiptStorageSchemaOk=false,receiptStorageMissing=[];
  if(env.DB){
   try{
    const probe=await env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
@@ -48,6 +48,7 @@ export async function onRequestGet({request,env}){
    connected=true;
   }catch{connected=false}
  }
- const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0017_financial_checks",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,storage:{receiptsConfigured:vars.RECEIPT_STORAGE},ocr:{mode:"browser-local",languages:["fas","eng"]},build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ if(env.RECEIPTS_DB){try{const probe=await env.RECEIPTS_DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='receipt_images'").first();if(probe){const info=await env.RECEIPTS_DB.prepare("PRAGMA table_info(receipt_images)").all(),actual=new Set((info.results||[]).map(x=>x.name));const required=["id","user_id","transaction_id","mime_type","size_bytes","image_blob","created_at","expires_at"];receiptStorageMissing=required.filter(x=>!actual.has(x));receiptStorageSchemaOk=receiptStorageMissing.length===0;receiptStorageConnected=true}else receiptStorageMissing=["receipt_images"]}catch{receiptStorageConnected=false}}
+ const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length&&receiptStorageConnected&&receiptStorageSchemaOk;
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0018_separate_receipt_images",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,storage:{receiptsConfigured:vars.RECEIPT_STORAGE,database:"separate-d1",schemaOk:receiptStorageSchemaOk,connected:receiptStorageConnected,missingColumns:receiptStorageMissing,maxImageBytes:204800,maxTotalBytes:419430400,maxImagesPerUserRolling30Days:10,retentionDays:30,cleanup:"on-upload"},ocr:{mode:"browser-local",languages:["fas","eng"]},build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
