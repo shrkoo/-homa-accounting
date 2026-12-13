@@ -71,7 +71,7 @@ function home(){
  const expensePct=percent(expenseTotal,sum(previousExpense),true,previousExpense.length>0);
  const incomePct=percent(incomeTotal,sum(previousIncome),true,previousIncome.length>0);
  const monthIncomeAll=sum(monthAllRows.filter(isIncome)),monthExpenseAll=sum(monthAllRows.filter(isExpense));
- const settledChecks=S.checks.filter(c=>currencyOf(c)===currency&&((c.direction==="incoming"&&c.status==="collected")||(c.direction==="outgoing"&&c.status==="paid"))&&String(c.settled_on||"")<=todayISO);
+ const settledChecks=S.checks.filter(c=>currencyOf(c)===currency&&((c.direction==="incoming"&&c.status==="collected")||(c.direction==="outgoing"&&c.status==="paid"))&&String(c.settled_on||"")<=todayISO&&String(c.due_date||"")<=todayISO);
  const currentMonthCheckImpact=settledChecks.filter(c=>String(c.settled_on)>=month.start&&String(c.settled_on)<=todayISO).reduce((n,c)=>n+(c.direction==="incoming"?1:-1)*Number(c.amount_minor||0),0);
  const balanceBeforeMonth=balance-(monthIncomeAll-monthExpenseAll)-currentMonthCheckImpact;
  const balancePct=percent(balance,balanceBeforeMonth,currencyAccounts.length>0,currencyAccounts.length>0);
