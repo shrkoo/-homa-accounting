@@ -14,3 +14,5 @@ database_id = "00000000-0000-0000-0000-000000000002"
 
 [vars]
 TEST_EMAIL_CAPTURE = "1"
+
+# CI regression fixture includes the separate receipt-image database.
