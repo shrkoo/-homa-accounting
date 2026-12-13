@@ -40,7 +40,7 @@ async function yeapRequest(env,method,key,body,mime){
  const headers={"x-amz-content-sha256":payloadHash,"x-amz-date":date};
  if(mime)headers["content-type"]=mime;
  if(method==="PUT")headers["cache-control"]="private, no-store";
- const names=Object.keys(headers).sort(),canonicalHeaders=names.map(n=>n+":"+String(headers[n]).trim()+"\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\n");
+ const names=[...Object.keys(headers),"host"].sort(),canonicalHeaders=names.map(n=>n+":"+(n==="host"?url.host:String(headers[n]).trim())+"\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\n");
  const kDate=await hmac(utf8("AWS4"+secret),day),kRegion=await hmac(kDate,region),kService=await hmac(kRegion,"s3"),kSigning=await hmac(kService,"aws4_request"),signature=hexBytes(await hmac(kSigning,toSign));
  headers.authorization="AWS4-HMAC-SHA256 Credential="+access+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature;
  const response=await fetch(url.toString(),{method,headers,body:method==="PUT"?body:undefined,redirect:"error"});
