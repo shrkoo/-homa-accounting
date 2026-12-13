@@ -494,7 +494,11 @@ window.HomaFinance={mount,refresh,reset};
 /* Keep generated finance labels and accessible names synchronized when the app locale changes. */
 const financeLocaleObserver=new MutationObserver(()=>{const el=root();if(el?.dataset.ready==="true")render()});
 financeLocaleObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir"]});
-document.addEventListener("DOMContentLoaded",()=>{if(document.body.dataset.appState==="app")mount()});
+const ensureFinanceMount=()=>{if(document.body.dataset.appState==="app")mount()};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",ensureFinanceMount,{once:true});
+else queueMicrotask(ensureFinanceMount);
+const financeAppStateObserver=new MutationObserver(ensureFinanceMount);
+financeAppStateObserver.observe(document.body,{attributes:true,attributeFilter:["data-app-state"]});
 })();
 
 FINANCE_TRANSLATIONS.push(["روند مالی هفت روز اخیر","Financial trend over the last 7 days","ڕەوتی دارایی لە ٧ ڕۆژی ڕابردوو","الاتجاه المالي خلال آخر ٧ أيام","Son 7 günün finansal eğilimi","Tendencia financiera de los últimos 7 días","Tendance financière des 7 derniers jours","Finanztrend der letzten 7 Tage"]);
