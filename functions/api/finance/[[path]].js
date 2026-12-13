@@ -29,28 +29,6 @@ async function currentUser(req,env){
  return env.DB.prepare("SELECT u.id,u.country,u.currency,u.currency_unit,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
 }
 
-const utf8=s=>new TextEncoder().encode(s);
-const hexBytes=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
-const hmac=async(key,data)=>new Uint8Array(await crypto.subtle.sign("HMAC",await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]),typeof data==="string"?utf8(data):data));
-const awsEncode=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
-async function yeapRequest(env,method,key,body,mime){
- const endpoint=String(env.YEAP_S3_ENDPOINT||"").replace(/\/+$/,""),bucket=String(env.YEAP_S3_BUCKET||""),region=String(env.YEAP_S3_REGION||"slc1"),access=String(env.YEAP_S3_ACCESS_KEY_ID||""),secret=String(env.YEAP_S3_SECRET_ACCESS_KEY||"");
- if(!endpoint||!bucket||!access||!secret)throw new Error("RECEIPT_STORAGE_UNAVAILABLE");
- const objectPath="/"+awsEncode(bucket)+"/"+key.split("/").map(awsEncode).join("/"),url=new URL(new URL(endpoint).origin+objectPath),payloadHash=hexBytes(await crypto.subtle.digest("SHA-256",body||new Uint8Array())),date=new Date().toISOString().replace(/[:-]|\.\d{3}/g,""),day=date.slice(0,8);
- const headers={"x-amz-content-sha256":payloadHash,"x-amz-date":date};
- if(mime)headers["content-type"]=mime;
- if(method==="PUT")headers["cache-control"]="private, no-store";
- const names=[...Object.keys(headers),"host"].sort(),canonicalHeaders=names.map(n=>n+":"+(n==="host"?url.host:String(headers[n]).trim())+"\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\n");
- const kDate=await hmac(utf8("AWS4"+secret),day),kRegion=await hmac(kDate,region),kService=await hmac(kRegion,"s3"),kSigning=await hmac(kService,"aws4_request"),signature=hexBytes(await hmac(kSigning,toSign));
- headers.authorization="AWS4-HMAC-SHA256 Credential="+access+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature;
- const response=await fetch(url.toString(),{method,headers,body:method==="PUT"?body:undefined,redirect:"error"});
- if(method==="GET"&&response.status===404)return null;
- if(!response.ok)throw new Error("YEAP_S3_"+method+"_HTTP_"+response.status);
- return method==="GET"?{body:response.body}:true;
-}
-async function putReceipt(env,key,bytes,options){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"PUT",key,bytes,options?.httpMetadata?.contentType);if(env.RECEIPTS)return env.RECEIPTS.put(key,bytes,options);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
-async function getReceipt(env,key){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"GET",key);if(env.RECEIPTS)return env.RECEIPTS.get(key);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
-async function deleteReceipt(env,key){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"DELETE",key);if(env.RECEIPTS)return env.RECEIPTS.delete(key);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
 
 async function account(env,userId,id,includeArchived=false){
  return env.DB.prepare("SELECT * FROM financial_accounts WHERE id=? AND user_id=? "+(includeArchived?"":"AND archived_at IS NULL")).bind(id,userId).first();
@@ -150,28 +128,34 @@ async function route(req,env,path){
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
  if(resource==="receipts"){
-  if(!env.RECEIPTS&&!env.YEAP_S3_ENDPOINT)return fail("فضای ذخیره‌سازی رسید هنوز پیکربندی نشده است.",503,"RECEIPT_STORAGE_UNAVAILABLE");
+  if(!env.RECEIPTS_DB)return fail("فضای رایگان ذخیره‌سازی رسید در دسترس نیست.",503,"RECEIPT_STORAGE_UNAVAILABLE");
   if(method==="POST"){
    const form=await req.formData(),file=form.get("file");
-   if(!(file instanceof File)||!file.size||file.size>8*1024*1024)return fail("تصویر رسید باید حداکثر ۸ مگابایت باشد.",413,"RECEIPT_SIZE_INVALID");
+   if(!(file instanceof File)||!file.size||file.size>204800)return fail("عکس باید پیش از آپلود حداکثر ۲۰۰ کیلوبایت باشد.",413,"RECEIPT_SIZE_INVALID");
    if(!["image/jpeg","image/png","image/webp"].includes(file.type))return fail("فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.",415,"RECEIPT_TYPE_INVALID");
    const bytes=await file.arrayBuffer(),head=new Uint8Array(bytes.slice(0,12));
    const jpeg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff,png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47,webp=head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46&&head[8]===0x57&&head[9]===0x45&&head[10]===0x42&&head[11]===0x50;
    if(!(jpeg||png||webp))return fail("محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",415,"RECEIPT_SIGNATURE_INVALID");
-   const receiptId=crypto.randomUUID(),ext=jpeg?"jpg":png?"png":"webp",key="users/"+user.id+"/receipts/"+receiptId+"."+ext;
-   await putReceipt(env,key,bytes,{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"},customMetadata:{ownerId:user.id,receiptId}});
-   try{await env.DB.prepare("INSERT INTO financial_receipts(id,user_id,object_key,mime_type,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(receiptId,user.id,key,file.type,file.size,t).run()}
-   catch(error){await deleteReceipt(env,key);throw error}
-   return json({success:true,receipt:{id:receiptId,mime_type:file.type,size_bytes:file.size,created_at:t}},201);
+   const cutoff=t-30*24*60*60*1000,expiresAt=t+30*24*60*60*1000;
+   await env.RECEIPTS_DB.prepare("DELETE FROM receipt_images WHERE expires_at<=?").bind(t).run();
+   const receiptId=crypto.randomUUID(),mime=file.type;
+   const inserted=await env.RECEIPTS_DB.prepare("INSERT INTO receipt_images(id,user_id,transaction_id,mime_type,size_bytes,image_blob,created_at,expires_at) SELECT ?,?,?, ?,?,?,?,? WHERE (SELECT COUNT(*) FROM receipt_images WHERE user_id=? AND created_at>?)<10 AND (SELECT COALESCE(SUM(size_bytes),0) FROM receipt_images)+?<=419430400").bind(receiptId,user.id,null,mime,file.size,bytes,t,expiresAt,user.id,cutoff,file.size).run();
+   if(!Number(inserted.meta?.changes||0)){
+    const usage=await env.RECEIPTS_DB.prepare("SELECT (SELECT COUNT(*) FROM receipt_images WHERE user_id=? AND created_at>?) AS user_count,(SELECT COALESCE(SUM(size_bytes),0) FROM receipt_images) AS total_bytes").bind(user.id,cutoff).first();
+    if(Number(usage?.user_count||0)>=10)return fail("سهمیهٔ ۱۰ عکس در ۳۰ روز پر شده؛ هزینه را بدون عکس ثبت کنید.",429,"RECEIPT_USER_LIMIT");
+    return fail("فضای ۴۰۰ مگابایتی عکس‌ها پر است؛ هزینه را بدون عکس ثبت کنید.",507,"RECEIPT_STORAGE_FULL");
+   }
+   return json({success:true,receipt:{id:receiptId,mime_type:mime,size_bytes:file.size,created_at:t,expires_at:expiresAt,retention_days:30}},201);
   }
   if(method==="GET"&&id){
-   const item=await env.DB.prepare("SELECT object_key,mime_type FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
-   const object=await getReceipt(env,item.object_key);if(!object)return fail("فایل رسید در فضای ذخیره‌سازی پیدا نشد.",404,"RECEIPT_OBJECT_MISSING");
-   return new Response(object.body,{headers:{"content-type":item.mime_type,"cache-control":"private, no-store","content-disposition":"inline","x-content-type-options":"nosniff","vary":"Cookie"}});
+   const item=await env.RECEIPTS_DB.prepare("SELECT mime_type,size_bytes,image_blob FROM receipt_images WHERE id=? AND user_id=? AND expires_at>?").bind(id,user.id,t).first();
+   if(!item)return fail("عکس رسید پیدا نشد یا مدت نگهداری آن تمام شده است.",404,"RECEIPT_NOT_FOUND");
+   const ext=item.mime_type==="image/png"?"png":item.mime_type==="image/webp"?"webp":"jpg",download=url.searchParams.get("download")==="1";
+   return new Response(item.image_blob,{headers:{"content-type":item.mime_type,"content-length":String(item.size_bytes),"cache-control":"private, no-store","content-disposition":(download?"attachment":"inline")+'; filename="homa-receipt-'+id+'.'+ext+'"',"x-content-type-options":"nosniff","vary":"Cookie"}});
   }
   if(method==="DELETE"&&id){
-   const item=await env.DB.prepare("SELECT object_key FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
-   await deleteReceipt(env,item.object_key);await env.DB.prepare("DELETE FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).run();return json({success:true});
+   const result=await env.RECEIPTS_DB.prepare("DELETE FROM receipt_images WHERE id=? AND user_id=?").bind(id,user.id).run();
+   return Number(result.meta?.changes||0)?json({success:true}):fail("عکس رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
   }
   return fail("درخواست رسید معتبر نیست.",405,"RECEIPT_METHOD_INVALID");
  }
@@ -275,21 +259,21 @@ async function route(req,env,path){
  }
  if(resource==="transactions"){
   if(method==="GET"){
-   if(id){const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();return item?json({item}):fail("تراکنش پیدا نشد.",404,"NOT_FOUND")}
+   if(id){const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!item)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");if(env.RECEIPTS_DB){const receipt=await env.RECEIPTS_DB.prepare("SELECT id FROM receipt_images WHERE transaction_id=? AND user_id=? AND expires_at>? ORDER BY created_at DESC LIMIT 1").bind(id,user.id,t).first();item.receipt_id=receipt?.id||null}return json({item})}
    const filters=["user_id=?","deleted_at IS NULL"],params=[user.id];for(const [q,col] of [["kind","kind"],["account_id","account_id"],["category_id","category_id"],["from","occurred_on"],["to","occurred_on"]]){const v=url.searchParams.get(q);if(v){if(q==="kind"&&!["income","expense"].includes(v))return fail("نوع تراکنش معتبر نیست.");filters.push(col+(q==="from"?">=":q==="to"?"<=":"=")+"?");params.push(v)}}
    const total=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_transactions WHERE "+filters.join(" AND ")).bind(...params).first();
-   return json({items:await rows(env,"SELECT * FROM financial_transactions WHERE "+filters.join(" AND ")+" ORDER BY occurred_on DESC,created_at DESC LIMIT ? OFFSET ?",[...params,limit,offset]),total:Number(total?.n||0),limit,offset});
+   const items=await rows(env,"SELECT * FROM financial_transactions WHERE "+filters.join(" AND ")+" ORDER BY occurred_on DESC,created_at DESC LIMIT ? OFFSET ?",[...params,limit,offset]);if(env.RECEIPTS_DB&&items.length){const ids=items.map(x=>x.id),marks=ids.map(()=>"?").join(",");const links=await env.RECEIPTS_DB.prepare("SELECT transaction_id,id FROM receipt_images WHERE user_id=? AND expires_at>? AND transaction_id IN ("+marks+")").bind(user.id,t,...ids).all();const byTransaction=new Map((links.results||[]).map(x=>[x.transaction_id,x.id]));for(const item of items)item.receipt_id=byTransaction.get(item.id)||null}return json({items,total:Number(total?.n||0),limit,offset});
   }
   if(method==="POST"||method==="PATCH"||method==="PUT"){
    const old=id?await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first():null;if(id&&!old)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");
    const kind=String(body.kind??old?.kind??""),accountId=String(body.account_id??old?.account_id??""),a=await validAccountRef(env,user.id,accountId),amount=body.amount_minor??old?.amount_minor,date=String(body.occurred_on??old?.occurred_on??""),categoryId=body.category_id===undefined?(old?.category_id||null):(body.category_id||null),c=await validateCategory(env,user.id,categoryId,kind),source=String(body.source??old?.source??"manual"),note=body.note===undefined?(old?.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null);
    if(!["income","expense"].includes(kind)||!a||!int(amount,1,9007199254740991)||!isoDate(date)||!["manual","voice","receipt","import","assistant"].includes(source)||c===false)return fail("اطلاعات تراکنش معتبر نیست.");
    if(body.category_id&&c===null)return fail("دسته معتبر نیست.",404,"CATEGORY_NOT_FOUND");
-   const receiptId=body.receipt_id===undefined?null:(body.receipt_id||null);if(receiptId){const receipt=await env.DB.prepare("SELECT id,transaction_id FROM financial_receipts WHERE id=? AND user_id=?").bind(receiptId,user.id).first();if(!receipt||receipt.transaction_id&&receipt.transaction_id!==id)return fail("رسید انتخاب‌شده معتبر نیست.",404,"RECEIPT_NOT_FOUND")}
+   const receiptId=body.receipt_id===undefined?null:(body.receipt_id||null);if(receiptId){if(!env.RECEIPTS_DB)return fail("فضای رسید در دسترس نیست.",503,"RECEIPT_STORAGE_UNAVAILABLE");const receipt=await env.RECEIPTS_DB.prepare("SELECT id,transaction_id FROM receipt_images WHERE id=? AND user_id=? AND expires_at>?").bind(receiptId,user.id,t).first();if(!receipt||receipt.transaction_id&&receipt.transaction_id!==id)return fail("رسید انتخاب‌شده معتبر نیست یا منقضی شده است.",404,"RECEIPT_NOT_FOUND")}
    const transactionId=id||crypto.randomUUID();
    if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,note,source,t,id,user.id).run();
    else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,note,source,t,t).run();
-   if(receiptId)await env.DB.prepare("UPDATE financial_receipts SET transaction_id=? WHERE id=? AND user_id=?").bind(transactionId,receiptId,user.id).run();if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item,receipt_id:receiptId},id?200:201);
+   if(receiptId)await env.RECEIPTS_DB.prepare("UPDATE receipt_images SET transaction_id=? WHERE id=? AND user_id=? AND expires_at>?").bind(transactionId,receiptId,user.id,t).run();if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item,receipt_id:receiptId},id?200:201);
   }
   if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transactions SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
  }
