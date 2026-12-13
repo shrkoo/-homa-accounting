@@ -119,7 +119,7 @@ for(const file of themeSourceFiles){
     const approvedIncomeToken=file==="design-system.css"&&token.toUpperCase()==="#1A8F5E"&&/--income\s*:\s*#1A8F5E\s*;/.test(line);
     const approvedGoogleGreen=file==="index.html"&&token.toUpperCase()==="#34A853"&&insideGoogleLogo;
     const blockStart=source.lastIndexOf("{",match.index),blockEnd=source.lastIndexOf("}",blockStart),selector=source.slice(blockEnd+1,blockStart).trim();
-    const approvedHomeGreen=file==="production-theme.css"&&selector.split(",").every(part=>part.trim().startsWith("body.finance-home-active"));
+    const approvedHomeGreen=file==="production-theme.css"&&selector.replace(/\/\*[\s\S]*?\*\//g,"").trim().split(",").every(part=>part.trim().startsWith("body.finance-home-active"));
     if(color&&color.hue>=60&&color.hue<=160&&color.saturation>.45&&!approvedGoogleGreen&&!approvedIncomeToken&&!approvedHomeGreen)errors.push(file+": saturated green/lime color remains outside the scoped Homa home: "+token);
   }
 }
