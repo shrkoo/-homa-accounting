@@ -197,7 +197,7 @@ async function route(req,env,path){
    const status=String(body.status??old.status),settledOn=["collected","paid"].includes(status)?String(body.settled_on||new Date(t).toISOString().slice(0,10)):null;
    if(!["pending","collected","paid","bounced","cancelled"].includes(status))return fail("وضعیت چک معتبر نیست.");
    if(old.direction==="incoming"&&status==="paid"||old.direction==="outgoing"&&status==="collected")return fail("وضعیت وصول یا پرداخت با جهت چک سازگار نیست.");
-   if(settledOn&&(!isoDate(settledOn)||settledOn>new Date(t).toISOString().slice(0,10)))return fail("تاریخ وصول یا پرداخت نمی‌تواند در آینده باشد.");
+   if(settledOn&&(!isoDate(settledOn)||settledOn>new Date(t).toISOString().slice(0,10)))return fail("تاریخ وصول یا پرداخت نمی‌تواند در آینده باشد.");if(settledOn&&String(old.due_date)>new Date(t).toISOString().slice(0,10))return fail("چک تا رسیدن سررسید اثری بر موجودی ندارد و هنوز قابل وصول یا پرداخت نیست.",409,"CHECK_NOT_DUE");
    await env.DB.prepare("UPDATE financial_checks SET status=?,settled_on=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(status,settledOn,t,id,user.id).run();
    return json({item:await env.DB.prepare("SELECT * FROM financial_checks WHERE id=? AND user_id=?").bind(id,user.id).first()});
   }
