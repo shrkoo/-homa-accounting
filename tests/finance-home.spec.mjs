@@ -1,0 +1,124 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+const regional = {
+  country: "IR", language: "fa", currency: "IRR", currency_unit: "IRT",
+  calendar: "persian", timezone: "Asia/Tehran", week_start: 6,
+  date_locale: "fa", number_locale: "fa", numbering_system: "arabext"
+};
+const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
+const iso = date => date.toISOString().slice(0, 10);
+
+test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+
+  const email = "finance-home-" + randomUUID() + "@example.test";
+  const password = "SecurePass123";
+  const registration = await page.evaluate(async data => {
+    const response = await fetch("/api/auth/register", {
+      method: "POST", credentials: "include",
+      headers: { "content-type": "application/json" }, body: JSON.stringify(data)
+    });
+    return { status: response.status, body: await response.json() };
+  }, { ...guard(), ...regional, email, name: "Finance Home", password, confirm: password, account_type: "personal" });
+  expect(registration.status).toBe(200);
+
+  const security = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/security", {
+      method: "POST", credentials: "include",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "setup", method: "none", account_type: "personal" })
+    });
+    return response.status;
+  });
+  expect(security).toBe(200);
+
+  const dates = await page.evaluate(() => {
+    const today = new Date();
+    const monthKey = date => new Intl.DateTimeFormat("en-US-u-ca-persian", {
+      calendar: "persian", year: "numeric", month: "numeric", timeZone: "UTC"
+    }).format(date);
+    const currentKey = monthKey(today);
+    const previous = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate()));
+    do { previous.setUTCDate(previous.getUTCDate() - 1); } while (monthKey(previous) === currentKey);
+    return { today: today.toISOString().slice(0, 10), previous: previous.toISOString().slice(0, 10) };
+  });
+
+  const created = await page.evaluate(async ({ dates }) => {
+    const accountResponse = await fetch("/api/finance/accounts", {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "کیف پول آزمایشی", account_type: "cash", currency: "IRR", opening_balance_minor: 100000 })
+    });
+    const accountData = await accountResponse.json();
+    if (!accountResponse.ok) return { status: accountResponse.status, body: accountData };
+    const accountId = accountData.item.id;
+    const transactions = [
+      { kind: "expense", amount_minor: 10000, occurred_on: dates.previous },
+      { kind: "income", amount_minor: 20000, occurred_on: dates.previous },
+      { kind: "expense", amount_minor: 15000, occurred_on: dates.today },
+      { kind: "income", amount_minor: 30000, occurred_on: dates.today }
+    ];
+    const results = [];
+    for (const transaction of transactions) {
+      const response = await fetch("/api/finance/transactions", {
+        method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ account_id: accountId, ...transaction, source: "manual" })
+      });
+      results.push({ status: response.status, body: await response.json() });
+    }
+    return { status: accountResponse.status, account: accountData.item, results };
+  }, { dates });
+  expect(created.status).toBe(201);
+  expect(created.results.every(item => item.status === 201)).toBe(true);
+
+  await page.reload();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  const home = page.locator("#homa-personal-shadow-host");
+  await expect(home).toBeVisible();
+  await expect(home.locator(".homa-personal-home")).toBeVisible();
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۱۲۵٬۰۰۰");
+
+  const expense = home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" });
+  const income = home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" });
+  await expect(expense.locator(".homa-home-change")).toContainText("50%");
+  await expect(expense.locator(".homa-home-change")).toHaveClass(/is-negative/);
+  await expect(income.locator(".homa-home-change")).toContainText("50%");
+  await expect(income.locator(".homa-home-change")).toHaveClass(/is-positive/);
+
+  const chart = home.locator("svg.homa-home-chart");
+  await expect(chart).toBeVisible();
+  const chartWidth = await chart.evaluate(node => node.getBoundingClientRect().width);
+  const cardWidth = await home.locator(".homa-home-balance").evaluate(node => node.getBoundingClientRect().width);
+  expect(chartWidth).toBeGreaterThan(cardWidth * 0.85);
+  const history = await page.evaluate(async () => {
+    const response = await fetch("/api/finance/balance-history?currency=IRR", { credentials: "include" });
+    return { status: response.status, body: await response.json() };
+  });
+  expect(history.status).toBe(200);
+  expect(history.body.items).toHaveLength(30);
+  expect(history.body.items.at(-1).balance_minor).toBe(125000);
+
+  await home.locator('[data-action="expense"]').click();
+  const form = page.locator("#finance-transaction-form");
+  await expect(form).toBeVisible();
+  const dateInput = form.locator('[name="occurred_on"]');
+  await expect(dateInput).toHaveValue(dates.today);
+  await expect(form.locator("[data-date-readable]")).toBeVisible();
+  await dateInput.fill(dates.previous);
+  await expect(form.locator("[data-date-readable]")).not.toContainText(dates.today);
+  await form.locator('[name="amount"]').fill("7000");
+  await form.locator('[name="merchant"]').fill("فروشگاه آزمایشی");
+  await form.locator("[data-form-submit]").click();
+
+  await expect(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
+  const saved = await page.evaluate(async () => {
+    const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" });
+    const data = await response.json();
+    return data.items.find(item => item.merchant === "فروشگاه آزمایشی");
+  });
+  expect(saved.amount_minor).toBe(7000);
+  expect(saved.occurred_on).toBe(dates.previous);
+});
