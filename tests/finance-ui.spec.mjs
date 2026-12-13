@@ -65,9 +65,22 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await page.getByTestId("finance-tab-home").click();await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","home");
  await expect(page.getByTestId("finance-brand")).toContainText(/هما|هۆما|Homa/i);
  await expect(page.getByTestId("finance-notifications")).toBeVisible();await page.getByTestId("finance-notifications").click();await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/اعلانی ندارید|No notifications|هیچ ئاگادارکردنەوەیەک نییە/i);await page.locator(".finance-notifications-sheet .sheet-x").click();await expect(page.getByTestId("finance-profile")).toBeVisible();
- await page.locator("#finance-avatar-upload").setInputFiles({name:"avatar.png",mimeType:"image/png",buffer:Buffer.from("test-image")});
+ await page.getByTestId("finance-profile").click();
+ await expect(page.getByTestId("finance-profile-sheet")).toBeVisible();
+ await expect(page.getByTestId("finance-avatar-gallery-action")).toBeVisible();
+ await expect(page.getByTestId("finance-avatar-camera-action")).toBeVisible();
+ const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lV8AAAAASUVORK5CYII=","base64");
+ await page.locator("#finance-avatar-gallery").setInputFiles({name:"avatar.png",mimeType:"image/png",buffer:png});
+ await expect(page.getByTestId("finance-profile-sheet")).toHaveCount(0);
  await expect(page.getByTestId("finance-profile").locator("img")).toBeVisible();
- await expect(page.getByTestId("finance-profile").locator("img")).toHaveAttribute("src",/^data:image\/png;base64,/);
+ const savedAvatar=await page.evaluate(async()=>{const r=await fetch("/api/finance/profile",{credentials:"include",cache:"no-store"});return (await r.json()).avatar});
+ expect(savedAvatar).toContain("data:image/");
+ await page.getByTestId("finance-profile").click();
+ page.once("dialog",dialog=>dialog.accept());
+ await page.getByTestId("finance-avatar-delete").click();
+ await expect(page.getByTestId("finance-profile").locator("img")).toHaveCount(0);
+ const deletedAvatar=await page.evaluate(async()=>{const r=await fetch("/api/finance/profile",{credentials:"include",cache:"no-store"});return (await r.json()).avatar});
+ expect(deletedAvatar).toBeNull();
  for(const size of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
   await page.setViewportSize(size);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);

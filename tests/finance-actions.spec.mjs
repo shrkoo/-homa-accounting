@@ -66,6 +66,12 @@ test("finance action sheets handle no-account, expense, income, transfer and val
     const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
     return (await response.json()).item.balance_minor;
   }, accountId)).toBe(97500);
+  await expect(page.getByTestId("finance-notifications").locator(".finance-unread-dot")).toHaveText("1");
+  await page.getByTestId("finance-notifications").click();
+  await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/New transaction|تراکنش جدید/);
+  const readState = await page.evaluate(async () => (await (await fetch("/api/finance/notifications?limit=100", { credentials: "include" })).json()).unreadCount);
+  expect(readState).toBe(0);
+  await page.locator(".finance-notifications-sheet .sheet-x").click();
 
   await page.getByTestId("finance-action-receive").click();
   await expect(page.getByTestId("finance-transaction-form")).toBeVisible();

@@ -36,6 +36,8 @@ async function category(env,userId,id){
 }
 function pageParams(url){const limit=Math.min(100,Math.max(1,Number(url.searchParams.get("limit"))||25));const offset=Math.max(0,Math.min(100000,Number(url.searchParams.get("offset"))||0));return {limit,offset};}
 async function rows(env,sql,params){const r=await env.DB.prepare(sql).bind(...params).all();return r.results||[];}
+const notificationCopy=(language,kind)=>{const maps={fa:{title:"تراکنش جدید",body:kind==="income"?"درآمد جدید ثبت شد.":kind==="transfer"?"انتقال بین حساب‌ها ثبت شد.":"هزینه جدید ثبت شد."},en:{title:"New transaction",body:kind==="income"?"A new income was recorded.":kind==="transfer"?"An account transfer was recorded.":"A new expense was recorded."},ckb:{title:"مامەڵەی نوێ",body:kind==="income"?"داهاتی نوێ تۆمار کرا.":kind==="transfer"?"گواستنەوەی نێوان هەژمارەکان تۆمار کرا.":"خەرجی نوێ تۆمار کرا."},ar:{title:"معاملة جديدة",body:kind==="income"?"تم تسجيل دخل جديد.":kind==="transfer"?"تم تسجيل تحويل بين الحسابات.":"تم تسجيل مصروف جديد."},tr:{title:"Yeni işlem",body:kind==="income"?"Yeni gelir kaydedildi.":kind==="transfer"?"Hesaplar arası transfer kaydedildi.":"Yeni gider kaydedildi."},es:{title:"Nueva transacción",body:kind==="income"?"Se registró un nuevo ingreso.":kind==="transfer"?"Se registró una transferencia.":"Se registró un nuevo gasto."},fr:{title:"Nouvelle transaction",body:kind==="income"?"Un nouveau revenu a été enregistré.":kind==="transfer"?"Un transfert a été enregistré.":"Une nouvelle dépense a été enregistrée."},de:{title:"Neue Transaktion",body:kind==="income"?"Eine neue Einnahme wurde erfasst.":kind==="transfer"?"Eine Überweisung wurde erfasst.":"Eine neue Ausgabe wurde erfasst."}};return maps[language]||maps.en};
+async function notifyUser(env,user,kind,t){const copy=notificationCopy(user.language,kind);await env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,created_at) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,copy.title,copy.body,t).run();}
 async function seedCategories(env,userId){
  const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM financial_categories WHERE user_id=?").bind(userId).first();
  if(Number(existing?.n||0)>0)return;
@@ -125,6 +127,15 @@ async function route(req,env,path){
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase();
  let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
  const {limit,offset}=pageParams(url),t=now();
+ if(resource==="profile"){
+  if(method==="GET"){const item=await env.DB.prepare("SELECT avatar_data FROM users WHERE id=?").bind(user.id).first();return json({avatar:item?.avatar_data||null})}
+  if(method==="PUT"){const avatar=body.avatar;if(typeof avatar!=="string"||avatar.length>280000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar))return fail("عکس پروفایل معتبر نیست یا بیش از حد بزرگ است.",413,"AVATAR_INVALID");const raw=avatar.slice(avatar.indexOf(",")+1);if(Math.floor(raw.length*3/4)>210000)return fail("حجم عکس باید حداکثر ۲۰۰ کیلوبایت باشد.",413,"AVATAR_TOO_LARGE");await env.DB.prepare("UPDATE users SET avatar_data=? WHERE id=?").bind(avatar,user.id).run();return json({success:true,avatar})}
+  if(method==="DELETE"){await env.DB.prepare("UPDATE users SET avatar_data=NULL WHERE id=?").bind(user.id).run();return json({success:true})}
+ }
+ if(resource==="notifications"){
+  if(method==="GET"){const items=await rows(env,"SELECT id,title,body,created_at,read_at FROM user_notifications WHERE user_id=? ORDER BY created_at DESC LIMIT ?",[user.id,Math.min(limit,100)]);return json({items,unreadCount:items.filter(x=>!x.read_at).length})}
+  if(method==="PATCH"){await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(t,user.id).run();return json({success:true})}
+ }
  if(resource==="accounts"){
   if(method==="GET"){
    if(id){const a=await account(env,user.id,id);if(!a)return fail("حساب پیدا نشد.",404,"NOT_FOUND");const list=await listAccounts(env,user.id,100,0);return json({item:list.find(x=>x.id===id)||a})}
@@ -188,7 +199,7 @@ async function route(req,env,path){
    const transactionId=id||crypto.randomUUID();
    if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,note,source,t,id,user.id).run();
    else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,note,source,t,t).run();
-   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item},id?200:201);
+   if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item},id?200:201);
   }
   if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transactions SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
  }
@@ -202,7 +213,7 @@ async function route(req,env,path){
    if(requestId){const existing=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first();if(existing)return same(existing)?json({item:existing,replayed:true}):fail("این شناسه قبلاً برای انتقال دیگری استفاده شده است.",409,"IDEMPOTENCY_KEY_REUSED")}
    try{await env.DB.prepare("INSERT INTO financial_transfers(id,user_id,from_account_id,to_account_id,amount_minor,currency,occurred_on,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?)").bind(transferId,user.id,from,to,amount,a.currency,date,note,t,t).run()}
    catch(error){if(requestId){const existing=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first();if(same(existing))return json({item:existing,replayed:true})}throw error}
-   return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
+   await notifyUser(env,user,"transfer",t);   return json({item:await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=?").bind(transferId,user.id).first()},201);
   }
   if((method==="PATCH"||method==="PUT")&&id){
    const old=await env.DB.prepare("SELECT * FROM financial_transfers WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("انتقال پیدا نشد.",404,"NOT_FOUND");

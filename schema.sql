@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS users(
  id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,password_salt TEXT NOT NULL,
  country TEXT,language TEXT,currency TEXT,currency_unit TEXT NOT NULL DEFAULT 'standard',calendar TEXT,
  timezone TEXT NOT NULL DEFAULT 'UTC',week_start INTEGER NOT NULL DEFAULT 1,date_locale TEXT NOT NULL DEFAULT 'en',
- number_locale TEXT NOT NULL DEFAULT 'en',numbering_system TEXT NOT NULL DEFAULT 'latn',settings_updated_at INTEGER,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,
+ number_locale TEXT NOT NULL DEFAULT 'en',numbering_system TEXT NOT NULL DEFAULT 'latn',settings_updated_at INTEGER,verified INTEGER NOT NULL DEFAULT 0,created_at INTEGER NOT NULL,avatar_data TEXT,
  auth_provider TEXT NOT NULL DEFAULT 'email',account_type TEXT NOT NULL DEFAULT 'personal',business_name TEXT
 );
 CREATE TABLE IF NOT EXISTS auth_codes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,code_hash TEXT NOT NULL,purpose TEXT NOT NULL,expires_at INTEGER NOT NULL,created_at INTEGER NOT NULL,link_hash TEXT,FOREIGN KEY(user_id) REFERENCES users(id));
@@ -24,3 +24,6 @@ CREATE TABLE IF NOT EXISTS user_security (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS user_security_lock_lookup ON user_security(locked_until);
+
+CREATE TABLE IF NOT EXISTS user_notifications (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL, read_at INTEGER);
+CREATE INDEX IF NOT EXISTS user_notifications_unread ON user_notifications(user_id, read_at, created_at DESC);
