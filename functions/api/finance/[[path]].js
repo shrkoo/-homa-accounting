@@ -34,13 +34,13 @@ const hexBytes=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).
 const hmac=async(key,data)=>new Uint8Array(await crypto.subtle.sign("HMAC",await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]),typeof data==="string"?utf8(data):data));
 const awsEncode=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
 async function yeapRequest(env,method,key,body,mime){
- const endpoint=String(env.YEAP_S3_ENDPOINT||"").replace(/\\/+$/,""),bucket=String(env.YEAP_S3_BUCKET||""),region=String(env.YEAP_S3_REGION||"slc1"),access=String(env.YEAP_S3_ACCESS_KEY_ID||""),secret=String(env.YEAP_S3_SECRET_ACCESS_KEY||"");
+ const endpoint=String(env.YEAP_S3_ENDPOINT||"").replace(/\/+$/,""),bucket=String(env.YEAP_S3_BUCKET||""),region=String(env.YEAP_S3_REGION||"slc1"),access=String(env.YEAP_S3_ACCESS_KEY_ID||""),secret=String(env.YEAP_S3_SECRET_ACCESS_KEY||"");
  if(!endpoint||!bucket||!access||!secret)throw new Error("RECEIPT_STORAGE_UNAVAILABLE");
- const objectPath="/"+awsEncode(bucket)+"/"+key.split("/").map(awsEncode).join("/"),url=new URL(new URL(endpoint).origin+objectPath),payloadHash=hexBytes(await crypto.subtle.digest("SHA-256",body||new Uint8Array())),date=new Date().toISOString().replace(/[:-]|\\.\\d{3}/g,""),day=date.slice(0,8);
+ const objectPath="/"+awsEncode(bucket)+"/"+key.split("/").map(awsEncode).join("/"),url=new URL(new URL(endpoint).origin+objectPath),payloadHash=hexBytes(await crypto.subtle.digest("SHA-256",body||new Uint8Array())),date=new Date().toISOString().replace(/[:-]|\.\d{3}/g,""),day=date.slice(0,8);
  const headers={"x-amz-content-sha256":payloadHash,"x-amz-date":date};
  if(mime)headers["content-type"]=mime;
  if(method==="PUT")headers["cache-control"]="private, no-store";
- const names=Object.keys(headers).sort(),canonicalHeaders=names.map(n=>n+":"+String(headers[n]).trim()+"\\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\\n");
+ const names=Object.keys(headers).sort(),canonicalHeaders=names.map(n=>n+":"+String(headers[n]).trim()+"\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\n");
  const kDate=await hmac(utf8("AWS4"+secret),day),kRegion=await hmac(kDate,region),kService=await hmac(kRegion,"s3"),kSigning=await hmac(kService,"aws4_request"),signature=hexBytes(await hmac(kSigning,toSign));
  headers.authorization="AWS4-HMAC-SHA256 Credential="+access+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature;
  const response=await fetch(url.toString(),{method,headers,body:method==="PUT"?body:undefined,redirect:"error"});
