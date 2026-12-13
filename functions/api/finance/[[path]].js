@@ -26,7 +26,7 @@ const defaults=[
 ];
 async function currentUser(req,env){
  const raw=cookie(req,"homa_session");if(!raw)return null;
- return env.DB.prepare("SELECT u.id,u.currency,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
+ return env.DB.prepare("SELECT u.id,u.country,u.currency,u.currency_unit,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
 }
 
 const utf8=s=>new TextEncoder().encode(s);
