@@ -28,6 +28,30 @@ async function currentUser(req,env){
  const raw=cookie(req,"homa_session");if(!raw)return null;
  return env.DB.prepare("SELECT u.id,u.currency,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
 }
+
+const utf8=s=>new TextEncoder().encode(s);
+const hexBytes=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+const hmac=async(key,data)=>new Uint8Array(await crypto.subtle.sign("HMAC",await crypto.subtle.importKey("raw",key,{name:"HMAC",hash:"SHA-256"},false,["sign"]),typeof data==="string"?utf8(data):data));
+const awsEncode=s=>encodeURIComponent(s).replace(/[!'()*]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
+async function yeapRequest(env,method,key,body,mime){
+ const endpoint=String(env.YEAP_S3_ENDPOINT||"").replace(/\\/+$/,""),bucket=String(env.YEAP_S3_BUCKET||""),region=String(env.YEAP_S3_REGION||"slc1"),access=String(env.YEAP_S3_ACCESS_KEY_ID||""),secret=String(env.YEAP_S3_SECRET_ACCESS_KEY||"");
+ if(!endpoint||!bucket||!access||!secret)throw new Error("RECEIPT_STORAGE_UNAVAILABLE");
+ const objectPath="/"+awsEncode(bucket)+"/"+key.split("/").map(awsEncode).join("/"),url=new URL(new URL(endpoint).origin+objectPath),payloadHash=hexBytes(await crypto.subtle.digest("SHA-256",body||new Uint8Array())),date=new Date().toISOString().replace(/[:-]|\\.\\d{3}/g,""),day=date.slice(0,8);
+ const headers={"x-amz-content-sha256":payloadHash,"x-amz-date":date};
+ if(mime)headers["content-type"]=mime;
+ if(method==="PUT")headers["cache-control"]="private, no-store";
+ const names=Object.keys(headers).sort(),canonicalHeaders=names.map(n=>n+":"+String(headers[n]).trim()+"\\n").join(""),signedHeaders=names.join(";"),canonicalRequest=[method,url.pathname,"",canonicalHeaders,signedHeaders,payloadHash].join("\\n"),scope=day+"/"+region+"/s3/aws4_request",toSign=["AWS4-HMAC-SHA256",date,scope,hexBytes(await crypto.subtle.digest("SHA-256",utf8(canonicalRequest)))].join("\\n");
+ const kDate=await hmac(utf8("AWS4"+secret),day),kRegion=await hmac(kDate,region),kService=await hmac(kRegion,"s3"),kSigning=await hmac(kService,"aws4_request"),signature=hexBytes(await hmac(kSigning,toSign));
+ headers.authorization="AWS4-HMAC-SHA256 Credential="+access+"/"+scope+", SignedHeaders="+signedHeaders+", Signature="+signature;
+ const response=await fetch(url.toString(),{method,headers,body:method==="PUT"?body:undefined,redirect:"error"});
+ if(method==="GET"&&response.status===404)return null;
+ if(!response.ok)throw new Error("YEAP_S3_"+method+"_HTTP_"+response.status);
+ return method==="GET"?{body:response.body}:true;
+}
+async function putReceipt(env,key,bytes,options){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"PUT",key,bytes,options?.httpMetadata?.contentType);if(env.RECEIPTS)return env.RECEIPTS.put(key,bytes,options);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
+async function getReceipt(env,key){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"GET",key);if(env.RECEIPTS)return env.RECEIPTS.get(key);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
+async function deleteReceipt(env,key){if(env.YEAP_S3_ENDPOINT)return yeapRequest(env,"DELETE",key);if(env.RECEIPTS)return env.RECEIPTS.delete(key);throw new Error("RECEIPT_STORAGE_UNAVAILABLE")}
+
 async function account(env,userId,id,includeArchived=false){
  return env.DB.prepare("SELECT * FROM financial_accounts WHERE id=? AND user_id=? "+(includeArchived?"":"AND archived_at IS NULL")).bind(id,userId).first();
 }
@@ -124,9 +148,9 @@ async function route(req,env,path){
  // Start on D1 primary and keep all statements in this request in one sequential session.
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
- const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase();
+ const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
  if(resource==="receipts"){
-  if(!env.RECEIPTS)return fail("ذخیره‌سازی رسید هنوز در Cloudflare R2 فعال نشده است. ابتدا R2 را در داشبورد Cloudflare فعال کنید.",503,"RECEIPT_STORAGE_UNAVAILABLE");
+  if(!env.RECEIPTS&&!env.YEAP_S3_ENDPOINT)return fail("فضای ذخیره‌سازی رسید هنوز پیکربندی نشده است.",503,"RECEIPT_STORAGE_UNAVAILABLE");
   if(method==="POST"){
    const form=await req.formData(),file=form.get("file");
    if(!(file instanceof File)||!file.size||file.size>8*1024*1024)return fail("تصویر رسید باید حداکثر ۸ مگابایت باشد.",413,"RECEIPT_SIZE_INVALID");
@@ -135,24 +159,24 @@ async function route(req,env,path){
    const jpeg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff,png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47,webp=head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46&&head[8]===0x57&&head[9]===0x45&&head[10]===0x42&&head[11]===0x50;
    if(!(jpeg||png||webp))return fail("محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",415,"RECEIPT_SIGNATURE_INVALID");
    const receiptId=crypto.randomUUID(),ext=jpeg?"jpg":png?"png":"webp",key="users/"+user.id+"/receipts/"+receiptId+"."+ext;
-   await env.RECEIPTS.put(key,bytes,{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"},customMetadata:{ownerId:user.id,receiptId}});
+   await putReceipt(env,key,bytes,{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"},customMetadata:{ownerId:user.id,receiptId}});
    try{await env.DB.prepare("INSERT INTO financial_receipts(id,user_id,object_key,mime_type,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(receiptId,user.id,key,file.type,file.size,t).run()}
-   catch(error){await env.RECEIPTS.delete(key);throw error}
+   catch(error){await deleteReceipt(env,key);throw error}
    return json({success:true,receipt:{id:receiptId,mime_type:file.type,size_bytes:file.size,created_at:t}},201);
   }
   if(method==="GET"&&id){
    const item=await env.DB.prepare("SELECT object_key,mime_type FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
-   const object=await env.RECEIPTS.get(item.object_key);if(!object)return fail("فایل رسید در فضای ذخیره‌سازی پیدا نشد.",404,"RECEIPT_OBJECT_MISSING");
+   const object=await getReceipt(env,item.object_key);if(!object)return fail("فایل رسید در فضای ذخیره‌سازی پیدا نشد.",404,"RECEIPT_OBJECT_MISSING");
    return new Response(object.body,{headers:{"content-type":item.mime_type,"cache-control":"private, no-store","content-disposition":"inline","x-content-type-options":"nosniff","vary":"Cookie"}});
   }
   if(method==="DELETE"&&id){
    const item=await env.DB.prepare("SELECT object_key FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
-   await env.RECEIPTS.delete(item.object_key);await env.DB.prepare("DELETE FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).run();return json({success:true});
+   await deleteReceipt(env,item.object_key);await env.DB.prepare("DELETE FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).run();return json({success:true});
   }
   return fail("درخواست رسید معتبر نیست.",405,"RECEIPT_METHOD_INVALID");
  }
  let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
- const {limit,offset}=pageParams(url),t=now();
+ const {limit,offset}=pageParams(url);
  if(resource==="profile"){
   if(method==="GET"){const item=await env.DB.prepare("SELECT avatar_data FROM users WHERE id=?").bind(user.id).first();return json({avatar:item?.avatar_data||null})}
   if(method==="PUT"){const avatar=body.avatar;if(typeof avatar!=="string"||avatar.length>280000||!/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar))return fail("عکس پروفایل معتبر نیست یا بیش از حد بزرگ است.",413,"AVATAR_INVALID");const raw=avatar.slice(avatar.indexOf(",")+1);if(Math.floor(raw.length*3/4)>210000)return fail("حجم عکس باید حداکثر ۲۰۰ کیلوبایت باشد.",413,"AVATAR_TOO_LARGE");await env.DB.prepare("UPDATE users SET avatar_data=? WHERE id=?").bind(avatar,user.id).run();return json({success:true,avatar})}
