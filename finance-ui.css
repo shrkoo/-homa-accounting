@@ -529,3 +529,5 @@ body.finance-sheet-open .finance-nav{display:none!important}
 @media(prefers-reduced-motion:reduce){.finance-nav,.finance-total-card,.finance-ai-card{transition:none!important}}
 
 .finance-checks-list{display:grid;gap:10px;margin-top:18px}.finance-check-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--finance-border,#e7ece8);border-radius:14px;background:var(--finance-card,#fff)}.finance-check-row>div{display:grid;gap:4px;min-width:0}.finance-check-row small{font-size:11px;color:var(--finance-muted,#718078)}.finance-check-row strong{font-size:14px}.finance-check-row button{flex:none;min-height:36px;padding:0 12px;border-radius:10px}.finance-checks-sheet .finance-form{padding-bottom:8px}
+
+.finance-receipt-ocr-status{display:block;margin:0 0 10px;padding:9px 11px;border-radius:10px;background:#eff7f2;color:#24523d;font-size:11px;line-height:1.7}
