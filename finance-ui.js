@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s),root=()=>$("#finance-app-root");
-const S={tab:"home",accounts:[],categories:[],transactions:[],transfers:[],settings:null,selected:"",filter:"all",search:"",filterAccount:"",filterCategory:"",dateFrom:"",dateTo:"",filtersOpen:false,activityPage:1,moreOpen:false,hideBalance:(()=>{try{return localStorage.getItem("homa-finance-hide-balance")==="1"}catch{return false}})(),sheet:null,error:"",loading:false,searchOpen:false,cryptoRates:[],globalRates:[],globalSource:"",rateSource:"",rateUpdatedAt:0,rateError:"",rateSearch:"",rateStale:false,rateLoading:false,rateTimer:null};
+const S={tab:"home",accounts:[],categories:[],transactions:[],transfers:[],settings:null,selected:(()=>{try{return localStorage.getItem("homa-finance-selected-account")||""}catch{return ""}})(),filter:"all",search:"",filterAccount:"",filterCategory:"",dateFrom:"",dateTo:"",filtersOpen:false,activityPage:1,moreOpen:false,hideBalance:(()=>{try{return localStorage.getItem("homa-finance-hide-balance")==="1"}catch{return false}})(),sheet:null,error:"",loading:false,searchOpen:false,cryptoRates:[],globalRates:[],globalSource:"",rateSource:"",rateUpdatedAt:0,rateError:"",rateSearch:"",rateStale:false,rateLoading:false,rateTimer:null};
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loc=()=>document.documentElement.lang||"fa",today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function api(path,method="GET",body){let r=await fetch("/api/finance/"+path,{method,credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined}),j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"درخواست انجام نشد.");return j}
@@ -41,7 +41,7 @@ function row(t,homeSheet=false){let a=account(t.account_id),c=cat(t.category_id)
 function transferRow(t,homeSheet=false){const from=account(t.from_account_id),to=account(t.to_account_id),when=homeSheet?homeDate(t.occurred_on):date(t.occurred_on),amount=homeSheet?homeMoney(t.amount_minor,t.currency):cash(t.amount_minor,t.currency,exp(t.currency)),tx=value=>homeSheet?homeText(value):value;return '<article class="finance-tx-row finance-transfer-row" data-testid="finance-transaction-row"><span class="tx-symbol transfer">↔</span><div class="tx-copy"><b>'+tx("انتقال بین حساب‌ها")+'</b><small>'+esc(from?.name||tx("حساب"))+' → '+esc(to?.name||tx("حساب"))+' · '+when+'</small>'+(t.note?'<small>'+esc(t.note)+'</small>':"")+'</div><div class="tx-value"><b>'+amount+'</b><small class="tx-kind-label">'+tx("انتقال")+'</small><div class="tx-actions">'+btn(tx("ویرایش انتقال"),"edit-transfer","text-action",t.id)+btn(tx("حذف انتقال"),"delete-transfer","text-action danger",t.id)+'</div></div></article>'}
 function home(){
  const selected=account(S.selected)||S.accounts[0]||null,masked=S.hideBalance;
- if(selected)S.selected=selected.id;
+ if(selected){S.selected=selected.id;try{localStorage.setItem("homa-finance-selected-account",String(selected.id))}catch{}}
  const rawProfile=($("#profile")?.textContent||homeText("خوش آمدید")).split(" · ")[0].trim();
  const profile=homeProfileName(rawProfile);
  const greeting=homeText("سلام،")+" "+esc(profile);
