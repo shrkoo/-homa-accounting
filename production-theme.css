@@ -78,25 +78,6 @@ html,body{
  border:1px solid #D6E2EE;border-radius:16px;background:#FFFFFFE8;
 }.biometric-onboarding-option label{display:flex;align-items:center;gap:12px;cursor:pointer}.biometric-onboarding-option input{width:18px;height:18px;flex:0 0 auto;accent-color:#2F6FD6}.biometric-onboarding-option span{display:grid;gap:3px;min-width:0}.biometric-onboarding-option b{font-size:12px;font-weight:700}.biometric-onboarding-option small{font-size:11px;line-height:1.7;color:#5F6B7A}.biometric-onboarding-option input:disabled{opacity:.45}/* Fixed,first-paint Google sign-in buttons; the provider script only handles credentials. */
 .google-logo-definitions{position:absolute;width:0;height:0;overflow:hidden}.google-signin,#google-signin,#google-signin-register{display:flex!important;width:100%;min-height:56px;margin-top:0;align-items:center;justify-content:center}.google-action{box-sizing:border-box;width:100%;height:56px;min-height:56px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;border:1px solid #D6E2EE!important;border-radius:999px!important;background:#FFFFFF!important;color:#111418!important;box-shadow:none!important;font:600 14px/1.2 Vazirmatn,sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}.google-action:hover{background:#F8FAFC!important;border-color:#C5D5E4!important}.google-action:focus-visible{outline:2px solid #2F6FD6;outline-offset:3px}.google-action svg.google-brand-mark{display:block;width:22px;height:22px;flex:0 0 22px;filter:none!important}.google-brand-word{direction:ltr;unicode-bidi:isolate;font-weight:600}.google-button-spinner{display:none;width:15px;height:15px;flex:0 0 15px;border:2px solid #D6E2EE;border-top-color:#111418;border-radius:50%;animation:google-button-spin .7s linear infinite}.google-action.is-loading .google-button-spinner{display:inline-block}.google-action.is-loading{cursor:progress}
-@keyframes google-button-spin{to{transform:rotate(360deg)}}/* Mobile home alignment: use one 15px safe gutter for header,card,actions and activity. */
-@media(max-width:699px){
- body.finance-home-active #finance-app-root{padding-left:15px!important;padding-right:15px!important}
- body.finance-home-active .finance-home-header{margin-left:0!important;margin-right:0!important}
- body.finance-home-active .finance-balance-carousel{width:100%!important;margin-left:0!important;margin-right:0!important}
- body.finance-home-active .finance-balance-card{width:100%!important;min-width:100%!important;max-width:100%!important;flex-basis:100%!important}
- body.finance-home-active .finance-quick-actions{margin-left:0!important;margin-right:0!important}
- body.finance-home-active .finance-home-transactions{margin-left:0!important;margin-right:0!important}
-}
-@media(min-width:700px){}
+@keyframes google-button-spin{to{transform:rotate(360deg)}}@media(min-width:700px){}
 @media(max-width:390px){}body .finance-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:11000!important;width:100%!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #ffffff24!important;border-radius:0!important;background:#06281f!important;box-shadow:0 -8px 26px #00150f55!important}body .finance-nav button{display:flex;min-width:0;min-height:48px!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#a9cdbb!important;font:600 9px Vazirmatn,sans-serif!important}body .finance-nav button.active{background:#e2f5e9!important;color:#07583f!important}body .finance-nav button.active span{color:#07583f!important}.finance-more-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.finance-more-actions button{min-height:46px!important;text-align:start!important}
-@media(max-width:699px){}body.finance-sheet-open .finance-nav{display:none!important}/* Homa Personal — final home-only mobile styling. Earlier home overrides end here. */
-:root{
- --dark:#0B4D36;
- --green:#138A5E;
- --soft:#E3F5EC;
- --red:#E5484D;
- --text:#111C18;
- --muted:#5F6F69;
-}
-@media(max-width:430px){
-}
+@media(max-width:699px){}body.finance-sheet-open .finance-nav{display:none!important}
