@@ -1,0 +1,17 @@
+name = "homa-accounting"
+pages_build_output_dir = "."
+compatibility_date = "2026-12-07"
+keep_vars = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "homa-accounting-db"
+database_id = "577d06eb-f0f9-43f0-9e0b-f7a44505b047"
+
+[[d1_databases]]
+binding = "RECEIPTS_DB"
+database_name = "homa-accounting-receipts"
+database_id = "151409e0-b679-4964-81fb-8aecf2456acf"
+
+[ai]
+binding = "AI"
