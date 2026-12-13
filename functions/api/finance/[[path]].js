@@ -92,7 +92,7 @@ async function publicCryptoRates(req){
   }
   const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol));
   const ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);
-  if(!["USDT","BTC","ETH"].every(symbol=>ordered.some(rate=>rate.symbol===symbol&&Number.isFinite(rate.price_toman)&&rate.price_toman>0)))throw new Error("WALLEX_MISSING_REQUIRED_MARKETS");
+  if(!ordered.some(rate=>rate.symbol==="USDT"&&Number.isFinite(rate.price_toman)&&rate.price_toman>0))throw new Error("WALLEX_MISSING_USDT_MARKET");
   const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]},req);
   if(!payload.available)throw new Error("WALLEX_NO_VALID_RATES");
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
@@ -104,7 +104,7 @@ async function publicCryptoRates(req){
   const data=await response.json();if(data?.status!=="ok")throw new Error("INVALID_ORDERBOOK_RESPONSE");
   const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const market=data?.[asset+"IRT"],rial=Number(market?.lastTradePrice),toman=rial/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}
   const order=["USDT","BTC","ETH"],ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...rates.filter(r=>!order.includes(r.symbol))].slice(0,50);
-  if(!ordered.some(x=>x.symbol==="USDT")||!ordered.some(x=>x.symbol==="BTC")||!ordered.some(x=>x.symbol==="ETH"))throw new Error("NOBITEX_MISSING_REQUIRED_MARKETS");
+  if(!ordered.some(x=>x.symbol==="USDT"&&Number.isFinite(x.price_toman)&&x.price_toman>0))throw new Error("NOBITEX_MISSING_USDT_MARKET");
   const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Nobitex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[...providers,{name:"Nobitex",endpoint,status:response.status,reason:"OK"}]},req);
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
   return json(payload);
