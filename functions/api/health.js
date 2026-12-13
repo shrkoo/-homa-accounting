@@ -30,7 +30,8 @@ export async function onRequestGet({request,env}){
   GOOGLE_CLIENT_ID:!!env.GOOGLE_CLIENT_ID,
   EMAIL_BRIDGE_URL:!!env.EMAIL_BRIDGE_URL,
   EMAIL_BRIDGE_SECRET:!!env.EMAIL_BRIDGE_SECRET,
-  TEST_EMAIL_CAPTURE:env.TEST_EMAIL_CAPTURE==="1"
+  TEST_EMAIL_CAPTURE:env.TEST_EMAIL_CAPTURE==="1",
+  RECEIPT_STORAGE:!!env.RECEIPTS||!!(env.YEAP_S3_ENDPOINT&&env.YEAP_S3_BUCKET&&env.YEAP_S3_ACCESS_KEY_ID&&env.YEAP_S3_SECRET_ACCESS_KEY)
  };
  let connected=false,missingTables=[],missingColumns={};
  if(env.DB){
@@ -48,5 +49,5 @@ export async function onRequestGet({request,env}){
   }catch{connected=false}
  }
  const schemaOk=connected&&!missingTables.length&&!Object.keys(missingColumns).length;
- return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0017_financial_checks",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
+ return json({ok:schemaOk&&vars.DB,environment,schemaVersion:"0017_financial_checks",database:{connected,schemaOk,missingTables,missingColumns},bindings:vars,storage:{receiptsConfigured:vars.RECEIPT_STORAGE},ocr:{mode:"browser-local",languages:["fas","eng"]},build:{branch,commit:env.CF_PAGES_COMMIT_SHA||"unknown"}},schemaOk&&vars.DB?200:503);
 }
