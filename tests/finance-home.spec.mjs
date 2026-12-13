@@ -83,9 +83,9 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   const expense = home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" });
   const income = home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" });
-  await expect(expense.locator(".homa-home-change")).toContainText("50%");
+  await expect(expense.locator(".homa-home-change")).toContainText("۵۰٪");
   await expect(expense.locator(".homa-home-change")).toHaveClass(/is-negative/);
-  await expect(income.locator(".homa-home-change")).toContainText("50%");
+  await expect(income.locator(".homa-home-change")).toContainText("۵۰٪");
   await expect(income.locator(".homa-home-change")).toHaveClass(/is-positive/);
 
   const chart = home.locator("svg.homa-home-chart");

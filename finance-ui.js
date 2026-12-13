@@ -66,7 +66,7 @@ function home(){
  const previousIncome=previousRows.filter(isIncome),previousExpense=previousRows.filter(isExpense);
  const incomeTotal=sum(incomeRows),expenseTotal=sum(expenseRows);
  const percent=(now,before,hasNow,hasBefore)=>{if(!hasNow||!hasBefore||!Number.isFinite(Number(before))||Number(before)===0)return null;const v=(now-before)/Math.abs(before)*100;return Number.isFinite(v)?v:null};
- const formatPercent=v=>new Intl.NumberFormat("en-US",{maximumFractionDigits:1,signDisplay:"never"}).format(Math.abs(v))+"%";
+ const formatPercent=v=>new Intl.NumberFormat(financeCountry()==="IR"?"fa-IR-u-nu-arabext":"en-US",{maximumFractionDigits:1,signDisplay:"never"}).format(Math.abs(v))+(financeCountry()==="IR"?"٪":"%");
  const change=(v,reverse,delta,forceAmount=false,newly=false)=>{if(v===null)return newly?'<span class="homa-home-change is-positive"><b>↑</b> جدید</span>':"";const tone=v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=v>0?"↑":v<0?"↓":"→";return '<span class="homa-home-change '+tone+'"><b>'+arrow+'</b> '+formatPercent(v)+'</span>'};
  const expensePct=percent(expenseTotal,sum(previousExpense),true,previousExpense.length>0);
  const incomePct=percent(incomeTotal,sum(previousIncome),true,previousIncome.length>0);
