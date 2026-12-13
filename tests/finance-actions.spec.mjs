@@ -75,7 +75,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
 
   await page.getByTestId("finance-action-receive").click();
   await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
-  await expect(page.locator("#finance-transaction-form [data-kind=income]")).toHaveClass(/active/);
+  await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("income");
   await page.getByTestId("transaction-amount").fill("10.00");
   await page.getByTestId("transaction-submit").click();
   await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
@@ -84,7 +84,19 @@ test("finance action sheets handle no-account, expense, income, transfer and val
     return (await response.json()).item.balance_minor;
   }, accountId)).toBe(98500);
 
-  await page.getByTestId("finance-tab-accounts").click();
+  await page.getByTestId("finance-action-more").click();
+  const moreSheet = page.getByTestId("finance-more-sheet");
+  await expect(moreSheet).toBeVisible();
+  await expect(moreSheet.locator(".finance-more-actions button")).toHaveCount(2);
+  await expect(moreSheet).not.toContainText(/Activity|Insights/);
+  const reportDownload = page.waitForEvent("download");
+  await page.getByTestId("more-export-report").click();
+  await reportDownload;
+  await moreSheet.locator(".sheet-x").click();
+
+  await page.getByTestId("finance-action-more").click();
+  await page.getByTestId("more-manage-accounts").click();
+  await expect(page.getByTestId("finance-tab-accounts")).toHaveClass(/active/);
   await page.locator("#finance-account-form input[name=name]").fill("Destination wallet");
   await page.locator("#finance-account-form input[name=currency]").fill("USD");
   await page.locator("#finance-account-form input[name=opening]").fill("0");
