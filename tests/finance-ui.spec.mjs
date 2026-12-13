@@ -179,6 +179,9 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  await expect(page.getByTestId("finance-transaction-row").first()).toContainText("−");
  await page.getByTestId("finance-tab-stats").click();
  await expect(page.locator(".finance-stat.expense b").first()).toBeVisible();
+ await expect(page.getByTestId("finance-market-section")).toBeVisible();
+ await expect(page.locator(".finance-market-row").first()).toContainText("EUR");
+ await expect(page.getByTestId("finance-market-section")).toContainText("Coming soon");
  const transactions=await page.evaluate(async()=>{let r=await fetch("/api/finance/transactions?limit=100&offset=0");return (await r.json()).items});expect(transactions.find(x=>x.currency==="USD").amount_minor).toBe(1025);expect(transactions.find(x=>x.currency==="EUR").amount_minor).toBe(2500);await expect(page.locator(".finance-currency-stats[data-currency=USD] .finance-stat.expense b")).toContainText("10.25");await expect(page.locator(".finance-currency-stats[data-currency=EUR] .finance-stat.expense b")).toContainText("25.00");
  await expect(page.locator(".finance-bars").first()).toBeVisible();
  await page.screenshot({path:testInfo.outputPath("finance-04-stats.png"),fullPage:true});
