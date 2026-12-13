@@ -91,8 +91,30 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await expect(moreSheet).not.toContainText(/Activity|Insights/);
   const reportDownload = page.waitForEvent("download");
   await page.getByTestId("more-export-report").click();
-  await reportDownload;
+  const downloadedReport = await reportDownload;
+  expect(downloadedReport.suggestedFilename()).toMatch(/\.csv$/i);
+  const reportStream = await downloadedReport.createReadStream();
+  const reportChunks = [];
+  for await (const chunk of reportStream) reportChunks.push(chunk);
+  const reportCsv = Buffer.concat(reportChunks).toString("utf8");
+  expect(reportCsv.charCodeAt(0)).toBe(0xfeff);
+  expect(reportCsv).toContain("نوع");
   await moreSheet.locator(".sheet-x").click();
+  await page.getByTestId("finance-tab-home").click();
+  const homeScrollLayout = await page.evaluate(() => {
+    const sheet = document.querySelector(".finance-home-transactions");
+    const content = sheet?.querySelector(".finance-activity-content");
+    return {
+      documentOverflowY: getComputedStyle(document.documentElement).overflowY,
+      sheetHeight: sheet?.getBoundingClientRect().height || 0,
+      contentOverflowY: content ? getComputedStyle(content).overflowY : "",
+      rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom) || 0
+    };
+  });
+  expect(homeScrollLayout.documentOverflowY).toBe("auto");
+  expect(homeScrollLayout.sheetHeight).toBeGreaterThan(0);
+  expect(homeScrollLayout.contentOverflowY).toBe("auto");
+  expect(homeScrollLayout.rootPaddingBottom).toBeGreaterThanOrEqual(80);
 
   await page.getByTestId("finance-action-more").click();
   await page.getByTestId("more-manage-accounts").click();
