@@ -32,7 +32,7 @@ test("health contract reports localized financial category schema version",async
  const response=await request.get("/api/health");
  expect(response.status()).toBe(200);
  const body=await response.json();
- expect(body.schemaVersion).toBe("0014_financial_category_locales");
+ expect(body.schemaVersion).toBe("0019_transaction_merchant_and_receipt_ai");
  expect(body.database.schemaOk).toBe(true);
  expect(body.database.missingColumns).toEqual({});
 });
