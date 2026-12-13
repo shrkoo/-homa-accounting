@@ -364,3 +364,24 @@ body.finance-home-active #finance-app-root .finance-month-metric{min-height:42px
 
 /* Keep the home transaction sheet clear of the fixed bottom navigation on short phones. */
 @media(max-width:699px){body.finance-home-active #finance-app-root .finance-home-transactions{margin-top:-4px!important}}
+
+#auth-resolving-overlay .auth-resolving-card{background:rgba(255,255,255,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+#auth-resolving-overlay .auth-resolving-brand{display:block;margin:-5px 0 8px;font:700 16px Inter,sans-serif;letter-spacing:.2px;color:inherit}
+@media(max-width:699px){
+ body.finance-home-active #finance-app-root{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;padding:4px 10px 72px!important;display:block!important}
+ body.finance-home-active #finance-app-root>.finance-view{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ body.finance-home-active .finance-home-header{flex:0 0 83px!important}
+ body.finance-home-active #finance-app-root .finance-balance-carousel{flex:0 0 180px!important;height:180px!important;min-height:180px!important}
+ body.finance-home-active #finance-app-root .finance-quick-actions{flex:0 0 48px!important;margin-block:0 8px!important}
+ body.finance-home-active #finance-app-root .finance-home-transactions{position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-height:0!important;height:auto!important;max-height:none!important;overflow:hidden!important;margin:0 -11px!important;width:calc(100% + 22px)!important;border-radius:28px 28px 0 0!important;padding:8px 16px 0!important}
+ body.finance-home-active #finance-app-root .finance-home-transactions .finance-activity-handle,body.finance-home-active #finance-app-root .finance-home-transactions .finance-activity-head,body.finance-home-active #finance-app-root .finance-home-transactions .finance-activity-search,body.finance-home-active #finance-app-root .finance-home-transactions .finance-activity-filters{flex:0 0 auto!important}
+ body.finance-home-active #finance-app-root .finance-home-transactions .finance-activity-content{flex:1 1 0!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding-block-end:18px!important}
+ body.finance-home-active #finance-app-root .finance-home-transactions.is-expanded{position:fixed!important;z-index:100!important;inset:0 0 72px!important;width:100vw!important;height:auto!important;max-height:none!important;margin:0!important;border-radius:28px 28px 0 0!important;padding:10px 16px 0!important}
+ body.finance-home-active #finance-app-root .finance-home-transactions.is-expanded .finance-activity-content{padding-block-end:24px!important}
+ body.finance-home-active #finance-app-root .finance-month-overview{display:none!important}
+ body.finance-home-active #finance-app-root .finance-balance-card{background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.62)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+ body.finance-home-active #finance-app-root .finance-balance-card:before{background:radial-gradient(ellipse at 74% 78%,#E86AB0b8,transparent 48%),radial-gradient(ellipse at 65% 62%,#FF9F5A9c,transparent 47%),radial-gradient(ellipse at 85% 45%,#FFD76A99,transparent 48%),radial-gradient(ellipse at 90% 72%,#B9A6F2b8,transparent 48%),radial-gradient(ellipse at 80% 84%,#FF6B6b88,transparent 55%)!important;filter:blur(8px)!important}
+ body.finance-home-active #finance-app-root .finance-balance-card:after{display:block!important;inset-inline-end:-4%!important;inset-block-end:-30%!important;width:74%!important;height:105%!important;background:repeating-conic-gradient(from 220deg at 90% 100%,#E86AB000 0deg 5deg,#E86AB0aa 5deg 7deg,#FF9F5A99 7deg 9deg,#FFD76A99 9deg 11deg,#B9A6F2aa 11deg 13deg,#FF6B6b77 13deg 15deg,transparent 15deg 18deg)!important;filter:blur(8px)!important;mask-image:radial-gradient(ellipse at 88% 90%,#000 0%,#000 38%,transparent 72%)!important}
+ body.finance-home-active #finance-app-root .finance-balance-skeleton{display:inline-block;width:min(58vw,210px);height:28px;border-radius:8px;background:linear-gradient(90deg,#dfe7ed 20%,#f5f8fa 45%,#dfe7ed 70%);background-size:200% 100%;animation:finance-balance-loading 1.2s linear infinite;vertical-align:middle}
+}
+@keyframes finance-balance-loading{to{background-position:-200% 0}}
