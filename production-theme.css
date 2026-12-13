@@ -290,3 +290,6 @@ body.finance-home-active .finance-nav button.active span{color:#07583f!important
 body.finance-home-active .finance-sheet-open .finance-nav{display:none!important}
 @media(min-width:700px){body.finance-home-active #finance-app-root{max-width:620px;margin:0 auto}body.finance-home-active .finance-home-actions button{min-height:100px}}
 @media(max-width:390px){body.finance-home-active .finance-home-actions{gap:6px}body.finance-home-active .finance-home-actions button{min-height:86px}body.finance-home-active .finance-home-actions button b{font-size:9px}}
+
+body.finance-home-active .finance-home-recent-actions{display:flex;align-items:center;gap:7px}
+body.finance-home-active .finance-home-recent-actions button{min-height:32px;padding:0 9px;border:1px solid #d6eadc;border-radius:10px;background:#fff;color:#08734d;font:600 9px Vazirmatn,sans-serif}
