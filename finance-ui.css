@@ -361,3 +361,6 @@ body.finance-home-active #finance-app-root .finance-month-metric{min-height:42px
   body.finance-home-active #finance-app-root .finance-balance-carousel{width:auto!important;margin-inline:0!important}
   body.finance-home-active #finance-app-root .finance-home-transactions{position:relative!important;inset-inline:auto!important;width:calc(100% + 22px)!important;max-width:none!important;margin-block:0!important;margin-inline:-11px!important;box-sizing:border-box!important;border-inline:0!important}
 }
+
+/* Keep the home transaction sheet clear of the fixed bottom navigation on short phones. */
+@media(max-width:699px){body.finance-home-active #finance-app-root .finance-home-transactions{margin-top:-4px!important}}
