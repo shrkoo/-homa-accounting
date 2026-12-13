@@ -10,6 +10,8 @@ const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const iso = date => date.toISOString().slice(0, 10);
 
 test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(String(error?.stack || error?.message || error)));
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
@@ -81,6 +83,15 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true && document.body.dataset.appState === "app");
+  const mountDebug = await page.evaluate(() => ({
+    state: document.body.dataset.appState,
+    rootReady: document.querySelector("#finance-app-root")?.dataset.ready || null,
+    rootParent: document.querySelector("#finance-app-root")?.parentElement?.className || null,
+    hostExists: !!document.querySelector("#homa-personal-shadow-host"),
+    mountAvailable: typeof window.HomaFinance?.mount,
+    regionalCountry: window.HomaRegional?.preferences?.country || null
+  }));
+  expect(mountDebug.hostExists, JSON.stringify({ mountDebug, pageErrors })).toBe(true);
   const home = page.locator("#homa-personal-shadow-host");
   await expect(home).toBeVisible();
   await expect(home.locator(".homa-personal-home")).toBeVisible();
