@@ -125,6 +125,32 @@ async function route(req,env,path){
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase();
+ if(resource==="receipts"){
+  if(!env.RECEIPTS)return fail("ذخیره‌سازی رسید هنوز در Cloudflare R2 فعال نشده است. ابتدا R2 را در داشبورد Cloudflare فعال کنید.",503,"RECEIPT_STORAGE_UNAVAILABLE");
+  if(method==="POST"){
+   const form=await req.formData(),file=form.get("file");
+   if(!(file instanceof File)||!file.size||file.size>8*1024*1024)return fail("تصویر رسید باید حداکثر ۸ مگابایت باشد.",413,"RECEIPT_SIZE_INVALID");
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type))return fail("فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.",415,"RECEIPT_TYPE_INVALID");
+   const bytes=await file.arrayBuffer(),head=new Uint8Array(bytes.slice(0,12));
+   const jpeg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff,png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47,webp=head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46&&head[8]===0x57&&head[9]===0x45&&head[10]===0x42&&head[11]===0x50;
+   if(!(jpeg||png||webp))return fail("محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",415,"RECEIPT_SIGNATURE_INVALID");
+   const receiptId=crypto.randomUUID(),ext=jpeg?"jpg":png?"png":"webp",key="users/"+user.id+"/receipts/"+receiptId+"."+ext;
+   await env.RECEIPTS.put(key,bytes,{httpMetadata:{contentType:file.type,cacheControl:"private, no-store"},customMetadata:{ownerId:user.id,receiptId}});
+   try{await env.DB.prepare("INSERT INTO financial_receipts(id,user_id,object_key,mime_type,size_bytes,created_at) VALUES(?,?,?,?,?,?)").bind(receiptId,user.id,key,file.type,file.size,t).run()}
+   catch(error){await env.RECEIPTS.delete(key);throw error}
+   return json({success:true,receipt:{id:receiptId,mime_type:file.type,size_bytes:file.size,created_at:t}},201);
+  }
+  if(method==="GET"&&id){
+   const item=await env.DB.prepare("SELECT object_key,mime_type FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
+   const object=await env.RECEIPTS.get(item.object_key);if(!object)return fail("فایل رسید در فضای ذخیره‌سازی پیدا نشد.",404,"RECEIPT_OBJECT_MISSING");
+   return new Response(object.body,{headers:{"content-type":item.mime_type,"cache-control":"private, no-store","content-disposition":"inline","x-content-type-options":"nosniff","vary":"Cookie"}});
+  }
+  if(method==="DELETE"&&id){
+   const item=await env.DB.prepare("SELECT object_key FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).first();if(!item)return fail("رسید پیدا نشد.",404,"RECEIPT_NOT_FOUND");
+   await env.RECEIPTS.delete(item.object_key);await env.DB.prepare("DELETE FROM financial_receipts WHERE id=? AND user_id=?").bind(id,user.id).run();return json({success:true});
+  }
+  return fail("درخواست رسید معتبر نیست.",405,"RECEIPT_METHOD_INVALID");
+ }
  let body={};if(["POST","PUT","PATCH"].includes(method)){try{body=await req.json()}catch{return fail("بدنه درخواست معتبر نیست.",400,"INVALID_JSON")}}
  const {limit,offset}=pageParams(url),t=now();
  if(resource==="profile"){
@@ -196,10 +222,11 @@ async function route(req,env,path){
    const kind=String(body.kind??old?.kind??""),accountId=String(body.account_id??old?.account_id??""),a=await validAccountRef(env,user.id,accountId),amount=body.amount_minor??old?.amount_minor,date=String(body.occurred_on??old?.occurred_on??""),categoryId=body.category_id===undefined?(old?.category_id||null):(body.category_id||null),c=await validateCategory(env,user.id,categoryId,kind),source=String(body.source??old?.source??"manual"),note=body.note===undefined?(old?.note||null):(typeof body.note==="string"?body.note.trim().slice(0,1000):null);
    if(!["income","expense"].includes(kind)||!a||!int(amount,1,9007199254740991)||!isoDate(date)||!["manual","voice","receipt","import","assistant"].includes(source)||c===false)return fail("اطلاعات تراکنش معتبر نیست.");
    if(body.category_id&&c===null)return fail("دسته معتبر نیست.",404,"CATEGORY_NOT_FOUND");
+   const receiptId=body.receipt_id===undefined?null:(body.receipt_id||null);if(receiptId){const receipt=await env.DB.prepare("SELECT id,transaction_id FROM financial_receipts WHERE id=? AND user_id=?").bind(receiptId,user.id).first();if(!receipt||receipt.transaction_id&&receipt.transaction_id!==id)return fail("رسید انتخاب‌شده معتبر نیست.",404,"RECEIPT_NOT_FOUND")}
    const transactionId=id||crypto.randomUUID();
    if(id)await env.DB.prepare("UPDATE financial_transactions SET account_id=?,category_id=?,kind=?,amount_minor=?,currency=?,occurred_on=?,note=?,source=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(accountId,categoryId,kind,amount,a.currency,date,note,source,t,id,user.id).run();
    else await env.DB.prepare("INSERT INTO financial_transactions(id,user_id,account_id,category_id,kind,amount_minor,currency,occurred_on,note,source,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(transactionId,user.id,accountId,categoryId,kind,amount,a.currency,date,note,source,t,t).run();
-   if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item},id?200:201);
+   if(receiptId)await env.DB.prepare("UPDATE financial_receipts SET transaction_id=? WHERE id=? AND user_id=?").bind(transactionId,receiptId,user.id).run();if(!id)await notifyUser(env,user,kind,t);   const item=await env.DB.prepare("SELECT * FROM financial_transactions WHERE id=? AND user_id=?").bind(transactionId,user.id).first();return json({item,receipt_id:receiptId},id?200:201);
   }
   if(method==="DELETE"&&id){const r=await env.DB.prepare("UPDATE financial_transactions SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();if(!r.meta?.changes)return fail("تراکنش پیدا نشد.",404,"NOT_FOUND");return json({success:true})}
  }
