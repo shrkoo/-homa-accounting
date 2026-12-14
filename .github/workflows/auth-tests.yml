@@ -123,7 +123,7 @@ jobs:
         run: |
           node --experimental-sqlite --test tests/finance-ledger.unit.mjs
           npx playwright test tests/finance.spec.mjs --project=desktop
-          npx playwright test tests/finance-ui.spec.mjs --project=desktop
+          npx playwright test tests/finance-ui.spec.mjs --config=playwright.finance.config.mjs
           npx playwright test tests/finance-home.spec.mjs --project=desktop
       - name: Run changed locale and regional area
         if: steps.changed.outputs.locale == 'true'
