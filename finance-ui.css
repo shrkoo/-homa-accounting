@@ -601,3 +601,22 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important}
 .finance-form-help-text ol{margin:6px 0 0;padding-inline-start:22px}
 .finance-form-help-text li{margin:3px 0}
+
+/* Finance UX: stable page help, amount readability, and a single scroll surface on mobile. */
+.finance-heading-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.finance-heading-title h2{min-width:0;margin:0}
+.finance-heading-title .finance-form-help{margin-inline-start:0;flex:0 0 30px}
+.finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;max-width:100%;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important;white-space:normal!important;overflow-wrap:anywhere}
+.finance-form-help-text ol{margin:6px 0 10px;padding-inline-start:22px;list-style:decimal}
+.finance-form-help-text li{margin:3px 0}
+.finance-help-ai{display:inline-flex!important;align-items:center;justify-content:center;min-height:36px;margin-top:4px;padding:7px 12px;border:1px solid #2d7657;border-radius:10px;background:#fff;color:#245b40;font:inherit;font-size:12px;font-weight:700}
+.finance-amount-words{color:#16804b!important;font-weight:700!important}
+.finance-home-loading{display:grid;place-items:center;min-height:240px;padding:24px;color:#52675a;text-align:center;font-size:14px}
+#finance-sheet-root .finance-transfer-sheet,
+#finance-sheet-root .finance-transaction-sheet{display:flex!important;flex-direction:column!important;height:min(88dvh,760px)!important;max-height:88dvh!important;overflow:hidden!important}
+#finance-sheet-root .finance-transfer-sheet .finance-transaction-form,
+#finance-sheet-root .finance-transaction-sheet .finance-transaction-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#finance-sheet-root .finance-transfer-sheet .finance-transaction-fields,
+#finance-sheet-root .finance-transaction-sheet .finance-transaction-fields{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;padding-bottom:20px!important}
+#finance-sheet-root .finance-transfer-sheet .finance-transaction-form [data-form-submit],
+#finance-sheet-root .finance-transaction-sheet .finance-transaction-form [data-form-submit]{position:static!important;flex:0 0 auto!important;width:100%;margin-top:10px!important;margin-bottom:env(safe-area-inset-bottom)!important}
