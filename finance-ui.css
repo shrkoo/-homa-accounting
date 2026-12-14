@@ -567,3 +567,12 @@ body.finance-sheet-open .finance-nav{display:none!important}
 #finance-sheet-root .receipt-field-uncertain{border-radius:12px;outline:1px solid #d5a24a;outline-offset:3px}
 #finance-sheet-root .receipt-confidence-hint{display:block;margin-top:4px;color:#9a6b1f;font-size:10px}
 #finance-sheet-root .finance-kind-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* Accessible full-height finance sheets: one scroll surface and a safe, fixed action area. */
+.finance-sheet{inset:0 0 0!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important;border-radius:0!important;padding:12px 18px calc(12px + env(safe-area-inset-bottom))!important;}
+.finance-sheet>.finance-form{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 0 calc(86px + env(safe-area-inset-bottom));}
+.finance-sheet .finance-form [data-form-submit],.finance-sheet .finance-form>button.primary{position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 18px #f8fbfdcc;}
+.finance-sheet .sheet-heading{flex:0 0 auto;}
+.finance-sheet .finance-form label,.finance-sheet .finance-form input,.finance-sheet .finance-form select{min-width:0;max-width:100%;}
+.finance-sheet .finance-form-error{overflow-wrap:anywhere;}
+@media(min-width:700px){.finance-sheet{inset:0 auto 0 50%!important;width:min(100%,520px)!important;transform:translateX(-50%);border-radius:24px!important;height:100dvh!important;}}
