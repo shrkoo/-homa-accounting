@@ -601,3 +601,27 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important}
 .finance-form-help-text ol{margin:6px 0 0;padding-inline-start:22px}
 .finance-form-help-text li{margin:3px 0}
+
+/* Consistent compact help control and one reusable, toggled guide panel. */
+.finance-heading-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.finance-heading-title h2{min-width:0;flex:1}
+.finance-help-icon{display:inline-grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;min-width:32px!important;height:32px!important;padding:0!important;border:1px solid #c8d8ce!important;border-radius:50%!important;background:#f4f8f5!important;color:#285d40!important;font:800 17px/1 Inter,Vazirmatn,sans-serif!important;box-shadow:none!important}
+.finance-help-panel{display:block;width:100%;max-width:100%;margin:8px 0 12px;padding:12px 14px;border:1px solid #dce8df;border-radius:14px;background:#f7faf7;color:#27372e;font-size:12px;line-height:1.9;overflow-wrap:anywhere}
+.finance-help-panel>strong{display:block;margin-bottom:4px;font-size:13px}
+.finance-help-panel ol{margin:4px 0 10px;padding-inline-start:22px}
+.finance-help-panel li{margin:2px 0}
+.finance-help-ai{min-height:40px;padding:0 14px;border:1px solid #b9d1c1;border-radius:10px;background:#eaf3ed;color:#235d3d;font:700 12px Vazirmatn,Inter,sans-serif}
+.homa-home-header-help{display:flex;align-items:center;justify-content:center}
+.homa-home-logo,.finance-logo-mark{display:inline-grid!important;place-items:center!important;border-radius:50%!important;background:#111!important;color:#fff!important}
+.homa-home-brand>span:not(.homa-home-logo){color:#19764a!important}
+.homa-home-loading{display:grid;gap:12px;padding:20px 4px}
+.homa-home-loading span{display:block;height:74px;border-radius:18px;background:linear-gradient(90deg,#eef2ef 20%,#f8faf8 45%,#eef2ef 70%);background-size:220% 100%;animation:homa-loading-pulse 1.4s ease-in-out infinite}
+.homa-home-loading span:first-child{height:150px}
+.homa-home-loading span:last-child{height:100px}
+@keyframes homa-loading-pulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.finance-amount-words{color:#237a4c!important;font-weight:700!important}
+#finance-sheet-root .finance-transfer-sheet{display:flex!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+#finance-sheet-root #finance-transfer-form{flex:1 1 auto!important;min-height:0!important}
+#finance-sheet-root #finance-transfer-form .finance-transaction-fields{min-height:0!important;padding-bottom:24px!important}
+#finance-sheet-root #finance-transfer-form>[data-form-submit]{position:relative!important;z-index:2!important;flex:0 0 auto!important;min-height:52px!important;margin:8px 0 0!important}
+@media(max-width:520px){.finance-heading-title{gap:7px}.finance-help-panel{padding:10px 12px}.homa-home-header-help .finance-help-icon{width:30px!important;min-width:30px!important;height:30px!important}}
