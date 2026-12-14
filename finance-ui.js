@@ -455,7 +455,7 @@ function toggleFinanceHelp(trigger){
  const items=scan?["تصویر رسید را کامل و واضح انتخاب کنید.","مبلغ، ارز و تاریخ استخراج‌شده را بررسی کنید.","اگر اطلاعات اشتباه یا ناقص است، دستی اصلاح کنید و سپس ثبت را بزنید."]:transfer?["حساب مبدأ و مقصد را انتخاب کنید؛ هر دو باید ارز یکسان داشته باشند.","مبلغ و تاریخ را بررسی کنید.","پیش از ثبت، مبدأ، مقصد و مبلغ را دوباره بررسی کنید."]:["نوع تراکنش و حساب درست را انتخاب کنید.","مبلغ، واحد پول و تاریخ را بررسی کنید.","دسته‌بندی را انتخاب کنید و سپس ثبت را بزنید."];
  const question=scan?"راهنمای اسکن رسید":transfer?"راهنمای انتقال":"راهنمای فرم مالی";
  const overlay=document.createElement("div");overlay.className="finance-help-overlay";overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="بستن راهنما"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(label)+'"><header><strong>'+esc(financeText(label))+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="بستن">×</button></header><p>راهنمای کوتاه</p><ol>'+items.map(item=>"<li>"+esc(financeText(item))+"</li>").join("")+'</ol><button type="button" class="finance-ai-guide" data-action="finance-ai-guide" data-question="'+esc(question)+'">راهنمای هوش مصنوعی</button></section>';
- document.body.appendChild(overlay);
+ const overlayHost=document.getElementById("finance-sheet-root")||document.body;overlayHost.appendChild(overlay);
 }
 document.body.addEventListener("click",event=>{if(event.target.closest?.("[data-action='close-finance-help']"))document.querySelector(".finance-help-overlay")?.remove()});
 
