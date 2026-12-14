@@ -428,7 +428,7 @@ window.FINANCE_TRANSLATIONS.push(["کدام نوع است؟","Which type is it?"
 window.FINANCE_TRANSLATIONS.push(["تاریخ کامل","Full date","بەرواری تەواو","التاريخ الكامل","Tam tarih","Fecha completa","Date complète","Vollständiges Datum"]);
 window.FINANCE_TRANSLATIONS.push(["رسید خوانده شد","Receipt read","پسووڵە خوێندرایەوە","تمت قراءة الإيصال","Makbuz okundu","Recibo leído","Reçu lu","Beleg gelesen"]);
 function formHelpButton(){const symbol=["fa","prs","ckb","ar"].includes(loc())?"؟":"?";return '<button type="button" class="finance-form-help" data-action="form-help" aria-label="'+financeText("راهنمای فرم")+'">'+symbol+'</button>'}
-function financeText(value){const row=FINANCE_TRANSLATIONS.find(item=>item[0]===value);if(!row)return value;const index=["fa","en","ckb","ar","tr","es","fr","de"].indexOf(loc());return row[index]||row[1]||value}
+function financeText(value){const row=FINANCE_TRANSLATIONS.find(item=>item[0]===value);if(!row)return value;const language=loc(),index=language==="prs"?0:language==="kmr"?2:["fa","en","ckb","ar","tr","es","fr","de"].indexOf(language);return row[index]||row[1]||value}
 const HOME_TEXT_ROWS=[
 ["موجودی شما","Your balance","باڵانسی تۆ","رصيدك","Bakiyeniz","Tu saldo","Votre solde","Ihr Kontostand"],
 ["شمارهٔ حساب","Account number","ژمارەی هەژمار","رقم الحساب","Hesap numarası","Número de cuenta","Numéro de compte","Kontonummer"],
