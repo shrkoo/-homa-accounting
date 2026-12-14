@@ -561,3 +561,9 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-amount-words{display:block;min-height:18px;color:#4d6957;font-size:11px;line-height:1.8;font-weight:600;direction:rtl}
 .finance-category-choices button{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:699px){#finance-sheet-root .finance-transaction-sheet{overflow-y:auto!important}#finance-sheet-root .finance-transaction-form [data-form-submit]{position:static!important}}
+
+/* Receipt confidence and amount-in-words helpers. */
+#finance-sheet-root .finance-amount-words{display:block;min-height:17px;margin-top:3px;color:#718096;font-size:10px;line-height:1.7;overflow-wrap:anywhere}
+#finance-sheet-root .receipt-field-uncertain{border-radius:12px;outline:1px solid #d5a24a;outline-offset:3px}
+#finance-sheet-root .receipt-confidence-hint{display:block;margin-top:4px;color:#9a6b1f;font-size:10px}
+#finance-sheet-root .finance-kind-switch{grid-template-columns:repeat(3,minmax(0,1fr))}

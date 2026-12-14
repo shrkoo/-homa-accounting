@@ -179,6 +179,14 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   page.once("dialog", dialog => dialog.accept());
   await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
   await expect.poll(async()=>page.evaluate(async ids=>{const items=(await (await fetch("/api/finance/accounts?limit=100",{cache:"no-store"})).json()).items;return ids.map(id=>items.find(item=>item.id===id)?.balance_minor)},[accountId,destinationId])).toEqual([98500,0]);
+  await page.getByTestId("finance-action-receive").click();
+  const largeForm=page.locator("#finance-transaction-form");
+  await largeForm.locator('select[name="account_id"]').selectOption(accountId);
+  const balanceBeforeLarge=await page.evaluate(async id=>(await (await fetch("/api/finance/accounts/"+id,{cache:"no-store"})).json()).item.balance_minor,accountId);
+  await page.getByTestId("transaction-amount").fill("70,000,000,000");
+  await expect(largeForm.locator("[data-amount-words]")).toContainText("seventy billion");
+  await page.getByTestId("transaction-submit").click();
+  await expect.poll(async()=>page.evaluate(async id=>(await (await fetch("/api/finance/accounts/"+id,{cache:"no-store"})).json()).item.balance_minor,accountId)).toBe(balanceBeforeLarge+7000000000000);
 });
 
 test.afterEach(async ({ page }) => {

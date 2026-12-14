@@ -98,6 +98,17 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  const transferRead=await request.get("/api/finance/transfers/"+transferId);expect(transferRead.status()).toBe(200);
  const activeTx=await request.post("/api/finance/transactions",{data:{account_id:accountId,category_id:categoryId,kind:"expense",amount_minor:123,occurred_on:"2026-12-10"}});
  expect(activeTx.status()).toBe(201);const activeTransactionId=(await activeTx.json()).item.id;
+ const largeAccountResponse=await request.post("/api/finance/accounts",{data:{name:"Large Toman Wallet",account_type:"cash",currency:"IRR",opening_balance_minor:0}});
+ expect(largeAccountResponse.status()).toBe(201);const largeAccountId=(await largeAccountResponse.json()).item.id;
+ const largeIncome=await request.post("/api/finance/transactions",{data:{account_id:largeAccountId,kind:"income",amount_minor:70000000000,occurred_on:"2026-12-10",source:"manual"}});
+ expect(largeIncome.status()).toBe(201);const largeIncomeId=(await largeIncome.json()).item.id;
+ expect((await (await request.get("/api/finance/accounts/"+largeAccountId)).json()).item.balance_minor).toBe(70000000000);
+ const largeHistory=await request.get("/api/finance/balance-history?currency=IRR&from=2026-12-10&to=2026-12-10");
+ expect(largeHistory.status()).toBe(200);expect((await largeHistory.json()).items.at(-1).balance_minor).toBe(70000000000);
+ const overLimit=await request.post("/api/finance/transactions",{data:{account_id:largeAccountId,kind:"income",amount_minor:Number.MAX_SAFE_INTEGER+1,occurred_on:"2026-12-10",source:"manual"}});
+ expect(overLimit.status()).toBe(400);expect((await overLimit.json()).code).toBe("AMOUNT_LIMIT_EXCEEDED");
+ expect((await request.delete("/api/finance/transactions/"+largeIncomeId)).status()).toBe(200);
+ expect((await request.delete("/api/finance/accounts/"+largeAccountId)).status()).toBe(200);
  const emailB=await register(request,"owner-b");expect(emailB).not.toBe(emailA);
  for(const url of ["/api/finance/accounts/"+accountId,"/api/finance/categories/"+categoryId,"/api/finance/transactions/"+activeTransactionId,"/api/finance/transfers/"+transferId]){
   const response=await request.get(url);expect(response.status()).toBe(404);
