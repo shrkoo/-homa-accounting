@@ -2,7 +2,7 @@ window.FINANCE_TRANSLATIONS=window.FINANCE_TRANSLATIONS||[];
 (()=>{
 "use strict";
 const $=s=>document.querySelector(s),root=()=>$("#finance-app-root");
-const S={tab:"home",assistantMessages:[],assistantHelpQuestion:"",assistantHelpText:"",balanceHistory:null,cacheHydrated:false,cacheUserId:"",hasLoadedFinance:false,pendingReceiptId:"",pendingReceiptName:"",receiptStorageError:"",receiptOcrStatus:"",receiptPreviewUrl:"",receiptKindUncertain:false,accounts:[],categories:[],transactions:[],transfers:[],checks:[],settings:null,selected:(()=>{try{return localStorage.getItem("homa-finance-selected-account")||""}catch{return ""}})(),filter:"all",search:"",filterAccount:"",filterCategory:"",dateFrom:"",dateTo:"",filtersOpen:false,activityPage:1,moreOpen:false,hideBalance:(()=>{try{return localStorage.getItem("homa-finance-hide-balance")==="1"}catch{return false}})(),sheet:null,error:"",loading:false,searchOpen:false,cryptoRates:[],globalRates:[],globalSource:"",rateSource:"",rateUpdatedAt:0,rateError:"",rateSearch:"",rateStale:false,rateLoading:false,rateTimer:null,avatar:null,notifications:[],unreadNotifications:0};
+const S={tab:"home",assistantMessages:[],assistantHelpQuestion:"",assistantHelpText:"",balanceHistory:null,cacheHydrated:false,cacheUserId:"",hasLoadedFinance:false,pendingReceiptId:"",pendingReceiptName:"",receiptStorageError:"",receiptOcrStatus:"",receiptPreviewUrl:"",receiptKindUncertain:false,receiptSuggestedKind:"",accounts:[],categories:[],transactions:[],transfers:[],checks:[],settings:null,selected:(()=>{try{return localStorage.getItem("homa-finance-selected-account")||""}catch{return ""}})(),filter:"all",search:"",filterAccount:"",filterCategory:"",dateFrom:"",dateTo:"",filtersOpen:false,activityPage:1,moreOpen:false,hideBalance:(()=>{try{return localStorage.getItem("homa-finance-hide-balance")==="1"}catch{return false}})(),sheet:null,error:"",loading:false,searchOpen:false,cryptoRates:[],globalRates:[],globalSource:"",rateSource:"",rateUpdatedAt:0,rateError:"",rateSearch:"",rateStale:false,rateLoading:false,rateTimer:null,avatar:null,notifications:[],unreadNotifications:0};
 const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const loc=()=>document.documentElement.lang||"fa",today=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 async function api(path,method="GET",body){let r=await fetch("/api/finance/"+path,{method,credentials:"include",headers:body?{"content-type":"application/json"}:{},body:body?JSON.stringify(body):undefined}),j=await r.json().catch(()=>({}));if(!r.ok){const error=new Error(j.error||"درخواست انجام نشد.");error.code=j.code||"FINANCE_REQUEST_FAILED";error.status=r.status;throw error}return j}
@@ -331,56 +331,70 @@ function applyReceiptAIFields(fields){
 }
 async function handleReceiptSelection(file){
  if(!file)return;
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast(homeText("فقط تصویر JPG، PNG یا WebP پشتیبانی می‌شود."));return}
- if(file.size>20*1024*1024){toast(homeText("حجم تصویر اصلی بیش از حد مجاز است."));return}
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast(financeText("فقط تصویر JPG، PNG یا WebP پشتیبانی می‌شود."));return}
+ if(file.size>20*1024*1024){toast(financeText("حجم تصویر اصلی بیش از حد مجاز است."));return}
  if(S.receiptPreviewUrl)URL.revokeObjectURL(S.receiptPreviewUrl);
- S.receiptClientStartedAt=performance.now();S.receiptStageTimings={compression:0,upload:0,ai:0};S.lastReceiptOriginalFile=file;S.receiptOcrErrorCode="";S.receiptCurrency="";S.receiptPreviewUrl=URL.createObjectURL(file);S.pendingReceiptId="";S.pendingReceiptName=file.name||"receipt";S.receiptOcrStatus="در حال خواندن رسید…";S.receiptStorageError="";S.receiptKindUncertain=true;
+ S.receiptClientStartedAt=performance.now();S.receiptStageTimings={compression:0,upload:0,ai:0};S.lastReceiptOriginalFile=file;S.receiptOcrErrorCode="";S.receiptCurrency="";S.receiptSuggestedKind="";S.receiptPreviewUrl=URL.createObjectURL(file);S.pendingReceiptId="";S.pendingReceiptName=file.name||"receipt";S.receiptOcrStatus=financeText("در حال خواندن رسید…");S.receiptStorageError="";S.receiptKindUncertain=true;
  S.sheet={kind:"expense",item:null};render();
  const preview=document.querySelector("#finance-receipt-preview");if(preview)preview.src=S.receiptPreviewUrl;
- let uploadFile=null;const compressionStarted=performance.now();
+ let uploadFile=null,notReceipt=false;const compressionStarted=performance.now();
  try{uploadFile=await compressReceiptImage(file)}catch{S.receiptStorageError="RECEIPT_COMPRESSION_FAILED"}finally{S.receiptStageTimings.compression=Math.round(performance.now()-compressionStarted)}
- if(!uploadFile){S.receiptOcrStatus="فشرده‌سازی عکس انجام نشد؛ مبلغ و جزئیات را دستی وارد کنید."}
+ if(!uploadFile){S.receiptOcrStatus=financeText("فشرده‌سازی تصویر انجام نشد؛ می‌توانید اطلاعات را دستی وارد کنید.")}
  else{
-  const uploadStarted=performance.now(),aiStarted=performance.now();const uploadTask=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.code||"RECEIPT_STORAGE_UNAVAILABLE");return data.receipt?.id||""}finally{S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted)}})();
+  const uploadStarted=performance.now(),aiStarted=performance.now();
+  const uploadTask=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(!response.ok){const error=new Error(data.code||"RECEIPT_STORAGE_UNAVAILABLE");error.code=data.code||"RECEIPT_STORAGE_UNAVAILABLE";error.userMessage=data.error||"";throw error}return data.receipt?.id||""}finally{S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted)}})();
   const aiTask=scanReceiptWithAI(uploadFile).finally(()=>{S.receiptStageTimings.ai=Math.round(performance.now()-aiStarted)});
   const [uploadResult,aiResult]=await Promise.allSettled([uploadTask,aiTask]);
   if(uploadResult.status==="fulfilled")S.pendingReceiptId=uploadResult.value||"";
-  else S.receiptStorageError=String(uploadResult.reason?.message||"RECEIPT_STORAGE_UNAVAILABLE");
-  let fields=null,uncertain=[];
+  else S.receiptStorageError=String(uploadResult.reason?.code||uploadResult.reason?.message||"RECEIPT_STORAGE_UNAVAILABLE");
   if(aiResult.status==="fulfilled"){
-   S.receiptStageTimings.server=aiResult.value.timings||{};fields=aiResult.value.fields||{};S.receiptPendingFields=fields;
-   const direction=String(fields.direction?.value||"").trim().toLowerCase(),destination=receiptHasValue(fields,"to_account_id")?account(fields.to_account_id.value):null;
-   const isTransfer=direction==="transfer"&&fields.direction?.confidence==="high"&&!!destination;
-   if(isTransfer){
-    S.sheet={kind:"transfer",item:null};render();
-    const from=$("#finance-transfer-form [name=from_account_id]"),to=$("#finance-transfer-form [name=to_account_id]"),amount=$("#finance-transfer-form [name=amount]"),dateInput=$("#finance-transfer-form [name=occurred_on]"),note=$("#finance-transfer-form [name=note]");
-    const receiptCurrency=String(fields.currency?.value||"").toUpperCase();let fromAccount=receiptHasValue(fields,"from_account_id")?account(fields.from_account_id.value):null;if(from&&fromAccount)from.value=fromAccount.id;if(receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)){const matching=S.accounts.find(a=>receiptCurrencyMatches(receiptCurrency,a));if(matching&&from){from.value=matching.id;fromAccount=matching}}S.receiptCurrency=receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)?receiptCurrency:"";const transferCurrencyLabel=$("#finance-transfer-form [data-transfer-currency]");if(transferCurrencyLabel)transferCurrencyLabel.textContent=amountUnit(S.receiptCurrency||fromAccount?.currency||"USD");
-    if(from&&!fromAccount)uncertain.push("حساب مبدأ");if(S.receiptCurrency)uncertain.push("ارز رسید "+S.receiptCurrency+" است؛ مبلغ تبدیل نشده است");
-
-    if(to&&destination)to.value=destination.id;else uncertain.push("حساب مقصد");
-    if(receiptHasValue(fields,"amount")){const raw=receiptNumber(fields.amount.value);if(amount&&/^\d+(?:\.\d+)?$/.test(raw)){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}));if(fields.amount.confidence!=="high")uncertain.push("مبلغ")}else uncertain.push("مبلغ")}else uncertain.push("مبلغ");
-    if(receiptHasValue(fields,"date")){if(!setReceiptDate(dateInput,fields.date.value))uncertain.push("تاریخ");else if(fields.date.confidence!=="high")uncertain.push("تاریخ")}else uncertain.push("تاریخ");
-    const noteParts=[fields.bank?.value,fields.merchant?.value].filter(Boolean);if(note&&noteParts.length)note.value=noteParts.join(" · ");
-    S.receiptOcrStatus=(uncertain.length?"انتقال تشخیص داده شد؛ این موارد را بررسی کنید: "+[...new Set(uncertain)].join("، "):"انتقال تشخیص داده شد؛ اطلاعات را بررسی و ثبت کنید.");
-    const status=$("#finance-transfer-form [data-receipt-ocr-status]");if(status)status.textContent=S.receiptOcrStatus;
+   S.receiptStageTimings.server=aiResult.value.timings||{};const fields=aiResult.value.fields||{};S.receiptPendingFields=fields;
+   const receiptFlag=fields.is_receipt?.value,receiptConfidence=fields.is_receipt?.confidence||"low";
+   if(receiptFlag===false&&receiptConfidence!=="low"){
+    if(S.pendingReceiptId){try{await api("receipts/"+encodeURIComponent(S.pendingReceiptId),"DELETE")}catch{}}
+    S.pendingReceiptId="";S.receiptCurrency="";S.receiptKindUncertain=false;S.receiptSuggestedKind="";notReceipt=true;
+    S.receiptOcrStatus=financeText("این تصویر رسید نیست. اطلاعات به‌صورت خودکار وارد نشد؛ می‌توانید هزینه را دستی ثبت کنید.");
    }else{
-    S.sheet={kind:"expense",item:null};render();
-    uncertain=applyReceiptAIFields(fields);
-    if(direction==="transfer"&&!destination){S.receiptKindUncertain=true;uncertain.push("نوع تراکنش");S.receiptOcrStatus=financeText("گیرنده جزو حساب‌های شما نیست؛ ثبت به‌عنوان هزینه را پیشنهاد می‌کنیم.")}
-    else S.receiptOcrStatus=uncertain.length?"بعضی فیلدها نیاز به بررسی دارند: "+uncertain.join("، "):financeText("رسید خوانده شد")+"؛ اطلاعات را بررسی و ثبت کنید."
+    const direction=String(fields.direction?.value||"").trim().toLowerCase(),destination=receiptHasValue(fields,"to_account_id")?account(fields.to_account_id.value):null;
+    const isTransfer=direction==="transfer"&&fields.direction?.confidence==="high"&&!!destination;
+    if(isTransfer){
+     S.sheet={kind:"transfer",item:null};render();
+     const from=$("#finance-transfer-form [name=from_account_id]"),to=$("#finance-transfer-form [name=to_account_id]"),amount=$("#finance-transfer-form [name=amount]"),dateInput=$("#finance-transfer-form [name=occurred_on]"),note=$("#finance-transfer-form [name=note]");
+     const receiptCurrency=String(fields.currency?.value||"").toUpperCase();let fromAccount=receiptHasValue(fields,"from_account_id")?account(fields.from_account_id.value):null;
+     if(from&&fromAccount)from.value=fromAccount.id;
+     if(receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)){const matching=S.accounts.find(a=>receiptCurrencyMatches(receiptCurrency,a));if(matching&&from){from.value=matching.id;fromAccount=matching}}
+     S.receiptCurrency=receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)?receiptCurrency:"";
+     const transferCurrencyLabel=$("#finance-transfer-form [data-transfer-currency]");if(transferCurrencyLabel)transferCurrencyLabel.textContent=amountUnit(S.receiptCurrency||fromAccount?.currency||"USD");
+     const uncertain=[];
+     if(!fromAccount)uncertain.push("حساب مبدأ");
+     if(S.receiptCurrency)uncertain.push("ارز رسید با حساب انتخاب‌شده متفاوت است");
+     if(to&&destination)to.value=destination.id;else uncertain.push("حساب مقصد");
+     if(receiptHasValue(fields,"amount")){const raw=receiptNumber(fields.amount.value);if(amount&&/^\d+(?:\.\d+)?$/.test(raw)){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}));if(fields.amount.confidence!=="high")uncertain.push("مبلغ")}else uncertain.push("مبلغ")}else uncertain.push("مبلغ");
+     if(receiptHasValue(fields,"date")){if(!setReceiptDate(dateInput,fields.date.value))uncertain.push("تاریخ");else if(fields.date.confidence!=="high")uncertain.push("تاریخ")}else if(dateInput)dateInput.value="";
+     const noteParts=[fields.bank?.value,fields.merchant?.value].filter(Boolean);if(note&&noteParts.length)note.value=noteParts.join(" · ");
+     S.receiptOcrStatus=uncertain.length?financeText("چند فیلد نیاز به بررسی دارند؛ موارد علامت‌خورده را بررسی کنید."):financeText("رسید خوانده شد؛ اطلاعات را بررسی و ثبت کنید.");
+     const status=$("#finance-transfer-form [data-receipt-ocr-status]");if(status)status.textContent=S.receiptOcrStatus;
+    }else{
+     S.sheet={kind:"expense",item:null};render();
+     const uncertain=applyReceiptAIFields(fields);
+     if(direction==="transfer"&&!destination){S.receiptSuggestedKind="expense";S.receiptOcrStatus=financeText("گیرنده جزو حساب‌های شما نیست؛ پیشنهاد می‌شود این مورد را به‌عنوان هزینه ثبت کنید.")}
+     else{S.receiptSuggestedKind="";if(receiptFlag!==true||receiptConfidence==="low")uncertain.push("تشخیص رسید");S.receiptOcrStatus=uncertain.length?financeText("چند فیلد نیاز به بررسی دارند؛ موارد علامت‌خورده را بررسی کنید."):financeText("رسید خوانده شد؛ اطلاعات را بررسی و ثبت کنید.")}
+    }
    }
    console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, clientTotalMs:Math.round(performance.now()-S.receiptClientStartedAt), imageBytes:uploadFile.size});
   }else{
-   for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
-   S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus="خواندن انجام نشد · کد: "+S.receiptOcrErrorCode+(aiResult.reason?.suggestedModel?" · مدل جایگزین: @cf/meta/llama-3.2-11b-vision-instruct":"");
+   S.receiptOcrErrorCode=String(aiResult.reason?.code||aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";
+   S.receiptOcrStatus=financeText("خواندن رسید انجام نشد. دوباره تلاش کنید یا اطلاعات را دستی وارد کنید.");
   }
  }
- if(S.receiptClientStartedAt){const timing=S.receiptStageTimings||{},server=timing.server||{},total=Math.round(performance.now()-S.receiptClientStartedAt);S.receiptOcrStatus+=" · "+(total/1000).toFixed(1)+"s ("+financeText("زمان فشرده‌سازی")+" "+(timing.compression||0)+"ms / "+financeText("زمان ذخیره")+" "+(timing.upload||0)+"ms / "+financeText("زمان هوش مصنوعی")+" "+(timing.ai||0)+"ms / model "+(server.model||0)+"ms)";}
+ if(S.receiptStorageError){const storageMessage=receiptStorageMessage(S.receiptStorageError);S.receiptOcrStatus=(S.receiptOcrStatus?S.receiptOcrStatus+" ":"")+storageMessage}
  updateReceiptOcrStatus();
  const receiptId=document.querySelector("#finance-transaction-form [name=receipt_id], #finance-transfer-form [name=receipt_id]");if(receiptId)receiptId.value=S.pendingReceiptId||"";
- if(S.pendingReceiptId)toast(homeText("عکس رسید ذخیره شد."));
- else toast(homeText("رسید بدون عکس ذخیره‌شده؛ ثبت دستی همچنان در دسترس است."));
+ if(notReceipt)toast(financeText("این تصویر رسید نیست."));
+ else if(S.pendingReceiptId)toast(financeText("عکس رسید ذخیره شد."));
+ else if(S.receiptStorageError)toast(receiptStorageMessage(S.receiptStorageError));
 }
+function receiptStorageMessage(code){switch(String(code||"")){case"RECEIPT_USER_LIMIT":return financeText("سهمیهٔ ذخیرهٔ ۱۰ عکس در ۳۰ روز پر شده است؛ عکس جدید ذخیره نشد.");case"RECEIPT_STORAGE_FULL":return financeText("فضای ذخیرهٔ عکس رسید پر شده است؛ می‌توانید هزینه را بدون عکس ثبت کنید.");case"RECEIPT_COMPRESSION_FAILED":return financeText("فشرده‌سازی تصویر انجام نشد؛ می‌توانید هزینه را بدون عکس ثبت کنید.");case"RECEIPT_SIZE_INVALID":return financeText("حجم عکس برای ذخیره بیش از حد مجاز است.");case"RECEIPT_TYPE_INVALID":return financeText("نوع فایل عکس برای ذخیره پشتیبانی نمی‌شود.");default:return financeText("ذخیرهٔ عکس رسید انجام نشد؛ می‌توانید هزینه را بدون عکس ثبت کنید.")}}
 function bindReceiptInputs(scope){
  const camera=scope.querySelector("#finance-receipt-camera"),gallery=scope.querySelector("#finance-receipt-gallery");
  for(const input of [camera,gallery])if(input)input.onchange=()=>{const file=input.files?.[0];if(file)handleReceiptSelection(file);input.value=""};
