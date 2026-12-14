@@ -9,6 +9,7 @@ const cookie=(req,name)=>((req.headers.get("Cookie")||"").split("; ").find(x=>x.
 const now=()=>Date.now();
 const isoDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
 export const receiptDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
+export const receiptAmountDigits=s=>receiptDigits(s).replace(/[٬،,\s]/g,"").replace(/[٫]/g,".");
 export function receiptJalaliToISO(jy,jm,jd){
  jy=Number(jy);jm=Number(jm);jd=Number(jd);
  if(!Number.isInteger(jy)||!Number.isInteger(jm)||!Number.isInteger(jd)||jy<1200||jy>1600||jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:30))return null;
@@ -200,7 +201,7 @@ async function route(req,env,path){
     const fields={is_receipt:{value:typeof parsed.is_receipt?.value==="boolean"?parsed.is_receipt.value:parsed.is_receipt===true?true:parsed.is_receipt===false?false:null,confidence:["high","medium","low"].includes(String(parsed.is_receipt?.confidence||"low").toLowerCase())?String(parsed.is_receipt?.confidence||"low").toLowerCase():"low",evidence:String(parsed.is_receipt?.evidence||"").slice(0,180)},direction:field(parsed.direction),currency:field(parsed.currency),amount:field(parsed.amount),date:field(parsed.date),category:field(parsed.category),merchant:field(parsed.merchant),bank:field(parsed.bank),account_id:field(parsed.account_id),from_account_id:field(parsed.from_account_id),to_account_id:field(parsed.to_account_id),bill_type:field(parsed.bill_type),bill_id:field(parsed.bill_id),payment_id:field(parsed.payment_id),transaction_number:field(parsed.transaction_number),tracking_number:field(parsed.tracking_number),reference_number:field(parsed.reference_number)};
     if(fields.direction.value)fields.direction.value=normalizeReceiptDirection(fields.direction.value);
      if(fields.currency.value){fields.currency.value=String(fields.currency.value).trim().toUpperCase();if(!/^[A-Z]{3}$/.test(fields.currency.value)||(fields.currency.value==="EUR"&&!/(?:EUR|€|euro|یورو)/i.test(fields.currency.evidence||"")))fields.currency={...fields.currency,value:null,confidence:"low"}}
-    if(fields.amount.value&&!/^[\d۰-۹٠-٩٬,٫.\s]+$/.test(fields.amount.value))fields.amount={...fields.amount,value:null,confidence:"low"};
+    if(fields.amount.value){const normalizedAmount=receiptAmountDigits(fields.amount.value);if(/^\d+(?:\.\d+)?$/.test(normalizedAmount))fields.amount={...fields.amount,value:normalizedAmount};else fields.amount={...fields.amount,value:null,confidence:"low"}}
     if(fields.date.value){const normalizedDate=receiptDateToISO(fields.date.value);if(normalizedDate)fields.date={...fields.date,value:normalizedDate};else fields.date={...fields.date,value:null,confidence:"low"}}
     if(fields.direction.value&&!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
