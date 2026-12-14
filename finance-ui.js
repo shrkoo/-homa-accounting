@@ -301,7 +301,7 @@ async function scanReceiptWithAI(file){
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.requestId=data.request_id||"";error.suggestedModel=data.suggested_model||"";throw error}
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt??data.fields?.is_receipt,message:data.message||""};
 }
-function receiptStorageMessage(code){const messages={RECEIPT_USER_LIMIT:"سهمیهٔ ذخیرهٔ عکس رسید در ۳۰ روز اخیر تکمیل شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_FULL:"فضای ذخیرهٔ عکس رسید پر شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_SIZE_INVALID:"حجم عکس برای ذخیره بیش از حد مجاز است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_TYPE_INVALID:"فرمت عکس برای ذخیره پشتیبانی نمی‌شود.",RECEIPT_STORAGE_UNAVAILABLE:"سرویس ذخیرهٔ عکس رسید در دسترس نیست؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_RESPONSE_INVALID:"ذخیرهٔ عکس تأیید نشد؛ تراکنش بدون عکس قابل ثبت است."};return financeText(messages[code]||"عکس رسید ذخیره نشد؛ اتصال اینترنت را بررسی کنید. تراکنش بدون عکس همچنان قابل ثبت است.")}
+function receiptStorageMessage(code){const messages={RECEIPT_USER_LIMIT:"سهمیهٔ ذخیرهٔ عکس رسید در ۳۰ روز اخیر تکمیل شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_FULL:"فضای ذخیرهٔ عکس رسید پر شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_SIZE_INVALID:"حجم عکس برای ذخیره بیش از حد مجاز است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_TYPE_INVALID:"فرمت عکس برای ذخیره پشتیبانی نمی‌شود.",RECEIPT_SIGNATURE_INVALID:"محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",RECEIPT_COMPRESSION_FAILED:"فشرده‌سازی عکس انجام نشد؛ دوباره تصویر را انتخاب کنید.",RECEIPT_STORAGE_UNAVAILABLE:"سرویس ذخیرهٔ عکس رسید در دسترس نیست؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_RESPONSE_INVALID:"ذخیرهٔ عکس تأیید نشد؛ تراکنش بدون عکس قابل ثبت است."};return financeText(messages[code]||"عکس رسید ذخیره نشد؛ اتصال اینترنت را بررسی کنید. تراکنش بدون عکس همچنان قابل ثبت است.")}
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
 function receiptNumber(value){return String(value??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬،,\s]/g,"").replace(/[٫]/g,".")}
@@ -377,7 +377,7 @@ async function handleReceiptSelection(file){
    S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus=financeText("خواندن رسید انجام نشد. دوباره تلاش کنید یا اطلاعات را دستی وارد کنید.");
   }
  }
- if(S.receiptStorageError)S.receiptOcrStatus+=(S.receiptOcrStatus?" · ":"")+receiptStorageMessage(S.receiptStorageError);
+ if(S.receiptStorageError){S.receiptOcrStatus+=(S.receiptOcrStatus?" · ":"")+receiptStorageMessage(S.receiptStorageError);if(!S.receiptOcrErrorCode)S.receiptOcrErrorCode=S.receiptStorageError}
  updateReceiptOcrStatus();
  const receiptId=document.querySelector("#finance-transaction-form [name=receipt_id], #finance-transfer-form [name=receipt_id]");if(receiptId)receiptId.value=S.pendingReceiptId||"";
  if(S.pendingReceiptId)toast(homeText("عکس رسید ذخیره شد."));
