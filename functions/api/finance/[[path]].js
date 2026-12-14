@@ -188,8 +188,7 @@ async function route(req,env,path){
      const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_tokens:1200,chat_template_kwargs:{enable_thinking:false}});
     const modelMs=Date.now()-modelStartedAt;modelElapsedMs=modelMs;
      const choice=result?.choices?.[0],finishReason=String(choice?.finish_reason||result?.finish_reason||"unknown");modelFinishReason=finishReason;
-    if(typeof result==="string")modelContent=result;
-     let modelContent=choice?.message?.content;
+    let modelContent=typeof result==="string"?result:choice?.message?.content;
      if(Array.isArray(modelContent))modelContent=modelContent.map(part=>typeof part==="string"?part:String(part?.text||"")).join("\n");
      if(typeof modelContent!=="string"||!modelContent.trim())modelContent=typeof result?.response==="string"?result.response:"";
      const responseChars=modelContent.length;modelResponseChars=responseChars;const cleaned=modelContent.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim(),start=cleaned.indexOf("{"),end=cleaned.lastIndexOf("}");
