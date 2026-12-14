@@ -299,8 +299,9 @@ async function scanReceiptWithAI(file){
  const form=new FormData();form.append("file",file);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.requestId=data.request_id||"";error.suggestedModel=data.suggested_model||"";throw error}
- return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt,message:data.message||""};
+ return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt??data.fields?.is_receipt,message:data.message||""};
 }
+function receiptStorageMessage(code){const messages={RECEIPT_USER_LIMIT:"سهمیهٔ ذخیرهٔ عکس رسید در ۳۰ روز اخیر تکمیل شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_FULL:"فضای ذخیرهٔ عکس رسید پر شده است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_SIZE_INVALID:"حجم عکس برای ذخیره بیش از حد مجاز است؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_TYPE_INVALID:"فرمت عکس برای ذخیره پشتیبانی نمی‌شود.",RECEIPT_STORAGE_UNAVAILABLE:"سرویس ذخیرهٔ عکس رسید در دسترس نیست؛ تراکنش بدون عکس قابل ثبت است.",RECEIPT_STORAGE_RESPONSE_INVALID:"ذخیرهٔ عکس تأیید نشد؛ تراکنش بدون عکس قابل ثبت است."};return financeText(messages[code]||"عکس رسید ذخیره نشد؛ اتصال اینترنت را بررسی کنید. تراکنش بدون عکس همچنان قابل ثبت است.")}
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
 function receiptNumber(value){return String(value??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬،,\s]/g,"").replace(/[٫]/g,".")}
@@ -342,7 +343,7 @@ async function handleReceiptSelection(file){
  try{uploadFile=await compressReceiptImage(file)}catch{S.receiptStorageError="RECEIPT_COMPRESSION_FAILED"}finally{S.receiptStageTimings.compression=Math.round(performance.now()-compressionStarted)}
  if(!uploadFile){S.receiptOcrStatus="فشرده‌سازی عکس انجام نشد؛ مبلغ و جزئیات را دستی وارد کنید."}
  else{
-  const uploadStarted=performance.now(),aiStarted=performance.now();const uploadTask=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.code||"RECEIPT_STORAGE_UNAVAILABLE");return data.receipt?.id||""}finally{S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted)}})();
+  const uploadStarted=performance.now(),aiStarted=performance.now();const uploadTask=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.code||"RECEIPT_STORAGE_UNAVAILABLE");const receiptId=data.receipt?.id;if(!receiptId)throw new Error("RECEIPT_STORAGE_RESPONSE_INVALID");return receiptId}finally{S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted)}})();
   const aiTask=scanReceiptWithAI(uploadFile).finally(()=>{S.receiptStageTimings.ai=Math.round(performance.now()-aiStarted)});
   const [uploadResult,aiResult]=await Promise.allSettled([uploadTask,aiTask]);
   if(uploadResult.status==="fulfilled")S.pendingReceiptId=uploadResult.value||"";
@@ -350,7 +351,7 @@ async function handleReceiptSelection(file){
   let fields=null,uncertain=[];
   if(aiResult.status==="fulfilled"){
    S.receiptStageTimings.server=aiResult.value.timings||{};fields=aiResult.value.fields||{};S.receiptPendingFields=fields;
-   const direction=String(fields.direction?.value||"").trim().toLowerCase(),destination=receiptHasValue(fields,"to_account_id")?account(fields.to_account_id.value):null;
+   if(fields.is_receipt?.value===false&&fields.is_receipt?.confidence==="high"){if(S.pendingReceiptId){try{await fetch("/api/finance/receipts/"+encodeURIComponent(S.pendingReceiptId),{method:"DELETE",credentials:"include"})}catch{}}S.pendingReceiptId="";S.receiptKindUncertain=false;S.receiptOcrStatus=financeText("این تصویر رسید نیست. لطفاً تصویر رسید را انتخاب کنید.");const hidden=document.querySelector("#finance-transaction-form [name=receipt_id]");if(hidden)hidden.value="";updateReceiptOcrStatus();toast(S.receiptOcrStatus);return}const direction=String(fields.direction?.value||"").trim().toLowerCase(),destination=receiptHasValue(fields,"to_account_id")?account(fields.to_account_id.value):null;
    const isTransfer=direction==="transfer"&&fields.direction?.confidence==="high"&&!!destination;
    if(isTransfer){
     S.sheet={kind:"transfer",item:null};render();
@@ -370,17 +371,17 @@ async function handleReceiptSelection(file){
     if(direction==="transfer"&&!destination){S.receiptKindUncertain=true;uncertain.push("نوع تراکنش");S.receiptOcrStatus=financeText("گیرنده جزو حساب‌های شما نیست؛ ثبت به‌عنوان هزینه را پیشنهاد می‌کنیم.")}
     else S.receiptOcrStatus=uncertain.length?"بعضی فیلدها نیاز به بررسی دارند: "+uncertain.join("، "):financeText("رسید خوانده شد")+"؛ اطلاعات را بررسی و ثبت کنید."
    }
-   console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, clientTotalMs:Math.round(performance.now()-S.receiptClientStartedAt), imageBytes:uploadFile.size});
+   
   }else{
    for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
-   S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus="خواندن انجام نشد · کد: "+S.receiptOcrErrorCode+(aiResult.reason?.suggestedModel?" · مدل جایگزین: @cf/meta/llama-3.2-11b-vision-instruct":"");
+   S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus=financeText("خواندن رسید انجام نشد. دوباره تلاش کنید یا اطلاعات را دستی وارد کنید.");
   }
  }
- if(S.receiptClientStartedAt){const timing=S.receiptStageTimings||{},server=timing.server||{},total=Math.round(performance.now()-S.receiptClientStartedAt);S.receiptOcrStatus+=" · "+(total/1000).toFixed(1)+"s ("+financeText("زمان فشرده‌سازی")+" "+(timing.compression||0)+"ms / "+financeText("زمان ذخیره")+" "+(timing.upload||0)+"ms / "+financeText("زمان هوش مصنوعی")+" "+(timing.ai||0)+"ms / model "+(server.model||0)+"ms)";}
+ if(S.receiptStorageError)S.receiptOcrStatus+=(S.receiptOcrStatus?" · ":"")+receiptStorageMessage(S.receiptStorageError);
  updateReceiptOcrStatus();
  const receiptId=document.querySelector("#finance-transaction-form [name=receipt_id], #finance-transfer-form [name=receipt_id]");if(receiptId)receiptId.value=S.pendingReceiptId||"";
  if(S.pendingReceiptId)toast(homeText("عکس رسید ذخیره شد."));
- else toast(homeText("رسید بدون عکس ذخیره‌شده؛ ثبت دستی همچنان در دسترس است."));
+ else toast(receiptStorageMessage(S.receiptStorageError));
 }
 function bindReceiptInputs(scope){
  const camera=scope.querySelector("#finance-receipt-camera"),gallery=scope.querySelector("#finance-receipt-gallery");
