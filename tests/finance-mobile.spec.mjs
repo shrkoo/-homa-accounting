@@ -42,7 +42,7 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
   await home.locator('[data-action="expense"]').click();
   await expect(page.getByTestId("finance-account-sheet")).toBeVisible();
   await expect(page.locator("#finance-account-form")).toBeVisible();
-  await page.locator(".finance-account-sheet .sheet-x").click();
+  await page.getByTestId("finance-account-sheet").locator(".sheet-x").click();
 
   // The receipt guide routes to the prepared guide, not a fake AI response.
   await home.locator('[data-action="scan-receipt"]').click();
@@ -66,7 +66,7 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
   await expect(accountForm).toBeVisible();
   const firstName = "کیف پول اصلی " + randomUUID().slice(0, 6);
   const secondName = "حساب مقصد " + randomUUID().slice(0, 6);
-  for (const [name, opening] of [[firstName, "100000000000"], [secondName, "0"]]) {
+  for (const [name, opening] of [[firstName, "10000000000000"], [secondName, "0"]]) {
     await accountForm.locator('[name="name"]').fill(name);
     await accountForm.locator('[name="currency"]').fill("IRR");
     await accountForm.locator('[name="opening"]').fill(opening);
@@ -133,7 +133,7 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
     }));
     return items;
   }, [accounts.find(a => a.name === firstName).id, accounts.find(a => a.name === secondName).id]);
-  expect(balances).toEqual([30000000000, 70000000000]);
+  expect(balances).toEqual([9930000000000, 70000000000]);
 
   await page.getByTestId("finance-tab-activity").click();
   await expect(page.locator(".finance-view")).toBeVisible();
