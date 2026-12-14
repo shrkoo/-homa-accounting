@@ -624,3 +624,6 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-heading-title{flex-wrap:wrap}
 #finance-sheet-root .sheet-heading{flex-wrap:wrap}
 #finance-sheet-root .sheet-heading h3{flex:1 1 auto;min-width:0}
+
+.finance-receipt-download{display:inline-flex;align-items:center;gap:5px;margin:6px 0;color:#236947;font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.finance-receipt-currency-warning{display:inline-block;margin-inline:4px;color:#8a5a16;font-size:12px;font-weight:600}
