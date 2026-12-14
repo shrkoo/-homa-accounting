@@ -31,7 +31,7 @@ export function receiptDateToISO(value){
 }
 export const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(کارتبهکارت|پایا|ساتنا)$/.test(s))return null;if(/^(transfer|transferred|انتقال|انتقالوجه|بینحساب|حوالهداخلی)$/.test(s))return "transfer";if(/^(income|received|deposit|دریافت|درآمد)$/.test(s))return "income";if(/^(expense|payment|paid|هزینه|پرداخت)$/.test(s))return "expense";return value;};
 const normalizeReceiptAccount=value=>String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g,"").trim().toLocaleLowerCase("fa");
-const RECEIPT_MAX_BYTES=4*1024*1024;
+const RECEIPT_MAX_BYTES=2*1024*1024;
 
 const int=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
 const text=(v,max)=>typeof v==="string"&&v.trim().length>0&&v.trim().length<=max;
