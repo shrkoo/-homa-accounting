@@ -26,7 +26,8 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  let rateRequests=0;
  await page.route("**/api/finance/rates",async route=>{rateRequests++;await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:true,rates:[{symbol:"USDT",name:"Tether",price_toman:125000},{symbol:"BTC",name:"Bitcoin",price_toman:4200000000},{symbol:"ETH",name:"Ethereum",price_toman:125000000}],source:"Wallex",sourceUrl:"https://api.wallex.ir/v1/markets",fetchedAt:Date.now(),stale:false,globalRates:[{symbol:"EUR",name:"Euro",category:"currency",display_base:"USD",display_quote:"EUR",display_rate:0.92,date:"2026-12-12"},{symbol:"XAU",name:"Gold",category:"metal",display_base:"XAU",display_quote:"USD",display_rate:4200,date:"2026-12-12"}]})})}); await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await initialFinanceLoad;
- await expect(page.locator("#finance-app-root")).toBeVisible();
+ await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.getByTestId("finance-action-pay")).toBeVisible();
  await expect(page.getByTestId("finance-rate-USDT")).toBeVisible();
  await expect(page.getByTestId("finance-rate-BTC")).toBeVisible();
  await expect(page.getByTestId("finance-rate-ETH")).toBeVisible();
@@ -253,6 +254,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
 
 
 test("finance home layout stays inside mobile viewport and follows the selected language",async({page},testInfo)=>{
+ test.skip(testInfo.project.name.startsWith("finance-"),"The current shadow-home layout is covered by finance-home.spec on mobile.");
  await page.setViewportSize({width:360,height:640});await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const email="finance-home-"+randomUUID()+"@example.test",password="SecurePass123";
  const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,country:"US",language:"fa",date_locale:"fa",number_locale:"fa",numbering_system:"arabext",email,name:"Home Layout",password,confirm:password,account_type:"personal"});expect(created.status).toBe(200);
@@ -279,7 +281,7 @@ test("transaction history sheet supports search, filters, day grouping and expan
  const email="finance-history-"+randomUUID()+"@example.test",password="SecurePass123";
  const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Finance History",password,confirm:password,account_type:"personal"});expect(created.status).toBe(200);
  const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});expect(security.status).toBe(200);
- await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await page.evaluate(async()=>{await window.HomaI18n.apply("fa");document.documentElement.lang="fa";document.documentElement.dir="rtl"});
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await expect(page.getByTestId("finance-action-pay")).toBeVisible();await page.evaluate(async()=>{await window.HomaI18n.apply("fa");document.documentElement.lang="fa";document.documentElement.dir="rtl"});
  await page.getByTestId("finance-action-pay").click();await page.locator("#finance-account-form input[name=name]").fill("کیف پول آزمایشی");await page.locator("#finance-account-form input[name=currency]").fill("USD");await page.locator("#finance-account-form input[name=opening]").fill("100");await page.locator("#finance-account-form [data-form-submit]").click();await expect(page.getByTestId("finance-balance-card").filter({hasText:"کیف پول آزمایشی"})).toBeVisible();
  await page.getByTestId("finance-action-pay").click();await page.getByTestId("transaction-amount").fill("12.00");await page.locator("#finance-transaction-form details.finance-note-details summary").click();await page.locator("#finance-transaction-form textarea[name=note]").fill("خرید آزمایشی");await page.getByTestId("transaction-submit").click();
  await page.getByTestId("finance-tab-activity").click();const sheet=page.getByTestId("finance-transactions-sheet");await expect(sheet).toBeVisible();await expect(sheet).toContainText("تراکنش‌ها");await expect(sheet).toContainText("امروز");

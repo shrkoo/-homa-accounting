@@ -32,7 +32,8 @@ test("finance action sheets handle no-account, expense, income, transfer and val
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
-  await expect(page.locator("#finance-app-root")).toBeVisible();
+  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect(page.getByTestId("finance-action-pay")).toBeVisible();
   await page.evaluate(async () => { await window.HomaI18n.apply("en"); });
 
   for (const action of ["finance-action-pay", "finance-action-receive", "finance-action-more", "finance-action-new-transaction"]) {
@@ -102,13 +103,15 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await moreSheet.locator(".sheet-x").click();
   await page.getByTestId("finance-tab-home").click();
   const homeScrollLayout = await page.evaluate(() => {
-    const sheet = document.querySelector(".finance-home-transactions");
+    const shadow = document.querySelector("#homa-personal-shadow-host")?.shadowRoot;
+    const sheet = shadow?.querySelector(".finance-home-transactions");
     const content = sheet?.querySelector(".finance-activity-content");
+    const shell = shadow?.querySelector(".home-shell");
     return {
       documentOverflowY: getComputedStyle(document.documentElement).overflowY,
       sheetHeight: sheet?.getBoundingClientRect().height || 0,
       contentOverflowY: content ? getComputedStyle(content).overflowY : "",
-      rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom) || 0
+      rootPaddingBottom: shell ? parseFloat(getComputedStyle(shell).paddingBottom) || 0 : 0
     };
   });
   expect(homeScrollLayout.documentOverflowY).toBe("auto");
