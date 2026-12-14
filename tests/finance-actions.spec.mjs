@@ -30,6 +30,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   });
   expect(security.status).toBe(200);
 
+  await page.route("**/api/finance/rates",async route=>route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({available:true,rates:[],globalRates:[],source:"test"})}));
   const initialFinanceLoad=Promise.all(["accounts?limit=100","categories?limit=100","settings","transfers?limit=100","transactions?limit=100&offset=0"].map(path=>{
     const [endpoint,query=""]=path.split("?");
     return page.waitForResponse(response=>{
