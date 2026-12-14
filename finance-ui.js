@@ -288,7 +288,7 @@ async function compressReceiptImage(file){
 async function scanReceiptWithAI(file){
  const form=new FormData();form.append("file",file);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));
- if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.requestId=data.request_id||"";throw error}
+ if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.requestId=data.request_id||"";error.suggestedModel=data.suggested_model||"";throw error}
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt,message:data.message||""};
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
@@ -313,6 +313,7 @@ function applyReceiptAIFields(fields){
   let input=$("#finance-transaction-form [name=amount]"),form=input?.closest("form"),target=account(form?.elements?.account_id?.value||S.selected),currency=String(fields.currency?.value||"").toUpperCase(),currencyKnown=receiptHasValue(fields,"currency")&&/^[A-Z]{3}$/.test(currency),amountText=receiptNumber(fields.amount.value);if(currencyKnown&&!receiptCurrencyMatches(currency,target)){const matching=S.accounts.find(a=>a.currency===currency||(["IRR","IRT"].includes(currency)&&["IRR","IRT"].includes(a.currency))),select=form?.elements?.account_id;if(matching&&select){select.value=matching.id;select.dispatchEvent(new Event("change",{bubbles:true}));target=matching}}const mismatch=currencyKnown&&(!target||currency!==String(target.currency||"").toUpperCase())&&!(target&&["IRR","IRT"].includes(currency)&&["IRR","IRT"].includes(String(target.currency||"").toUpperCase()));S.receiptCurrency=mismatch?currency:"";if(mismatch&&input){input.dataset.amountExponent=String(exp(currency));const currencyLabel=input.closest(".finance-amount-input-wrap")?.querySelector("[data-amount-currency]");if(currencyLabel)currencyLabel.textContent=amountUnit(currency)}
   if(input&&!String(input.value||"").trim()&&/^\d+(?:\.\d+)?$/.test(amountText)){input.value=amountText;input.dispatchEvent(new Event("input",{bubbles:true}));clearReceiptField("amount");if(!high("amount")||!currencyKnown)mark("amount");if(!currencyKnown)uncertain.push("واحد پول رسید مشخص نیست؛ بررسی شود");if(mismatch)uncertain.push("واحد پول رسید "+currency+" است؛ حساب "+String(target?.currency||"—")+" انتخاب شده؛ مبلغ تبدیل نشده است")}else mark("amount")
  }else mark("amount");
+ if(has("currency")&&!high("currency"))mark("currency");
  if(has("date")){const input=$("#finance-transaction-form [name=occurred_on]");if(setReceiptDate(input,fields.date.value)){clearReceiptField("date");if(!high("date"))mark("date")}else mark("date")}else mark("date");
  if(has("category")){const input=$("#finance-transaction-form [name=category_id]"),choice=document.querySelector('#finance-transaction-form [data-category-choice="'+String(fields.category.value)+'"]');if(input&&choice){input.value=String(fields.category.value);choice.parentElement.querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===choice));clearReceiptField("category");if(!high("category"))mark("category")}else mark("category")}else mark("category");
  const party=has("merchant")?fields.merchant.value:"",merchantInput=$("#finance-transaction-form [name=merchant]");if(party&&merchantInput&&!String(merchantInput.value||"").trim())merchantInput.value=String(party).slice(0,160);
@@ -362,7 +363,7 @@ async function handleReceiptSelection(file){
    console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, clientTotalMs:Math.round(performance.now()-S.receiptClientStartedAt), imageBytes:uploadFile.size});
   }else{
    for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
-   S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus="خواندن انجام نشد · کد: "+S.receiptOcrErrorCode;
+   S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus="خواندن انجام نشد · کد: "+S.receiptOcrErrorCode+(aiResult.reason?.suggestedModel?" · مدل جایگزین: @cf/meta/llama-3.2-11b-vision-instruct":"");
   }
  }
  if(S.receiptClientStartedAt)S.receiptOcrStatus+=" · "+((performance.now()-S.receiptClientStartedAt)/1000).toFixed(1)+"s";
@@ -377,7 +378,7 @@ function bindReceiptInputs(scope){
 }
 
 const RECEIPT_MAX_BYTES=2*1024*1024;
-const RECEIPT_FIELD_LABELS={direction:"نوع تراکنش",amount:"مبلغ",date:"تاریخ",category:"دسته‌بندی",merchant:"نام طرف حساب",bank:"بانک",account_id:"حساب بانکی"};
+const RECEIPT_FIELD_LABELS={direction:"نوع تراکنش",amount:"مبلغ",currency:"واحد پول",date:"تاریخ",category:"دسته‌بندی",merchant:"نام طرف حساب",bank:"بانک",account_id:"حساب بانکی"};
 function markReceiptField(name){const field=$("#finance-transaction-form [data-receipt-field='"+name+"']");if(!field)return;field.classList.add("receipt-field-uncertain");let hint=field.querySelector("[data-receipt-confidence]");if(!hint){hint=document.createElement("small");hint.dataset.receiptConfidence="";hint.className="finance-field-error receipt-confidence-hint";hint.textContent="نیازمند بررسی";field.append(hint)}}
 function clearReceiptField(name){const field=$("#finance-transaction-form [data-receipt-field='"+name+"']");if(!field)return;field.classList.remove("receipt-field-uncertain");field.querySelector("[data-receipt-confidence]")?.remove()}
 document.body.addEventListener("input",event=>{const field=event.target.closest?.("#finance-transaction-form [data-receipt-field]");if(field)clearReceiptField(field.dataset.receiptField)});
