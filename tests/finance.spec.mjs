@@ -105,6 +105,11 @@ test("financial CRUD, exact balances, pagination and strict per-user isolation",
  expect((await (await request.get("/api/finance/accounts/"+largeAccountId)).json()).item.balance_minor).toBe(70000000000);
  const largeHistory=await request.get("/api/finance/balance-history?currency=IRR&from=2026-12-10&to=2026-12-10");
  expect(largeHistory.status()).toBe(200);expect((await largeHistory.json()).items.at(-1).balance_minor).toBe(70000000000);
+ const tenTrillion=await request.post("/api/finance/transactions",{data:{account_id:largeAccountId,kind:"income",amount_minor:10000000000000,occurred_on:"2026-12-10",source:"manual"}});
+ expect(tenTrillion.status()).toBe(201);const tenTrillionId=(await tenTrillion.json()).item.id;
+ expect((await (await request.get("/api/finance/accounts/"+largeAccountId)).json()).item.balance_minor).toBe(10070000000000);
+ expect((await request.delete("/api/finance/transactions/"+tenTrillionId)).status()).toBe(200);
+ expect((await (await request.get("/api/finance/accounts/"+largeAccountId)).json()).item.balance_minor).toBe(70000000000);
  const overLimit=await request.post("/api/finance/transactions",{data:{account_id:largeAccountId,kind:"income",amount_minor:Number.MAX_SAFE_INTEGER+1,occurred_on:"2026-12-10",source:"manual"}});
  expect(overLimit.status()).toBe(400);expect((await overLimit.json()).code).toBe("AMOUNT_LIMIT_EXCEEDED");
  expect((await request.delete("/api/finance/transactions/"+largeIncomeId)).status()).toBe(200);
