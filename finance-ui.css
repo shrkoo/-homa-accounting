@@ -586,3 +586,18 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-receipt-guide{display:block;color:var(--muted,#8b9b91);font-size:12px;line-height:1.5;margin-top:3px}.finance-receipt-retry{margin-inline-start:8px;padding:5px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
 
 .finance-form-help{display:inline-grid;place-items:center;flex:0 0 30px;width:30px;height:30px;margin-inline-start:8px;border:1px solid #2d7657;border-radius:50%;background:#eaf4ee;color:#26372e;font-family:inherit;font-size:16px;font-weight:700;line-height:1;cursor:pointer}.finance-form-help-text{flex-basis:100%;width:100%;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:#edf5ef;color:#254d39;font-size:12px;line-height:1.7;white-space:normal}.finance-kind-question{display:block;width:100%;margin:10px 0;padding:12px;border:1px solid #d6e5dc;border-radius:12px;background:#f4f8f5;color:#26372e;font-size:14px;font-weight:700;text-align:center}.finance-kind-question~.finance-amount-field{margin-top:8px}.finance-kind-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.finance-kind-switch button{min-height:46px;font-size:14px;font-weight:700}
+
+
+/* Transfer form: keep all fields in one scroll area and the submit action below it. */
+#finance-sheet-root .finance-transfer-sheet{position:fixed!important;inset:0!important;width:100vw!important;height:var(--finance-visual-height,100dvh)!important;max-height:var(--finance-visual-height,100dvh)!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important}
+#finance-sheet-root .finance-transfer-sheet>.sheet-heading{flex:0 0 auto!important}
+#finance-sheet-root .finance-transfer-form,#finance-sheet-root #finance-transfer-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#finance-sheet-root #finance-transfer-form .finance-transaction-fields{display:grid!important;grid-auto-rows:max-content!important;gap:12px!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;padding:2px 2px 18px!important}
+#finance-sheet-root #finance-transfer-form>[data-form-submit]{position:static!important;flex:0 0 auto!important;width:100%!important;min-height:52px!important;margin:10px 0 0!important}
+.finance-transfer-account-hint{padding:10px 12px;border:1px solid var(--homa-green-line);border-radius:12px;background:#f7fbf8;color:#315b43;font-size:12px;line-height:1.8}
+.finance-transfer-account-hint p{margin:0 0 8px}
+.finance-transfer-account-hint button{min-height:42px;padding:0 12px;border-radius:10px}
+.finance-form-help{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:34px!important;padding:0 12px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap!important}
+.finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important}
+.finance-form-help-text ol{margin:6px 0 0;padding-inline-start:22px}
+.finance-form-help-text li{margin:3px 0}
