@@ -620,3 +620,7 @@ body.finance-sheet-open .finance-nav{display:none!important}
 #finance-sheet-root .finance-transaction-sheet .finance-transaction-fields{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;touch-action:pan-y!important;padding-bottom:20px!important}
 #finance-sheet-root .finance-transfer-sheet .finance-transaction-form [data-form-submit],
 #finance-sheet-root .finance-transaction-sheet .finance-transaction-form [data-form-submit]{position:static!important;flex:0 0 auto!important;width:100%;margin-top:10px!important;margin-bottom:env(safe-area-inset-bottom)!important}
+
+.finance-heading-title{flex-wrap:wrap}
+#finance-sheet-root .sheet-heading{flex-wrap:wrap}
+#finance-sheet-root .sheet-heading h3{flex:1 1 auto;min-width:0}
