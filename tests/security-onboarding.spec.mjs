@@ -30,7 +30,7 @@ test("existing account without configured PIN opens its existing dashboard direc
  await request.post("/api/auth/logout",{data:guard()});
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.locator("#legacy-pin-setup")).toBeHidden();await expect(page.locator("#onboarding-security")).toBeHidden();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  const security=await page.request.get("/api/auth/security");expect(await security.json()).toMatchObject({configured:false});
@@ -45,7 +45,7 @@ test("successful password login enters the app immediately and locks only after 
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.evaluate(()=>localStorage.setItem("homa-security-auto-lock","0"));
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("#finance-app-root")).toBeVisible();await expect(page.locator("#security-lock-overlay")).toBeHidden();
  expect(await page.locator("#welcome").getAttribute("aria-hidden")).toBe("false");
  await page.evaluate(()=>{Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});document.dispatchEvent(new Event("visibilitychange"));Object.defineProperty(document,"visibilityState",{configurable:true,value:"visible"});document.dispatchEvent(new Event("visibilitychange"));});
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
@@ -184,7 +184,7 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  // showWelcome restores the account locale after HomaReady; switch only after that async hydration settles.
  await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  await pressPin(page,"security-unlock-keypad","4829");
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.getByTestId("finance-tab-more")).toBeVisible();await page.getByTestId("finance-tab-more").click();await expect(page.getByTestId("finance-more-sheet")).toBeVisible();await page.getByTestId("more-settings").click();
  await page.locator(".security-change-pin summary").click();
  await page.locator("#security-old-pin").fill("1111");
@@ -220,7 +220,7 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  const status=await page.evaluate(async()=>await(await fetch("/api/auth/security")).json());
  expect(status).toMatchObject({configured:true,method:"pin",accountType:"personal"});
  await page.reload();
@@ -282,8 +282,8 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.getByTestId("finance-tab-home")).toBeVisible();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
@@ -294,8 +294,7 @@ test("360x640 fa state machine: completed account without PIN lock opens app onl
  expect(setup.status()).toBe(200);
  await page.reload();
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await expect(page.locator("#welcome")).toBeVisible();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  const state=await page.evaluate(()=>({screen:document.body.dataset.appState,visible:["#auth","#welcome","#security-lock-overlay","#pattern-migration-overlay"].filter(s=>{const e=document.querySelector(s);return e&&!e.classList.contains("hidden")})}));
  expect(state).toEqual({screen:"app",visible:["#welcome"]});
@@ -411,7 +410,7 @@ test("onboarding biometric choice registers a platform authenticator before comp
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  expect(biometricActions).toEqual(["biometric-register-options","biometric-register-verify"]);
  await expect(page.locator("#security-biometric-toggle")).toBeChecked();
  await expect(page.locator("#security-biometric-status")).toContainText(/fingerprint|biometric|اثر انگشت|زیستی/i);
@@ -454,9 +453,9 @@ test("password login opens the app directly, then locks after backgrounding and 
  await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.evaluate(()=>localStorage.setItem("homa-security-auto-lock","0"));
  await page.locator("#login-email").fill(email);await page.locator("#loginpass").fill(password);await page.waitForTimeout(2600);await page.locator("#login button[type=submit]").click();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible({timeout:15000});
+ await expect(page.locator("#finance-app-root")).toBeVisible({timeout:15000});
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await page.evaluate(()=>{
   Object.defineProperty(document,"visibilityState",{configurable:true,value:"hidden"});
   document.dispatchEvent(new Event("visibilitychange"));
@@ -466,7 +465,7 @@ test("password login opens the app directly, then locks after backgrounding and 
  await expect(page.locator("#security-lock-overlay")).toBeVisible({timeout:5000});
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await page.reload();
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await pressPin(page,"security-unlock-keypad","4829");
@@ -567,7 +566,7 @@ test("successful biometric approval leaves the lock screen and opens the authent
  await page.locator("#security-unlock-biometric").click();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
 });
 
 test("cancelled biometric prompt keeps the keypad fingerprint button visible and retryable",async({page},testInfo)=>{
@@ -599,7 +598,7 @@ test("cancelled biometric prompt keeps the keypad fingerprint button visible and
  await button.click();
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>window.__biometricAttempts)).toBe(2);
 });
 
@@ -746,10 +745,10 @@ async function mockGoogleLogin(page,{isNewUser=false}={}){
 
 test("Google sign-in for an existing account opens the app without an immediate security lock",async({page},testInfo)=>{
  await mockGoogleLogin(page,{isNewUser:false});
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible({timeout:15000});
+ await expect(page.locator("#finance-app-root")).toBeVisible({timeout:15000});
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
 });
 
 test("Google sign-in for a new account starts onboarding without showing the lock screen",async({page},testInfo)=>{
@@ -798,7 +797,7 @@ test("forgotten and changed passcode screens are opaque and translated at 360x64
    await page.locator("#security-forgot-pin-cancel").click();
    await pressPin(page,"security-unlock-keypad","4829");
    await expect(page.locator("#security-lock-overlay")).toBeHidden();
-   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+   await expect(page.locator("#finance-app-root")).toBeVisible();
    await expect(page.getByTestId("finance-tab-more")).toBeVisible();await page.getByTestId("finance-tab-more").click();await expect(page.getByTestId("finance-more-sheet")).toBeVisible();await page.getByTestId("more-settings").click();
    await page.locator(".security-change-pin summary").click();
    await expect(page.locator("#security-change-pin-form")).toBeVisible();
@@ -844,7 +843,7 @@ test("platform authenticator can be enrolled during PIN onboarding and unlocks t
   await expect(page.locator("#security-unlock-biometric")).toBeVisible();
   await page.locator("#security-unlock-biometric").click();
   await expect(page.locator("#security-lock-overlay")).toBeHidden({timeout:15000});
-  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect(page.locator("#finance-app-root")).toBeVisible();
  }finally{
   await cdp.send("WebAuthn.removeVirtualAuthenticator",{authenticatorId}).catch(()=>{});
   await cdp.detach().catch(()=>{});

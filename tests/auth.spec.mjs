@@ -468,7 +468,7 @@ test("Google Identity Services is removed immediately after Google sign-in and s
  await expect.poll(()=>page.evaluate(()=>window.__gis.promptCalls)).toBe(1);
  await expect.poll(()=>googleAuthPayloads.length).toBe(1);
  expect(googleAuthPayloads[0].credential).toBe("mock-gis-login-id-token");
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.locator("#finance-app-root")).toBeVisible();
  await expect(page.locator("#google-signin")).toBeHidden();
  await expect.poll(()=>page.evaluate(()=>window.__gis.cancelled)).toBeTruthy();
  await expect.poll(()=>page.evaluate(()=>window.__gis.autoSelectDisabled)).toBeTruthy();
