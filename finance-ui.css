@@ -556,7 +556,7 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-receipt-ocr-status{display:block;padding:8px 10px;border-radius:10px;background:#edf6f0;color:#24563a;font-size:11px;line-height:1.8}
 .finance-kind-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px;border-radius:13px;background:#f0f5f1}
 .finance-kind-switch button{min-height:40px;border:1px solid transparent;border-radius:10px;background:transparent;color:#486252;font:700 12px Vazirmatn,sans-serif}
-.finance-kind-switch button.active{background:#fff;border-color:#cfe2d4;color:#185d3b;box-shadow:0 2px 8px rgba(30,75,48,.08)}
+.finance-kind-switch button.active{background:#fff;border-color:#cfe2d4;color:#245779;box-shadow:0 2px 8px rgba(30,75,48,.08)}
 .finance-kind-question{margin:-7px 0 0;color:#a35b22;font-size:12px;font-weight:700}
 .finance-amount-words{display:block;min-height:18px;color:#4d6957;font-size:11px;line-height:1.8;font-weight:600;direction:rtl}
 .finance-category-choices button{display:inline-flex;align-items:center;gap:6px}
