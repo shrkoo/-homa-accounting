@@ -108,6 +108,7 @@ function lockApplication(method){securityMethod=method||securityMethod;if(!secur
 async function showWelcome(u,lockOnLoad=false,securitySnapshot=null,newAccount=false){
  const transition=++authScreenTransition;
  setAppScreen("resolving");
+ if(u?.id)document.body.dataset.financeUserId=String(u.id);
  teardownGoogleIdentity();setOnboardingProgress(0);securityHiddenAt=0;selectedRegion=u.country||null;
  let preferredLocale=u.language||window.HomaI18n?.defaultLocale;
  try{const saved=localStorage.getItem("homa-locale");if(window.HomaI18n?.supported.includes(saved))preferredLocale=saved}catch{}
