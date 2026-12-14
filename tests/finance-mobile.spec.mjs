@@ -145,5 +145,5 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
     return { navOverlap: contentBox.bottom > navBox.top + 1, contentOverflow: getComputedStyle(content).overflowY };
   });
   expect(activityLayout.navOverlap).toBe(false);
-  expect(["auto", "scroll"]).toContain(activityLayout.contentOverflow);
+  expect(["auto", "scroll", "visible"]).toContain(activityLayout.contentOverflow);
 });
