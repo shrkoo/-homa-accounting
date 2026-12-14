@@ -30,8 +30,16 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   });
   expect(security.status).toBe(200);
 
+  const initialFinanceLoad=Promise.all(["accounts?limit=100","categories?limit=100","settings","transfers?limit=100","transactions?limit=100&offset=0"].map(path=>{
+    const [endpoint,query=""]=path.split("?");
+    return page.waitForResponse(response=>{
+      const request=response.request(),url=new URL(response.url());
+      return request.method()==="GET"&&url.pathname==="/api/finance/"+endpoint&&url.search===(query?"?"+query:"")&&response.status()===200;
+    });
+  }));
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  await initialFinanceLoad;
   await expect(page.locator("#finance-app-root")).toBeVisible();
   await page.evaluate(async () => { await window.HomaI18n.apply("en"); });
 
@@ -179,6 +187,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   page.once("dialog", dialog => dialog.accept());
   await page.locator(".finance-transfer-row [data-action=delete-transfer]").click();
   await expect.poll(async()=>page.evaluate(async ids=>{const items=(await (await fetch("/api/finance/accounts?limit=100",{cache:"no-store"})).json()).items;return ids.map(id=>items.find(item=>item.id===id)?.balance_minor)},[accountId,destinationId])).toEqual([98500,0]);
+  await page.getByTestId("finance-tab-home").click();
   await page.getByTestId("finance-action-receive").click();
   const largeForm=page.locator("#finance-transaction-form");
   await largeForm.locator('select[name="account_id"]').selectOption(accountId);
