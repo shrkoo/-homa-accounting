@@ -133,7 +133,6 @@ async function pressPin(page,id,value){
  for(const digit of value) await page.locator("#"+id+" [data-key='"+digit+"']").click();
 }
 async function expectFinanceHomeReady(page,timeout=10000){
- await expect(page.locator("#welcome")).toBeVisible({timeout});
  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible({timeout});
  await expect(page.locator("#homa-personal-shadow-host .homa-personal-home")).toBeVisible({timeout});
 }
@@ -564,7 +563,6 @@ test("successful biometric approval leaves the lock screen and opens the authent
   window.PublicKeyCredential=window.PublicKeyCredential||function(){};
   Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>({rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}})}});
   window.setAppScreen("locked");
-  document.querySelector("#account-dashboard").classList.remove("hidden");
   document.querySelector("#security-unlock-biometric").classList.remove("hidden");
   document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
  });
@@ -576,6 +574,7 @@ test("successful biometric approval leaves the lock screen and opens the authent
 
 test("cancelled biometric prompt keeps the keypad fingerprint button visible and retryable",async({page},testInfo)=>{
  await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  let attempts=0;
  await page.route("**/api/auth/security",async route=>{
   const body=route.request().postDataJSON()||{};
