@@ -601,3 +601,20 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important}
 .finance-form-help-text ol{margin:6px 0 0;padding-inline-start:22px}
 .finance-form-help-text li{margin:3px 0}
+
+/* Independent mobile help sheet: never inject guidance into a form or heading. */
+.finance-sheet-help-row{display:flex;align-items:center;justify-content:flex-start;width:100%;margin:-2px 0 12px}
+.finance-form-help{display:inline-flex!important;align-items:center!important;justify-content:center!important;position:static!important;width:auto!important;max-width:100%!important;min-height:36px!important;padding:6px 14px!important;border:1px solid #2d7657!important;border-radius:999px!important;background:#eaf4ee!important;color:#24563c!important;font:700 12px Vazirmatn,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important}
+.sheet-heading{display:flex;align-items:center;flex-wrap:nowrap!important;gap:10px;min-width:0}
+.sheet-heading h3{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere}
+.sheet-heading .sheet-x{flex:0 0 36px!important;margin-inline-start:auto!important}
+.finance-help-overlay{position:fixed;z-index:10020;inset:0;display:flex;align-items:flex-end;justify-content:center}
+.finance-help-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(13,31,22,.48);backdrop-filter:blur(3px)}
+.finance-help-sheet{position:relative;z-index:1;width:100%;max-width:560px;max-height:min(72dvh,620px);overflow:auto;padding:20px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid #dce9df;border-bottom:0;border-radius:24px 24px 0 0;background:#f8fbf8;box-shadow:0 -16px 48px rgba(17,52,32,.2);color:#254d39}
+.finance-help-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
+.finance-help-sheet header strong{min-width:0;font-size:15px;line-height:1.6}
+.finance-help-close{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#e8f0ea;color:#254d39;font-size:25px}
+.finance-help-sheet>p{margin:12px 0 4px;color:#62776a;font-size:12px}
+.finance-help-sheet ol{margin:6px 0 12px;padding-inline-start:24px;font-size:13px;line-height:2}
+.finance-help-sheet li{padding-inline-start:3px;margin:4px 0}
+.finance-help-sheet .finance-ai-guide{width:100%;min-height:46px;margin-top:8px}
