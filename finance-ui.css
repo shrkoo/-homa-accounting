@@ -582,3 +582,5 @@ body.finance-sheet-open .finance-nav{display:none!important}
 #finance-sheet-root .receipt-confidence-hint{color:#536c5f!important}
 #finance-sheet-root .finance-receipt-preview-wrap,#finance-sheet-root .finance-receipt-ocr-status{background:#f7fbf8!important;border:1px solid #e0ece3!important;color:#315b43!important}
 @media(min-width:700px){#finance-sheet-root .finance-transaction-sheet{left:0!important;right:0!important;width:100vw!important;max-width:none!important}}
+
+.finance-receipt-guide{display:block;color:var(--muted,#8b9b91);font-size:12px;line-height:1.5;margin-top:3px}.finance-receipt-retry{margin-inline-start:8px;padding:5px 12px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font:inherit;cursor:pointer}
