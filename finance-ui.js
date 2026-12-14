@@ -363,9 +363,8 @@ async function handleReceiptSelection(file){
    for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
    S.receiptOcrErrorCode=String(aiResult.reason?.message||"RECEIPT_AI_FAILED").match(/[A-Z0-9_]{3,48}/)?.[0]||"RECEIPT_AI_FAILED";S.receiptOcrStatus="خواندن انجام نشد · کد: "+S.receiptOcrErrorCode;
   }
-  updateReceiptOcrStatus();
  }
- const status=document.querySelector("#finance-receipt-ocr-status, #finance-transfer-form [data-receipt-ocr-status]");if(status)status.textContent=S.receiptOcrStatus;
+ updateReceiptOcrStatus();
  const receiptId=document.querySelector("#finance-transaction-form [name=receipt_id], #finance-transfer-form [name=receipt_id]");if(receiptId)receiptId.value=S.pendingReceiptId||"";
  if(S.pendingReceiptId)toast(homeText("عکس رسید ذخیره شد."));
  else toast(homeText("رسید بدون عکس ذخیره‌شده؛ ثبت دستی همچنان در دسترس است."));
