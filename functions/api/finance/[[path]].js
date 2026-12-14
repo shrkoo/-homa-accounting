@@ -186,6 +186,7 @@ async function route(req,env,path){
     const modelStartedAt=Date.now();
      const result=await env.AI.run("@cf/google/gemma-4-26b-a4b-it",{messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_tokens:1200,chat_template_kwargs:{enable_thinking:false}});
     const modelMs=Date.now()-modelStartedAt;
+     const choice=result?.choices?.[0],finishReason=String(choice?.finish_reason||result?.finish_reason||"unknown");
      let modelContent=choice?.message?.content;
      if(Array.isArray(modelContent))modelContent=modelContent.map(part=>typeof part==="string"?part:String(part?.text||"")).join("\n");
      if(typeof modelContent!=="string"||!modelContent.trim())modelContent=typeof result?.response==="string"?result.response:"";
@@ -193,7 +194,6 @@ async function route(req,env,path){
      if(start<0||end<=start){console.warn("RECEIPT_AI_OUTPUT_INVALID",JSON.stringify({requestId,model:"@cf/google/gemma-4-26b-a4b-it",finishReason,responseChars,modelMs,code:finishReason==="length"?"RECEIPT_AI_OUTPUT_TRUNCATED":"RECEIPT_AI_JSON_MISSING"}));throw new Error(finishReason==="length"?"RECEIPT_AI_OUTPUT_TRUNCATED":"RECEIPT_AI_JSON_MISSING")}
      let parsed;try{parsed=JSON.parse(cleaned.slice(start,end+1))}catch{console.warn("RECEIPT_AI_OUTPUT_INVALID",JSON.stringify({requestId,model:"@cf/google/gemma-4-26b-a4b-it",finishReason,responseChars,modelMs,code:"RECEIPT_AI_JSON_INVALID"}));throw new Error("RECEIPT_AI_JSON_INVALID")}
      console.info("RECEIPT_AI_OUTPUT_OK",JSON.stringify({requestId,model:"@cf/google/gemma-4-26b-a4b-it",finishReason,responseChars,modelMs}));
-    const raw=typeof result==="string"?result:result?.response||result?.choices?.[0]?.message?.content||result?.result||"";const textOut=Array.isArray(raw)?raw.map(x=>x.text||"").join("\n"):String(raw);const match=textOut.match(/\{[\s\S]*\}/);if(!match)throw new Error("AI_JSON_MISSING");const parsed=JSON.parse(match[0]);
     const field=(v)=>{const value=v&&typeof v==="object"?v.value:v,confidence=String(v?.confidence||"low").toLowerCase();return {value:value==null?null:String(value).trim()||null,confidence:["high","medium","low"].includes(confidence)?confidence:"low",evidence:String(v?.evidence||"").slice(0,180)}};
     const fields={is_receipt:{value:typeof parsed.is_receipt?.value==="boolean"?parsed.is_receipt.value:parsed.is_receipt===true?true:parsed.is_receipt===false?false:null,confidence:["high","medium","low"].includes(String(parsed.is_receipt?.confidence||"low").toLowerCase())?String(parsed.is_receipt?.confidence||"low").toLowerCase():"low",evidence:String(parsed.is_receipt?.evidence||"").slice(0,180)},direction:field(parsed.direction),currency:field(parsed.currency),amount:field(parsed.amount),date:field(parsed.date),category:field(parsed.category),merchant:field(parsed.merchant),bank:field(parsed.bank),account_id:field(parsed.account_id),from_account_id:field(parsed.from_account_id),to_account_id:field(parsed.to_account_id)};
     if(fields.direction.value)fields.direction.value=normalizeReceiptDirection(fields.direction.value);
