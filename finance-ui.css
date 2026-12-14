@@ -410,7 +410,7 @@ body.finance-home-active #finance-app-root .finance-month-metric{min-height:42px
 .finance-amount-input-wrap{display:flex;align-items:center;gap:10px;min-width:0;border-bottom:2px solid #e2e6eb;padding:2px 0 8px}
 .finance-amount-input-wrap input{flex:1;min-width:0;width:100%;border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;font-size:clamp(30px,8vw,42px)!important;font-weight:800!important;line-height:1.25!important;color:#111!important;font-variant-numeric:tabular-nums}
 .finance-amount-input-wrap span{flex:0 0 auto;font-size:13px;font-weight:700;color:#68727d;white-space:nowrap}
-.finance-amount-field.income .finance-amount-input-wrap{border-color:#347fb8}.finance-amount-field.expense .finance-amount-input-wrap{border-color:#d94a52}
+.finance-amount-field.income .finance-amount-input-wrap{border-color:#e2e6eb}.finance-amount-field.expense .finance-amount-input-wrap{border-color:#e2e6eb}.finance-amount-field:has([data-error-for="amount"]:not(:empty)) .finance-amount-input-wrap{border-color:#d94a52!important}
 .finance-field{display:grid;gap:7px;min-width:0}.finance-field-label{font-size:12px;font-weight:700;color:#26313b}
 .finance-category-choices,.finance-date-presets{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;padding:2px 0 5px}
 .finance-category-choices button,.finance-date-presets button{flex:0 0 auto;min-height:38px;padding:0 13px;border:1px solid #e0e5e9;border-radius:999px;background:#fff;color:#46515c;font:600 11px Vazirmatn,sans-serif}
