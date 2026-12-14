@@ -14,10 +14,40 @@ function enNumberWords(value){
  let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "zero";
  const ones=["","one","two","three","four","five","six","seven","eight","nine"],teens=["ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"],tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"],scales=["","thousand","million","billion","trillion","quadrillion"];
  const chunkWords=x=>{const out=[];if(x>=100){out.push(ones[Math.floor(x/100)]+" hundred");x%=100}if(x>=10&&x<20)out.push(teens[x-10]);else{if(Math.floor(x/10))out.push(tens[Math.floor(x/10)]);if(x%10)out.push(ones[x%10])}return out.join(" ")};const parts=[];let i=0;while(n>0n&&i<scales.length){const chunk=Number(n%1000n);if(chunk)parts.unshift(chunkWords(chunk)+(scales[i]?" "+scales[i]:""));n/=1000n;i++}return parts.join(" ")}
+function trNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "sıfır";
+ const o=["","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz"],te=["on","on bir","on iki","on üç","on dört","on beş","on altı","on yedi","on sekiz","on dokuz"],t=["","","yirmi","otuz","kırk","elli","altmış","yetmiş","seksen","doksan"],sc=["","bin","milyon","milyar","trilyon","katrilyon"];
+ const cw=x=>{let a=[];if(x>=100){a.push(x===100?"yüz":o[Math.floor(x/100)]+" yüz");x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.join(" ")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x)a.unshift((i===1&&x===1?"":cw(x)+" ")+sc[i]);n/=1000n;i++}return a.join(" ").trim();
+}
+function esNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "cero";
+ const o=["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"],te=["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"],v=["veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"],t=["","","veinte","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"],h=["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"],sc=["","mil","millón","billón","trillón","cuatrillón"];
+ const cw=x=>{if(x===100)return "cien";let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else if(x>=20&&x<30)a.push(v[x-20]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.join(" y ")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1)w=(x===1?"":w+" ")+"mil";else if(i>=2)w=(x===1?"un":w)+" "+sc[i]+(x===1?"":"es");a.unshift(w)}n/=1000n;i++}return a.join(" ").trim();
+}
+function frNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "zéro";
+ const o=["","un","deux","trois","quatre","cinq","six","sept","huit","neuf"],te=["dix","onze","douze","treize","quatorze","quinze","seize","dix-sept","dix-huit","dix-neuf"],t=["","","vingt","trente","quarante","cinquante","soixante"],sc=["","mille","million","milliard","billion","billiard"];
+ const cw=x=>{let a=[];if(x>=100){let h=Math.floor(x/100);a.push(h===1?"cent":o[h]+" cent"+(x%100===0?"s":""));x%=100}if(x>=10&&x<20)a.push(te[x-10]);else if(x>=70&&x<80)a.push("soixante-"+te[x-60-10]);else if(x>=90)a.push("quatre-vingt-"+te[x-80-10]);else if(x>=80)a.push(x===80?"quatre-vingts":"quatre-vingt-"+o[x-80]);else if(x>=20)a.push(t[Math.floor(x/10)]+(x%10===1?" et un":x%10?"-"+o[x%10]:""));else if(x)a.push(o[x]);return a.join(" ")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1)w=(x===1?"":w+" ")+"mille";else if(i>=2)w+=" "+sc[i]+(x===1?"":"s");a.unshift(w)}n/=1000n;i++}return a.join(" ").trim();
+}
+function deNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "null";
+ const o=["","ein","zwei","drei","vier","fünf","sechs","sieben","acht","neun"],te=["zehn","elf","zwölf","dreizehn","vierzehn","fünfzehn","sechzehn","siebzehn","achtzehn","neunzehn"],t=["","","zwanzig","dreißig","vierzig","fünfzig","sechzig","siebzig","achtzig","neunzig"],sc=["","tausend","Million","Milliarde","Billion","Billiarde"];
+ const cw=x=>{let a=[];if(x>=100){a.push(o[Math.floor(x/100)]+"hundert");x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push((x%10?o[x%10]+"und":"")+t[Math.floor(x/10)]);else if(x)a.push(o[x])}return a.join("")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1)w=(x===1?"ein":w)+"tausend";else if(i>=2)w=(x===1?"eine":w)+" "+sc[i]+(x===1?"":"en");a.unshift(w)}n/=1000n;i++}return a.join(" ").trim();
+}
+function arNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "صفر";
+ const o=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"],te=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"],t=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"],sc=["","ألف","مليون","مليار","تريليون","كوادريليون"];
+ const cw=x=>{let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.reverse().join(" و ")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x)a.unshift(cw(x)+" "+sc[i]);n/=1000n;i++}return a.join(" و ");
+}
 function amountWords(minorValue,currency,exponent){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),major=BigInt(minorValue)/10n**BigInt(digits),locale=loc();
- const words=["fa","prs","ckb"].includes(locale)?faNumberWords(major):locale==="en"?enNumberWords(major):new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(major);
- return words+" "+homeCurrencyName(currency);
+ const map={fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords};
+ return (map[locale]||((v)=>new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(v)))(major)+" "+homeCurrencyName(currency);
 }
 function amountInputDisplay(minorValue,exponent){
  const places=Math.max(0,Math.min(6,Number(exponent)||0)),value=BigInt(minorValue||0),negative=value<0n,absolute=negative?-value:value,base=10n**BigInt(places),whole=absolute/base;
@@ -173,7 +203,7 @@ function transferForm(item){
   '<label>'+financeText("مبلغ")+'<input name="amount" inputmode="decimal" autocomplete="off" data-testid="transfer-amount" required value="'+amount+'" placeholder="0.00"></label><small class="finance-field-error" data-error-for="amount"></small>'+
   '<label>'+financeText("تاریخ")+'<input name="occurred_on" type="date" lang="'+dateInputLang()+'" value="'+esc(old?.occurred_on||today())+'" required></label>'+
   '<label>'+financeText("یادداشت")+'<input name="note" maxlength="1000" value="'+esc(old?.note||"")+'" placeholder="'+financeText("اختیاری")+'"></label>'+
-  '<p class="finance-form-error" role="alert"></p><button class="primary" type="button" data-form-submit data-testid="transfer-submit">'+financeText(old?"ذخیره تغییرات":"ثبت انتقال")+'</button>'+
+  '<small data-receipt-ocr-status role="status">'+esc(S.receiptOcrStatus||"") +'</small><p class="finance-form-error" role="alert"></p><button class="primary" type="button" data-form-submit data-testid="transfer-submit">'+financeText(old?"ذخیره تغییرات":"ثبت انتقال")+'</button>'+
  '</form>';
 }
 function accounts(){
@@ -304,12 +334,10 @@ async function handleReceiptSelection(file){
   if(uploadResult.status==="fulfilled")S.pendingReceiptId=uploadResult.value||"";
   else S.receiptStorageError=String(uploadResult.reason?.message||"RECEIPT_STORAGE_UNAVAILABLE");
   let fields=null,uncertain=[];
-  if(aiResult.status==="fulfilled"&&S.sheet?.kind!=="transfer"){fields=aiResult.value;uncertain=applyReceiptAIFields(fields);if(fields.direction?.confidence==="high"&&["income","expense"].includes(fields.direction.value)){S.receiptKindUncertain=false;const kindInput=$("#finance-transaction-form [name=kind]");if(kindInput)kindInput.value=fields.direction.value;S.sheet.kind=fields.direction.value;}}
-  else if(aiResult.status!=="fulfilled"){for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name]);}}
+  if(aiResult.status==="fulfilled"){fields=aiResult.value;if(fields.direction?.value==="transfer"&&fields.direction.confidence==="high"){S.sheet={kind:"transfer",item:null};render();const from=$("#finance-transfer-form [name=from_account_id]"),to=$("#finance-transfer-form [name=to_account_id]"),amount=$("#finance-transfer-form [name=amount]"),date=$("#finance-transfer-form [name=occurred_on]"),note=$("#finance-transfer-form [name=note]");if(fields.from_account_id?.confidence==="high"&&account(fields.from_account_id.value))from.value=fields.from_account_id.value;else uncertain.push("حساب مبدأ");if(fields.to_account_id?.confidence==="high"&&account(fields.to_account_id.value)&&fields.to_account_id.value!==from.value)to.value=fields.to_account_id.value;else uncertain.push("حساب مقصد");if(fields.amount?.confidence==="high"&&fields.amount.value&&fields.currency?.confidence==="high"&&["IRR","IRT"].includes(fields.currency.value)){let raw=String(fields.amount.value).replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬،,\\s]/g,"");if(financeCountry()==="IR"&&fields.currency.value==="IRR"&&/^\\d+$/.test(raw)){const rial=BigInt(raw);if(rial%10n===0n)raw=String(rial/10n);else raw=""}if(raw)amount.value=raw;else uncertain.push("مبلغ/واحد پول")}else uncertain.push("مبلغ");if(fields.date?.confidence==="high"&&fields.date.value)date.value=fields.date.value;else uncertain.push("تاریخ");if(fields.merchant?.confidence==="high"&&fields.merchant.value)note.value="انتقال بابت "+fields.merchant.value;S.receiptOcrStatus=uncertain.length?"انتقال تشخیص داده شد؛ این موارد را بررسی کنید: "+uncertain.join("، "):"انتقال تشخیص داده شد؛ حساب‌ها و مبلغ را بررسی و سپس ثبت کنید.";const status=$("#finance-transfer-form [data-receipt-ocr-status]");if(status)status.textContent=S.receiptOcrStatus;}else{uncertain=applyReceiptAIFields(fields);if(fields.direction?.confidence==="high"&&["income","expense"].includes(fields.direction.value)){S.receiptKindUncertain=false;const kindInput=$("#finance-transaction-form [name=kind]");if(kindInput)kindInput.value=fields.direction.value;S.sheet.kind=fields.direction.value;}}}else{for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name]);}}
   const amountIsConfident=fields?.amount?.confidence==="high"&&fields.amount.value!=null;
-  if(!amountIsConfident){try{const result=await recognizeReceipt(uploadFile);const input=$("#finance-transaction-form [name=amount]");if(result.amount&&input&&!String(input.value||"").trim()){const unitKnown=fields?.currency?.confidence==="high"&&["IRR","IRT"].includes(fields.currency.value);if(financeCountry()==="IR"&&!unitKnown)uncertain.push("واحد پول رسید");else{let value=BigInt(result.amount);if(financeCountry()==="IR"&&fields.currency.value==="IRR"){if(value%10n===0n)value/=10n;else{uncertain.push("تبدیل دقیق ریال به تومان");value=0n}}if(value>0n){input.value=String(value);input.dispatchEvent(new Event("input",{bubbles:true}));uncertain=uncertain.filter(x=>x!=="مبلغ")}}}else if(!result.text)uncertain.push("مبلغ")}catch{uncertain.push("مبلغ")}}
-  if(S.sheet?.kind==="transfer")return;
-  S.receiptOcrStatus=uncertain.length?"این موارد با اطمینان کافی خوانده نشدند؛ لطفاً دستی بررسی کنید: "+[...new Set(uncertain)].join("، "):"رسید خوانده شد؛ اطلاعات را بررسی و سپس ثبت کنید.";
+  if(!amountIsConfident&&S.sheet?.kind!=="transfer"){try{const result=await recognizeReceipt(uploadFile);const input=$("#finance-transaction-form [name=amount]");if(result.amount&&input&&!String(input.value||"").trim()){const unitKnown=fields?.currency?.confidence==="high"&&["IRR","IRT"].includes(fields.currency.value);if(financeCountry()==="IR"&&!unitKnown)uncertain.push("واحد پول رسید");else{let value=BigInt(result.amount);if(financeCountry()==="IR"&&fields.currency.value==="IRR"){if(value%10n===0n)value/=10n;else{uncertain.push("تبدیل دقیق ریال به تومان");value=0n}}if(value>0n){input.value=String(value);input.dispatchEvent(new Event("input",{bubbles:true}));uncertain=uncertain.filter(x=>x!=="مبلغ")}}}else if(!result.text)uncertain.push("مبلغ")}catch{uncertain.push("مبلغ")}}
+  S.receiptOcrStatus=uncertain.length?"این موارد با اطمینان کافی خوانده نشدند؛ لطفاً دستی بررسی کنید: "+[...new Set(uncertain)].join("، "):"رسید خوانده شد؛ اطلاعات را بررسی و سپس ثبت کنید.";const status=$("#finance-receipt-ocr-status");if(status)status.textContent=S.receiptOcrStatus;
  }
  const status=$("#finance-receipt-ocr-status");if(status)status.textContent=S.receiptOcrStatus;
  const receiptId=$("#finance-transaction-form [name=receipt_id]");if(receiptId)receiptId.value=S.pendingReceiptId||"";
