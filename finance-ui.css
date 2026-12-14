@@ -567,3 +567,18 @@ body.finance-sheet-open .finance-nav{display:none!important}
 #finance-sheet-root .receipt-field-uncertain{border-radius:12px;outline:1px solid #d5a24a;outline-offset:3px}
 #finance-sheet-root .receipt-confidence-hint{display:block;margin-top:4px;color:#9a6b1f;font-size:10px}
 #finance-sheet-root .finance-kind-switch{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+
+/* Full-screen transaction form: one scrolling content area, with a non-overlapping fixed action. */
+#finance-sheet-root .finance-transaction-sheet{position:fixed!important;inset:0!important;top:0!important;right:0!important;bottom:0!important;left:0!important;transform:none!important;width:100vw!important;height:var(--finance-visual-height,100dvh)!important;min-height:100dvh!important;max-height:var(--finance-visual-height,100dvh)!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important}
+#finance-sheet-root .finance-transaction-sheet>.sheet-handle{flex:0 0 auto!important;margin-bottom:10px!important}
+#finance-sheet-root .finance-transaction-sheet>.sheet-heading{flex:0 0 auto!important;margin-bottom:10px!important}
+#finance-sheet-root .finance-transaction-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;overflow:hidden!important;padding:0!important}
+#finance-sheet-root .finance-transaction-fields{display:grid!important;grid-auto-rows:max-content!important;gap:12px!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;padding:2px 2px 18px!important;scrollbar-gutter:stable}
+#finance-sheet-root .finance-transaction-form>.finance-form-error{flex:0 0 auto!important;margin:6px 0 0!important}
+#finance-sheet-root .finance-transaction-form>[data-form-submit]{position:static!important;flex:0 0 auto!important;display:block!important;width:100%!important;min-height:52px!important;margin:10px 0 0!important;box-shadow:none!important}
+#finance-sheet-root .receipt-field-uncertain{outline:0!important;border-color:var(--homa-green-line)!important;background:#fff!important}
+#finance-sheet-root .finance-kind-question{margin:0!important;padding:8px 10px!important;border-radius:10px!important;background:#f1f7f2!important;color:#315b43!important;font-size:12px!important;line-height:1.8!important}
+#finance-sheet-root .receipt-confidence-hint{color:#536c5f!important}
+#finance-sheet-root .finance-receipt-preview-wrap,#finance-sheet-root .finance-receipt-ocr-status{background:#f7fbf8!important;border:1px solid #e0ece3!important;color:#315b43!important}
+@media(min-width:700px){#finance-sheet-root .finance-transaction-sheet{left:0!important;right:0!important;width:100vw!important;max-width:none!important}}
