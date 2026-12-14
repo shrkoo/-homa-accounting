@@ -50,7 +50,9 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
   await expect(receiptOptions).toBeVisible();
   await expect(receiptOptions.locator(".finance-form-help")).toHaveCount(1);
   await receiptOptions.locator(".finance-form-help").click();
-  await expect(page.locator(".finance-form-help-text ol li")).toHaveCount(3);
+  const receiptHelp = page.locator(".finance-help-sheet");
+  await expect(receiptHelp).toBeVisible();
+  await expect(receiptHelp.locator("ol li")).toHaveCount(3);
   await page.locator(".finance-ai-guide").click();
   const assistant = page.getByTestId("finance-assistant-sheet");
   await expect(assistant).toBeVisible();
@@ -91,7 +93,9 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
   const transferHelp = page.locator(".finance-transfer-sheet .finance-form-help");
   await expect(transferHelp).toHaveCount(1);
   await transferHelp.click();
-  await expect(page.locator(".finance-form-help-text ol li")).toHaveCount(3);
+  const transferHelpPanel = page.locator(".finance-help-sheet");
+  await expect(transferHelpPanel).toBeVisible();
+  await expect(transferHelpPanel.locator("ol li")).toHaveCount(3);
   await page.locator(".finance-ai-guide").click();
   const transferAssistant = page.getByTestId("finance-assistant-sheet");
   await expect(transferAssistant.locator('#finance-assistant-form input[name="question"]')).toHaveValue("راهنمای انتقال");
