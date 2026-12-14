@@ -41,8 +41,8 @@ function deNumberWords(value){
 function arNumberWords(value){
  let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "صفر";
  const o=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"],te=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"],t=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"],sc=["","ألف","مليون","مليار","تريليون","كوادريليون"];
- const cw=x=>{let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.length===2&&x%100>=20? a[1]+" و "+a[0] : a.join(" و ")};
- let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x)a.unshift(cw(x)+" "+sc[i]);n/=1000n;i++}return a.join(" و ");
+ const cw=x=>{let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.length===2&&x%100>=20?a[1]+" و "+a[0]:a.join(" و ")};
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1)w=x===1?"ألف":x===2?"ألفان":x<=10?cw(x)+" آلاف":cw(x)+" ألفًا";else if(i>=2)w=x===1?sc[i]:x===2?sc[i]+"ان":x<=10?cw(x)+" "+(i===2?"ملايين":"مليارات"):cw(x)+" "+sc[i]+"ًا";a.unshift(w)}n/=1000n;i++}return a.join(" و ");
 }
 function amountWords(minorValue,currency,exponent){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),major=BigInt(minorValue)/10n**BigInt(digits),locale=loc();
