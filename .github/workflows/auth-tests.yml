@@ -126,6 +126,7 @@ jobs:
           node --experimental-sqlite --test tests/finance-ledger.unit.mjs
           npx playwright test tests/finance.spec.mjs --project=desktop
           npx playwright test tests/finance-home.spec.mjs --project=desktop
+          npx playwright test --config=playwright.finance.config.mjs --project=finance-360 --project=finance-390
       - name: Run changed locale and regional area
         if: steps.changed.outputs.locale == 'true'
         run: npx playwright test tests/theme-locale-audit.spec.mjs tests/i18n-visible-keys.spec.mjs

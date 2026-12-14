@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  testMatch: ["**/finance-ui.spec.mjs", "**/finance-actions.spec.mjs", "**/finance-sheet-measure.spec.mjs"],
+  testMatch: ["**/finance-ui.spec.mjs", "**/finance-actions.spec.mjs", "**/finance-sheet-measure.spec.mjs", "**/finance-home.spec.mjs"],
   outputDir: "finance-test-results",
   reporter: [["list"], ["html", { outputFolder: "finance-playwright-report", open: "never" }]],
   timeout: 60000,
@@ -16,6 +16,7 @@ export default defineConfig({
     trace: "retain-on-failure"
   },
   projects: [
-    { name: "finance-360", use: { viewport: { width: 360, height: 640 }, locale: "fa-IR", isMobile: true, hasTouch: true } }
+    { name: "finance-360", use: { viewport: { width: 360, height: 640 }, locale: "fa-IR", isMobile: true, hasTouch: true } },
+    { name: "finance-390", use: { viewport: { width: 390, height: 844 }, locale: "fa-IR", isMobile: true, hasTouch: true } }
   ]
 });

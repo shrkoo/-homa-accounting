@@ -136,6 +136,17 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.locator(".finance-quick-sheet [data-action=transfer]").click();
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
   const transferForm = page.locator("#finance-sheet-root #finance-transfer-form");
+  await expect(page.locator(".finance-transfer-sheet .finance-form-help")).toHaveCount(1);
+  const transferLayout = await transferForm.evaluate(form => {
+    const date = form.querySelector('input[name="occurred_on"]');
+    const submit = form.querySelector("[data-form-submit]");
+    const fields = form.querySelector(".finance-transaction-fields");
+    const dateBox = date.getBoundingClientRect(), submitBox = submit.getBoundingClientRect(), fieldsBox = fields.getBoundingClientRect();
+    return { dateOverlapsSubmit: dateBox.bottom > submitBox.top && dateBox.top < submitBox.bottom, submitAfterScrollArea: submitBox.top >= fieldsBox.bottom - 1, submitHeight: submitBox.height };
+  });
+  expect(transferLayout.dateOverlapsSubmit).toBe(false);
+  expect(transferLayout.submitAfterScrollArea).toBe(true);
+  expect(transferLayout.submitHeight).toBeGreaterThanOrEqual(48);
   const fromSelect = transferForm.getByTestId("transfer-from"), toSelect = transferForm.getByTestId("transfer-to");
   await fromSelect.selectOption(accountId);
   await toSelect.selectOption(accountId);
