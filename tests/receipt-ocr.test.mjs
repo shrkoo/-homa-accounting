@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
   assert.equal(receiptDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"), "70٬000٬000٬000");
@@ -24,4 +25,31 @@ test("card-to-card does not imply transfer between the user's own accounts", () 
   assert.equal(normalizeReceiptDirection("کارت به کارت"), null);
   assert.equal(normalizeReceiptDirection("پایا"), null);
   assert.equal(normalizeReceiptDirection("انتقال بین حساب"), "transfer");
+});
+
+test("the supplied bank receipt fixture retains all exact printed values", () => {
+  const receipt = {
+    currency: "IRR",
+    amount: receiptAmountDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"),
+    date: receiptDateToISO("۱۴۰۰/۰۷/۱۴"),
+    transaction_number: receiptDigits("۱۰۲۴"),
+    tracking_number: receiptDigits("۲۳۰۷۹۷"),
+    reference_number: receiptDigits("۲۹۸۷۱۱۵۷۹۷۴"),
+    from_bank: "پاسارگاد",
+    to_bank: "ملی"
+  };
+  assert.deepEqual(receipt, {
+    currency: "IRR",
+    amount: "70000000000",
+    date: "2021-10-06",
+    transaction_number: "1024",
+    tracking_number: "230797",
+    reference_number: "29871157974",
+    from_bank: "پاسارگاد",
+    to_bank: "ملی"
+  });
+});
+
+test("foreign-currency transactions do not change the account's own-currency balance", () => {
+  assert.match(ACCOUNT_BALANCE_SQL, /t\.currency=a\.currency/);
 });
