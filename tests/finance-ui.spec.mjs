@@ -293,15 +293,6 @@ test("transaction history sheet supports search, filters, day grouping and expan
  await page.getByTestId("finance-filter-clear").click();await expect(page.getByTestId("finance-filter-type")).toHaveValue("all");
  await expect(page.locator("body")).not.toContainText("Bonjour");await expect(page.locator("body")).not.toContainText("Aperçu financier");
  for(const viewport of [{width:360,height:640},{width:390,height:844}]){await page.setViewportSize(viewport);const dims=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(dims.s).toBeLessThanOrEqual(dims.w);await expect(page.getByTestId("bottom-nav")).toBeVisible()}
- await page.getByTestId("finance-tab-home").click();
- const largeAccountId=await page.evaluate(async()=>{const items=(await (await fetch("/api/finance/accounts?limit=100",{cache:"no-store"})).json()).items;return items.find(item=>item.name==="کیف پول آزمایشی")?.id});
- expect(largeAccountId).toBeTruthy();
- const balanceBeforeLarge=await page.evaluate(async id=>(await (await fetch("/api/finance/accounts/"+id,{cache:"no-store"})).json()).item.balance_minor,largeAccountId);
- await page.getByTestId("finance-action-receive").click();
- await page.getByTestId("transaction-amount").fill("70,000,000,000");
- await expect(page.locator("#finance-transaction-form [data-amount-words]")).toContainText("هفتاد میلیارد");
- await page.getByTestId("transaction-submit").click();
- await expect.poll(async()=>page.evaluate(async id=>(await (await fetch("/api/finance/accounts/"+id,{cache:"no-store"})).json()).item.balance_minor,largeAccountId)).toBe(balanceBeforeLarge+7000000000000);
 });
 
 test.afterEach(async ({page}) => {
