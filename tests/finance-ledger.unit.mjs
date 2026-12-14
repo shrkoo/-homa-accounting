@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 
 function ledger(){
  const db=new DatabaseSync(":memory:");
@@ -64,4 +65,25 @@ test("only collected incoming and paid outgoing checks affect the account balanc
  assert.equal(balance("a"),109000);
  db.prepare("UPDATE financial_checks SET deleted_at=1 WHERE id='outgoing-paid'").run();
  assert.equal(balance("a"),112000);
+});
+
+test("bank receipt sample preserves exact amount, Jalali date, IDs and banks", () => {
+ assert.deepEqual({
+  currency: "IRR",
+  amount: receiptAmountDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"),
+  date: receiptDateToISO("۱۴۰۰/۰۷/۱۴"),
+  transaction: receiptDigits("۱۰۲۴"),
+  tracking: receiptDigits("۲۳۰۷۹۷"),
+  reference: receiptDigits("۲۹۸۷۱۱۵۷۹۷۴"),
+  fromBank: "پاسارگاد",
+  toBank: "ملی"
+ }, {
+  currency: "IRR", amount: "70000000000", date: "2021-10-06",
+  transaction: "1024", tracking: "230797", reference: "29871157974",
+  fromBank: "پاسارگاد", toBank: "ملی"
+ });
+});
+
+test("card-to-card alone is not classified as an own-account transfer", () => {
+ assert.equal(normalizeReceiptDirection("کارت به کارت"), null);
 });
