@@ -282,6 +282,9 @@ test("360x640 fa state machine: completed PIN account shows only standalone full
  expect(state.keypadRect.left).toBeGreaterThanOrEqual(0);
  await pressPin(page,"security-unlock-keypad","4829");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+ await expect(page.locator("#account-dashboard")).toBeVisible();
+ await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+ await expect(page.getByTestId("finance-tab-home")).toBeVisible();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
 });
 test("360x640 fa state machine: completed account without PIN lock opens app only",async({page},testInfo)=>{
