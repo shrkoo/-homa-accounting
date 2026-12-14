@@ -1,12 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 
 test("Persian receipt digits normalize without changing their order", () => {
   assert.equal(receiptDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"), "70٬000٬000٬000");
   assert.equal(receiptDigits("۱۰۲۴"), "1024");
   assert.equal(receiptDigits("۲۳۰۷۹۷"), "230797");
   assert.equal(receiptDigits("۲۹۸۷۱۱۵۷۹۷۴"), "29871157974");
+});
+
+test("receipt amount is normalized without changing the numeric value", () => {
+  assert.equal(receiptAmountDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال".replace(" ریال", "")), "70000000000");
+  assert.equal(receiptAmountDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"), "70000000000");
 });
 
 test("Jalali receipt date converts deterministically in server code", () => {
