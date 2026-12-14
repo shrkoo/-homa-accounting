@@ -608,7 +608,7 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .sheet-heading{display:flex;align-items:center;flex-wrap:nowrap!important;gap:10px;min-width:0}
 .sheet-heading h3{flex:1 1 auto!important;min-width:0!important;overflow-wrap:anywhere}
 .sheet-heading .sheet-x{flex:0 0 36px!important;margin-inline-start:auto!important}
-.finance-help-overlay{position:fixed;z-index:10020;inset:0;display:flex;align-items:flex-end;justify-content:center}
+.finance-help-overlay{position:fixed;z-index:10020;inset:0;display:flex;align-items:flex-end;justify-content:center;pointer-events:auto}
 .finance-help-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(13,31,22,.48);backdrop-filter:blur(3px)}
 .finance-help-sheet{position:relative;z-index:1;width:100%;max-width:560px;max-height:min(72dvh,620px);overflow:auto;padding:20px 18px calc(22px + env(safe-area-inset-bottom));border:1px solid #dce9df;border-bottom:0;border-radius:24px 24px 0 0;background:#f8fbf8;box-shadow:0 -16px 48px rgba(17,52,32,.2);color:#254d39}
 .finance-help-sheet header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:42px}
