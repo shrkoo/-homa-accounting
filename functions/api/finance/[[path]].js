@@ -210,22 +210,25 @@ async function route(req,env,path){
   }
   if(!env.RECEIPTS_DB)return fail("فضای رایگان ذخیره‌سازی رسید در دسترس نیست.",503,"RECEIPT_STORAGE_UNAVAILABLE");
   if(method==="POST"){
-   const form=await req.formData(),file=form.get("file");
-   if(!(file instanceof File)||!file.size||file.size>RECEIPT_MAX_BYTES)return fail("عکس رسید بیش از سقف ۲ مگابایت است.",413,"RECEIPT_SIZE_INVALID");
-   if(!["image/jpeg","image/png","image/webp"].includes(file.type))return fail("فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.",415,"RECEIPT_TYPE_INVALID");
+   const uploadStartedAt=Date.now(),requestId=crypto.randomUUID();let parseMs=0,writeMs=0;
+   console.info("RECEIPT_UPLOAD_STARTED",JSON.stringify({requestId}));
+   const parseStartedAt=Date.now();const form=await req.formData(),file=form.get("file");parseMs=Date.now()-parseStartedAt;
+   if(!(file instanceof File)||!file.size||file.size>RECEIPT_MAX_BYTES){console.warn("RECEIPT_UPLOAD_REJECTED",JSON.stringify({requestId,code:"RECEIPT_SIZE_INVALID",parseMs}));return fail("عکس رسید بیش از سقف ۲ مگابایت است.",413,"RECEIPT_SIZE_INVALID")}
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){console.warn("RECEIPT_UPLOAD_REJECTED",JSON.stringify({requestId,code:"RECEIPT_TYPE_INVALID",parseMs}));return fail("فقط تصویر JPG، PNG یا WebP پذیرفته می‌شود.",415,"RECEIPT_TYPE_INVALID")}
    const bytes=await file.arrayBuffer(),head=new Uint8Array(bytes.slice(0,12));
    const jpeg=head[0]===0xff&&head[1]===0xd8&&head[2]===0xff,png=head[0]===0x89&&head[1]===0x50&&head[2]===0x4e&&head[3]===0x47,webp=head[0]===0x52&&head[1]===0x49&&head[2]===0x46&&head[3]===0x46&&head[8]===0x57&&head[9]===0x45&&head[10]===0x42&&head[11]===0x50;
-   if(!(jpeg||png||webp))return fail("محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",415,"RECEIPT_SIGNATURE_INVALID");
+   if(!(jpeg||png||webp)){console.warn("RECEIPT_UPLOAD_REJECTED",JSON.stringify({requestId,code:"RECEIPT_SIGNATURE_INVALID",parseMs}));return fail("محتوای فایل با فرمت تصویر اعلام‌شده مطابقت ندارد.",415,"RECEIPT_SIGNATURE_INVALID")}
    const cutoff=t-30*24*60*60*1000,expiresAt=t+30*24*60*60*1000;
    await env.RECEIPTS_DB.prepare("DELETE FROM receipt_images WHERE expires_at<=?").bind(t).run();
    const receiptId=crypto.randomUUID(),mime=file.type;
-   const inserted=await env.RECEIPTS_DB.prepare("INSERT INTO receipt_images(id,user_id,transaction_id,mime_type,size_bytes,image_blob,created_at,expires_at) SELECT ?,?,?, ?,?,?,?,? WHERE (SELECT COUNT(*) FROM receipt_images WHERE user_id=? AND created_at>?)<10 AND (SELECT COALESCE(SUM(size_bytes),0) FROM receipt_images)+?<=419430400").bind(receiptId,user.id,null,mime,file.size,bytes,t,expiresAt,user.id,cutoff,file.size).run();
+   const writeStartedAt=Date.now();let inserted;try{inserted=await env.RECEIPTS_DB.prepare("INSERT INTO receipt_images(id,user_id,transaction_id,mime_type,size_bytes,image_blob,created_at,expires_at) SELECT ?,?,?, ?,?,?,?,? WHERE (SELECT COUNT(*) FROM receipt_images WHERE user_id=? AND created_at>?)<10 AND (SELECT COALESCE(SUM(size_bytes),0) FROM receipt_images)+?<=419430400").bind(receiptId,user.id,null,mime,file.size,bytes,t,expiresAt,user.id,cutoff,file.size).run();writeMs=Date.now()-writeStartedAt}catch(error){writeMs=Date.now()-writeStartedAt;console.error("RECEIPT_UPLOAD_SAVE_FAILED",JSON.stringify({requestId,code:"RECEIPT_STORAGE_WRITE_FAILED",errorName:String(error?.name||""),writeMs,parseMs,elapsedMs:Date.now()-uploadStartedAt}));return json({error:"ذخیره عکس رسید انجام نشد.",code:"RECEIPT_STORAGE_WRITE_FAILED",request_id:requestId},503)}
    if(!Number(inserted.meta?.changes||0)){
     const usage=await env.RECEIPTS_DB.prepare("SELECT (SELECT COUNT(*) FROM receipt_images WHERE user_id=? AND created_at>?) AS user_count,(SELECT COALESCE(SUM(size_bytes),0) FROM receipt_images) AS total_bytes").bind(user.id,cutoff).first();
     if(Number(usage?.user_count||0)>=10)return fail("سهمیهٔ ۱۰ عکس در ۳۰ روز پر شده؛ هزینه را بدون عکس ثبت کنید.",429,"RECEIPT_USER_LIMIT");
     return fail("فضای ۴۰۰ مگابایتی عکس‌ها پر است؛ هزینه را بدون عکس ثبت کنید.",507,"RECEIPT_STORAGE_FULL");
    }
-   return json({success:true,receipt:{id:receiptId,mime_type:mime,size_bytes:file.size,created_at:t,expires_at:expiresAt,retention_days:30}},201);
+   console.info("RECEIPT_UPLOAD_SAVED",JSON.stringify({requestId,code:"OK",parseMs,writeMs,elapsedMs:Date.now()-uploadStartedAt,imageBytes:file.size,imageType:file.type}));
+   return json({success:true,request_id:requestId,receipt:{id:receiptId,mime_type:mime,size_bytes:file.size,created_at:t,expires_at:expiresAt,retention_days:30}},201);
   }
   if(method==="GET"&&id){
    const item=await env.RECEIPTS_DB.prepare("SELECT mime_type,size_bytes,image_blob FROM receipt_images WHERE id=? AND user_id=? AND expires_at>?").bind(id,user.id,t).first();
