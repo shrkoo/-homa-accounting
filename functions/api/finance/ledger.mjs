@@ -1,3 +1,4 @@
+// Keep foreign-currency receipt transactions out of the account's own-currency balance.
 export const ACCOUNT_BALANCE_SQL = `
  a.opening_balance_minor
  + COALESCE((SELECT SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END)
