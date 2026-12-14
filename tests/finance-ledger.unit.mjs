@@ -6,31 +6,37 @@ import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 function ledger(){
  const db=new DatabaseSync(":memory:");
  db.exec(`
-  CREATE TABLE financial_accounts(id TEXT PRIMARY KEY,user_id TEXT,opening_balance_minor INTEGER);
-  CREATE TABLE financial_transactions(id TEXT PRIMARY KEY,user_id TEXT,account_id TEXT,kind TEXT,amount_minor INTEGER,deleted_at INTEGER);
+  CREATE TABLE financial_accounts(id TEXT PRIMARY KEY,user_id TEXT,opening_balance_minor INTEGER,currency TEXT);
+  CREATE TABLE financial_transactions(id TEXT PRIMARY KEY,user_id TEXT,account_id TEXT,kind TEXT,amount_minor INTEGER,currency TEXT,deleted_at INTEGER);
   CREATE TABLE financial_transfers(id TEXT PRIMARY KEY,user_id TEXT,from_account_id TEXT,to_account_id TEXT,amount_minor INTEGER,deleted_at INTEGER);
   CREATE TABLE financial_checks(id TEXT PRIMARY KEY,user_id TEXT,account_id TEXT,direction TEXT,amount_minor INTEGER,status TEXT,deleted_at INTEGER);
  `);
- const addAccount=db.prepare("INSERT INTO financial_accounts VALUES(?,?,?)");
- addAccount.run("a","u",100000);addAccount.run("b","u",5000);
+ const addAccount=db.prepare("INSERT INTO financial_accounts VALUES(?,?,?,?)");
+ addAccount.run("a","u",100000,"EUR");addAccount.run("b","u",5000,"EUR");
  const balance=id=>db.prepare(`SELECT ${ACCOUNT_BALANCE_SQL} AS balance_minor FROM financial_accounts a WHERE a.id=?`).get(id).balance_minor;
  return {db,balance};
 }
 
 test("expense and income create, edit and delete keep the account balance exact",()=>{
  const {db,balance}=ledger();
- const tx=db.prepare("INSERT INTO financial_transactions VALUES(?,?,?,?,?,NULL)");
- tx.run("expense","u","a","expense",2500);
+ const tx=db.prepare("INSERT INTO financial_transactions VALUES(?,?,?,?,?,?,?)");
+ tx.run("expense","u","a","expense",2500,"EUR",null);
  assert.equal(balance("a"),97500);
  db.prepare("UPDATE financial_transactions SET amount_minor=? WHERE id=?").run(3000,"expense");
  assert.equal(balance("a"),97000);
  db.prepare("UPDATE financial_transactions SET deleted_at=1 WHERE id=?").run("expense");
  assert.equal(balance("a"),100000);
- tx.run("income","u","a","income",10000);
+ tx.run("income","u","a","income",10000,"EUR",null);
  assert.equal(balance("a"),110000);
  db.prepare("UPDATE financial_transactions SET amount_minor=? WHERE id=?").run(12500,"income");
  assert.equal(balance("a"),112500);
  db.prepare("UPDATE financial_transactions SET deleted_at=1 WHERE id=?").run("income");
+ assert.equal(balance("a"),100000);
+});
+
+test("a receipt in another currency is stored without changing the account's currency balance",()=>{ 
+ const {db,balance}=ledger();
+ db.prepare("INSERT INTO financial_transactions VALUES(?,?,?,?,?,?,?)").run("receipt","u","a","expense",70000000000,"IRR",null);
  assert.equal(balance("a"),100000);
 });
 
