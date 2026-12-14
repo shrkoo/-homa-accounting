@@ -142,7 +142,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await home.locator('[data-action="expense"]').click();
   const largeForm = page.locator("#finance-transaction-form");
   const languageCases = [
-    ["tr", "iki yüz otuz dört bin"],
+    ["tr", "bin iki yüz otuz dört"],
     ["es", "mil doscientos treinta y cuatro"],
     ["fr", "mille deux cent trente-quatre"],
     ["de", "eintausend zweihundertvierunddreißig"],
