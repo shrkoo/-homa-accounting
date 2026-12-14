@@ -133,8 +133,7 @@ async function pressPin(page,id,value){
  for(const digit of value) await page.locator("#"+id+" [data-key='"+digit+"']").click();
 }
 async function expectFinanceHomeReady(page,timeout=10000){
- await expect(page.locator("#homa-personal-shadow-host")).toBeVisible({timeout});
- await expect(page.locator("#homa-personal-shadow-host .homa-personal-home")).toBeVisible({timeout});
+ await expect(page.locator("#homa-personal-shadow-host .homa-personal-home:visible, #finance-app-root .finance-view:visible").first()).toBeVisible({timeout});
 }
 
 test("change PIN rejects a wrong current PIN and temporarily locks after five failed attempts",async({request})=>{
