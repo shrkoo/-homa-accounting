@@ -141,6 +141,19 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   await home.locator('[data-action="expense"]').click();
   const largeForm = page.locator("#finance-transaction-form");
+  const languageCases = [
+    ["tr", "iki yüz otuz dört bin"],
+    ["es", "mil doscientos treinta y cuatro"],
+    ["fr", "mille deux cent trente-quatre"],
+    ["de", "eintausend zweihundertvierunddreißig"],
+    ["ar", "ألف"]
+  ];
+  for (const [language, expectedWords] of languageCases) {
+    await page.evaluate(language => { document.documentElement.lang = language; }, language);
+    await largeForm.locator('[name="amount"]').fill("1234");
+    await expect(largeForm.locator("[data-amount-words]"), language).toContainText(expectedWords);
+  }
+  await page.evaluate(() => { document.documentElement.lang = "fa"; });
   await largeForm.locator('[name="amount"]').fill("70,000,000,000");
   await expect(largeForm.locator("[data-amount-words]")).toContainText("میلیارد");
   await largeForm.locator('[name="merchant"]').fill("آزمایش مبلغ بزرگ");
