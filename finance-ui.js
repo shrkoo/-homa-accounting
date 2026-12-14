@@ -380,7 +380,7 @@ function bindReceiptInputs(scope){
  for(const input of [camera,gallery])if(input)input.onchange=()=>{const file=input.files?.[0];if(file)handleReceiptSelection(file);input.value=""};
 }
 
-const RECEIPT_MAX_BYTES=4*1024*1024;
+const RECEIPT_MAX_BYTES=2*1024*1024;
 const RECEIPT_FIELD_LABELS={direction:"نوع تراکنش",amount:"مبلغ",currency:"واحد پول",date:"تاریخ",category:"دسته‌بندی",merchant:"نام طرف حساب",bank:"بانک",account_id:"حساب بانکی"};
 function markReceiptField(name){const field=$("#finance-transaction-form [data-receipt-field='"+name+"'], #finance-transfer-form [data-receipt-field='"+name+"']");if(!field)return;field.classList.add("receipt-field-uncertain");let hint=field.querySelector("[data-receipt-confidence]");if(!hint){hint=document.createElement("small");hint.dataset.receiptConfidence="";hint.className="finance-field-error receipt-confidence-hint";hint.textContent="نیازمند بررسی";field.append(hint)}}
 function clearReceiptField(name){const field=$("#finance-transaction-form [data-receipt-field='"+name+"'], #finance-transfer-form [data-receipt-field='"+name+"']");if(!field)return;field.classList.remove("receipt-field-uncertain");field.querySelector("[data-receipt-confidence]")?.remove()}
