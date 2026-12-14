@@ -1,4 +1,5 @@
 import { ACCOUNT_BALANCE_SQL } from "./ledger.mjs";
+const RECEIPT_GROQ_TIMEOUT_MS=8500;
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const fail=(message,status=400,code="FINANCE_INVALID")=>json({error:message,code},status);
 const enc=s=>new TextEncoder().encode(s);
@@ -185,7 +186,7 @@ async function route(req,env,path){
     let modelFinishReason="unknown",modelResponseChars=0,modelElapsedMs=0;
    try{
     const modelStartedAt=Date.now();
-     const groqResponse=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"authorization":"Bearer "+env.GROQ_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_completion_tokens:1200,reasoning_effort:"none",response_format:{type:"json_object"}}),signal:AbortSignal.timeout(8500)});if(!groqResponse.ok){const groqError=await groqResponse.text().catch(()=>"");const error=new Error("GROQ_HTTP_"+groqResponse.status+" "+groqError.slice(0,160));error.status=groqResponse.status;throw error}const result=await groqResponse.json();
+     const groqResponse=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"authorization":"Bearer "+env.GROQ_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:"qwen/qwen3.8-27b",messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_completion_tokens:1200,reasoning_effort:"none",response_format:{type:"json_object"}}),signal:AbortSignal.timeout(RECEIPT_GROQ_TIMEOUT_MS)});if(!groqResponse.ok){const groqError=await groqResponse.text().catch(()=>"");const error=new Error("GROQ_HTTP_"+groqResponse.status+" "+groqError.slice(0,160));error.status=groqResponse.status;throw error}const result=await groqResponse.json();
     const modelMs=Date.now()-modelStartedAt;modelElapsedMs=modelMs;
      const choice=result?.choices?.[0],finishReason=String(choice?.finish_reason||result?.finish_reason||"unknown");modelFinishReason=finishReason;
     let modelContent=typeof result==="string"?result:choice?.message?.content;
