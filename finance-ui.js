@@ -471,20 +471,70 @@ function mountShadowHome(view,navMarkup){ensureHomeShadowStyles();let host=docum
 function unmountShadowHome(){document.getElementById("homa-personal-shadow-host")?.remove();document.getElementById("homa-home-action-proxy")?.remove();document.body.classList.remove("homa-shadow-home-active")}
 
 function installFinanceHelpButtons(scope){
- const copy={
-  direction:["نوع تراکنش","پرداخت از حساب شما «هزینه» است؛ پولی که دریافت می‌کنید «درآمد» است. جابه‌جایی بین دو حساب متعلق به خودتان «انتقال» است. اگر مطمئن نیستید، نوع را انتخاب نکنید تا بررسی کنید."],
-  amount:["مبلغ","فقط مبلغ نهایی رسید یا تراکنش را وارد کنید؛ کارمزد را جداگانه ثبت کنید. مثال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ تومان."],
-  account:["حساب","حسابی را انتخاب کنید که پول واقعاً از آن پرداخت شده یا به آن وارد شده است."],
-  category:["دسته‌بندی","نزدیک‌ترین دسته را انتخاب کنید؛ اگر مورد مناسبی نیست، «بدون دسته» را بزنید. مثال: خرید مواد غذایی → خوراک."],
-  merchant:["طرف حساب","نام فروشگاه، شخص یا شرکتی را بنویسید که پول را از او پرداخت کرده‌اید یا از او دریافت کرده‌اید."],
-  date:["تاریخ","تاریخ واقعی انجام تراکنش را انتخاب کنید، نه لزوماً تاریخ ثبت آن در برنامه."]
+ const helpFor=(title,name,type)=>{
+  const t=String(title||"").replace(/[؟?]/g,"").replace(/\s+/g," ").trim(),n=String(name||"").toLowerCase();
+  const exact={
+   "نوع تراکنش":"پرداخت از حساب خودتان «هزینه» است؛ پولی که دریافت می‌کنید «درآمد» است؛ جابه‌جایی بین دو حساب متعلق به خودتان «انتقال» است. اگر روشن نیست، حدس نزنید و نوع را دستی انتخاب کنید.",
+   "مبلغ":"مبلغ نهایی را با واحد پول حساب وارد کنید. مثال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ تومان. جداکننده‌ها فقط برای خوانایی هستند.",
+   "حساب":"حسابی را انتخاب کنید که این پول واقعاً از آن کم یا به آن اضافه می‌شود.",
+   "حساب مبدأ":"حسابی که پول از آن خارج می‌شود.",
+   "حساب مقصد":"حساب متعلق به خودتان که پول به آن منتقل می‌شود. مبدأ و مقصد باید دو حساب متفاوت و هم‌ارز باشند.",
+   "دسته‌بندی":"دسته‌ای را انتخاب کنید که ماهیت این دریافت یا پرداخت را بهتر نشان می‌دهد. مثال: خرید مواد غذایی ← خوراک.",
+   "طرف حساب":"نام فروشگاه، شخص یا شرکتی را وارد کنید که پول را از او پرداخت کرده‌اید یا از او دریافت کرده‌اید.",
+   "تاریخ":"تاریخ واقعی انجام تراکنش را انتخاب کنید. اگر تاریخ روی رسید با امروز فرق دارد، تاریخ رسید را ثبت کنید.",
+   "یادداشت":"توضیح کوتاهی برای یادآوری دلیل یا جزئیات تراکنش بنویسید؛ مثال: خرید هفتگی خانه.",
+   "نام حساب":"نامی کوتاه و قابل تشخیص بنویسید؛ مثال: کارت بانکی یا حساب پس‌انداز.",
+   "ارز":"واحد پول این حساب را انتخاب کنید. تغییر واحد پول نباید باعث تبدیل خودکار موجودی قبلی شود.",
+   "موجودی اولیه":"موجودی حساب در زمان شروع استفاده از هما را وارد کنید؛ این عدد نقطه شروع محاسبات است.",
+   "نوع حساب":"نوعی را انتخاب کنید که با محل نگهداری پول شما سازگار است؛ مثال: بانک، نقدی یا کیف پول.",
+   "جستجو":"نام، مبلغ یا توضیح تراکنش را وارد کنید تا فهرست محدود شود.",
+   "از تاریخ":"ابتدای بازه‌ای که می‌خواهید گزارش آن را ببینید.",
+   "تا تاریخ":"پایان بازه گزارش؛ برای دیدن امروز، تاریخ امروز را انتخاب کنید.",
+   "نوع چک":"چک دریافتی یعنی قرار است از شخص دیگری پول بگیرید؛ چک پرداختی یعنی شما به دیگری پرداخت می‌کنید.",
+   "تاریخ صدور":"تاریخی که چک صادر شده است.",
+   "تاریخ سررسید":"تاریخی که چک باید وصول یا پرداخت شود.",
+   "شماره چک":"شماره چاپ‌شده روی چک را برای پیدا کردن آن وارد کنید.",
+   "طرف حساب":"نام شخص یا شرکتی که چک را از او گرفته‌اید یا به او داده‌اید.",
+   "روز آغاز هفته":"مشخص می‌کند هفته در تقویم و گزارش‌ها از چه روزی شروع شود.",
+   "تقویم":"تقویم نمایش تاریخ‌ها را انتخاب کنید؛ تاریخ ذخیره‌شده بدون تبدیل ناخواسته حفظ می‌شود.",
+   "زبان":"زبان متن‌ها و راهنمای برنامه را تعیین می‌کند.",
+   "واحد پول پیش‌فرض":"واحد پیشنهادی برای حساب‌های جدید است؛ ارز حساب‌های موجود را خودکار تبدیل نمی‌کند."
+  };
+  if(exact[t])return exact[t];
+  if(/date|تاریخ/.test(t+" "+n)||type==="date")return "تاریخ مربوط به همین بخش را انتخاب کنید. تاریخ را از روی سند یا رویداد واقعی وارد کنید؛ مثال: تاریخ سررسید، نه تاریخ امروز.";
+  if(/amount|مبلغ|balance|موجودی/.test(t+" "+n)||type==="number")return "عدد این بخش را با واحدی که کنار آن نوشته شده وارد کنید. از واردکردن متن یا حدس‌زدن مقدار خودداری کنید.";
+  if(/account|حساب/.test(t+" "+n))return "حسابی را انتخاب کنید که این عملیات به آن مربوط است. اگر انتقال است، حساب مبدأ و مقصد باید جدا باشند.";
+  if(/category|دسته/.test(t+" "+n))return "این گزینه برای مرتب‌سازی و گزارش‌گیری است. نزدیک‌ترین دسته را انتخاب کنید؛ اگر مطمئن نیستید، گزینه بدون دسته را نگه دارید.";
+  if(/currency|ارز|واحد پول/.test(t+" "+n))return "واحد پولی را انتخاب کنید که موجودی واقعاً با آن نگهداری می‌شود. انتخاب ارز به معنی تبدیل خودکار مبلغ نیست.";
+  if(type==="checkbox")return "روشن‌کردن این گزینه قابلیت یا ترجیح نوشته‌شده را فعال می‌کند؛ برای غیرفعال‌کردن دوباره آن را لمس کنید.";
+  if(type==="select")return "یکی از گزینه‌های فهرست را انتخاب کنید. اگر مطمئن نیستید، مقدار فعلی را تغییر ندهید.";
+  if(type==="file")return "یک فایل یا تصویر از گوشی انتخاب کنید. پیش از ارسال، پیش‌نمایش و اطلاعات قابل تشخیص را بررسی کنید.";
+  if(type==="date")return "تاریخ واقعی این رویداد را انتخاب کنید.";
+  return "این گزینه برای «"+(t||"این بخش")+"» است. آن را مطابق اطلاعات واقعی خود انتخاب کنید؛ اگر مطمئن نیستید، مقدار را حدس نزنید و تغییر ندهید.";
  };
- scope.querySelectorAll("#finance-sheet-root .finance-transaction-fields [data-receipt-field]").forEach(group=>{
-  if(group.querySelector(".finance-help-button"))return;
-  const key=group.dataset.receiptField,entry=copy[key];if(!entry)return;
-  const anchor=group.matches("label")?group:group.querySelector(".finance-field-label,.finance-amount-field>label,.finance-merchant-field,label");
-  if(!anchor)return;
-  const button=document.createElement("button");button.type="button";button.className="finance-help-button";button.textContent="?";button.setAttribute("aria-label","راهنمای "+entry[0]);button.dataset.helpTitle=entry[0];button.dataset.helpText=entry[1];anchor.insertAdjacentElement("afterend",button);
+ const add=(anchor,title,text)=>{
+  if(!anchor||anchor.dataset.financeHelpAdded==="1"||anchor.querySelector?.(".finance-help-button"))return;
+  anchor.dataset.financeHelpAdded="1";
+  const button=document.createElement("button");button.type="button";button.className="finance-help-button";button.textContent="?";button.setAttribute("aria-label","راهنمای "+title);button.dataset.helpTitle=title;button.dataset.helpText=text;
+  anchor.insertAdjacentElement("afterend",button);
+ };
+ scope.querySelectorAll("label").forEach(label=>{
+  if(label.closest(".finance-help-panel,.finance-help-overlay"))return;
+  const control=label.querySelector("input,select,textarea"),title=(label.childNodes[0]?.textContent||label.textContent||"").replace(/[؟?]/g,"").trim().slice(0,70);
+  if(!title)return;
+  add(label,title,helpFor(title,control?.name,control?.type||control?.tagName?.toLowerCase()));
+ });
+ scope.querySelectorAll("fieldset legend,.finance-section-title,.finance-card-title,.finance-panel-title,h2,h3,h4,[data-help-section]").forEach(heading=>{
+  if(heading.closest(".finance-help-panel,.finance-help-overlay")||heading.closest("label"))return;
+  const title=(heading.textContent||"").replace(/[؟?]/g,"").replace(/\s+/g," ").trim().slice(0,70);
+  if(!title||title==="هما"||title==="راهنما")return;
+  add(heading,title,"این بخش برای مدیریت «"+title+"» است. گزینه‌های داخل آن را بر اساس اطلاعات واقعی انتخاب کنید. برای نمونه، در بخش حساب‌ها حسابی را انتخاب کنید که موجودی آن را می‌خواهید پیگیری کنید؛ در گزارش‌ها بازه زمانی موردنظر را مشخص کنید.");
+ });
+ scope.querySelectorAll("[data-receipt-field]").forEach(group=>{
+  const key=group.dataset.receiptField,labels={direction:"نوع تراکنش",amount:"مبلغ",account:"حساب",category:"دسته‌بندی",merchant:"طرف حساب",date:"تاریخ"};
+  const title=labels[key];if(!title||group.querySelector(".finance-help-button"))return;
+  const anchor=group.matches("label")?group:group.querySelector("label,.finance-field-label");
+  if(anchor&&!anchor.querySelector(".finance-help-button"))add(anchor,title,helpFor(title,"", ""));
  });
 }
 function render(){installProfileStyles();let el=root();if(!el)return;document.getElementById("finance-sheet-root")?.remove();document.body.classList.remove("finance-home-active");const isHome=S.tab==="home";document.body.classList.toggle("homa-shadow-home-active",isHome);document.body.classList.toggle("finance-sheet-open",Boolean(S.sheet));document.body.classList.toggle("finance-settings-active",S.tab==="settings");const legacySettings=$("#app-settings-details");if(legacySettings)legacySettings.open=S.tab==="settings";document.querySelectorAll("body > .finance-nav[data-finance-portal],body > .homa-home-nav[data-finance-portal],body > .homa-personal-nav[data-finance-portal]").forEach(n=>n.remove());if(!isHome)unmountShadowHome();let view=isHome?home():S.tab==="stats"?stats():S.tab==="accounts"?accounts():S.tab==="activity"?activity():settings();const sheetMarkup='<div id="finance-sheet-root">'+(S.sheet?transactionForm(S.sheet.kind,S.sheet.item):"")+'</div>';if(isHome){el.innerHTML=sheetMarkup;mountShadowHome(localizeFinanceMarkup((S.loading?'<div class="finance-loading">در حال بارگذاری اطلاعات مالی…</div>':"")+(S.error?'<div class="finance-error" role="alert">'+esc(S.error)+' '+btn("تلاش دوباره","retry","text-action")+'</div>':"")+view),nav())}else{el.innerHTML=localizeFinanceMarkup((S.loading?'<div class="finance-loading">در حال بارگذاری اطلاعات مالی…</div>':"")+(S.error?'<div class="finance-error" role="alert">'+esc(S.error)+' '+btn("تلاش دوباره","retry","text-action")+'</div>':"")+'<div class="finance-view" data-finance-panel="'+S.tab+'">'+view+'</div>'+nav()+sheetMarkup)}bindFormButtons(el);bindAssistantForm(el);bindReceiptInputs(el);installFinanceHelpButtons(el);scopeAvatarInputs();const amountInput=$("#transaction-amount");if(amountInput){amountInput.oninput=()=>{const exponent=Number(amountInput.dataset.amountExponent||0),raw=normalizeAmountText(amountInput.value,exponent);if(!raw){amountInput.value="";const words=amountInput.closest("form")?.querySelector("[data-amount-words]");if(words)words.textContent="";return}const parts=raw.split("."),whole=parts[0].replace(/\D/g,""),fraction=(parts[1]||"").replace(/\D/g,"").slice(0,exponent),formatted=whole?new Intl.NumberFormat(numberLocale()).format(BigInt(whole)):"";amountInput.value=formatted+(exponent>0&&raw.includes(".")?"."+fraction:"");amountInput.setSelectionRange(amountInput.value.length,amountInput.value.length);const form=amountInput.closest("form"),a=account(form?.elements?.account_id?.value||S.selected),minorValue=a?minor(amountInput.value,a.currency_exponent??exp(a.currency)):null,words=form?.querySelector("[data-amount-words]");if(words)words.textContent=minorValue?amountWords(minorValue,a.currency,a.currency_exponent??exp(a.currency)):""};amountInput.dispatchEvent(new Event("input",{bubbles:true}));}const navEl=el.querySelector(".finance-nav,.homa-home-nav,.homa-personal-nav");if(navEl&&!isHome){navEl.dataset.financePortal="true";document.body.append(navEl)}const sheetRoot=el.querySelector("#finance-sheet-root");if(sheetRoot)document.body.append(sheetRoot);scopeAvatarInputs();const ratesSearch=$("#finance-rates-search");if(ratesSearch){ratesSearch.oninput=()=>{const pos=ratesSearch.selectionStart;S.rateSearch=ratesSearch.value;render();const next=$("#finance-rates-search");if(next){next.focus();try{next.setSelectionRange(pos,pos)}catch{}}}};const ft=$("#finance-filter-type"),fa=$("#finance-filter-account"),fc=$("#finance-filter-category"),ff=$("#finance-filter-from"),fto=$("#finance-filter-to");if(ft)ft.onchange=()=>{S.filter=ft.value;S.activityPage=1;render()};if(fa)fa.onchange=()=>{S.filterAccount=fa.value;S.activityPage=1;render()};if(fc)fc.onchange=()=>{S.filterCategory=fc.value;S.activityPage=1;render()};if(ff)ff.onchange=()=>{S.dateFrom=ff.value;S.activityPage=1;render()};if(fto)fto.onchange=()=>{S.dateTo=fto.value;S.activityPage=1;render()};let bal=$("#balance-account");if(bal)bal.onchange=()=>{S.selected=bal.value;render()};root()?.querySelectorAll(".finance-home-currency").forEach(homeCurrency=>homeCurrency.onchange=()=>{const next=S.accounts.find(x=>x.currency===homeCurrency.value);if(next)S.selected=next.id;else S.settings={...(S.settings||{}),default_currency:homeCurrency.value};render()})}
