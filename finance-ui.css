@@ -597,7 +597,7 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-transfer-account-hint{padding:10px 12px;border:1px solid var(--homa-green-line);border-radius:12px;background:#f7fbf8;color:#315b43;font-size:12px;line-height:1.8}
 .finance-transfer-account-hint p{margin:0 0 8px}
 .finance-transfer-account-hint button{min-height:42px;padding:0 12px;border-radius:10px}
-.finance-form-help{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:34px!important;padding:0 12px!important;border-radius:10px!important;font-size:12px!important;white-space:nowrap!important}
+.finance-form-help{display:inline-grid!important;place-items:center!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:30px!important;padding:0!important;margin-inline-start:8px!important;border:1px solid #2d7657!important;border-radius:50%!important;background:#eaf4ee!important;color:#26372e!important;font-size:16px!important;font-weight:800!important;line-height:1!important;white-space:nowrap!important}.finance-ai-guide{display:inline-flex;align-items:center;justify-content:center;min-height:36px;margin-top:10px;padding:0 14px;border:1px solid #cfe2d6;border-radius:10px;background:#fff;color:#155d3f;font:700 12px Vazirmatn,sans-serif;cursor:pointer}.finance-page-help{margin-top:8px}
 .finance-form-help-text{display:block!important;flex-basis:100%!important;width:100%!important;margin:8px 0!important;padding:12px!important;border-radius:12px!important;background:#edf5ef!important;color:#254d39!important;font-size:12px!important;line-height:1.9!important}
 .finance-form-help-text ol{margin:6px 0 0;padding-inline-start:22px}
 .finance-form-help-text li{margin:3px 0}
