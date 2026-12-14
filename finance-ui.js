@@ -310,7 +310,7 @@ function applyReceiptAIFields(fields){
  }else mark("direction");
  if(has("account_id")){const field=$("#finance-transaction-form [name=account_id]"),matched=account(fields.account_id.value);if(field&&matched){field.value=matched.id;field.dispatchEvent(new Event("change",{bubbles:true}));clearReceiptField("account_id");if(!high("account_id"))mark("account_id")}else mark("account_id")}else if(S.accounts.length>1)mark("account_id");
  if(has("amount")){
-  const input=$("#finance-transaction-form [name=amount]"),form=input?.closest("form"),target=account(form?.elements?.account_id?.value||S.selected),currency=String(fields.currency?.value||"").toUpperCase(),currencyKnown=receiptHasValue(fields,"currency")&&["IRR","IRT"].includes(currency),mismatch=target&&currencyKnown&&currency!==String(target.currency||"").toUpperCase(),amountText=receiptNumber(fields.amount.value);
+  const input=$("#finance-transaction-form [name=amount]"),form=input?.closest("form"),target=account(form?.elements?.account_id?.value||S.selected),currency=String(fields.currency?.value||"").toUpperCase(),currencyKnown=receiptHasValue(fields,"currency")&&["IRR","IRT"].includes(currency),mismatch=target&&currencyKnown&&currency!==String(target.currency||"").toUpperCase()&&!(financeCountry()==="IR"&&String(target.currency||"").toUpperCase()==="IRR"&&["IRR","IRT"].includes(currency)),amountText=receiptNumber(fields.amount.value);
   if(input&&!String(input.value||"").trim()&&/^\d+(?:\.\d+)?$/.test(amountText)&&!mismatch){input.value=amountText;input.dispatchEvent(new Event("input",{bubbles:true}));clearReceiptField("amount");if(!high("amount")||!currencyKnown||!receiptIsCertain(fields,"currency"))mark("amount");if(!currencyKnown)uncertain.push("واحد پول رسید مشخص نیست؛ بررسی شود")}else{mark("amount");if(mismatch)uncertain.push("واحد پول رسید با حساب انتخابی متفاوت است؛ تبدیلی انجام نشد")}
  }else mark("amount");
  if(has("date")){const input=$("#finance-transaction-form [name=occurred_on]");if(setReceiptDate(input,fields.date.value)){clearReceiptField("date");if(!high("date"))mark("date")}else mark("date")}else mark("date");
@@ -358,7 +358,7 @@ async function handleReceiptSelection(file){
     if(direction==="transfer"&&!destination){S.receiptKindUncertain=true;uncertain.push("حساب مقصد");S.receiptOcrStatus="مقصد جزو حساب‌های شما تشخیص داده نشد؛ هزینه بود؟ نوع تراکنش را تأیید کنید."}
     else S.receiptOcrStatus=uncertain.length?"بعضی فیلدها نیاز به بررسی دارند: "+uncertain.join("، "):"رسید خوانده شد؛ اطلاعات را بررسی و سپس ثبت کنید.";
    }
-   console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, imageWidth:uploadFile.size});
+   console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, imageBytes:uploadFile.size});
   }else{
    for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
    S.receiptOcrStatus="خواندن هوشمند انجام نشد؛ اطلاعات را دستی وارد کنید.";
