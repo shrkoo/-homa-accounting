@@ -8,8 +8,8 @@ const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc(s)));
 const cookie=(req,name)=>((req.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(name+"="))||"").split("=").slice(1).join("=");
 const now=()=>Date.now();
 const isoDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
-const receiptDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
-function receiptJalaliToISO(jy,jm,jd){
+export const receiptDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
+export function receiptJalaliToISO(jy,jm,jd){
  jy=Number(jy);jm=Number(jm);jd=Number(jd);
  if(!Number.isInteger(jy)||!Number.isInteger(jm)||!Number.isInteger(jd)||jy<1200||jy>1600||jm<1||jm>12||jd<1||jd>(jm<=6?31:jm<=11?30:30))return null;
  let year=jy+1595,days=-355668+365*year+Math.floor(year/33)*8+Math.floor((year%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);
@@ -23,12 +23,12 @@ function receiptJalaliToISO(jy,jm,jd){
  try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-u-ca-persian",{timeZone:"UTC",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(new Date(iso+"T12:00:00Z")).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));if(p.year!==jy||p.month!==jm||p.day!==jd)return null}catch{return null}
  return isoDate(iso)?iso:null;
 }
-function receiptDateToISO(value){
+export function receiptDateToISO(value){
  const s=receiptDigits(value).replace(/[.]/g,"/").replace(/[-]/g,"/");
  if(/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s)){const [y,m,d]=s.split("/").map(Number);if(y>=1200&&y<=1600)return receiptJalaliToISO(y,m,d);const iso=[y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");return isoDate(iso)?iso:null}
  const iso=receiptDigits(value);return isoDate(iso)?iso:null;
 }
-const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(transfer|transferred|انتقال|انتقالوجه|کارتبهکارت|پایا|ساتنا|بینحساب|حوالهداخلی)$/.test(s))return "transfer";if(/^(income|received|deposit|دریافت|درآمد)$/.test(s))return "income";if(/^(expense|payment|paid|هزینه|پرداخت)$/.test(s))return "expense";return value;};
+export const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(کارتبهکارت|پایا|ساتنا)$/.test(s))return null;if(/^(transfer|transferred|انتقال|انتقالوجه|بینحساب|حوالهداخلی)$/.test(s))return "transfer";if(/^(income|received|deposit|دریافت|درآمد)$/.test(s))return "income";if(/^(expense|payment|paid|هزینه|پرداخت)$/.test(s))return "expense";return value;};
 const normalizeReceiptAccount=value=>String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g,"").trim().toLocaleLowerCase("fa");
 const RECEIPT_MAX_BYTES=4*1024*1024;
 
