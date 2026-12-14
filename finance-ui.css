@@ -545,3 +545,19 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-undo-toast{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto!important;background:rgb(247 252 248)!important;color:#173c2b!important;border:1px solid #dcebe2!important;box-shadow:0 8px 24px rgba(20,66,44,.13)!important}
 .finance-undo-toast button{color:rgb(11 112 73)!important;font-weight:800!important;text-decoration:underline!important}
 .homa-home-chart{right:0!important;left:0!important;width:100%!important;height:76px!important;filter:drop-shadow(0 4px 7px rgba(19,138,94,.18))!important}
+
+/* Receipt-first form, live amount words, and safe scroll behavior. */
+#finance-sheet-root .finance-transaction-sheet{overflow-x:hidden!important;overflow-y:auto!important;max-height:calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 8px)!important}
+#finance-sheet-root .finance-transaction-form{display:flex!important;flex-direction:column!important;flex:0 0 auto!important;min-height:0!important;overflow:visible!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important}
+#finance-sheet-root .finance-transaction-form [data-form-submit]{position:static!important;flex:0 0 auto!important;margin:12px 0 0!important;box-shadow:none!important}
+.finance-receipt-preview-wrap{position:relative;display:flex;align-items:center;gap:10px;padding:8px;border:1px solid var(--homa-green-line,#d9e9de);border-radius:14px;background:#f7fbf8}
+.finance-receipt-preview-wrap img{display:block;width:64px;height:76px;object-fit:cover;border-radius:9px;background:#e8eee9}
+.finance-receipt-preview-wrap span{font-size:12px;font-weight:700;color:#315b43}
+.finance-receipt-ocr-status{display:block;padding:8px 10px;border-radius:10px;background:#edf6f0;color:#24563a;font-size:11px;line-height:1.8}
+.finance-kind-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:4px;border-radius:13px;background:#f0f5f1}
+.finance-kind-switch button{min-height:40px;border:1px solid transparent;border-radius:10px;background:transparent;color:#486252;font:700 12px Vazirmatn,sans-serif}
+.finance-kind-switch button.active{background:#fff;border-color:#cfe2d4;color:#185d3b;box-shadow:0 2px 8px rgba(30,75,48,.08)}
+.finance-kind-question{margin:-7px 0 0;color:#a35b22;font-size:12px;font-weight:700}
+.finance-amount-words{display:block;min-height:18px;color:#4d6957;font-size:11px;line-height:1.8;font-weight:600;direction:rtl}
+.finance-category-choices button{display:inline-flex;align-items:center;gap:6px}
+@media(max-width:699px){#finance-sheet-root .finance-transaction-sheet{overflow-y:auto!important}#finance-sheet-root .finance-transaction-form [data-form-submit]{position:static!important}}
