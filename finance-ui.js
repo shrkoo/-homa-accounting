@@ -24,7 +24,7 @@ function esNumberWords(value){
  let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "cero";
  const o=["","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve"],te=["diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve"],v=["veinte","veintiuno","veintidós","veintitrés","veinticuatro","veinticinco","veintiséis","veintisiete","veintiocho","veintinueve"],t=["","","veinte","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"],h=["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"],sc=["","mil","millón","billón","trillón","cuatrillón"];
  const cw=x=>{if(x===100)return "cien";let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else if(x>=20&&x<30)a.push(v[x-20]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.join(" y ")};
- let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1)w=(x===1?"":w+" ")+"mil";else if(i>=2)w=(x===1?"un":w)+" "+sc[i]+(x===1?"":"es");a.unshift(w)}n/=1000n;i++}return a.join(" ").trim();
+ let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x){let w=cw(x);if(i===1){if(x===1)w="mil";else w=w.replace(/uno$/,"un")+" mil"}else if(i>=2)w=(x===1?"un":w)+" "+sc[i]+(x===1?"":"es");a.unshift(w)}n/=1000n;i++}return a.join(" ").trim();
 }
 function frNumberWords(value){
  let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "zéro";
@@ -41,7 +41,7 @@ function deNumberWords(value){
 function arNumberWords(value){
  let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "صفر";
  const o=["","واحد","اثنان","ثلاثة","أربعة","خمسة","ستة","سبعة","ثمانية","تسعة"],te=["عشرة","أحد عشر","اثنا عشر","ثلاثة عشر","أربعة عشر","خمسة عشر","ستة عشر","سبعة عشر","ثمانية عشر","تسعة عشر"],t=["","","عشرون","ثلاثون","أربعون","خمسون","ستون","سبعون","ثمانون","تسعون"],h=["","مائة","مائتان","ثلاثمائة","أربعمائة","خمسمائة","ستمائة","سبعمائة","ثمانمائة","تسعمائة"],sc=["","ألف","مليون","مليار","تريليون","كوادريليون"];
- const cw=x=>{let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.reverse().join(" و ")};
+ const cw=x=>{let a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)a.push(te[x-10]);else{if(Math.floor(x/10))a.push(t[Math.floor(x/10)]);if(x%10)a.push(o[x%10])}return a.length===2&&x%100>=20? a[1]+" و "+a[0] : a.join(" و ")};
  let a=[],i=0;while(n>0n&&i<sc.length){let x=Number(n%1000n);if(x)a.unshift(cw(x)+" "+sc[i]);n/=1000n;i++}return a.join(" و ");
 }
 function amountWords(minorValue,currency,exponent){
