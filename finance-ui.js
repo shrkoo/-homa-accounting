@@ -291,17 +291,18 @@ async function compressReceiptImage(file){
   throw new Error("RECEIPT_COMPRESSION_FAILED");
  }finally{bitmap.close?.()}
 }
-async function cropReceiptDetail(file){
+async function cropReceiptDetail(file,fields={}){
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
-  const sx=Math.round(bitmap.width*.04),sy=Math.round(bitmap.height*.06),sw=Math.max(1,Math.round(bitmap.width*.92)),sh=Math.max(1,Math.round(bitmap.height*.88));
-  const scale=Math.min(2.2,2600/Math.max(sw,sh)),canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));
-  const ctx=canvas.getContext("2d",{alpha:false});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.86));
-  if(!blob)return file;
-  return new File([blob],"homa-receipt-detail.jpg",{type:"image/jpeg",lastModified:Date.now()});
+  const boxes=["amount_bbox","date_bbox"].map(name=>fields?.[name]).filter(box=>box&&[box.x,box.y,box.width,box.height].every(Number.isFinite)&&box.x>=0&&box.y>=0&&box.width>0&&box.height>0&&box.x+box.width<=1.001&&box.y+box.height<=1.001);
+  const regions=boxes.map(box=>{const padX=Math.max(.025,box.width*.16),padY=Math.max(.035,box.height*.35),x=Math.max(0,box.x-padX),y=Math.max(0,box.y-padY),right=Math.min(1,box.x+box.width+padX),bottom=Math.min(1,box.y+box.height+padY);return {x:Math.round(x*bitmap.width),y:Math.round(y*bitmap.height),w:Math.max(1,Math.round((right-x)*bitmap.width)),h:Math.max(1,Math.round((bottom-y)*bitmap.height))}});
+  if(!regions.length){const sx=Math.round(bitmap.width*.04),sy=Math.round(bitmap.height*.06),sw=Math.max(1,Math.round(bitmap.width*.92)),sh=Math.max(1,Math.round(bitmap.height*.88));regions.push({x:sx,y:sy,w:sw,h:sh})}
+  const maxWidth=2600,scale=Math.min(3,maxWidth/Math.max(...regions.map(r=>r.w))),gap=regions.length>1?32:0,width=Math.max(1,Math.round(Math.max(...regions.map(r=>r.w))*scale)),heights=regions.map(r=>Math.max(1,Math.round(r.h*scale))),height=heights.reduce((a,v)=>a+v,0)+gap*Math.max(0,regions.length-1),canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";let top=0;
+  for(let i=0;i<regions.length;i++){const r=regions[i],w=Math.round(r.w*scale),h=heights[i],left=Math.round((width-w)/2);ctx.drawImage(bitmap,r.x,r.y,r.w,r.h,left,top,w,h);top+=h+gap}
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.9));if(!blob)return file;
+  return new File([blob],"homa-receipt-critical-fields.jpg",{type:"image/jpeg",lastModified:Date.now()});
  }catch{return file}finally{bitmap?.close?.()}
 }
 async function receiptScanRequest(file){
@@ -333,7 +334,7 @@ async function scanReceiptWithAI(file){
  const first=await receiptScanRequest(file);
  if(first.isReceipt!==true)return first;
  try{
-  const crop=await cropReceiptDetail(file),second=await receiptScanRequest(crop);
+  const crop=await cropReceiptDetail(file,first.fields),second=await receiptScanRequest(crop);
   if(second.isReceipt!==true)throw new Error("RECEIPT_SECOND_READ_NOT_CONFIRMED");
   return compareCriticalReceiptReads(first,second);
  }catch(error){
