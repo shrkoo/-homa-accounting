@@ -312,16 +312,16 @@ function bindAssistantForm(scope){
  form.onsubmit=e=>{e.preventDefault();const input=form.elements.question,text=String(input.value||"").trim();if(!text)return;S.assistantPrompt="";S.assistantMessages.push({role:"user",text});S.assistantMessages.push({role:"assistant",text:assistantAnswer(text)});if(S.assistantMessages.length>24)S.assistantMessages=S.assistantMessages.slice(-24);render();const box=$("#finance-chat-messages");if(box)box.scrollTop=box.scrollHeight;$("#finance-assistant-form input")?.focus({preventScroll:true})};
 }
 async function compressReceiptImage(file){
- if(file.size<=RECEIPT_MAX_BYTES)return file;
  const bitmap=await createImageBitmap(file);
  try{
   let best=null;
-  for(const targetLong of [2400,2000,1600,1400,1200,1000]){
-   const sourceLong=Math.max(bitmap.width,bitmap.height),scale=Math.min(1,targetLong/sourceLong),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
+  const sourceLong=Math.max(bitmap.width,bitmap.height),targetStart=Math.min(2400,Math.max(1600,sourceLong));
+  for(const targetLong of [...new Set([targetStart,2000,1800,1600])]){
+   const scale=Math.min(1.5,targetLong/sourceLong),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
    canvas.width=width;canvas.height=height;
    const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("RECEIPT_COMPRESSION_FAILED");
-   context.fillStyle="#fff";context.fillRect(0,0,width,height);context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.drawImage(bitmap,0,0,width,height);
-   for(const quality of [.88,.8,.72,.64,.56]){
+   context.fillStyle="#fff";context.fillRect(0,0,width,height);context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.filter="contrast(1.16) brightness(1.05)";context.drawImage(bitmap,0,0,width,height);context.filter="none";
+   for(const quality of [.94,.9,.86,.82,.76,.7,.62]){
     const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
     if(!blob)continue;
     if(!best||blob.size<best.size)best=blob;
@@ -335,22 +335,34 @@ async function compressReceiptImage(file){
 async function cropReceiptDetail(file,fields={}){
  let bitmap;
  try{
+  const box=fields?.amount_bbox;if(!box||![box.x,box.y,box.width,box.height].every(Number.isFinite)||box.x<0||box.y<0||box.width<=0||box.height<=0||box.x+box.width>1.001||box.y+box.height>1.001)return null;
   bitmap=await createImageBitmap(file);
-  const boxes=["amount_bbox","date_bbox"].map(name=>fields?.[name]).filter(box=>box&&[box.x,box.y,box.width,box.height].every(Number.isFinite)&&box.x>=0&&box.y>=0&&box.width>0&&box.height>0&&box.x+box.width<=1.001&&box.y+box.height<=1.001);
-  const regions=boxes.map(box=>{const padX=Math.max(.025,box.width*.16),padY=Math.max(.035,box.height*.35),x=Math.max(0,box.x-padX),y=Math.max(0,box.y-padY),right=Math.min(1,box.x+box.width+padX),bottom=Math.min(1,box.y+box.height+padY);return {x:Math.round(x*bitmap.width),y:Math.round(y*bitmap.height),w:Math.max(1,Math.round((right-x)*bitmap.width)),h:Math.max(1,Math.round((bottom-y)*bitmap.height))}});
-  if(!regions.length){const sx=Math.round(bitmap.width*.04),sy=Math.round(bitmap.height*.06),sw=Math.max(1,Math.round(bitmap.width*.92)),sh=Math.max(1,Math.round(bitmap.height*.88));regions.push({x:sx,y:sy,w:sw,h:sh})}
-  const maxWidth=2600,scale=Math.min(3,maxWidth/Math.max(...regions.map(r=>r.w))),gap=regions.length>1?32:0,width=Math.max(1,Math.round(Math.max(...regions.map(r=>r.w))*scale)),heights=regions.map(r=>Math.max(1,Math.round(r.h*scale))),height=heights.reduce((a,v)=>a+v,0)+gap*Math.max(0,regions.length-1),canvas=document.createElement("canvas");
-  canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{alpha:false});ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";let top=0;
-  for(let i=0;i<regions.length;i++){const r=regions[i],w=Math.round(r.w*scale),h=heights[i],left=Math.round((width-w)/2);ctx.drawImage(bitmap,r.x,r.y,r.w,r.h,left,top,w,h);top+=h+gap}
-  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.9));if(!blob)return file;
-  return new File([blob],"homa-receipt-critical-fields.jpg",{type:"image/jpeg",lastModified:Date.now()});
- }catch{return file}finally{bitmap?.close?.()}
+  const padX=Math.max(.04,box.width*.24),padY=Math.max(.05,box.height*.5),x=Math.max(0,box.x-padX),y=Math.max(0,box.y-padY),right=Math.min(1,box.x+box.width+padX),bottom=Math.min(1,box.y+box.height+padY),sx=Math.round(x*bitmap.width),sy=Math.round(y*bitmap.height),sw=Math.max(1,Math.round((right-x)*bitmap.width)),sh=Math.max(1,Math.round((bottom-y)*bitmap.height)),scale=Math.min(6,Math.max(1,1600/sw)),width=Math.max(1,Math.round(sw*scale)),height=Math.max(1,Math.round(sh*scale)),canvas=document.createElement("canvas");
+  canvas.width=width;canvas.height=height;const ctx=canvas.getContext("2d",{alpha:false});if(!ctx)throw new Error("RECEIPT_CROP_FAILED");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,width,height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.filter="contrast(1.2) brightness(1.06)";ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,width,height);ctx.filter="none";
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));if(!blob||blob.size>RECEIPT_MAX_BYTES)return null;
+  return new File([blob],"homa-receipt-amount-crop.jpg",{type:"image/jpeg",lastModified:Date.now()});
+ }catch{return null}finally{bitmap?.close?.()}
 }
 async function receiptScanRequest(file,provider="gemini",signal){
  const form=new FormData();form.append("file",file);form.append("provider",provider);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form,signal}),data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.upstreamStatus=Number(data.upstream_status)||0;error.requestId=data.request_id||"";error.timings=data.timings_ms||{};error.technicalDetails=data.technical_details||[];error.suggestedModel=data.suggested_model||"";throw error}
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",provider:data.provider||"",technicalDetails:data.technical_details||[],isReceipt:data.is_receipt,message:data.message||""};
+}
+function mergeReceiptFullAndCrop(full,crop){
+ if(!crop?.fields)return full;
+ const fields={...(full.fields||{})},cropFields=crop.fields||{};
+ for(const name of ["amount","date","time"]){
+  const normalize=name==="amount"?normalizeReceiptCompareAmount:name==="date"?value=>String(value||"").trim():value=>String(value||"").trim();
+  const entries=[];
+  const add=(field,source)=>{if(field?.value!=null&&String(field.value).trim()){const value=normalize(field.value);if(value&&!entries.some(x=>x.value===value))entries.push({value,source,label:value})}for(const option of field?.review_options||[]){const value=normalize(option.value);if(value&&!entries.some(x=>x.value===value))entries.push({value,source:source+" · "+(option.source||""),label:value})}};
+  add(fields[name],"تصویر کامل");add(cropFields[name],"برش مبلغ");
+  if(entries.length>1){fields[name]={...(fields[name]||{}),value:null,confidence:"low",review_options:entries,review_reason:"خوانش تصویر کامل و برش مستقل ناحیه مبلغ یکسان نیست؛ یکی را انتخاب کنید"}}
+  else if(entries.length===1&&fields[name]?.value==null){fields[name]={...(fields[name]||{}),value:entries[0].value,confidence:"medium",review_options:[],evidence:"تأیید برش ناحیه مبلغ"}}
+  else if(entries.length===1&&fields[name]?.value!=null){fields[name]={...fields[name],value:entries[0].value,confidence:"high",review_options:[]}}
+ }
+ return {...full,fields,cropRead:{model:crop.model||"",technicalDetails:crop.technicalDetails||[],timings:crop.timings||{}}};
 }
 function normalizeReceiptCompareAmount(value){
  const raw=receiptNumber(value);return raw?raw.replace(/\.0+$/,""):null;
@@ -561,12 +573,18 @@ async function handleReceiptSelection(file){
  if(S.receiptPreviewUrl)URL.revokeObjectURL(S.receiptPreviewUrl);
  S.receiptPreviewUrl=URL.createObjectURL(file);S.lastReceiptOriginalFile=file;S.pendingReceiptName=file.name||"receipt";S.pendingReceiptId="";S.receiptPendingFields={};S.receiptCurrency="";S.receiptCurrencyUncertain=false;S.receiptKindUncertain=false;S.receiptUserEdited={};S.receiptScanning=true;S.receiptScanTimedOut=false;S.receiptNotImage=false;S.receiptManualAvailable=false;S.receiptManualRequested=false;S.receiptImageSelected=true;S.receiptStorageError="";S.receiptOcrErrorCode="";S.receiptStageTimings={compression:null,upload:null,gemini:null,qwen:null,ai:null,attempts:[],server:{},error:{}};S.receiptOcrStatus="کمی صبر کنید، رسید در حال خواندن است";S.receiptUploadPromise=null;
  S.sheet=null;render();
- const controller=new AbortController();S.receiptAbortController=controller;const timer=setTimeout(()=>controller.abort(new Error("RECEIPT_CLIENT_TOTAL_TIMEOUT")),37000),started=performance.now();
+ const controller=new AbortController();S.receiptAbortController=controller;const timer=setTimeout(()=>controller.abort(new Error("RECEIPT_CLIENT_TOTAL_TIMEOUT")),75000),started=performance.now();
  try{
   S.receiptActiveStage="image_prepare";const compressionStarted=performance.now(),uploadFile=await compressReceiptImage(file);S.receiptStageTimings.compression=Math.round(performance.now()-compressionStarted);
   if(!uploadFile||uploadFile.size>RECEIPT_MAX_BYTES)throw Object.assign(new Error("RECEIPT_COMPRESSION_FAILED"),{stage:"image_prepare"});
-  S.receiptActiveStage="model_fallback";const result=await receiptScanRequest(uploadFile,"gemini",controller.signal);
+  S.receiptActiveStage="model_fallback";let result=await receiptScanRequest(uploadFile,"gemini",controller.signal);
   S.receiptStageTimings.ai=result.processingMs;S.receiptStageTimings.server=result.timings||{};S.receiptStageTimings.attempts=(result.technicalDetails||[]).map(x=>({provider:x.provider,model:x.model,status:x.stage==="complete"?"success":"error",httpStatus:x.http_status||0,durationMs:x.duration_ms??null,stage:x.stage||"",message:x.message||""}));
+  const cropStarted=performance.now(),amountCrop=await cropReceiptDetail(uploadFile,result.fields||{});S.receiptStageTimings.crop=Math.round(performance.now()-cropStarted);
+  if(amountCrop){
+   try{const cropResult=await receiptScanRequest(amountCrop,"gemini",controller.signal);result=mergeReceiptFullAndCrop(result,cropResult);S.receiptStageTimings.cropModels=cropResult.technicalDetails||[];S.receiptStageTimings.attempts=[...(S.receiptStageTimings.attempts||[]),...(cropResult.technicalDetails||[]).map(x=>({provider:x.provider,model:x.model,status:x.stage==="complete"?"success":"error",httpStatus:x.http_status||0,durationMs:x.duration_ms??null,stage:"crop_"+(x.stage||""),message:x.message||""}))];}
+   catch(cropError){S.receiptStageTimings.cropError={code:String(cropError?.message||"CROP_SCAN_FAILED"),httpStatus:Number(cropError?.upstreamStatus||cropError?.status)||0};}
+  }else S.receiptStageTimings.cropSkipped="مدل ناحیه مبلغ را با اطمینان مکانی مشخص نکرد؛ برش جداگانه اجرا نشد.";
+  S.receiptStageTimings.ai=result.processingMs;S.receiptStageTimings.server=result.timings||{};
   S.receiptStageTimings.gemini=[...(result.technicalDetails||[])].reverse().find(x=>x.provider==="Gemini"&&x.stage==="complete")?.duration_ms??[...(result.technicalDetails||[])].reverse().find(x=>x.provider==="Gemini")?.duration_ms??null;S.receiptStageTimings.qwen=[...(result.technicalDetails||[])].reverse().find(x=>x.provider==="Groq")?.duration_ms??null;
   if(result.isReceipt===false){S.receiptScanning=false;S.receiptNotImage=true;S.receiptManualAvailable=false;S.receiptOcrStatus="این تصویر رسید یا سند مالی نیست. لطفاً تصویر دیگری انتخاب کنید.";S.receiptOcrErrorCode="RECEIPT_NOT_FINANCIAL_DOCUMENT";S.receiptStageTimings.error={stage:"document_validation",code:S.receiptOcrErrorCode,upstreamStatus:0,requestId:""};render();return}
   const fields=result.fields||{};classifyReceiptDirectionForUser(fields);S.receiptPendingFields=fields;S.receiptCurrency=String(fields.currency?.value||"").toUpperCase();S.receiptScanning=false;S.receiptOcrStatus="رسید خوانده شد؛ اطلاعات را بررسی کنید.";
