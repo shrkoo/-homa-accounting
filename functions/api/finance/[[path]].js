@@ -480,7 +480,7 @@ async function route(req,env,path){
     const fields={is_receipt:{value:typeof parsed.is_receipt?.value==="boolean"?parsed.is_receipt.value:parsed.is_receipt===true?true:parsed.is_receipt===false?false:null,confidence:["high","medium","low"].includes(String(parsed.is_receipt?.confidence||"low").toLowerCase())?String(parsed.is_receipt?.confidence||"low").toLowerCase():"low",evidence:String(parsed.is_receipt?.evidence||"").slice(0,180)},direction:field(parsed.direction),document_type:field(parsed.document_type),language:field(parsed.language),currency:field(parsed.currency),currency_symbol:field(parsed.currency_symbol),amount:field(parsed.amount),amount_words:field(parsed.amount_words),amount_groups:Array.isArray(parsed.amount_groups)?parsed.amount_groups.map(x=>String(x?.value??x?.digits??x??"")):[],amount_integer_digit_count:parsed.amount_integer_digit_count==null?null:Number(parsed.amount_integer_digit_count),amount_zero_count:parsed.amount_zero_count==null?null:Number(parsed.amount_zero_count),amount_fraction:field(parsed.amount_fraction),date:field(parsed.date),date_raw:field(parsed.date_raw),date_calendar:field(parsed.date_calendar),date_day:field(parsed.date_day),date_month:field(parsed.date_month),date_year:field(parsed.date_year),date_weekday:field(parsed.date_weekday),time:field(parsed.time),category:field(parsed.category),merchant:field(parsed.merchant),bank:field(parsed.bank),from_bank:field(parsed.from_bank),to_bank:field(parsed.to_bank),bank_branch:field(parsed.bank_branch),account_id:field(parsed.account_id),from_account_id:field(parsed.from_account_id),to_account_id:field(parsed.to_account_id),account_number:field(parsed.account_number),iban:field(parsed.iban),card_number:field(parsed.card_number),cardholder:field(parsed.cardholder),recipient:field(parsed.recipient),sender:field(parsed.sender),country:field(parsed.country),counterparty:field(parsed.counterparty),bill_type:field(parsed.bill_type),bill_id:field(parsed.bill_id),payment_id:field(parsed.payment_id),transaction_number:field(parsed.transaction_number),tracking_number:field(parsed.tracking_number),reference_number:field(parsed.reference_number),invoice_number:field(parsed.invoice_number),terminal_id:field(parsed.terminal_id),tax_id:field(parsed.tax_id),address:field(parsed.address),description:field(parsed.description),subtotal:field(parsed.subtotal),tax_amount:field(parsed.tax_amount),fee:field(parsed.fee),discount:field(parsed.discount),balance_after:field(parsed.balance_after),exchange_rate:field(parsed.exchange_rate),due_date:field(parsed.due_date),receipt_text:field(parsed.receipt_text),amount_bbox:receiptBox(parsed.amount_bbox),date_bbox:receiptBox(parsed.date_bbox)};
     {const transcript=String(fields.receipt_text.value||"");const parties=receiptPartiesFromEvidence(transcript),details=receiptTransferDetailsFromEvidence(transcript);if(!/(?:بانک\s*مقصد|destination\s*bank|to\s*bank|receiving\s*bank|beneficiary\s*bank)/i.test(transcript))fields.to_bank={...fields.to_bank,value:null,confidence:"low",evidence:""};
      for(const name of ["sender","recipient"]){if(parties[name].value)fields[name]=parties[name];}
-     if(fields.recipient.value&&!fields.counterparty.value)fields.counterparty={...fields.recipient};
+     const bankEvidence=receiptBankNamesFromEvidence(transcript);if(bankEvidence.from_bank)fields.from_bank={value:bankEvidence.from_bank,confidence:"high",evidence:"نام بانک مبدأ در متن رسید"};if(bankEvidence.to_bank)fields.to_bank={value:bankEvidence.to_bank,confidence:"high",evidence:"نام بانک مقصد در متن رسید"};if(bankEvidence.bank&&!fields.bank.value)fields.bank={value:bankEvidence.bank,confidence:"medium",evidence:"نام بانک در متن رسید"}
      if(details.bank&&!fields.bank.value)fields.bank={value:details.bank,confidence:"high",evidence:"blubank.com"};
      if(details.method&&!fields.description.value)fields.description={value:details.method,confidence:"high",evidence:"روش انتقال"};
      if(details.document)fields.transaction_number={value:details.document,confidence:"high",evidence:"شماره سند"};
@@ -492,17 +492,44 @@ async function route(req,env,path){
     {const rawModelAmount=String(fields.amount.value??"").trim(),normalizedAmount=receiptParseAmountToken(rawModelAmount),groupedAmount=receiptAmountFromGroups(fields.amount_groups,fields.amount_integer_digit_count,fields.amount_zero_count,fields.amount_fraction?.value||""),evidenceAmount=receiptAmountFromEvidence(fields.amount.evidence)||receiptAmountFromEvidence(fields.receipt_text.value);const parsedAmount=groupedAmount||evidenceAmount||normalizedAmount;if(parsedAmount&&Number(parsedAmount)>0){fields.amount={...fields.amount,value:parsedAmount,confidence:evidenceAmount?"high":fields.amount.confidence==="high"?"high":"medium",raw_model_value:rawModelAmount};}else{fields.amount={...fields.amount,value:null,confidence:"low",raw_model_value:rawModelAmount};if(rawModelAmount)modelErrors.push({provider:"OCR parser",model:modelName,http_status:null,stage:"amount_parse",duration_ms:0,message:"مقدار خام مدل: "+rawModelAmount.slice(0,80)+"؛ مبلغ معتبر استخراج نشد."});}}
     {const calendar=String(fields.date_calendar?.value||"jalali").toLowerCase(),rawDate=fields.date_raw?.value||fields.date.value||"",dateEvidence=fields.date.evidence||fields.date_raw?.evidence||fields.receipt_text.value||"",evidenceDate=receiptDateFromEvidence(dateEvidence,calendar)||receiptDateFromEvidence(rawDate,calendar),normalizedDate=evidenceDate||receiptDateToISO(rawDate);if(normalizedDate){const rawCertain=fields.date.confidence==="high"||fields.date_raw?.confidence==="high";fields.date={...fields.date,value:normalizedDate,confidence:evidenceDate||rawCertain?"high":"medium",evidence:fields.date.evidence||fields.date_raw?.evidence||"تاریخ چاپ‌شده در رسید"}}else fields.date={...fields.date,value:null,confidence:"low"}}
     const verifiedValue=(obj,name)=>{const x=obj?.[name],v=x&&typeof x==="object"?x.value:x;return v==null||String(v).trim()===""?null:String(v).trim()};
-    const verifyCritical=(name,normalize)=>{
-     const primary=verifiedValue(fields,name),secondary=verifiedValue(verificationParsed,name);
-     if(!primary){fields[name]={...fields[name],confidence:"low"};return}
-     if(!verificationParsed){if(fields[name].confidence!=="high")fields[name]={...fields[name],confidence:"medium",evidence:[fields[name].evidence,"فقط یک مدل خوانده است؛ بازبینی انسانی توصیه می‌شود"].filter(Boolean).join(" | ")};return}
-     if(!secondary){fields[name]={...fields[name],confidence:"low",evidence:[fields[name].evidence,"مدل دوم این فیلد را نخواند؛ نیازمند بازبینی"].filter(Boolean).join(" | ")};return}
-     const left=normalize(primary,fields),right=normalize(secondary,verificationParsed);
-     if(left&&right&&left===right){fields[name]={...fields[name],confidence:"high",evidence:[fields[name].evidence,"تطابق خوانش Gemini و Groq"].filter(Boolean).join(" | ")}}
-     else fields[name]={...fields[name],value:null,confidence:"low",evidence:[fields[name].evidence,"عدم تطابق دو خوانش؛ نیازمند بازبینی"].filter(Boolean).join(" | ")};
+    const normalizeIdentifier=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+    const candidateValue=(obj,name)=>{
+     const raw=verifiedValue(obj,name);
+     if(name==="amount")return receiptAmountFromGroups(obj?.amount_groups,obj?.amount_integer_digit_count,obj?.amount_zero_count,obj?.amount_fraction?.value||"")||(raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null);
+     if(name==="date")return receiptDateFromEvidence(verifiedValue(obj,"date_raw")||raw,obj?.date_calendar?.value||"")||(raw?receiptDateToISO(raw):null);
+     if(name==="time")return raw?receiptTimeTo24h(raw):null;
+     if(["iban","card_number","account_number","from_account_id","to_account_id"].includes(name))return raw?normalizeIdentifier(raw):null;
+     return raw;
     };
-    verifyCritical("amount",(value)=>receiptParseAmountToken(value)||receiptAmountFromEvidence(value));
-    verifyCritical("date",(value,source)=>receiptDateToISO(value)||receiptDateFromEvidence(value,source?.date_calendar?.value||"jalali"));
+    const verifyCritical=(name,normalize)=>{
+     const primary=candidateValue(fields,name),secondary=candidateValue(verificationParsed,name),options=[{value:primary,source:"Gemini",label:primary},{value:secondary,source:"Groq",label:secondary}].filter((item,index,array)=>item.value&&array.findIndex(x=>x.value===item.value)===index);
+     const current=fields[name]||{value:null,confidence:"low",evidence:""};
+     if(!primary){
+      fields[name]={...current,value:null,confidence:"low",review_options:options,review_reason:secondary?"خوانش اصلی مقدار معتبر نداد":"مقدار معتبر خوانده نشد"};
+      return;
+     }
+     if(!secondary){
+      if(["iban","card_number","account_number","from_account_id","to_account_id"].includes(name)){fields[name]={...current,value:null,confidence:"low",review_options:[],review_reason:"شناسه در دو خواندن مستقل تأیید نشد"};return}
+      fields[name]={...current,value:null,confidence:"low",review_options:options,review_reason:"خوانش دوم مقدار را تأیید نکرد"};
+      return;
+     }
+     const left=normalize(primary,fields),right=normalize(secondary,verificationParsed);
+     if(left&&right&&left===right){
+      fields[name]={...current,value:primary,confidence:"high",evidence:[current.evidence,"تطابق خوانش مستقل Gemini و Groq"].filter(Boolean).join(" | "),review_options:[]};
+     }else{
+      const choices=[{value:primary,source:"Gemini",label:primary},{value:secondary,source:"Groq",label:secondary}].filter((item,index,array)=>item.value&&array.findIndex(x=>x.value===item.value)===index);
+      fields[name]={...current,value:null,confidence:"low",review_options:choices,review_reason:"دو خواندن مستقل یکسان نیستند؛ انتخاب کاربر لازم است"};
+     }
+    };
+    verifyCritical("amount",value=>receiptParseAmountToken(value));
+    verifyCritical("date",value=>receiptDateToISO(value)||receiptDateFromEvidence(value,"jalali"));
+    if(fields.date.value){
+     const weekday=receiptWeekdayValidation(fields.date.value,fields.date_raw.value||fields.date_raw.evidence||fields.receipt_text.value);
+     fields.date.weekday_validation=weekday;
+     if(weekday.valid===false){fields.date={...fields.date,value:null,confidence:"low",review_options:[{value:fields.date.value,source:"Gemini/Groq",label:fields.date.value}],review_reason:"روز هفته با تاریخ چاپ‌شده تطابق ندارد؛ تاریخ را بررسی کنید"};}
+    }
+    verifyCritical("time",value=>receiptTimeTo24h(value));
+    for(const name of ["iban","card_number","account_number","from_account_id","to_account_id"])verifyCritical(name,value=>normalizeIdentifier(value));
     const wordsPrimary=verifiedValue(fields,"amount_words"),wordsSecondary=verifiedValue(verificationParsed,"amount_words");
     const amountWordsEvidence=receiptHasAmountWordsEvidence([fields.receipt_text.value,fields.amount_words.evidence].filter(Boolean).join(" "));
     if(!amountWordsEvidence)fields.amount_words={...fields.amount_words,value:null,confidence:"low",evidence:""};
