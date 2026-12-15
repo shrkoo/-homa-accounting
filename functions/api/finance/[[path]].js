@@ -354,20 +354,20 @@ async function route(req,env,path){
       try{
        const endpoint=legacy?"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent":"https://generativelanguage.googleapis.com/v1beta/interactions";
        const generationConfig={temperature:0.1,maxOutputTokens:1200,responseMimeType:"application/json"};
-       if(/^gemini-2\\.5/.test(model))generationConfig.thinkingConfig={thinkingBudget:1024};
+       if(/^gemini-2\.5/.test(model))generationConfig.thinkingConfig={thinkingBudget:1024};
        else generationConfig.thinkingConfig={thinkingLevel:"low"};
        const payload=legacy?{contents:[{role:"user",parts:[{text:prompt},{inlineData:{mimeType:file.type,data:image64}}]}],generationConfig}:{model,store:false,input:[{type:"text",text:prompt},{type:"image",data:image64,mime_type:file.type}],response_format:{type:"text",mime_type:"application/json"},generation_config:{temperature:0.1,thinking_level:"minimal",max_output_tokens:1200}};
        const response=await fetch(endpoint,{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"content-type":"application/json","Api-Revision":"2026-05-20"},body:JSON.stringify(payload),signal:deadline.signal});
        const body=await response.json().catch(()=>({}));
        if(!response.ok)throw Object.assign(new Error(String(body?.error?.message||"Gemini HTTP "+response.status).slice(0,220)),{status:response.status,stage:"http"});
-       const output=legacy?(body?.candidates?.[0]?.content?.parts||[]).map(part=>String(part.text||"")).join("\\n"):typeof body.output_text==="string"?body.output_text:Array.isArray(body.output)?body.output.flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\\n"):Array.isArray(body.steps)?body.steps.filter(x=>x.type==="model_output").flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\\n"):"";
+       const output=legacy?(body?.candidates?.[0]?.content?.parts||[]).map(part=>String(part.text||"")).join("\n"):typeof body.output_text==="string"?body.output_text:Array.isArray(body.output)?body.output.flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):Array.isArray(body.steps)?body.steps.filter(x=>x.type==="model_output").flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):"";
        const finishReason=legacy?String(body?.candidates?.[0]?.finishReason||"stop").toLowerCase():body.status==="completed"?"stop":"unknown";
        const result=parseModelJson(output,model,finishReason);
        modelErrors.push({provider:"Gemini",model,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ JSON معتبر دریافت شد."});
        return {result,model,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
       }catch(error){
        const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");
-       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\\r\\n\\t]+/g," ").slice(0,220)});
+       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,220)});
        throw error;
       }
      };
@@ -383,7 +383,7 @@ async function route(req,env,path){
         candidates=selectGeminiVisionFallbackModels(listing,primaryModel);
         modelErrors.push({provider:"Gemini discovery",model:"ListModels",http_status:discovery.status,stage:"complete",duration_ms:Date.now()-discoveryStarted,message:"فهرست مدل‌های دارای generateContent بررسی شد؛ "+candidates.length+" مدل جایگزین واجد شرایط."});
        }catch(discoveryError){
-        modelErrors.push({provider:"Gemini discovery",model:"ListModels",http_status:Number(discoveryError?.status)||null,stage:"discovery",duration_ms:0,message:String(discoveryError?.message||discoveryError).replace(/[\\r\\n\\t]+/g," ").slice(0,180)});
+        modelErrors.push({provider:"Gemini discovery",model:"ListModels",http_status:Number(discoveryError?.status)||null,stage:"discovery",duration_ms:0,message:String(discoveryError?.message||discoveryError).replace(/[\r\n\t]+/g," ").slice(0,180)});
        }
        if(!candidates.length)candidates=["gemini-3.1-pro-preview","gemini-2.5-flash"].filter(name=>name!==primaryModel);
        let lastError=primaryError;
