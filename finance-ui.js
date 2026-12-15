@@ -324,7 +324,7 @@ function compareCriticalReceiptReads(first,second){
   else fields[name]={...a,confidence:a.confidence==="high"&&b.confidence==="high"?"high":"low"};
  }
  const firstWords=String(fields.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g," ").trim(),secondWords=String(other.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g," ").trim();
- if(firstWords||secondWords){if(!firstWords||!secondWords||firstWords!==secondWords)fields.amount={...fields.amount,confidence:"low",review_reason:"مبلغ به حروف در دو خواندن یکسان نبود"}}
+ if(firstWords&&secondWords&&firstWords!==secondWords)fields.amount={...fields.amount,confidence:"low",review_reason:"مبلغ به حروف در دو خواندن یکسان نبود"};else if(!firstWords&&secondWords)fields.amount_words=other.amount_words;
  const amount=normalizeReceiptCompareAmount(fields.amount?.value),words=String(fields.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g," ").trim();
  if(amount&&words){
   const locale=String(fields.language?.value||loc()).toLowerCase(),wordFn=({fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords})[locale];
