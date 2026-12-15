@@ -56,7 +56,7 @@ export function receiptParseAmountToken(value){
 }
 export function receiptHasAmountWordsEvidence(evidence){
  const source=receiptDigits(evidence).normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLocaleLowerCase();
- return /(?:amount\\s+(?:written\\s+)?in\\s+words|amount\\s+words|in\\s+words|written\\s+amount|amount\\s+spelled|amount\\s+in\\s+letters|مبلغ\\s*(?:به|ب)\\s*حروف|مبلغ\\s*کتبی|المبلغ\\s*(?:بالحروف|كتابة)|montant\\s+en\\s+lettres|betrag\\s+in\\s+wörtern)/iu.test(source);
+ return /(?:amount\s+(?:written\s+)?in\s+words|amount\s+words|in\s+words|written\s+amount|amount\s+spelled|amount\s+in\s+letters|مبلغ\s*(?:به|ب)\s*حروف|مبلغ\s*کتبی|المبلغ\s*(?:بالحروف|كتابة)|montant\s+en\s+lettres|betrag\s+in\s+wörtern)/iu.test(source);
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
