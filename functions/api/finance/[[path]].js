@@ -59,7 +59,8 @@ export function receiptDateFromEvidence(evidence,calendar=""){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|التاریخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
  if(labelled){if(["hijri","islamic","islamic-umalqura"].includes(String(calendar).toLowerCase())){const parts=labelled[1].split(/[\/.-]/).map(Number);return receiptHijriToISO(parts[0],parts[1],parts[2])}return receiptDateToISO(labelled[1])}
- const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};\n const jalaliYearFirst=source.match(/(?:تاریخ(?:\s*(?:چاپ[‌ ]?شده|تراکنش|پرداخت))?|date)\s*[:：]?\s*(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})/i)||source.match(/\b(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})\b);
+ const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};
+ const jalaliYearFirst=source.match(/(?:تاریخ(?:\s*(?:چاپ[‌ ]?شده|تراکنش|پرداخت))?|date)\s*[:：]?\s*(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})/i)||source.match(/\b(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})\b);
  if(jalaliYearFirst&&months[jalaliYearFirst[2]])return receiptJalaliToISO(Number(jalaliYearFirst[1]),months[jalaliYearFirst[2]],Number(jalaliYearFirst[3]));
  const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
  if(textual&&months[textual[2]])return receiptJalaliToISO(Number(textual[3]),months[textual[2]],Number(textual[1]));
