@@ -416,7 +416,7 @@ function applyReceiptAIFields(fields){
  const party=has("merchant")?fields.merchant.value:"",merchantInput=$("#finance-transaction-form [name=merchant]");if(party&&merchantInput&&!S.receiptUserEdited?.merchant&&!String(merchantInput.value||"").trim())merchantInput.value=String(party).slice(0,160);if(merchantInput){let hint=merchantInput.parentElement.querySelector("[data-merchant-visibility]");if((!party||receiptPartyIsRedacted(fields))&&!S.receiptUserEdited?.merchant){if(!hint){hint=document.createElement("small");hint.dataset.merchantVisibility="";hint.className="finance-receipt-hint";merchantInput.insertAdjacentElement("afterend",hint)}hint.textContent="روی رسید دیده نمی‌شود"}else hint?.remove()}
  const note=$("#finance-transaction-form [name=note]");if(note&&!S.receiptUserEdited?.note){const extras=[];if(has("bank"))extras.push("بانک: "+fields.bank.value);for(const [name,label] of [["from_bank","بانک مبدأ"],["to_bank","بانک مقصد"],["transaction_number","شماره سند"],["tracking_number","شماره پیگیری"],["reference_number","شماره ارجاع"],["payment_id","شناسه پرداخت"]]){if(has(name)&&high(name))extras.push(label+": "+fields[name].value);else if(fields[name]&&fields[name].confidence!=="high")uncertain.push(label+" نامطمئن است؛ مقدار خودکار ثبت نشد")}if(has("bill_type"))extras.push("نوع قبض: "+({water:"آب",electricity:"برق",gas:"گاز",phone:"تلفن",internet:"اینترنت",building_charge:"شارژ ساختمان"}[String(fields.bill_type.value)]||fields.bill_type.value));if(has("bill_id"))extras.push("شناسه قبض: "+fields.bill_id.value);const marker=has("tracking_number")?"شماره پیگیری: "+fields.tracking_number.value:"";if(marker&&S.transactions.some(t=>String(t.note||"").includes(marker))){uncertain.push("هشدار: این شماره پیگیری قبلاً در تراکنش‌ها ثبت شده؛ قبل از ثبت تکراری بودن را بررسی کنید.")}const extraReceiptNotes=receiptExtraNotes(fields);if(extraReceiptNotes)extras.push(extraReceiptNotes);if(extras.length)note.value=[note.value,...extras].filter(Boolean).join(" · ").slice(0,1000)}
  setReceiptAmountWords(form,fields);
- return [...new Set(uncertain)];
+ syncReceiptSubmitAvailability();return [...new Set(uncertain)];
 }
 function setReceiptAmountWords(form,fields){const node=form?.querySelector("[data-amount-words]"),value=fields?.amount_words?.value;if(node)node.textContent=value?String(value).slice(0,240):""}
 function receiptExtraNotes(fields){
@@ -457,7 +457,7 @@ function applyTransferReceiptReview(fields){
  else bar?.remove();
  const values=form.querySelector(".finance-transfer-receipt-values");
  if(values){values.innerHTML='<b>مبلغ رسید: '+esc(amount?String(fields.amount.value):"خوانده نشد")+' '+esc(currency?String(fields.currency.value):"ارز نامشخص")+'</b><small>تاریخ رسید: '+esc(date?(fields.date_raw?.value||fields.date.value):"خوانده نشد")+'</small>'}
- return issues;
+ syncReceiptSubmitAvailability();return issues;
 }
 function captureReceiptUserInput(){const form=document.querySelector("#finance-transaction-form, #finance-transfer-form");const values={};if(form)for(const name of Object.keys(S.receiptUserEdited||{})){const field=form.elements.namedItem(name);if(field)values[name]=field.value}S.receiptPreservedInput=values}
 function restoreReceiptUserInput(){const form=document.querySelector("#finance-transaction-form, #finance-transfer-form");if(!form)return;for(const [name,value] of Object.entries(S.receiptPreservedInput||{})){const field=form.elements.namedItem(name);if(field){field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}))}}S.receiptPreservedInput={}}
