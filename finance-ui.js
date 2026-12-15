@@ -278,11 +278,56 @@ async function compressReceiptImage(file){
   throw new Error("RECEIPT_COMPRESSION_FAILED");
  }finally{bitmap.close?.()}
 }
-async function scanReceiptWithAI(file){
+async function cropReceiptDetail(file){
+ let bitmap;
+ try{
+  bitmap=await createImageBitmap(file);
+  const sx=Math.round(bitmap.width*.04),sy=Math.round(bitmap.height*.06),sw=Math.max(1,Math.round(bitmap.width*.92)),sh=Math.max(1,Math.round(bitmap.height*.88));
+  const scale=Math.min(2.2,2600/Math.max(sw,sh)),canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(sw*scale));canvas.height=Math.max(1,Math.round(sh*scale));
+  const ctx=canvas.getContext("2d",{alpha:false});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.86));
+  if(!blob)return file;
+  return new File([blob],"homa-receipt-detail.jpg",{type:"image/jpeg",lastModified:Date.now()});
+ }catch{return file}finally{bitmap?.close?.()}
+}
+async function receiptScanRequest(file){
  const form=new FormData();form.append("file",file);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.upstreamStatus=Number(data.upstream_status)||0;error.requestId=data.request_id||"";error.timings=data.timings_ms||{};error.suggestedModel=data.suggested_model||"";throw error}
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt,message:data.message||""};
+}
+function normalizeReceiptCompareAmount(value){
+ const raw=receiptNumber(value);return raw?raw.replace(/\\.0+$/,""):null;
+}
+function compareCriticalReceiptReads(first,second){
+ const fields={...(first.fields||{})},other=second.fields||{};
+ for(const name of ["amount","date"]){
+  const a=fields[name],b=other[name];
+  const av=name==="amount"?normalizeReceiptCompareAmount(a?.value):String(a?.value||"").trim();
+  const bv=name==="amount"?normalizeReceiptCompareAmount(b?.value):String(b?.value||"").trim();
+  if(!a||!b||!av||!bv||av!==bv){if(fields[name])fields[name]={...fields[name],confidence:"low",review_reason:"دو بار خواندن یکسان نبود"};else fields[name]={value:null,confidence:"low",evidence:""}}
+  else fields[name]={...a,confidence:a.confidence==="high"&&b.confidence==="high"?"high":"low"};
+ }
+ const amount=normalizeReceiptCompareAmount(fields.amount?.value),words=String(fields.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\s‌]+/g," ").trim();
+ if(amount&&words){
+  const locale=String(fields.language?.value||loc()).toLowerCase(),wordFn=({fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords})[locale];
+  if(wordFn){let expected="";try{expected=wordFn(BigInt(amount))}catch{}const normalizedExpected=expected.normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\s‌]+/g," ").trim();if(normalizedExpected&& !words.startsWith(normalizedExpected))fields.amount={...fields.amount,confidence:"low",review_reason:"مبلغ به حروف با عدد نمی‌خواند"}}
+ }
+ return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
+}
+async function scanReceiptWithAI(file){
+ const first=await receiptScanRequest(file);
+ if(first.isReceipt!==true)return first;
+ try{
+  const crop=await cropReceiptDetail(file),second=await receiptScanRequest(crop);
+  if(second.isReceipt!==true)throw new Error("RECEIPT_SECOND_READ_NOT_CONFIRMED");
+  return compareCriticalReceiptReads(first,second);
+ }catch(error){
+  const fields={...(first.fields||{})};
+  for(const name of ["amount","date"])if(fields[name])fields[name]={...fields[name],confidence:"low",review_reason:"خواندن دوم کامل نشد"};
+  return {...first,fields,secondReadError:String(error?.message||"SECOND_READ_FAILED")};
+ }
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
@@ -333,17 +378,20 @@ function applyTransferReceiptReview(fields){
  const form=$("#finance-transfer-form");if(!form)return [];
  const issues=[];
  const check=(name,ok,message)=>{const control=form.elements.namedItem(name);if(!ok){issues.push({name,message});control?.classList.add("finance-receipt-uncertain");let note=form.querySelector('[data-transfer-warning-for="'+name+'"]');if(!note&&control){note=document.createElement("small");note.className="finance-receipt-warning";note.dataset.transferWarningFor=name;control.insertAdjacentElement("afterend",note)}if(note)note.textContent=message}else{control?.classList.remove("finance-receipt-uncertain");form.querySelector('[data-transfer-warning-for="'+name+'"]')?.remove()}};
- const amount=receiptHasValue(fields,"amount")&&fields.amount.confidence==="high";
+ const edited=name=>!!S.receiptUserEdited?.[name]&&String(form.elements.namedItem(name)?.value||"").trim()!=="";
+ const amount=(receiptHasValue(fields,"amount")&&fields.amount.confidence==="high")||edited("amount");
  const currency=receiptHasValue(fields,"currency")&&fields.currency.confidence==="high"&&/^[A-Z]{3}$/.test(String(fields.currency.value).toUpperCase());
- const date=receiptHasValue(fields,"date")&&fields.date.confidence==="high";
+ const date=(receiptHasValue(fields,"date")&&fields.date.confidence==="high")||edited("occurred_on");
  check("amount",amount,"مبلغ با اطمینان خوانده نشد؛ لطفاً بررسی کنید.");
  check("occurred_on",date,"تاریخ با اطمینان خوانده نشد؛ لطفاً بررسی کنید.");
- check("from_account_id",!!form.elements.from_account_id?.value,"حساب مبدأ مشخص نشد؛ لطفاً انتخاب کنید.");
- check("to_account_id",!!form.elements.to_account_id?.value,"حساب مقصد مشخص نشد؛ لطفاً انتخاب کنید.");
- for(const [name,keys,label] of [["country",["country"],"کشور"],["bank",["bank","from_bank","to_bank"],"بانک"],["counterparty",["counterparty","recipient","sender"],"طرف حساب"]]){const found=keys.map(key=>fields?.[key]).find((item,index)=>receiptHasValue(fields,keys[index])&&item.confidence==="high");check(name,!!found,label+" با اطمینان خوانده نشد؛ لطفاً بررسی کنید.")}
+ const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||"");
+ check("from_account_id",!!fromId,"حساب مبدأ مشخص نشد؛ لطفاً انتخاب کنید.");
+ check("to_account_id",!!toId,"حساب مقصد مشخص نشد؛ لطفاً انتخاب کنید.");
+ if(fromId&&toId&&fromId===toId){issues.push({name:"to_account_id",message:"مبدأ و مقصد باید متفاوت باشند"});form.elements.to_account_id.classList.add("finance-receipt-uncertain");let same=form.querySelector('[data-transfer-warning-for="to_account_id"]');if(!same){same=document.createElement("small");same.className="finance-receipt-warning";same.dataset.transferWarningFor="to_account_id";form.elements.to_account_id.insertAdjacentElement("afterend",same)}same.textContent="مبدأ و مقصد باید متفاوت باشند"}
+ for(const [name,keys,label] of [["country",["country"],"کشور"],["bank",["from_bank","bank","to_bank"],"بانک"],["counterparty",["counterparty","recipient","sender"],"طرف حساب"]]){const found=keys.map(key=>fields?.[key]).find((item,index)=>receiptHasValue(fields,keys[index])&&item.confidence==="high");check(name,!!found||edited(name),label+" با اطمینان خوانده نشد؛ لطفاً بررسی کنید.")}
  const currencyLabel=form.querySelector("[data-transfer-currency]");if(!currency){issues.push({name:"currency",message:"ارز یا نماد پول مشخص نشد؛ لطفاً بررسی کنید."});currencyLabel?.classList.add("finance-receipt-uncertain");let warning=form.querySelector("[data-transfer-warning-for=currency]");if(!warning&&currencyLabel){warning=document.createElement("small");warning.className="finance-receipt-warning";warning.dataset.transferWarningFor="currency";currencyLabel.insertAdjacentElement("afterend",warning)}if(warning)warning.textContent="ارز با اطمینان خوانده نشد؛ لطفاً بررسی کنید."}else{currencyLabel?.classList.remove("finance-receipt-uncertain");form.querySelector("[data-transfer-warning-for=currency]")?.remove()}const detailKeys=["country","from_bank","to_bank","recipient","sender","counterparty"];const uncertainDetails=detailKeys.filter(name=>receiptHasValue(fields,name)&&fields[name].confidence!=="high");if(uncertainDetails.length){issues.push({name:"note",message:"اطلاعات بانک، کشور یا طرف حساب نامطمئن است؛ لطفاً یادداشت را بررسی کنید."});const note=form.elements.namedItem("note");note?.classList.add("finance-receipt-uncertain");let warning=form.querySelector("[data-transfer-warning-for=note]");if(!warning&&note){warning=document.createElement("small");warning.className="finance-receipt-warning";warning.dataset.transferWarningFor="note";note.insertAdjacentElement("afterend",warning)}if(warning)warning.textContent="اطلاعات بانک، کشور یا طرف حساب نامطمئن است؛ لطفاً بررسی کنید."}
  let bar=form.querySelector("[data-transfer-review-alert]");
- if(issues.length){if(!bar){bar=document.createElement("button");bar.type="button";bar.className="finance-transfer-review-alert";bar.dataset.transferReviewAlert="";form.querySelector(".finance-transaction-fields")?.prepend(bar)}bar.textContent=issues.length+" مورد نیازمند بررسی";bar.setAttribute("aria-label",bar.textContent+"؛ لمس برای رفتن به اولین مورد")}
+ if(issues.length){if(!bar){bar=document.createElement("button");bar.type="button";bar.className="finance-transfer-review-alert";bar.dataset.transferReviewAlert="";form.querySelector(".finance-transaction-fields")?.prepend(bar)}bar.textContent=issues.length+" مورد نیازمند بررسی";bar.setAttribute("aria-label",bar.textContent+"؛ لمس برای رفتن به اولین مورد");bar.onclick=()=>{const first=issues[0],target=form.elements.namedItem(first.name)||form.querySelector("[data-transfer-currency]");target?.scrollIntoView({behavior:"smooth",block:"center"});target?.focus?.({preventScroll:true})}}
  else bar?.remove();
  const values=form.querySelector(".finance-transfer-receipt-values");
  if(values){values.innerHTML='<b>مبلغ رسید: '+esc(amount?String(fields.amount.value):"خوانده نشد")+' '+esc(currency?String(fields.currency.value):"ارز نامشخص")+'</b><small>تاریخ رسید: '+esc(date?(fields.date_raw?.value||fields.date.value):"خوانده نشد")+'</small>'}
