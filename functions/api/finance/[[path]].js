@@ -59,6 +59,9 @@ export function receiptHijriToISO(hy,hm,hd){
 }
 export function receiptDateFromEvidence(evidence,calendar=""){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+ const calendarName=String(calendar||"").toLowerCase();
+ const unlabelledNumeric=source.match(/(?:شنبه|یکشنبه|دوشنبه|سه[‌ ]شنبه|چهارشنبه|پنجشنبه|جمعه)?[،,\s‌]*(\d{4})[/.-](\d{1,2})[/.-](\d{1,2})(?:\s+\d{1,2}:\d{2})?/u);
+ if(unlabelledNumeric&&["jalali","persian","shamsi"].includes(calendarName))return receiptJalaliToISO(Number(unlabelledNumeric[1]),Number(unlabelledNumeric[2]),Number(unlabelledNumeric[3]));
  const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|التاریخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
  if(labelled){if(["hijri","islamic","islamic-umalqura"].includes(String(calendar).toLowerCase())){const parts=labelled[1].split(/[\/.-]/).map(Number);return receiptHijriToISO(parts[0],parts[1],parts[2])}return receiptDateToISO(labelled[1])}
  const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};
