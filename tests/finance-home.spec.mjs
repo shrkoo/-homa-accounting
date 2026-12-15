@@ -76,10 +76,19 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       });
       results.push({ status: response.status, body: await response.json() });
     }
-    return { status: accountResponse.status, account: accountData.item, results };
+    const currencyAccounts = [];
+    for (const [name, currency, opening_balance_minor] of [["حساب یورویی آزمایشی", "EUR", 123456], ["حساب دلاری آزمایشی", "USD", 78900]]) {
+      const response = await fetch("/api/finance/accounts", {
+        method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, account_type: "bank", currency, opening_balance_minor })
+      });
+      currencyAccounts.push({ status: response.status, body: await response.json() });
+    }
+    return { status: accountResponse.status, account: accountData.item, results, currencyAccounts };
   }, { dates });
   expect(created.status).toBe(201);
   expect(created.results.every(item => item.status === 201)).toBe(true);
+  expect(created.currencyAccounts.every(item => item.status === 201)).toBe(true);
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true && document.body.dataset.appState === "app" && !!document.querySelector("#homa-personal-shadow-host"), null, { timeout: 15000 });
@@ -97,6 +106,11 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
   await expect(home.locator(".homa-home-balance-amount")).toContainText("۱۲۵٬۰۰۰");
+  const currencyBreakdown = home.locator('[data-testid="currency-balance-breakdown"]');
+  await expect(currencyBreakdown).toContainText("IRR");
+  await expect(currencyBreakdown).toContainText("EUR");
+  await expect(currencyBreakdown).toContainText("USD");
+  await expect(home.locator(".homa-home-balance-top")).toContainText("IRR");
 
   const expense = home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" });
   const income = home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" });
