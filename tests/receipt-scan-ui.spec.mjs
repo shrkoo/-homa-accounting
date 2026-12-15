@@ -1,0 +1,122 @@
+import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
+const regional = {
+  country: "US", language: "en", currency: "USD", currency_unit: "standard",
+  calendar: "gregory", timezone: "America/New_York", week_start: 1,
+  date_locale: "en", number_locale: "en", numbering_system: "latn"
+};
+
+test("receipt scanner routes multilingual income expense and transfer into the correct forms", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  const email = "receipt-routing-" + randomUUID() + "@example.test";
+  const password = "SecurePass123";
+  const registration = await page.evaluate(async data => {
+    const response = await fetch("/api/auth/register", {
+      method: "POST", headers: { "content-type": "application/json" },
+      credentials: "include", body: JSON.stringify(data)
+    });
+    return { status: response.status, body: await response.json() };
+  }, { ...guard(), ...regional, email, name: "Receipt Routing", password, confirm: password, account_type: "personal" });
+  expect(registration.status).toBe(200);
+  const security = await page.evaluate(async () => {
+    const response = await fetch("/api/auth/security", {
+      method: "POST", headers: { "content-type": "application/json" },
+      credentials: "include", body: JSON.stringify({ action: "setup", method: "none", account_type: "personal" })
+    });
+    return response.status;
+  });
+  expect(security).toBe(200);
+  await page.reload();
+  await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  const scenarios = ["expense", "income", "transfer"];
+  let scenarioIndex = 0;
+  await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
+    const scenario = scenarios[scenarioIndex++] || "expense";
+    const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
+    const fields = {
+      direction: field(scenario, scenario === "transfer" ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
+      currency: field("EUR", "€"),
+      amount: field("100.50", "Total: 100,50 €"),
+      date: field("2024-10-14", "Date: October 14, 2024"),
+      date_raw: field("October 14, 2024", "Date: October 14, 2024"),
+      date_calendar: field("gregorian", "Date: October 14, 2024"),
+      merchant: field("Example Store", "Example Store"),
+      from_bank: field(scenario === "transfer" ? "Bank Alpha" : null, "Source bank"),
+      to_bank: field(scenario === "transfer" ? "Bank Beta" : null, "Destination bank"),
+      amount_words: field("one hundred euros and fifty cents", "Amount in words"),
+      language: field("en", "English"),
+      receipt_text: field("Total: 100,50 €\\nDate: October 14, 2024\\nExample Store", "full receipt")
+    };
+    await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, is_receipt: true, model: "test-fixture", fields, timings_ms: {}, processing_ms: 5 }) });
+  });
+  await page.route(/\/api\/finance\/receipts$/, async route => {
+    await route.fulfill({ status: 201, contentType: "application/json", body: JSON.stringify({ receipt: { id: randomUUID() } }) });
+  });
+  const image = { name: "receipt.png", mimeType: "image/png", buffer: Buffer.from("test-image") };
+  const scan = async kind => {
+    await page.locator('[data-action="scan-receipt"]').click();
+    await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
+    await page.locator("#finance-receipt-gallery").setInputFiles(image);
+    await page.waitForFunction(() => { const field = document.querySelector("#finance-transaction-form [name=amount], #finance-transfer-form [name=amount]"); return field?.value === "100.50"; });
+  };
+  await scan("expense");
+  await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
+  await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50");
+  await expect(page.locator("#finance-transaction-form [data-amount-words]")).toHaveText("one hundred euros and fifty cents");
+  await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("2024-10-14");
+  await expect(page.locator("#finance-transaction-form [name=note]")).toHaveValue(/Example Store/);
+  await page.locator(".finance-transaction-sheet .sheet-x").click();
+
+  await scan("income");
+  await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("income");
+  await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50");
+  await page.locator(".finance-transaction-sheet .sheet-x").click();
+
+  await scan("transfer");
+  await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
+  await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50");
+  await expect(page.locator("#finance-transfer-form [data-amount-words]")).toHaveText("one hundred euros and fifty cents");
+  await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2024-10-14");
+  await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Bank Alpha|Source bank/);
+});
+
+test.afterEach(async ({ page }) => {
+  if (!page.url().startsWith("http")) return;
+  await page.evaluate(async () => {
+    const read = async path => {
+      const response = await fetch(path, { credentials: "include", cache: "no-store" });
+      if (response.status === 401) return null;
+      if (!response.ok) throw new Error("Finance actions cleanup read failed: " + path);
+      return response.json();
+    };
+    const [transfers, transactions, categories, accounts] = await Promise.all([
+      read("/api/finance/transfers?limit=100"),
+      read("/api/finance/transactions?limit=100&offset=0"),
+      read("/api/finance/categories?limit=100"),
+      read("/api/finance/accounts?limit=100")
+    ]);
+    if (!transfers || !transactions || !categories || !accounts) return;
+    for (const [path, items] of [
+      ["/api/finance/transfers/", transfers.items || []],
+      ["/api/finance/transactions/", transactions.items || []],
+      ["/api/finance/categories/", categories.items || []],
+      ["/api/finance/accounts/", accounts.items || []]
+    ]) {
+      for (const item of items) {
+        const response = await fetch(path + encodeURIComponent(item.id), { method: "DELETE", credentials: "include" });
+        if (!response.ok && response.status !== 404) throw new Error("Finance actions cleanup failed: " + path);
+      }
+    }
+    const cleanup = await fetch("/api/auth/security", {
+      method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "test-cleanup" })
+    });
+    const body = await cleanup.json().catch(() => ({}));
+    if (!cleanup.ok || body.success !== true) throw new Error("Finance actions test-user cleanup failed");
+    const session = await fetch("/api/auth/me", { credentials: "include", cache: "no-store" });
+    if (session.status !== 401) throw new Error("Finance actions test session still exists");
+  });
+});
