@@ -48,7 +48,7 @@ test("manual receipt attachment and expense/income/transfer ledger stay consiste
  await page.locator("#finance-transaction-form [name=account_id]").selectOption(source);
  await page.locator("#finance-transaction-form [name=amount]").fill("10.00");
  await page.locator("#finance-transaction-form [name=occurred_on]").fill("2026-12-15");
- const guardState=await page.locator("#finance-transaction-form").evaluate(form=>({formBound:form.dataset.manualSubmitBound||null,guardCalled:form.dataset.manualGuardCalled||null,guardReady:form.querySelector("[data-form-submit]")?.dataset.manualGuardReady||null}));
+ const guardState=await page.locator("#finance-transaction-form").evaluate(form=>({formBound:form.dataset.manualSubmitBound||null,guardCalled:form.dataset.manualGuardCalled||null,guardReady:form.querySelector("[data-form-submit]")?.dataset.manualGuardReady||null,reason:form.querySelector("[data-form-submit]")?.dataset.manualGuardReason||null}));
  console.log("MANUAL_GUARD_TRACE",JSON.stringify(guardState));
  await expect(page.locator("#finance-transaction-form [data-form-submit]")).toBeEnabled({timeout:5000});
  await page.locator("#finance-transaction-form [data-form-submit]").click();
