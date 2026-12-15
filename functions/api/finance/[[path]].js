@@ -32,8 +32,9 @@ export function receiptDateToISO(value){
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const trailing=source.match(/([0-9][0-9٬٫،,.\\s]*)\\s*(?:ریال|تومان|IRR|IRT)\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)/i);\n const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)\s*[:：]?\s*([0-9][0-9٬٫،,.\s]*)/i);
- if(!match)return null;
+ const before=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)\s*[:：]?\s*([0-9][0-9٬٫،,.\s]*)/i);
+ const after=source.match(/([0-9][0-9٬٫،,.\s]*)\s*(?:ریال|تومان|IRR|IRT)\s*(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|amount|total)/i);
+ const match=before||after;if(!match)return null;
  let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
  if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
@@ -58,7 +59,8 @@ export function receiptDateFromEvidence(evidence,calendar=""){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|التاریخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
  if(labelled){if(["hijri","islamic","islamic-umalqura"].includes(String(calendar).toLowerCase())){const parts=labelled[1].split(/[\/.-]/).map(Number);return receiptHijriToISO(parts[0],parts[1],parts[2])}return receiptDateToISO(labelled[1])}
- const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};\n const jalaliYearFirst=source.match(/(?:تاریخ(?:\\s*(?:چاپ[‌ ]?شده|تراکنش|پرداخت))?|date)\\s*[:：]?\\s*(1[2-5]\\d{2})\\s+([آ-ی]+)\\s+(\\d{1,2})/i)||source.match(/\\b(1[2-5]\\d{2})\\s+([آ-ی]+)\\s+(\\d{1,2})\\b/);\n if(jalaliYearFirst&&months[jalaliYearFirst[2]])return receiptJalaliToISO(Number(jalaliYearFirst[1]),months[jalaliYearFirst[2]],Number(jalaliYearFirst[3]));
+ const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};\n const jalaliYearFirst=source.match(/(?:تاریخ(?:\s*(?:چاپ[‌ ]?شده|تراکنش|پرداخت))?|date)\s*[:：]?\s*(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})/i)||source.match(/\b(1[2-5]\d{2})\s+([آ-ی]+)\s+(\d{1,2})\b);
+ if(jalaliYearFirst&&months[jalaliYearFirst[2]])return receiptJalaliToISO(Number(jalaliYearFirst[1]),months[jalaliYearFirst[2]],Number(jalaliYearFirst[3]));
  const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
  if(textual&&months[textual[2]])return receiptJalaliToISO(Number(textual[3]),months[textual[2]],Number(textual[1]));
  const monthNames={january:1,jan:1,enero:1,janvier:1,januar:1,ocak:1,января:1,январь:1,february:2,feb:2,febrero:2,fevrier:2,février:2,februar:2,şubat:2,subat:2,февраля:2,февраль:2,march:3,mar:3,marzo:3,mars:3,март:3,марта:3,april:4,apr:4,abril:4,avril:4,апрель:4,апреля:4,may:5,mayo:5,mai:5,май:5,мая:5,june:6,jun:6,junio:6,juin:6,juni:6,haziran:6,июнь:6,июня:6,july:7,jul:7,julio:7,juillet:7,juli:7,temmuz:7,июль:7,июля:7,august:8,aug:8,agosto:8,aout:8,août:8,augustus:8,август:8,августа:8,september:9,sep:9,sept:9,septiembre:9,septembre:9,сентябрь:9,сентября:9,october:10,oct:10,octubre:10,octobre:10,oktober:10,ekim:10,октябрь:10,октября:10,november:11,nov:11,noviembre:11,novembre:11,ноябрь:11,ноября:11,december:12,dec:12,diciembre:12,decembre:12,décembre:12,dezember:12,aralık:12,aralik:12,декабрь:12,декабря:12};
