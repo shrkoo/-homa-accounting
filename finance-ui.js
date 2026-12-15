@@ -480,17 +480,16 @@ function setReceiptDate(input,value){
 }
 function syncReceiptSubmitAvailability(){
  const form=document.querySelector("#finance-transaction-form, #finance-transfer-form");
- if(!form||!S.receiptPreviewUrl)return;
+ if(!form)return;
  const button=form.querySelector("[data-form-submit]");if(!button)return;
- const dateValue=String(form.elements.occurred_on?.value||"").trim(),parts=dateValue.split("-").map(Number),validDate=parts.length===3&&parts[0]>0&&parts[1]>=1&&parts[1]<=12&&parts[2]>=1&&parts[2]<=new Date(Date.UTC(parts[0],parts[1],0)).getUTCDate();
+ const dateValue=String(form.elements.occurred_on?.value||"").trim(),validDate=Boolean(dateValue)&&form.elements.occurred_on?.checkValidity?.()!==false;
  let ready=false;
  if(form.id==="finance-transaction-form"){
   const selected=account(form.elements.account_id?.value),kind=String(form.elements.kind?.value||""),currency=String(selected?.currency||"").toUpperCase(),amount=selected?minor(form.elements.amount?.value,Number(selected.currency_exponent??exp(currency))):null;
-  ready=!!selected&&["expense","income"].includes(kind)&&!!amount&&validDate;
-  console.info("MANUAL_RECEIPT_SUBMIT_GUARD",JSON.stringify({preview:!!S.receiptPreviewUrl,selected:!!selected,kind,amountRaw:form.elements.amount?.value,amount,dateValue,validDate,ready}));
+  ready=form.checkValidity()&&!!selected&&["expense","income"].includes(kind)&&!!amount&&validDate;
  }else{
   const from=account(form.elements.from_account_id?.value),to=account(form.elements.to_account_id?.value),currency=String(from?.currency||"").toUpperCase(),amount=from?minor(form.elements.amount?.value,Number(from.currency_exponent??exp(currency))):null;
-  ready=!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&validDate;
+  ready=form.checkValidity()&&!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&validDate;
  }
  button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
