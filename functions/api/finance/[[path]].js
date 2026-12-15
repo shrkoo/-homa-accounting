@@ -32,7 +32,7 @@ export function receiptDateToISO(value){
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمالي|الكلي))?|المجموع|الإجمالي|amount|total|grand\s*total|paid|montant|betrag|importe|total\s*a\s*pagar|toplam|tutar|сумма|итого|valor)\s*[:：]?\s*([0-9][0-9٬،,.\s]*)/i);
+ const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمالي|الكلي))?|المجموع|الإجمالي|amount|total|grand\s*total|paid|montant|betrag|importe|total\s*a\s*pagar|toplam|tutar|сумма|итого|valor)\s*[:：]?\s*([0-9][0-9٬٫،,.\s]*)/i);
  if(!match)return null;
  let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
