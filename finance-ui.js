@@ -353,7 +353,7 @@ async function receiptScanRequest(file,provider="gemini",signal){
 function mergeReceiptFullAndCrop(full,crop){
  if(!crop?.fields)return full;
  const fields={...(full.fields||{})},cropFields=crop.fields||{};
- for(const name of ["amount","date","time"]){
+ for(const name of ["amount"]){
   const normalize=name==="amount"?normalizeReceiptCompareAmount:value=>String(value||"").trim();
   const fullValue=fields[name]?.value!=null?normalize(fields[name].value):null,cropValue=cropFields[name]?.value!=null?normalize(cropFields[name].value):null;
   const entries=[];
