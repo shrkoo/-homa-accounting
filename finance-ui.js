@@ -439,8 +439,8 @@ function classifyReceiptDirectionForUser(fields){
    const category=S.categories.find(c=>c.kind==="income"&&c.category_key==="business")||S.categories.find(c=>c.kind==="income"&&c.category_key==="other_income");
    if(category)fields.category={value:category.id,confidence:"high",evidence:"واریز به حساب خود کاربر از فرستندهٔ دیگر"};
   }
- }else if(String(fields.direction?.value||"")==="transfer"&&sender&&recipient){
-  fields.direction={...fields.direction,value:null,confidence:"low",evidence:"مالکیت فرستنده و گیرنده از حساب‌های کاربر تأیید نشد"};
+ }else if(String(fields.direction?.value||"")==="transfer"){
+  fields.direction={...fields.direction,value:null,confidence:"low",evidence:"انتقال بین حساب‌های خود کاربر تأیید نشد؛ نوع تراکنش را انتخاب کنید"};
   fields.counterparty={value:null,confidence:"low",evidence:"طرف حساب بدون تشخیص نقش ثبت نشد"};
  }
  return fields;
@@ -465,6 +465,7 @@ function syncReceiptSubmitAvailability(){
   const from=account(form.elements.from_account_id?.value),to=account(form.elements.to_account_id?.value),currency=String(S.receiptCurrency||from?.currency||"").toUpperCase(),amount=from?minor(form.elements.amount?.value,from.currency_exponent??exp(currency||from.currency)):null,date=String(form.elements.occurred_on?.value||"").trim();
   ready=!S.receiptCurrencyUncertain&&!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&!!date&&(!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,from));
  }
+ const pendingChoices=!!form.querySelector('[data-receipt-choice-pending="true"]');ready=ready&&!pendingChoices;
  button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
@@ -582,6 +583,9 @@ async function handleReceiptSelection(file){
    if(amount&&receiptHasValue(fields,"amount")&&["high","medium","low"].includes(fields.amount.confidence)){const raw=receiptNumber(fields.amount.value);if(raw&&Number(raw)>0){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}));if(fields.amount.confidence!=="high")amount.classList.add("finance-receipt-uncertain")}}
    if(dateInput&&receiptHasValue(fields,"date")&&["high","medium"].includes(fields.date.confidence)){setReceiptDate(dateInput,fields.date.value);if(fields.date.confidence!=="high")dateInput.classList.add("finance-receipt-uncertain")}
    if(note)note.value=[fields.bank?.value,fields.merchant?.value].filter(Boolean).join(" · ");
+   renderReceiptChoiceButtons(amount,"amount",fields.amount,(value)=>{if(amount){amount.value=receiptNumber(value);amount.dispatchEvent(new Event("input",{bubbles:true}));fields.amount={...fields.amount,value:receiptNumber(value),confidence:"high"}})});
+   renderReceiptChoiceButtons(dateInput,"date",fields.date,(value)=>{if(dateInput){setReceiptDate(dateInput,value);fields.date={...fields.date,value,confidence:"high"}}});
+   renderReceiptChoiceButtons(note,"time",fields.time,(value)=>{if(note){note.value=[note.value,"ساعت رسید: "+value].filter(Boolean).join(" · ");fields.time={...fields.time,value,confidence:"high"}}});
    applyTransferReceiptReview(fields);
   }
   else{const kind=bill?"expense":(["income","expense"].includes(direction)?direction:"expense");S.sheet={kind,item:null};S.receiptKindUncertain=!bill&&!["income","expense"].includes(direction);render();if(!bill&&!["income","expense"].includes(direction)){const form=document.querySelector("#finance-transaction-form");form?.querySelectorAll("[data-transaction-kind]").forEach(x=>x.classList.remove("active"));const hidden=form?.querySelector("[name=kind]");if(hidden)hidden.value="";let prompt=form?.querySelector("[data-kind-question]");if(!prompt&&form){prompt=document.createElement("p");prompt.className="finance-kind-question";prompt.dataset.kindQuestion="";form.querySelector("[data-receipt-field=direction]")?.after(prompt)}if(prompt)prompt.textContent="نوع تراکنش مشخص نشد؛ لطفاً درآمد، هزینه یا انتقال را انتخاب کنید."}applyReceiptAIFields(fields)}
