@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = { country:"US",language:"en",currency:"EUR",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn" };
+// A 1600px synthetic bank receipt exercises image preparation; the scan endpoint is stubbed so this test does not claim live model OCR.
 test("smart receipt scan classifies a transfer and persists the linked image",async({page})=>{
  test.setTimeout(120000);
  await page.goto("/");
