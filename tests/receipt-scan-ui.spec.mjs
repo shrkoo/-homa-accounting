@@ -57,6 +57,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
       date_raw: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "۱۴۰۰/۰۷/۱۴" : "October 14, 2024", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024"),
       date_calendar: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "persian" : "gregorian", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تقویم شمسی" : "Date: October 14, 2024"),
       merchant: field("Example Store", "Example Store"),
+      from_account_id: field(scenario.startsWith("transfer") ? sourceAccountId : null, "Source account"),
+      to_account_id: field(scenario.startsWith("transfer") ? destinationAccountId : null, "Destination account"),
       from_bank: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "بانک پاسارگاد" : scenario.startsWith("transfer") ? "Bank Alpha" : null, "Source bank"),
       to_bank: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "بانک ملی" : scenario.startsWith("transfer") ? "Bank Beta" : null, "Destination bank"),
       country: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? null : scenario.startsWith("transfer") ? "Germany" : null, "Country: Germany"),
