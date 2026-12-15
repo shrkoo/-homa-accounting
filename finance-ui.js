@@ -460,7 +460,17 @@ function classifyReceiptDirectionForUser(fields){
  }
  return fields;
 }
-function receiptReadableDate(value){const raw=String(value||"");if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return "";const date=new Date(raw+"T12:00:00Z");if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==raw)return "";const options={day:"numeric",month:"long",year:"numeric",calendar:financeCalendar(),timeZone:"UTC",numberingSystem:financeCountry()==="IR"&&["fa","prs"].includes(loc())?"arabext":window.HomaRegional?.preferences?.numbering_system||undefined};try{return new Intl.DateTimeFormat(financeDateLocale(),options).format(date)}catch{return ""}}
+function receiptReadableDate(value){
+ const raw=String(value||"").trim();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return "";
+ try{
+  const [year,month,day]=raw.split("-").map(Number);
+  const date=new Date(Date.UTC(year,month-1,day,12));
+  if(!Number.isFinite(date.getTime())||date.getUTCFullYear()!==year||date.getUTCMonth()!==month-1||date.getUTCDate()!==day)return "";
+  const options={day:"numeric",month:"long",year:"numeric",calendar:financeCalendar(),timeZone:"UTC",numberingSystem:financeCountry()==="IR"&&["fa","prs"].includes(loc())?"arabext":window.HomaRegional?.preferences?.numbering_system||undefined};
+  return new Intl.DateTimeFormat(financeDateLocale(),options).format(date);
+ }catch{return ""}
+}
 function setReceiptDate(input,value){
  if(!input||!/^\d{4}-\d{2}-\d{2}$/.test(String(value||"")))return false;
  input.value=String(value);input.lang=dateInputLang();
