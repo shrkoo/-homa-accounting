@@ -316,7 +316,7 @@ function applyReceiptAIFields(fields){
 }
 function setReceiptAmountWords(form,fields){const node=form?.querySelector("[data-amount-words]"),value=fields?.amount_words?.value;if(node)node.textContent=value?String(value).slice(0,240):""}
 function receiptExtraNotes(fields){
- const labels=[["document_type","نوع سند"],["language","زبان رسید"],["amount_words","مبلغ به حروف"],["bank_branch","شعبه بانک"],["account_number","شماره حساب"],["iban","IBAN"],["card_number","شماره کارت"],["cardholder","صاحب کارت"],["recipient","گیرنده"],["sender","فرستنده"],["invoice_number","شماره فاکتور"],["terminal_id","شماره پایانه"],["tax_id","شناسه مالیاتی"],["address","نشانی"],["description","شرح"],["subtotal","جمع جزء"],["tax_amount","مالیات"],["fee","کارمزد"],["discount","تخفیف"],["balance_after","مانده"],["exchange_rate","نرخ تبدیل"],["due_date","سررسید"],["date_raw","تاریخ چاپ‌شده"]];
+ const labels=[["document_type","نوع سند"],["language","زبان رسید"],["amount_words","مبلغ به حروف"],["bank_branch","شعبه بانک"],["account_number","شماره حساب"],["iban","IBAN"],["card_number","شماره کارت"],["cardholder","صاحب کارت"],["recipient","گیرنده"],["sender","فرستنده"],["counterparty","طرف حساب"],["country","کشور"],["invoice_number","شماره فاکتور"],["terminal_id","شماره پایانه"],["tax_id","شناسه مالیاتی"],["address","نشانی"],["description","شرح"],["subtotal","جمع جزء"],["tax_amount","مالیات"],["fee","کارمزد"],["discount","تخفیف"],["balance_after","مانده"],["exchange_rate","نرخ تبدیل"],["due_date","سررسید"],["date_raw","تاریخ چاپ‌شده"]];
  const lines=[];for(const [key,label] of labels){const value=fields?.[key]?.value;if(value!=null&&String(value).trim())lines.push(label+": "+String(value).trim().slice(0,180))}
  const transcript=fields?.receipt_text?.value;if(transcript)lines.push("متن خوانده‌شده: "+String(transcript).trim().slice(0,420));
  return lines.join(" · ").slice(0,700);
@@ -324,7 +324,7 @@ function receiptExtraNotes(fields){
 
 function transferReceiptReviewMarkup(){
  if(!S.receiptPreviewUrl)return "";
- const fields=S.receiptPendingFields||{},value=name=>receiptHasValue(fields,name)?String(fields[name].value):"";
+ const fields=S.receiptPendingFields||{},value=name=>receiptHasValue(fields,name)&&fields[name].confidence==="high"?String(fields[name].value):"";
  const amount=value("amount"),currency=value("currency"),date=value("date_raw")||value("date");
  return '<div class="finance-transfer-receipt-review" data-transfer-receipt-review><button type="button" class="finance-transfer-receipt-thumb" data-action="open-transfer-receipt" aria-label="نمایش تمام‌صفحه رسید"><img src="'+esc(S.receiptPreviewUrl)+'" alt="پیش‌نمایش رسید"><span>نمایش رسید</span></button><div class="finance-transfer-receipt-values"><b>مبلغ: '+esc(amount||"خوانده نشد")+(currency?" "+esc(currency):"")+'</b><small>تاریخ: '+esc(date||"خوانده نشد")+'</small></div></div><div class="finance-transfer-receipt-lightbox" data-transfer-receipt-lightbox hidden role="dialog" aria-modal="true" aria-label="پیش‌نمایش رسید"><button type="button" data-action="close-transfer-receipt" aria-label="بستن">×</button><img src="'+esc(S.receiptPreviewUrl)+'" alt="رسید؛ برای بزرگ‌نمایی از دو انگشت استفاده کنید"></div>';
 }
