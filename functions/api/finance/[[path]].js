@@ -435,10 +435,7 @@ async function route(req,env,path){
      try{
       try{return await callGeminiModel(primaryModel,false)}
       catch(primaryError){
-       if(Number(primaryError?.status)===429){
-        await new Promise(resolve=>setTimeout(resolve,450));
-        try{return await callGeminiModel(primaryModel,false)}catch(retryError){retryError.geminiQuota=true;throw retryError}
-       }
+       if(isGeminiQuotaError(primaryError)){primaryError.geminiQuota=true;throw primaryError}
        if(!isGeminiModelUnavailable(primaryError))throw primaryError;
        let candidates=[];
        try{
