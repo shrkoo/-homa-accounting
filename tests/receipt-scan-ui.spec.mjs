@@ -153,7 +153,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("");
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("");
   await expect(page.locator("#finance-transaction-form [data-receipt-field=amount]")).toHaveClass(/receipt-field-uncertain/);
-  await expect(page.locator("#finance-transaction-form [data-expense-review-alert]")).toHaveText("2 مورد نیازمند بررسی");
+  await expect(page.locator("#finance-transaction-form [data-expense-review-alert]")).toHaveText("3 مورد نیازمند بررسی");
   await page.locator("#finance-transaction-form [data-receipt-field=date] [data-receipt-confidence]").click();
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toBeFocused();
   await page.locator("#finance-sheet-root .sheet-x").click();
