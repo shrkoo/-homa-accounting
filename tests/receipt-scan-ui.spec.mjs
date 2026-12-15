@@ -42,7 +42,7 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  expect(receipt.status).toBe(200);expect(receipt.type).toContain("image/png");expect(receipt.bytes).toBeGreaterThan(20);
  // The Windmill sample: retired Gemini model is retried with a current vision model; Groq remains the comparison read.
  scanFixture={success:true,request_id:"fixture-windmill-gemini-retry",model:"gemini-4-carbon",provider:"gemini",is_receipt:true,processing_ms:5100,timings_ms:{lookup:2,image_encode:3,model:5000,server_total:5100},technical_details:[
-  {provider:"Gemini",model:"gemini-4-carbon",http_status:404,stage:"http",duration_ms:120,message:"This model models/gemini-4-carbon is no longer available to new users."},
+  {provider:"Gemini",model:"gemini-retired-vision",http_status:404,stage:"http",duration_ms:120,message:"This Gemini vision model is no longer available to new users."},
   {provider:"Gemini",model:"gemini-4-carbon",http_status:200,stage:"complete",duration_ms:2800,message:"پاسخ JSON معتبر دریافت شد."},
   {provider:"Groq",model:"qwen/qwen3.8-27b",http_status:200,stage:"complete",duration_ms:2100,message:"comparison success"}
  ],fields:{is_receipt:{value:true,confidence:"high",evidence:"receipt"},direction:{value:"income",confidence:"high",evidence:"Received from"},counterparty:{value:"Windmill Fashion Imports B.V.",confidence:"high",evidence:"Received from Windmill Fashion Imports B.V."},merchant:{value:"Windmill Fashion Imports B.V.",confidence:"high",evidence:"Received from Windmill Fashion Imports B.V."},amount:{value:"340.50",confidence:"high",evidence:"EUR 340.50"},currency:{value:"EUR",confidence:"high",evidence:"EUR"},date:{value:"2026-11-23",confidence:"high",evidence:"23-Nov-2026"},date_raw:{value:"23-Nov-2026",confidence:"high",evidence:"23-Nov-2026"},amount_words:{value:null,confidence:"low",evidence:""},receipt_text:{value:"Receipt / Received from Windmill Fashion Imports B.V. / EUR 340.50 / 23-Nov-2026",confidence:"high",evidence:""}}};
@@ -62,6 +62,7 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("HTTP 404");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("gemini-4-carbon");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("success");
+ await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("Gemini: success / gemini-4-carbon / HTTP 200");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("2800ms");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("qwen/qwen3.8-27b");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("Windmill Fashion Imports B.V.");
