@@ -481,20 +481,19 @@ function setReceiptDate(input,value){
 function syncReceiptSubmitAvailability(targetForm){
  const form=targetForm||document.querySelector("#finance-transaction-form, #finance-transfer-form");
  if(!form)return;
- form.dataset.manualGuardCalled="true";
  const button=form.querySelector("[data-form-submit]");if(!button)return;
  const dateInput=form.querySelector("[name=occurred_on]"),amountInput=[...form.querySelectorAll("[name=amount]")].find(el=>!el.disabled&&String(el.value||"").trim())||form.querySelector("[name=amount]"),dateValue=String(dateInput?.value||"").trim(),validDate=Boolean(dateValue)&&dateInput?.checkValidity?.()!==false;
  const normalizedAmount=String(amountInput?.value||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,\s]/g,"").replace(/[٫]/g,".");
  const amountValid=normalizedAmount!==""&&Number.isFinite(Number(normalizedAmount))&&Number(normalizedAmount)>0;
  let ready=false;
- if(form.id==="finance-transaction-form"){
+ if(form.getAttribute("id")==="finance-transaction-form"){
   const accountId=String(form.elements.account_id?.value||""),kind=String(form.elements.kind?.value||"");
   ready=form.checkValidity()&&!!accountId&&["expense","income"].includes(kind)&&amountValid&&validDate;
  }else{
   const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||""),from=account(fromId),to=account(toId);
   ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
- button.dataset.manualGuardReady=String(ready);button.dataset.manualGuardReason=JSON.stringify({formValid:form.checkValidity(),formId:form.id,amountValue:amountInput?.value||"",normalizedAmount,amountValid,accountId:form.elements.account_id?.value||"",kind:form.elements.kind?.value||"",dateValue,validDate});button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
+ button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
  const options=Array.isArray(field?.review_options)?field.review_options.filter(x=>x?.value!=null&&String(x.value).trim()):[];
