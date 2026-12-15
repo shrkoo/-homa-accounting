@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, receiptAmountFromGroups, receiptClassifyDirectionForUser, receiptWeekdayValidation, receiptTimeTo24h, receiptBankNamesFromEvidence, receiptBuildReviewOptions, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, receiptAmountFromGroups, receiptCardLastFour, receiptClassifyDirectionForUser, receiptWeekdayValidation, receiptTimeTo24h, receiptBankNamesFromEvidence, receiptBuildReviewOptions, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -345,6 +345,9 @@ test("Pasargad three-group OCR preserves every zero and rejects the one-zero-sho
   assert.deepEqual(receiptBuildReviewOptions("70000000000","7000000000").map(x=>x.value),["70000000000","7000000000"]);
   assert.equal(receiptDateFromEvidence("۱۴۰۰/۰۷/۱۴","jalali"),"2021-10-06");
   assert.deepEqual(receiptBankNamesFromEvidence("بانک مبدأ پاسارگاد\nبانک مقصد ملی"),{from_bank:"پاسارگاد",to_bank:"ملی",bank:"پاسارگاد"});
+  assert.equal(receiptCardLastFour("6037-9918-1234-9098"),"9098");
+  assert.equal(receiptCardLastFour("9698"),"9698");
+  assert.equal(receiptBankNamesFromEvidence("شماره کارت ...9098").bank,null);
 });
 
 test("BluBank receipt keeps IRR, exact 50,000 amount, time and signed-in user roles", () => {
