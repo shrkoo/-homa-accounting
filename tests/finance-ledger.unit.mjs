@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection, receiptImageDimensions } from "../functions/api/finance/[[path]].js";
 
 function ledger(){
  const db=new DatabaseSync(":memory:");
@@ -86,4 +86,12 @@ test("bank receipt sample preserves exact amount, Jalali date, IDs and banks", (
 
 test("card-to-card alone is not classified as an own-account transfer", () => {
  assert.equal(normalizeReceiptDirection("کارت به کارت"), null);
+});
+
+test("receipt image ingress records exact PNG pixel dimensions",()=>{
+ const png=new Uint8Array(24);
+ png.set([137,80,78,71,13,10,26,10],0);
+ new DataView(png.buffer).setUint32(16,709);
+ new DataView(png.buffer).setUint32(20,1536);
+ assert.deepEqual(receiptImageDimensions(png),{width:709,height:1536});
 });
