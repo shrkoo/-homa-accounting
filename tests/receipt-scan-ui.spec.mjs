@@ -132,6 +132,15 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [name=to_bank]")).toHaveValue("بانک ملی");
   await expect(page.locator("#finance-transfer-form [name=counterparty]")).toHaveValue("");
   await expect(page.locator("#finance-transfer-form [data-counterparty-visibility]")).toHaveText("نام روی رسید دیده نمی‌شود");
+  await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible();
+  await page.locator("#finance-transfer-form [name=from_account_id]").selectOption(sourceAccountId);
+  await page.locator("#finance-transfer-form [name=to_account_id]").selectOption(destinationAccountId);
+  await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeHidden();
+  await expect(page.locator("#finance-transfer-form [data-transfer-account-hint] button[data-action=create-irr-account]")).toBeVisible();
+  await page.locator("#finance-transfer-form [name=to_account_id]").selectOption(sourceAccountId);
+  await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=to_account_id]")).toContainText("مبدأ و مقصد باید متفاوت باشند");
+  await page.locator("#finance-transfer-form [name=to_account_id]").selectOption(destinationAccountId);
+  await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=to_account_id]")).toBeHidden();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
   await scan("transfer-disagree");
