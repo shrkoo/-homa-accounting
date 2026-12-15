@@ -148,3 +148,8 @@ test("receipt digit normalization supports Persian, Arabic, Devanagari and Latin
   assert.equal(receiptDigits("70,000"), "70,000");
   assert.equal(receiptAmountFromEvidence("Total: ७०,००० ₹"), "70000");
 });
+
+test("Hijri receipt dates convert using the labelled source calendar", () => {
+  assert.equal(receiptDateFromEvidence("Date: 1445/09/10", "hijri"), "2024-03-20");
+  assert.equal(receiptDateFromEvidence("التاريخ: ١٤٤٥/٠٩/١٠", "hijri"), "2024-03-20");
+});
