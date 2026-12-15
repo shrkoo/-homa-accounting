@@ -34,7 +34,11 @@ export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمالي|الكلي))?|المجموع|الإجمالي|amount|total|grand\s*total|paid|montant|betrag|importe|total\s*a\s*pagar|toplam|tutar|сумма|итого|valor)\s*[:：]?\s*([0-9][0-9٬،,.\s]*)/i);
  if(!match)return null;
- const token=match[1].trim().replace(/[\s٬،]/g,"").replace(/\.(?=.*\.)/g,"");
+ let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
+ const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
+ if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
+ else if(comma>=0){const tail=token.length-comma-1;token=tail===3?token.replace(/,/g,""):token.replace(",",".")}
+ else if(dot>=0){const groups=token.split(".");if(groups.length>1&&groups.slice(1).every(x=>x.length===3))token=groups.join("")}
  return /^\d+(?:\.\d+)?$/.test(token)?token:null;
 }
 export function receiptDateFromEvidence(evidence){
