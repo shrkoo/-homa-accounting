@@ -291,7 +291,7 @@ async function compressReceiptImage(file){
   throw new Error("RECEIPT_COMPRESSION_FAILED");
  }finally{bitmap.close?.()}
 }
-async function cropReceiptDetail(file){
+async async function cropReceiptDetail(file){
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
@@ -311,7 +311,7 @@ async function receiptScanRequest(file){
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt,message:data.message||""};
 }
 function normalizeReceiptCompareAmount(value){
- const raw=receiptNumber(value);return raw?raw.replace(/\\.0+$/,""):null;
+ const raw=receiptNumber(value);return raw?raw.replace(/\.0+$/,""):null;
 }
 function compareCriticalReceiptReads(first,second){
  const fields={...(first.fields||{})},other=second.fields||{};
@@ -322,7 +322,7 @@ function compareCriticalReceiptReads(first,second){
   if(!a||!b||!av||!bv||av!==bv){if(fields[name])fields[name]={...fields[name],confidence:"low",review_reason:"دو بار خواندن یکسان نبود"};else fields[name]={value:null,confidence:"low",evidence:""}}
   else fields[name]={...a,confidence:a.confidence==="high"&&b.confidence==="high"?"high":"low"};
  }
- const amount=normalizeReceiptCompareAmount(fields.amount?.value),words=String(fields.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\s‌]+/g," ").trim();
+ const amount=normalizeReceiptCompareAmount(fields.amount?.value),words=String(fields.amount_words?.value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g," ").trim();
  if(amount&&words){
   const locale=String(fields.language?.value||loc()).toLowerCase(),wordFn=({fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords})[locale];
   if(wordFn){let expected="";try{expected=wordFn(BigInt(amount))}catch{}const normalizedExpected=expected.normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\\s‌]+/g," ").trim();if(normalizedExpected&& !words.startsWith(normalizedExpected))fields.amount={...fields.amount,confidence:"low",review_reason:"مبلغ به حروف با عدد نمی‌خواند"}}
