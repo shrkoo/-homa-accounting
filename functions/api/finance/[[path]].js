@@ -3,6 +3,7 @@ export const RECEIPT_MODEL_ID="gemini-4-carbon";
 export const RECEIPT_MODEL_TIMEOUT_MS=15000;
 export function resolveReceiptGeminiModel(env={}){const value=String(env?.GEMINI_MODEL||"").trim().replace(/^models\//,"");return /^[A-Za-z0-9._-]{3,100}$/.test(value)?value:RECEIPT_MODEL_ID}
 export function isGeminiModelUnavailable(error){return Number(error?.status||error?.http_status)===404||/no longer available|not available to new users/i.test(String(error?.message||error?.error?.message||""))}
+export function isGeminiQuotaError(error){const status=Number(error?.status||error?.http_status||error?.upstream_status);const message=String(error?.message||error?.error?.message||error?.body?.error?.message||"");return status===429||/(?:quota|rate[ -]?limit|resource[_ -]?exhausted|billing|tier|exceeded.*(?:limit|quota))/i.test(message)}
 export function selectGeminiVisionFallbackModels(payload,primary=RECEIPT_MODEL_ID){
  const names=(Array.isArray(payload?.models)?payload.models:[]).filter(model=>Array.isArray(model?.supportedGenerationMethods)&&model.supportedGenerationMethods.includes("generateContent")).map(model=>String(model.name||"").replace(/^models\//,"")).filter(name=>/^gemini-/.test(name)&&name!==primary&&!/^gemini-(?:1\.|2\.0)/.test(name)&&/(?:flash|pro)/i.test(name));
  const score=name=>/pro/i.test(name)?0:/flash/i.test(name)?1:2;
@@ -427,13 +428,17 @@ async function route(req,env,path){
        return {result,model,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
       }catch(error){
        const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");
-       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,220)});
+       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,2000)});
        throw error;
       }
      };
      try{
       try{return await callGeminiModel(primaryModel,false)}
       catch(primaryError){
+       if(isGeminiQuotaError(primaryError)){
+        await new Promise(resolve=>setTimeout(resolve,450));
+        try{return await callGeminiModel(primaryModel,false)}catch(retryError){retryError.geminiQuota=true;throw retryError}
+       }
        if(!isGeminiModelUnavailable(primaryError))throw primaryError;
        let candidates=[];
        try{
@@ -467,22 +472,22 @@ async function route(req,env,path){
       const output=body?.choices?.[0]?.message?.content||"",result=parseModelJson(output,model,body?.choices?.[0]?.finish_reason);
       modelErrors.push({provider:"Groq",model,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ معتبر دریافت شد."});
       return {result,model,provider:"groq",httpStatus:response.status,elapsed:Date.now()-started};
-     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
+     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,2000)});throw error}
      finally{deadline.clear()}
     };
     try{
-     let selected,verificationElapsed=0;
+     let selected,verificationElapsed=0,geminiQuotaExhausted=false;
      try{
       selected=await callGemini();
       try{const verification=await callGroq();verificationParsed=verification.result;verificationElapsed=verification.elapsed}
       catch(verificationError){verificationFailed=true;console.warn("RECEIPT_MODEL_VERIFY_UNAVAILABLE",JSON.stringify({requestId,provider:"Groq",model:"qwen/qwen3.8-27b",httpStatus:verificationError?.status||null,stage:verificationError?.stage||"request"}))}
-     }catch(geminiError){console.warn("RECEIPT_MODEL_FALLBACK",JSON.stringify({requestId,from:"Gemini",to:"Groq",httpStatus:geminiError?.status||null,stage:geminiError?.stage||"request"}));selected=await callGroq()}
+     }catch(geminiError){geminiQuotaExhausted=isGeminiQuotaError(geminiError)||!!geminiError?.geminiQuota;console.warn("RECEIPT_MODEL_FALLBACK",JSON.stringify({requestId,from:"Gemini",to:"Groq",httpStatus:geminiError?.status||null,stage:geminiError?.stage||"request",quota:geminiQuotaExhausted}));selected=await callGroq()}
      parsed=selected.result;provider=selected.provider;modelName=selected.model;modelMs=selected.elapsed+verificationElapsed;modelElapsedMs=modelMs;modelResponseChars=JSON.stringify(parsed).length;modelFinishReason="stop";
      console.info("RECEIPT_SCAN_STAGE",JSON.stringify({requestId,stage:"model",provider,model:modelName,phase:"complete",durationMs:modelMs,httpStatus:modelErrors.find(x=>x.provider==="Gemini"&&x.stage==="complete")?.http_status||modelErrors.find(x=>x.provider==="Groq"&&x.stage==="complete")?.http_status||null,verified:!!verificationParsed,totalElapsedMs:Date.now()-scanStartedAt}));
     }catch(error){
      const upstreamStatus=Number(error?.status)||null,detail=String(error?.message||"AI_FAILED").replace(/[\r\n\t]+/g," ").slice(0,180);
      console.error("RECEIPT_AI_SCAN_FAILED",JSON.stringify({requestId,code:"RECEIPT_AI_ALL_MODELS_FAILED",upstreamStatus,modelErrors,elapsedMs:Date.now()-scanStartedAt}));
-     return json({error:"خواندن هوشمند انجام نشد؛ هر دو مسیر بررسی شدند.",code:"RECEIPT_AI_ALL_MODELS_FAILED",request_id:requestId,upstream_status:upstreamStatus,technical_details:modelErrors,timings_ms:{lookup:lookupMs,image_encode:encodeMs,model:modelMs,server_total:Date.now()-scanStartedAt}},503);
+     return json({error:modelErrors.some(x=>x.provider==="Gemini"&&isGeminiQuotaError({status:x.http_status,message:x.message}))?"سهمیه Gemini تمام است یا Billing وصل نیست؛ مسیر جایگزین نیز ناموفق بود.":"خواندن هوشمند انجام نشد؛ هر دو مسیر بررسی شدند.",code:"RECEIPT_AI_ALL_MODELS_FAILED",request_id:requestId,upstream_status:upstreamStatus,technical_details:modelErrors,timings_ms:{lookup:lookupMs,image_encode:encodeMs,model:modelMs,server_total:Date.now()-scanStartedAt}},503);
     }
     try{
     const field=(v)=>{const value=v&&typeof v==="object"?v.value:v,confidence=String(v?.confidence||"low").toLowerCase();const clean=value==null?null:String(value).trim();return {value:!clean||/^(?:null|undefined|none|n\/a)$/i.test(clean)?null:clean,confidence:["high","medium","low"].includes(confidence)?confidence:"low",evidence:String(v?.evidence||"").slice(0,180)}};
@@ -576,7 +581,7 @@ async function route(req,env,path){
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
     if(fields.direction.value==="transfer"){fields.category={...fields.category,value:null,confidence:"low"};const from=matchAccount(fields.from_account_id.value),to=matchAccount(fields.to_account_id.value);if(from)fields.from_account_id={...fields.from_account_id,value:from.id};else fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};if(to)fields.to_account_id={...fields.to_account_id,value:to.id};else fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(from&&to&&from.id!==to.id&&from.currency!==to.currency)fields.amount={...fields.amount,confidence:"low"}}else{fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(fields.category.value&&!categories.some(c=>c.id===fields.category.value&&(!fields.direction.value||c.kind===fields.direction.value)))fields.category={...fields.category,value:null,confidence:"low"}}
     if(fields.merchant.value&&fields.merchant.value.length>160)fields.merchant.value=fields.merchant.value.slice(0,160);if(fields.bank.value&&fields.bank.value.length>100)fields.bank.value=fields.bank.value.slice(0,100);if(fields.account_id.value){const matched=accounts.find(a=>a.id===fields.account_id.value)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(fields.account_id.value));if(matched)fields.account_id.value=matched.id;else fields.account_id={...fields.account_id,value:null,confidence:"low"}}
-    return json({success:true,request_id:requestId,model:modelName,provider,technical_details:modelErrors,is_receipt:fields.is_receipt.value,message:fields.is_receipt.value===false?"این تصویر رسید نیست.":null,fields,processing_ms:Date.now()-scanStartedAt,timings_ms:{lookup:lookupMs,image_encode:encodeMs,model:modelMs,server_total:Date.now()-scanStartedAt},image_bytes:file.size,image_type:file.type,image_width:imageDimensions.width,image_height:imageDimensions.height});
+    return json({success:true,request_id:requestId,model:modelName,provider,technical_details:modelErrors,gemini_quota_exhausted:geminiQuotaExhausted,message:geminiQuotaExhausted?"سهمیه Gemini تمام است یا Billing وصل نیست؛ این رسید با مدل جایگزین خوانده شد.":fields.is_receipt.value===false?"این تصویر رسید نیست.":null,fields,processing_ms:Date.now()-scanStartedAt,timings_ms:{lookup:lookupMs,image_encode:encodeMs,model:modelMs,server_total:Date.now()-scanStartedAt},image_bytes:file.size,image_type:file.type,image_width:imageDimensions.width,image_height:imageDimensions.height});
    }catch(error){modelDeadline?.clear();modelDeadline=null;const rawCode=String(error?.code||error?.name||"AI_FAILED"),upstreamStatus=Number(error?.status||error?.statusCode||error?.response?.status)||null,detail=String(error?.message||"AI_FAILED").replace(/[\r\n\t]+/g," ").slice(0,120),code=/OUTPUT_TRUNCATED/.test(rawCode+" "+detail)?"RECEIPT_AI_OUTPUT_TRUNCATED":/JSON_INVALID|JSON_MISSING/.test(rawCode+" "+detail)?"RECEIPT_AI_JSON_INVALID":/timeout|abort/i.test(rawCode+" "+detail)?"RECEIPT_AI_TIMEOUT":upstreamStatus===429||/quota|rate.?limit/i.test(rawCode+" "+detail)?"RECEIPT_AI_QUOTA":upstreamStatus===401||upstreamStatus===403||/auth|permission/i.test(rawCode+" "+detail)?"RECEIPT_AI_ACCESS":upstreamStatus>=500?"RECEIPT_AI_MODEL_ERROR":"RECEIPT_AI_RESPONSE_ERROR";console.error("RECEIPT_AI_SCAN_FAILED",JSON.stringify({requestId,code,upstreamStatus,errorName:String(error?.name||""),errorCode:rawCode,detail,model:modelName,provider,finishReason:modelFinishReason,responseChars:modelResponseChars,modelMs:modelElapsedMs,imageBytes:file?.size||0,imageDimensions:typeof imageDimensions!=="undefined"?imageDimensions:null,elapsedMs:Date.now()-scanStartedAt}));return json({error:"خواندن هوشمند انجام نشد.",code,request_id:requestId,upstream_status:upstreamStatus,timings_ms:{lookup:lookupMs,image_encode:encodeMs,model:modelElapsedMs,server_total:Date.now()-scanStartedAt},suggested_model:null,technical_details:modelErrors},upstreamStatus===413?413:503);}
   }
   if(!env.RECEIPTS_DB)return fail("فضای رایگان ذخیره‌سازی رسید در دسترس نیست.",503,"RECEIPT_STORAGE_UNAVAILABLE");
