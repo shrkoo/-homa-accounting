@@ -483,7 +483,7 @@ function syncReceiptSubmitAvailability(targetForm){
  if(!form)return;
  form.dataset.manualGuardCalled="true";
  const button=form.querySelector("[data-form-submit]");if(!button)return;
- const dateInput=form.querySelector("[name=occurred_on]"),amountInput=form.querySelector("[name=amount]"),dateValue=String(dateInput?.value||"").trim(),validDate=Boolean(dateValue)&&dateInput?.checkValidity?.()!==false;
+ const dateInput=form.querySelector("[name=occurred_on]"),amountInput=[...form.querySelectorAll("[name=amount]")].find(el=>!el.disabled&&String(el.value||"").trim())||form.querySelector("[name=amount]"),dateValue=String(dateInput?.value||"").trim(),validDate=Boolean(dateValue)&&dateInput?.checkValidity?.()!==false;
  const normalizedAmount=String(amountInput?.value||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,\s]/g,"").replace(/[٫]/g,".");
  const amountValid=normalizedAmount!==""&&Number.isFinite(Number(normalizedAmount))&&Number(normalizedAmount)>0;
  let ready=false;
@@ -886,11 +886,11 @@ async function submit(e){
  const setError=(name,message)=>{const el=f.querySelector('[data-error-for="'+name+'"]');if(el)el.textContent=message||""};
  f.querySelectorAll("[data-error-for]").forEach(el=>el.textContent="");const out=f.querySelector(".finance-form-error");if(out)out.textContent="";
  f.dataset.submitting="true";if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=financeText("در حال ثبت…")}
- try{const d=new FormData(f),formId=f.getAttribute("id");
+ try{const d=new FormData(f),amountRaw=d.getAll("amount").map(value=>String(value??"")).find(value=>value.trim())||"",formId=f.getAttribute("id");
  if(formId==="finance-transaction-form"){
-  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(S.receiptCurrency||a?.currency||"").toUpperCase(),amount=a?minor(d.get("amount"),exp(transactionCurrency||a.currency)):null;let invalid=false;
+  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(S.receiptCurrency||a?.currency||"").toUpperCase(),amount=a?minor(amountRaw,exp(transactionCurrency||a.currency)):null;let invalid=false;
   if(S.receiptKindUncertain)throw Error(financeText("کدام نوع است؟"));if(S.receiptCurrencyUncertain)throw Error("واحد پول رسید مشخص نیست؛ پیش از ثبت، واحد پول را دستی تأیید کنید.");if(S.receiptCurrency&&a&&!receiptCurrencyMatches(S.receiptCurrency,a))toast("هشدار: ارز رسید "+S.receiptCurrency+" با ارز حساب "+a.currency+" متفاوت است؛ مبلغ بدون تبدیل با ارز رسید ثبت می‌شود.");
-  if(!String(d.get("amount")||"").trim()||!amount){setError("amount",financeText("مبلغ باید مثبت باشد. سقف دقیق هر تراکنش ۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۱ واحد خرد است؛ جداکننده‌ها را بررسی کنید."));invalid=true}
+  if(!amountRaw.trim()||!amount){setError("amount",financeText("مبلغ باید مثبت باشد. سقف دقیق هر تراکنش ۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۱ واحد خرد است؛ جداکننده‌ها را بررسی کنید."));invalid=true}
   if(!a){setError("account_id",financeText("یک حساب انتخاب کنید."));invalid=true}
   if(!String(d.get("occurred_on")||"").trim()){setError("occurred_on",financeText("تاریخ را انتخاب کنید."));invalid=true}
   if(invalid)throw Error("");
@@ -904,7 +904,7 @@ async function submit(e){
   let id=d.get("id"),c=String(d.get("currency")).toUpperCase(),e=exp(c),opening=minor(d.get("opening"),e),fromSheet=!!S.sheet;if(!/^[A-Z]{3}$/.test(c)||opening===null&&d.get("opening")!=="0")throw Error(financeText("ارز یا موجودی اولیه معتبر نیست."));
   await api("accounts"+(id?"/"+id:""),id?"PATCH":"POST",{name:d.get("name"),account_type:d.get("account_type"),currency:c,opening_balance_minor:opening||0});S.newAccountCurrency="";if(fromSheet){S.sheet=null;S.tab="home"}await refresh();toast(financeText("حساب با موفقیت ذخیره شد."));
  }else if(formId==="finance-transfer-form"){
-  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),n=a?minor(d.get("amount"),a.currency_exponent??exp(a.currency)):null,invalid=false;
+  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),n=a?minor(amountRaw,a.currency_exponent??exp(a.currency)):null,invalid=false;
   if(S.receiptCurrencyUncertain)throw Error("واحد پول رسید مشخص نیست؛ پیش از ثبت، واحد پول و حساب مبدأ را دستی تأیید کنید.");if(S.receiptCurrency&&a&&!receiptCurrencyMatches(S.receiptCurrency,a))throw Error("ارز رسید "+S.receiptCurrency+" است؛ حساب مبدأ با همین ارز انتخاب کنید. مبلغ تبدیل نشده است.");if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
   if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
