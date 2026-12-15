@@ -260,7 +260,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await scan("income");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("income");
   await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50");
-  await page.locator("#finance-transaction-form [data-action=close-sheet]").click();
+  await page.locator(".finance-transaction-sheet .sheet-x").click();
 
   await scan("transfer");
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
