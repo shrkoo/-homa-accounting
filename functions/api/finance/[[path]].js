@@ -506,7 +506,7 @@ async function route(req,env,path){
     const normalizeIdentifier=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
     const candidateValue=(obj,name)=>{
      const raw=verifiedValue(obj,name);
-     if(name==="amount"){if(Array.isArray(obj?.amount_groups)&&obj.amount_groups.length)return receiptAmountFromGroups(obj.amount_groups,obj.amount_integer_digit_count,obj.amount_zero_count,obj.amount_fraction?.value||"");return raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null;}
+     if(name==="amount"){if(Array.isArray(obj?.amount_groups)&&obj.amount_groups.length){const grouped=receiptAmountFromGroups(obj.amount_groups,obj.amount_integer_digit_count,obj.amount_zero_count,obj.amount_fraction?.value||"");return grouped||receiptAmountFromEvidence(verifiedValue(obj,"receipt_text")||"")||null;}return receiptAmountFromEvidence(verifiedValue(obj,"receipt_text")||"")||(raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null);}
      if(name==="date")return receiptDateFromEvidence(verifiedValue(obj,"date_raw")||raw,obj?.date_calendar?.value||"")||(raw?receiptDateToISO(raw):null);
      if(name==="time")return raw?receiptTimeTo24h(raw):null;
      if(name==="card_number")return raw?receiptCardLastFour(raw):null;
@@ -516,6 +516,16 @@ async function route(req,env,path){
     const verifyCritical=(name,normalize)=>{
      const primary=candidateValue(fields,name),secondary=candidateValue(verificationParsed,name),options=[{value:primary,source:"Gemini",label:primary},{value:secondary,source:"Groq",label:secondary}].filter((item,index,array)=>item.value&&array.findIndex(x=>x.value===item.value)===index);
      const current=fields[name]||{value:null,confidence:"low",evidence:""};
+     if(name==="amount"){
+      const groupValue=obj=>Array.isArray(obj?.amount_groups)&&obj.amount_groups.length?receiptAmountFromGroups(obj.amount_groups,obj.amount_integer_digit_count,obj.amount_zero_count,obj.amount_fraction?.value||""):null;
+      const transcriptValue=obj=>receiptAmountFromEvidence(verifiedValue(obj,"receipt_text")||"");
+      const pg=groupValue(fields),pe=transcriptValue(fields),sg=groupValue(verificationParsed),se=transcriptValue(verificationParsed);
+      const internalConflicts=[...(pg&&pe&&pg!==pe?[{value:pg,source:"Gemini · گروه رقم‌ها",label:pg},{value:pe,source:"Gemini · متن رسید",label:pe}]:[]),...(sg&&se&&sg!==se?[{value:sg,source:"Groq · گروه رقم‌ها",label:sg},{value:se,source:"Groq · متن رسید",label:se}]:[])];
+      if(internalConflicts.length){
+       fields[name]={...current,value:null,confidence:"low",review_options:internalConflicts.filter((item,index,array)=>array.findIndex(x=>x.value===item.value)===index),review_reason:"گروه‌بندی رقم‌ها با متن مبلغ در همان خواندن یکسان نیست؛ انتخاب کاربر لازم است"};
+       return;
+      }
+     }
      if(!primary){
       fields[name]={...current,value:null,confidence:"low",review_options:options,review_reason:secondary?"خوانش اصلی مقدار معتبر نداد":"مقدار معتبر خوانده نشد"};
       return;
