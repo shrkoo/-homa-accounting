@@ -59,6 +59,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
       merchant: field("Example Store", "Example Store"),
       from_bank: field(scenario.startsWith("transfer") ? "Bank Alpha" : null, "Source bank"),
       to_bank: field(scenario.startsWith("transfer") ? "Bank Beta" : null, "Destination bank"),
+      country: field(scenario.startsWith("transfer") ? "Germany" : null, "Country: Germany"),
+      counterparty: field(scenario.startsWith("transfer") ? "Example Recipient" : null, "Recipient: Example Recipient"),
       amount_words: field("one hundred euros and fifty cents", "Amount in words"),
       language: field("en", "English"),
       receipt_text: field("Total: 100,50 €\\nDate: October 14, 2024\\nExample Store", "full receipt")
@@ -96,11 +98,17 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2024-10-14");
   await expect(page.locator("#finance-transfer-form [name=from_account_id]")).toHaveValue(sourceAccountId);
   await expect(page.locator("#finance-transfer-form [name=to_account_id]")).toHaveValue(destinationAccountId);
-  await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Bank Alpha|Source bank/);
+  await expect(page.locator("#finance-transfer-form [name=country]")).toHaveValue("Germany");
+  await expect(page.locator("#finance-transfer-form [name=bank]")).toHaveValue("Bank Alpha");
+  await expect(page.locator("#finance-transfer-form [name=counterparty]")).toHaveValue("Example Recipient");
+  await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Example Store/);
   await expect(page.locator("#finance-transfer-form [data-transfer-receipt-review]")).toBeVisible();
   await page.locator("#finance-transfer-form [data-action=open-transfer-receipt]").click();
   await expect(page.locator("[data-transfer-receipt-lightbox]")).toBeVisible();
   await page.locator("[data-transfer-receipt-lightbox]").click({ position: { x: 4, y: 4 } });
+  await expect(page.locator("[data-transfer-receipt-lightbox]")).toBeHidden();
+  await page.locator("#finance-transfer-form [data-action=open-transfer-receipt]").click();
+  await page.locator("[data-transfer-receipt-lightbox] [data-action=close-transfer-receipt]").click();
   await expect(page.locator("[data-transfer-receipt-lightbox]")).toBeHidden();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
