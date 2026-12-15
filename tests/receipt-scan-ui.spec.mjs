@@ -48,13 +48,13 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   let scanScenario = "expense", scanReadCount = 0;
   await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
     const scenario = scanScenario;
-    const secondRead = scanReadCount++ > 0;
+    scanReadCount++;
     const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
     const fields = {
       direction: field(scenario.startsWith("transfer") ? "transfer" : scenario.startsWith("expense") ? "expense" : scenario, scenario.startsWith("transfer") ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
       currency: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "IRR" : "EUR", scenario === "transfer-persian" || scenario === "transfer-disagree" ? "ریال" : "€"),
-      amount: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? ((scenario === "transfer-disagree" || scenario === "expense-disagree") && secondRead ? "7000000000" : "70000000000") : "100.50", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال" : "Total: 100,50 €", ["transfer-uncertain","transfer-disagree","expense-disagree"].includes(scenario) ? "low" : "high"),
-      date: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? ((scenario === "transfer-disagree" || scenario === "expense-disagree") && secondRead ? "2022-07-05" : "2021-10-06") : "2024-10-14", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024", scenario === "transfer-uncertain" ? "low" : "high"),
+      amount: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "70000000000" : "100.50", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال" : "Total: 100,50 €", ["transfer-uncertain","transfer-disagree","expense-disagree"].includes(scenario) ? "low" : "high"),
+      date: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "2021-10-06" : "2024-10-14", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024", ["transfer-uncertain","transfer-disagree","expense-disagree"].includes(scenario) ? "low" : "high"),
       date_raw: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "۱۴۰۰/۰۷/۱۴" : "October 14, 2024", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024"),
       date_calendar: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "persian" : "gregorian", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تقویم شمسی" : "Date: October 14, 2024"),
       merchant: field("Example Store", "Example Store"),
@@ -81,7 +81,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     await page.locator("#finance-receipt-gallery").setInputFiles([]);
     await page.locator("#finance-receipt-gallery").setInputFiles(image);
     if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="expense-disagree")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("",{timeout:30000});else if(kind==="transfer-persian"){await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("70000000000",{timeout:30000});await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toHaveCount(0)}else await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible({timeout:40000});
-    expect(scanReadCount).toBe(2);
+    expect(scanReadCount).toBe(1);
   };
   await scan("expense");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
@@ -166,8 +166,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toBeFocused();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
-  // Intentionally never answer either model request. The client watchdog must
-  // abort both attempts and replace the waiting screen with actionable timeout UI.
+  // Intentionally never answer the single model request. The client watchdog must
+  // abort the attempt and replace the waiting screen with actionable timeout UI.
   await page.route(/\/api\/finance\/receipts\/scan$/, async () => new Promise(() => {}));
   await page.locator('[data-action="scan-receipt"]').click();
   await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
