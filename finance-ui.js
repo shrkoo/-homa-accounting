@@ -482,24 +482,15 @@ function syncReceiptSubmitAvailability(){
  const form=document.querySelector("#finance-transaction-form, #finance-transfer-form");
  if(!form||!S.receiptPreviewUrl)return;
  const button=form.querySelector("[data-form-submit]");if(!button)return;
- const confirmedCurrency=String(S.receiptCurrency||"").toUpperCase();
- if(/^[A-Z]{3}$/.test(confirmedCurrency)){
-  const selectedId=form.id==="finance-transaction-form"?form.elements.account_id?.value:form.elements.from_account_id?.value;
-  const selectedAccount=account(selectedId);
-  if(selectedAccount&&receiptCurrencyMatches(confirmedCurrency,selectedAccount))S.receiptCurrencyUncertain=false;
- }
+ const dateValue=String(form.elements.occurred_on?.value||"").trim(),parts=dateValue.split("-").map(Number),validDate=parts.length===3&&parts[0]>0&&parts[1]>=1&&parts[1]<=12&&parts[2]>=1&&parts[2]<=new Date(Date.UTC(parts[0],parts[1],0)).getUTCDate();
  let ready=false;
  if(form.id==="finance-transaction-form"){
-  const selected=account(form.elements.account_id?.value),currency=String(S.receiptCurrency||selected?.currency||"").toUpperCase(),amount=selected?minor(form.elements.amount?.value,exp(currency||selected.currency)):null,date=String(form.elements.occurred_on?.value||"").trim(),kind=String(form.elements.kind?.value||"");
-  ready=!S.receiptKindUncertain&&!S.receiptCurrencyUncertain&&["expense","income"].includes(kind)&&!!selected&&!!amount&&!!date&&(!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,selected));
+  const selected=account(form.elements.account_id?.value),kind=String(form.elements.kind?.value||""),currency=String(selected?.currency||"").toUpperCase(),amount=selected?minor(form.elements.amount?.value,Number(selected.currency_exponent??exp(currency))):null;
+  ready=!!selected&&["expense","income"].includes(kind)&&!!amount&&validDate;
  }else{
-  const from=account(form.elements.from_account_id?.value),to=account(form.elements.to_account_id?.value),currency=String(S.receiptCurrency||from?.currency||"").toUpperCase(),amount=from?minor(form.elements.amount?.value,from.currency_exponent??exp(currency||from.currency)):null,date=String(form.elements.occurred_on?.value||"").trim();
-  ready=!S.receiptCurrencyUncertain&&!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&!!date&&(!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,from));
+  const from=account(form.elements.from_account_id?.value),to=account(form.elements.to_account_id?.value),currency=String(from?.currency||"").toUpperCase(),amount=from?minor(form.elements.amount?.value,Number(from.currency_exponent??exp(currency))):null;
+  ready=!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&validDate;
  }
- for(const choice of [...form.querySelectorAll('[data-receipt-choice-pending="true"]')]){const fieldName=choice.dataset.receiptChoice,field=fieldName==="date"?form.elements.occurred_on:fieldName==="amount"?form.elements.amount:fieldName==="currency"?form.elements.currency:null;if(field&&S.receiptUserEdited?.[field.name]&&String(field.value||"").trim()){choice.remove()}}const pendingChoices=!!form.querySelector('[data-receipt-choice-pending="true"]');ready=ready&&!pendingChoices;
- const dateValue=String(form.elements.occurred_on?.value||""),dateParts=dateValue.split("-").map(Number),validDate=dateParts.length===3&&dateParts[0]>0&&dateParts[1]>=1&&dateParts[1]<=12&&dateParts[2]>=1&&dateParts[2]<=new Date(Date.UTC(dateParts[0],dateParts[1],0)).getUTCDate();ready=ready&&validDate;
- const summary=form.querySelector("[data-receipt-final-summary]")||(()=>{const node=document.createElement("p");node.className="finance-receipt-final-summary";node.dataset.receiptFinalSummary="";button.before(node);return node})();
- if(ready){const currency=form.id==="finance-transaction-form"?(account(form.elements.account_id?.value)?.currency||S.receiptCurrency):(account(form.elements.from_account_id?.value)?.currency||S.receiptCurrency),digits=exp(currency),minorValue=minor(form.elements.amount?.value,digits),amountLabel=minorValue==null?String(form.elements.amount?.value||""):new Intl.NumberFormat(numberLocale(),{minimumFractionDigits:digits,maximumFractionDigits:digits}).format(Number(minorValue)/Math.pow(10,digits)),kind=form.id==="finance-transfer-form"?"انتقال":String(form.elements.kind?.value)==="income"?"درآمد":"هزینه";summary.textContent=kind+" "+amountLabel+" "+amountUnit(currency)+"، "+receiptReadableDate(dateValue);summary.hidden=false}else{summary.textContent="";summary.hidden=true}
  button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
