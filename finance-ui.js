@@ -481,6 +481,7 @@ function setReceiptDate(input,value){
 function syncReceiptSubmitAvailability(targetForm){
  const form=targetForm||document.querySelector("#finance-transaction-form, #finance-transfer-form");
  if(!form)return;
+ form.dataset.manualGuardCalled="true";
  const button=form.querySelector("[data-form-submit]");if(!button)return;
  const dateInput=form.querySelector("[name=occurred_on]"),amountInput=form.querySelector("[name=amount]"),dateValue=String(dateInput?.value||"").trim(),validDate=Boolean(dateValue)&&dateInput?.checkValidity?.()!==false;
  const normalizedAmount=String(amountInput?.value||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,\s]/g,"").replace(/[٫]/g,".");
@@ -493,7 +494,7 @@ function syncReceiptSubmitAvailability(targetForm){
   const fromId=String(form.querySelector("[name=from_account_id]")?.value||""),toId=String(form.querySelector("[name=to_account_id]")?.value||""),from=account(fromId),to=account(toId);
   ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
- button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
+ button.dataset.manualGuardReady=String(ready);button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
  const options=Array.isArray(field?.review_options)?field.review_options.filter(x=>x?.value!=null&&String(x.value).trim()):[];
