@@ -160,7 +160,7 @@ export function receiptInferDirection(value){
  return "expense";
 }
 export function receiptAmountFromGroups(groups,digitCount=null,zeroCount=null,fraction=""){
- if(!Array.isArray(groups)||groups.length<2||groups.length>8)return null;
+ if(!Array.isArray(groups)||groups.length<1||groups.length>8)return null;
  const parts=groups.map(item=>receiptDigits(typeof item==="object"&&item?item.value??item.digits??"":item).replace(/[^0-9]/g,""));
  if(parts.some((part,index)=>!part||(index===0?(part.length<1||part.length>3):part.length!==3)))return null;
  const integer=parts.join(""),zeros=(integer.match(/0/g)||[]).length;
@@ -493,16 +493,17 @@ async function route(req,env,path){
     for(const [name,labelPattern] of Object.entries(receiptEvidenceRules)){const item=fields[name];if(item.value&&(item.confidence!=="high"||!labelPattern.test(item.evidence||"")))fields[name]={...item,value:null,confidence:"low"}}
     if(fields.direction.value){fields.direction.value=normalizeReceiptDirection(fields.direction.value);if(!fields.direction.evidence)fields.direction.confidence="low"}
      const evidenceCurrency=receiptCurrencyFromEvidence(fields.receipt_text.value)||receiptCurrencyFromEvidence(fields.amount.evidence)||receiptCurrencyFromEvidence(fields.currency.evidence);if(evidenceCurrency){fields.currency={...fields.currency,value:evidenceCurrency,confidence:"high"}}else{const code=String(fields.currency.value||"").trim().toUpperCase(),valid= /^[A-Z]{3}$/.test(code)&&currencyExponent(code)!==null,currencyEvidence=String(fields.currency.evidence||fields.amount.evidence||""),ambiguousSymbol=/(^|[^A-Z])\$(?![A-Z])|¥/.test(currencyEvidence)&&!/(?:\bUSD\b|US\s*dollar|دلار\s*آمریکا|\bJPY\b|\bCNY\b)/i.test(currencyEvidence);const explicitCode=valid&&receiptCurrencyEvidenceSupportsCode(currencyEvidence,code);fields.currency=valid&&fields.currency.confidence==="high"&&explicitCode&&!ambiguousSymbol?{...fields.currency,value:code}:{...fields.currency,value:null,confidence:"low"}}
-    {const rawModelAmount=String(fields.amount.value??"").trim(),normalizedAmount=receiptParseAmountToken(rawModelAmount),groupedAmount=receiptAmountFromGroups(fields.amount_groups,fields.amount_integer_digit_count,fields.amount_zero_count,fields.amount_fraction?.value||""),evidenceAmount=receiptAmountFromEvidence(fields.amount.evidence)||receiptAmountFromEvidence(fields.receipt_text.value);const parsedAmount=groupedAmount||evidenceAmount||normalizedAmount;if(parsedAmount&&Number(parsedAmount)>0){fields.amount={...fields.amount,value:parsedAmount,confidence:evidenceAmount?"high":fields.amount.confidence==="high"?"high":"medium",raw_model_value:rawModelAmount};}else{fields.amount={...fields.amount,value:null,confidence:"low",raw_model_value:rawModelAmount};if(rawModelAmount)modelErrors.push({provider:"OCR parser",model:modelName,http_status:null,stage:"amount_parse",duration_ms:0,message:"مقدار خام مدل: "+rawModelAmount.slice(0,80)+"؛ مبلغ معتبر استخراج نشد."});}}
+    {const rawModelAmount=String(fields.amount.value??"").trim(),normalizedAmount=receiptParseAmountToken(rawModelAmount),groupedAmount=receiptAmountFromGroups(fields.amount_groups,fields.amount_integer_digit_count,fields.amount_zero_count,fields.amount_fraction?.value||""),evidenceAmount=receiptAmountFromEvidence(fields.amount.evidence)||receiptAmountFromEvidence(fields.receipt_text.value);const parsedAmount=fields.amount_groups.length?groupedAmount:(evidenceAmount||normalizedAmount);if(parsedAmount&&Number(parsedAmount)>0){fields.amount={...fields.amount,value:parsedAmount,confidence:evidenceAmount?"high":fields.amount.confidence==="high"?"high":"medium",raw_model_value:rawModelAmount};}else{fields.amount={...fields.amount,value:null,confidence:"low",raw_model_value:rawModelAmount};if(rawModelAmount)modelErrors.push({provider:"OCR parser",model:modelName,http_status:null,stage:"amount_parse",duration_ms:0,message:"مقدار خام مدل: "+rawModelAmount.slice(0,80)+"؛ مبلغ معتبر استخراج نشد."});}}
     {const calendar=String(fields.date_calendar?.value||"jalali").toLowerCase(),rawDate=fields.date_raw?.value||fields.date.value||"",dateEvidence=fields.date.evidence||fields.date_raw?.evidence||fields.receipt_text.value||"",evidenceDate=receiptDateFromEvidence(dateEvidence,calendar)||receiptDateFromEvidence(rawDate,calendar),normalizedDate=evidenceDate||receiptDateToISO(rawDate);if(normalizedDate){const rawCertain=fields.date.confidence==="high"||fields.date_raw?.confidence==="high";fields.date={...fields.date,value:normalizedDate,confidence:evidenceDate||rawCertain?"high":"medium",evidence:fields.date.evidence||fields.date_raw?.evidence||"تاریخ چاپ‌شده در رسید"}}else fields.date={...fields.date,value:null,confidence:"low"}}
     const verifiedValue=(obj,name)=>{const x=obj?.[name],v=x&&typeof x==="object"?x.value:x;return v==null||String(v).trim()===""?null:String(v).trim()};
     const normalizeIdentifier=value=>String(value||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
     const candidateValue=(obj,name)=>{
      const raw=verifiedValue(obj,name);
-     if(name==="amount")return receiptAmountFromGroups(obj?.amount_groups,obj?.amount_integer_digit_count,obj?.amount_zero_count,obj?.amount_fraction?.value||"")||(raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null);
+     if(name==="amount"){if(Array.isArray(obj?.amount_groups)&&obj.amount_groups.length)return receiptAmountFromGroups(obj.amount_groups,obj.amount_integer_digit_count,obj.amount_zero_count,obj.amount_fraction?.value||"");return raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null;}
      if(name==="date")return receiptDateFromEvidence(verifiedValue(obj,"date_raw")||raw,obj?.date_calendar?.value||"")||(raw?receiptDateToISO(raw):null);
      if(name==="time")return raw?receiptTimeTo24h(raw):null;
-     if(["iban","card_number","account_number","from_account_id","to_account_id"].includes(name))return raw?normalizeIdentifier(raw):null;
+     if(name==="card_number")return raw?normalizeIdentifier(raw).slice(-4):null;
+     if(["iban","account_number","from_account_id","to_account_id"].includes(name))return raw?normalizeIdentifier(raw):null;
      return raw;
     };
     const verifyCritical=(name,normalize)=>{
@@ -528,7 +529,7 @@ async function route(req,env,path){
     verifyCritical("amount",value=>receiptParseAmountToken(value));
     verifyCritical("date",value=>receiptDateToISO(value)||receiptDateFromEvidence(value,"jalali"));
     if(fields.date.value){
-     const weekday=receiptWeekdayValidation(fields.date.value,fields.date_raw.value||fields.date_raw.evidence||fields.receipt_text.value);
+     const weekday=receiptWeekdayValidation(fields.date.value,[fields.date_raw.value,fields.date_raw.evidence,fields.receipt_text.value].filter(Boolean).join(" "));
      fields.date.weekday_validation=weekday;
      if(weekday.valid===false){fields.date={...fields.date,value:null,confidence:"low",review_options:[{value:fields.date.value,source:"Gemini/Groq",label:fields.date.value}],review_reason:"روز هفته با تاریخ چاپ‌شده تطابق ندارد؛ تاریخ را بررسی کنید"};}
     }
