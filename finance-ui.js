@@ -587,6 +587,7 @@ async function handleReceiptSelection(file){
  if(file.size>20*1024*1024){toast(homeText("حجم تصویر اصلی بیش از حد مجاز است."));return}
  const form=document.querySelector("#finance-transfer-form, #finance-transaction-form");
  if(!form){toast(homeText("ابتدا فرم هزینه، درآمد یا انتقال را باز کنید."));return}
+ if(!form.dataset.manualSubmitBound){const updateManualSubmit=()=>syncReceiptSubmitAvailability(form);form.addEventListener("input",updateManualSubmit);form.addEventListener("change",updateManualSubmit);form.dataset.manualSubmitBound="true";}
  try{
   const uploadFile=await compressReceiptImage(file);
   if(!uploadFile||uploadFile.size>RECEIPT_MAX_BYTES)throw new Error("RECEIPT_COMPRESSION_FAILED");
