@@ -36,7 +36,15 @@ export function receiptDateToISO(value){
 }
 export function receiptParseAmountToken(value){
  let token=receiptDigits(value).normalize("NFKC").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
- token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").replace(/[\s\u00a0\u202f\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
+ token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"");
+ const groupPattern=/[ \t\u00a0\u202f\u2009'’‘٬]/;
+ if(groupPattern.test(token)){
+  const decimalAt=Math.max(token.lastIndexOf("."),token.lastIndexOf(","),token.lastIndexOf("٫"));
+  const integerPart=decimalAt>=0?token.slice(0,decimalAt):token;
+  const groups=integerPart.split(groupPattern);
+  if(groups.length>1&&(groups[0].length<1||groups[0].length>3||groups.slice(1).some(group=>group.length!==3)))return null;
+ }
+ token=token.replace(/[\s\u00a0\u202f\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
  if(!/^\d[\d.,]*$/.test(token))return null;
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
  if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
@@ -49,7 +57,7 @@ export function receiptParseAmountToken(value){
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount(?:\s+received)?|total(?:\s+amount)?|grand\s*total|paid|montant(?:\s*total)?|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
- const number="[0-9](?:[0-9 \\u00a0\\u202f\\u2009'’‘٬،٫.,]*[0-9])?";
+ const number="[0-9]+(?:(?:[ \t\u00a0\u202f\u2009'’‘٬][0-9]{3})|(?:[.,٫][0-9]+))*";
  const afterLabel=new RegExp(labels.source+"\\s*[:：]?\\s*(?:(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم)\\s*|[€$£₹₺₽¥₩₫₪₦]\\s*)?("+number+")(?=\\s*(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])|\\s|$)","iu").exec(source);
  if(afterLabel){const parsed=receiptParseAmountToken(afterLabel[1]);if(parsed)return parsed}
  const currencyAmount=new RegExp("(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])\\s*("+number+")|("+number+")\\s*(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])","iu").exec(source);
