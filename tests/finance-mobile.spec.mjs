@@ -80,7 +80,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   const homeAgain = page.locator("#homa-personal-shadow-host");
   await expect(homeAgain.locator('[data-action="transfer"]')).toBeVisible();
   await homeAgain.locator('[data-action="transfer"]').click();
-  let transferForm = page.locator("#finance-transfer-form");
+  let transferForm = page.locator(".finance-transfer-sheet #finance-transfer-form");
   await expect(transferForm).toBeVisible();
   const transferHelp = page.locator(".finance-transfer-sheet .finance-form-help");
   await expect(transferHelp).toHaveCount(1);
@@ -116,7 +116,10 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
 
   await transferForm.locator('select[name="from_account_id"]').selectOption(accounts.find(a => a.name === firstName).id);
   await transferForm.locator('select[name="to_account_id"]').selectOption(accounts.find(a => a.name === secondName).id);
+  await expect(transferForm.locator('select[name="from_account_id"]')).toHaveValue(accounts.find(a => a.name === firstName).id);
+  await expect(transferForm.locator('select[name="to_account_id"]')).toHaveValue(accounts.find(a => a.name === secondName).id);
   await transferForm.locator('input[name="amount"]').fill("70000000000");
+  await expect(transferForm.locator('input[name="amount"]')).toHaveValue("70000000000");
   await expect(transferForm.locator("[data-amount-words]")).toContainText("میلیارد");
   await transferForm.locator('input[name="occurred_on"]').fill(new Date().toISOString().slice(0, 10));
   await transferForm.locator("[data-form-submit]").click();
