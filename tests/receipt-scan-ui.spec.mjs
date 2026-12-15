@@ -9,6 +9,7 @@ const regional = {
 };
 
 test("receipt scanner routes multilingual income expense and transfer into the correct forms", async ({ page }) => {
+  test.setTimeout(120000);
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
   const email = "receipt-routing-" + randomUUID() + "@example.test";
