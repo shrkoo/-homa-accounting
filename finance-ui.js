@@ -379,18 +379,18 @@ async function scanReceiptWithAI(file,signal){
  const started=performance.now();
  S.receiptActiveStage="gemini_model";
  S.receiptStageTimings.gemini=null;
- console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"started",model:"gemini-4-argon"});
+ console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"started",model:"gemini-4-carbon"});
  try{
   const result=await receiptScanRequest(file,"gemini",signal);
   const durationMs=Math.round(performance.now()-started);
   S.receiptStageTimings.gemini=durationMs;
-  const attempts=[{provider:"gemini",model:result.model||"gemini-4-argon",status:"success",durationMs}];
-  console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"complete",durationMs,model:result.model||"gemini-4-argon"});
+  const attempts=[{provider:"gemini",model:result.model||"gemini-4-carbon",status:"success",durationMs}];
+  console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"complete",durationMs,model:result.model||"gemini-4-carbon"});
   return {...result,attempts};
  }catch(error){
   const durationMs=Math.round(performance.now()-started);
   S.receiptStageTimings.gemini=durationMs;
-  error.attempts=[{provider:"gemini",model:"gemini-4-argon",status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""}];
+  error.attempts=[{provider:"gemini",model:"gemini-4-carbon",status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""}];
   console.warn("Homa receipt scan stage",{stage:"gemini_model",phase:"failed",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0});
   throw error;
  }
