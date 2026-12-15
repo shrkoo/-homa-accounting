@@ -66,6 +66,7 @@ test("multilingual receipt amounts preserve locale-specific decimal and grouping
   assert.equal(receiptAmountFromEvidence("Montant: 7 000,50 €"), "7000.50");
   assert.equal(receiptAmountFromEvidence("المبلغ الإجمالي: ٧٬٠٠٠٫٥٠ ريال"), "7000.50");
   assert.equal(receiptAmountFromEvidence("Amount: 7,000.50 USD"), "7000.50");
+  assert.equal(receiptAmountFromEvidence("۱۴۵۷ ۰۱۵۰,۰۰۰ ریالمبلغ انتقال"), "150000");
 });
 
 test("receipt date evidence accepts common Gregorian month names across languages", () => {
@@ -73,6 +74,7 @@ test("receipt date evidence accepts common Gregorian month names across language
   assert.equal(receiptDateFromEvidence("التاريخ: 2024/10/14"), "2024-10-14");
   assert.equal(receiptDateFromEvidence("Fecha: 14 octubre 2024"), "2024-10-14");
   assert.equal(receiptDateFromEvidence("Datum: 14 Oktober 2024"), "2024-10-14");
+  assert.equal(receiptDateFromEvidence("تاریخ چاپ‌شده: ۱۴۰۵ آذر ۲۴"), "2026-12-15");
 });
 
 test("receipt currency detection covers common international currencies without guessing ambiguous symbols", () => {
