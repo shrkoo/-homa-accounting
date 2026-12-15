@@ -76,7 +76,7 @@ test("receipt currency detection covers common international currencies without 
 });
 
 test("receipt bank and identifier evidence labels are accepted across supported scripts", () => {
-  assert.match(receiptEvidenceRules.transaction_number, /transaction/i);
+  assert.equal(receiptEvidenceRules.transaction_number.test("Transaction No."), true);
   assert.equal(receiptEvidenceRules.transaction_number.test("Número de transacción"), true);
   assert.equal(receiptEvidenceRules.tracking_number.test("رقم التتبع"), true);
   assert.equal(receiptEvidenceRules.reference_number.test("Referenznummer"), true);
