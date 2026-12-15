@@ -628,3 +628,19 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-receipt-choice small{flex:1 0 100%;font-size:11px;line-height:1.7;color:var(--muted,#9bb5a5)}
 .finance-receipt-choice button{min-height:38px;flex:1 1 130px;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .finance-receipt-choice[data-receipt-choice-pending=true]{border-color:#c28a36}
+
+/* Receipt review: readable alternatives, safe diagnostics wrapping, and narrow-screen guardrails. */
+html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transaction-fields{max-width:100%;overflow-x:hidden}
+.finance-receipt-diagnostics,.finance-receipt-diagnostics pre,.finance-receipt-diagnostics summary,.finance-receipt-choice,.finance-receipt-final-summary{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.finance-receipt-diagnostics pre{white-space:pre-wrap;overflow-x:hidden;line-height:1.8}
+.finance-receipt-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:#102c20;border:1px solid #3f8b62;color:#f4fff7}
+.finance-receipt-choice small{grid-column:1/-1;color:#e4f5e9;font-weight:800;font-size:13px}
+.finance-receipt-choice .finance-receipt-choice-option{min-width:0;min-height:46px;padding:9px 12px;border:1px solid #67c58a;border-radius:11px;background:#176b43;color:#fff;font:800 13px Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 8px #0003}
+.finance-receipt-choice .finance-receipt-choice-option.is-selected{background:#0c4a30;border-color:#a3edbb;box-shadow:inset 0 0 0 2px #a3edbb}
+.finance-receipt-choice .finance-receipt-choice-option:disabled{opacity:1;cursor:default}
+.finance-receipt-final-summary{margin:12px 0 4px;padding:11px 13px;border:1px solid #4c9b6b;border-radius:12px;background:#123b29;color:#f3fff6;font-size:13px;font-weight:800;line-height:1.8}
+.finance-receipt-final-summary[hidden]{display:none}
+.finance-receipt-preview-wrap{min-width:0;max-width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.finance-receipt-preview-wrap button{min-width:0;max-width:100%;border:0;background:transparent;color:inherit;padding:0;text-align:start}
+.finance-receipt-preview-wrap img{max-width:100%;object-fit:contain;cursor:zoom-in}
+@media(max-width:390px){.finance-receipt-choice{grid-template-columns:minmax(0,1fr)}.finance-receipt-choice small{grid-column:1}.finance-receipt-diagnostics pre{font-size:10px}}
