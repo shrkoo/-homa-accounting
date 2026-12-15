@@ -115,10 +115,14 @@ export function receiptDateFromEvidence(evidence,calendar=""){
 
 export function receiptPartiesFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const extract=(label,next)=>{const re=new RegExp(label+"\\s*[:：]?\\s*(.+?)(?="+next+"|$)","iu");const m=source.match(re);const value=m?.[1]?.replace(/[،,:؛\s]+$/g,"").trim();return value?{value,confidence:"high",evidence:m[0].trim().slice(0,180)}:{value:null,confidence:"low",evidence:""}};
- const lineValue=(pattern)=>{for(const line of source.split(/\r?\n/)){const match=pattern.exec(line);if(match?.[1])return {value:match[1].replace(/[،,:؛\s]+$/g,"").trim().slice(0,160),confidence:"high",evidence:line.trim().slice(0,180)}}return null};
- const sender=lineValue(/^\s*(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)\s*[:：]?\s*(.+?)\s*$/iu)||extract("(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)","(?:روش\\s*انتقال|گیرنده|ذی[‌ ]?نفع|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا|کشور|country|(?:www\\.)?[a-z0-9.-]+\\.(?:com|ir|net)|https?://)");
- const recipient=lineValue(/^\s*(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)\s*[:：]?\s*(.+?)\s*$/iu)||extract("(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)","(?:فرستنده|انتقال[‌ ]?دهنده|روش\\s*انتقال|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا|کشور|country|(?:www\\.)?[a-z0-9.-]+\\.(?:com|ir|net)|https?://)");
+ const extract=(label,next)=>{const re=new RegExp(label+"\\s*[:：]?\\s*(.+?)(?="+next+"|$)","iu");const m=source.match(re);const value=m?.[1]?.replace(/[،,:؛\s]+$/g,"").trim();return value?{value,confidence:"high",evidence:m[0].trim().slice(0,180)}:null};
+ const lineValue=(pattern,next)=>{for(const line of source.split(/\r?\n/)){const match=pattern.exec(line);if(!match?.[1])continue;let value=match[1];if(next){const stop=new RegExp(next,"iu").exec(value);if(stop)value=value.slice(0,stop.index)}value=value.replace(/[،,:؛\s]+$/g,"").trim();if(value)return {value:value.slice(0,160),confidence:"high",evidence:line.trim().slice(0,180)}}return null};
+ const senderPattern=/^\s*(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)\s*[:：]?\s*(.+?)\s*$/iu;
+ const recipientPattern=/(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)\s*[:：]?\s*(.+?)\s*$/iu;
+ const senderNext="(?:گیرنده|روش\\s*انتقال|ذی[‌ ]?نفع|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا|کشور|country|(?:www\\.)?[a-z0-9.-]+\\.(?:com|ir|net)|https?://)";
+ const recipientNext="(?:روش\\s*انتقال|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا|کشور|country|(?:www\\.)?[a-z0-9.-]+\\.(?:com|ir|net)|https?://)";
+ const sender=lineValue(senderPattern,senderNext)||extract("(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)",senderNext);
+ const recipient=lineValue(recipientPattern,recipientNext)||extract("(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)",recipientNext);
  return {sender:sender||{value:null,confidence:"low",evidence:""},recipient:recipient||{value:null,confidence:"low",evidence:""}};
 }
 export function receiptTransferDetailsFromEvidence(evidence){
