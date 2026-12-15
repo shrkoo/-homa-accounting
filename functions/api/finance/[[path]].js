@@ -41,10 +41,23 @@ export function receiptAmountFromEvidence(evidence){
  else if(dot>=0){const groups=token.split(".");if(groups.length>1&&groups.slice(1).every(x=>x.length===3))token=groups.join("")}
  return /^\d+(?:\.\d+)?$/.test(token)?token:null;
 }
-export function receiptDateFromEvidence(evidence){
+export function receiptHijriToISO(hy,hm,hd){
+ hy=Number(hy);hm=Number(hm);hd=Number(hd);
+ if(!Number.isInteger(hy)||!Number.isInteger(hm)||!Number.isInteger(hd)||hy<1300||hy>1600||hm<1||hm>12||hd<1||hd>30)return null;
+ try{
+  const formatter=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{year:"numeric",month:"numeric",day:"numeric",timeZone:"UTC"});
+  const start=new Date(Date.UTC(hy+579,0,1)),end=new Date(Date.UTC(hy+581,0,1));
+  for(let time=start.getTime();time<end.getTime();time+=86400000){
+   const parts=Object.fromEntries(formatter.formatToParts(new Date(time)).filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));
+   if(parts.year===hy&&parts.month===hm&&parts.day===hd)return new Date(time).toISOString().slice(0,10);
+  }
+ }catch{}
+ return null;
+}
+export function receiptDateFromEvidence(evidence,calendar=""){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|التاریخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
- if(labelled)return receiptDateToISO(labelled[1]);
+ if(labelled){if(["hijri","islamic","islamic-umalqura"].includes(String(calendar).toLowerCase())){const parts=labelled[1].split(/[\/.-]/).map(Number);return receiptHijriToISO(parts[0],parts[1],parts[2])}return receiptDateToISO(labelled[1])}
  const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};
  const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
  if(textual&&months[textual[2]])return receiptJalaliToISO(Number(textual[3]),months[textual[2]],Number(textual[1]));
@@ -247,7 +260,7 @@ async function route(req,env,path){
     if(fields.direction.value){fields.direction.value=normalizeReceiptDirection(fields.direction.value);if(!fields.direction.evidence)fields.direction.confidence="low"}
      const evidenceCurrency=receiptCurrencyFromEvidence(fields.currency.evidence)||receiptCurrencyFromEvidence(fields.amount.evidence);if(evidenceCurrency){fields.currency={...fields.currency,value:evidenceCurrency,confidence:"high"}}else{const code=String(fields.currency.value||"").trim().toUpperCase(),valid= /^[A-Z]{3}$/.test(code)&&currencyExponent(code)!==null,currencyEvidence=String(fields.currency.evidence||fields.amount.evidence||""),ambiguousSymbol=/(^|[^A-Z])\$(?![A-Z])|¥/.test(currencyEvidence)&&!/(?:\bUSD\b|US\s*dollar|دلار\s*آمریکا|\bJPY\b|\bCNY\b)/i.test(currencyEvidence);const explicitCode=valid&&receiptCurrencyEvidenceSupportsCode(currencyEvidence,code);fields.currency=valid&&fields.currency.confidence==="high"&&explicitCode&&!ambiguousSymbol?{...fields.currency,value:code}:{...fields.currency,value:null,confidence:"low"}}
     if(fields.amount.value){const normalizedAmount=receiptAmountDigits(fields.amount.value),evidenceAmount=receiptAmountFromEvidence(fields.amount.evidence);if(evidenceAmount){fields.amount={...fields.amount,value:evidenceAmount,confidence:normalizedAmount===evidenceAmount?fields.amount.confidence:"medium"}}else if(/^\d+(?:\.\d+)?$/.test(normalizedAmount))fields.amount={...fields.amount,value:normalizedAmount,confidence:fields.amount.evidence?fields.amount.confidence:"low"};else fields.amount={...fields.amount,value:null,confidence:"low"}}
-    if(fields.date.value){const calendar=String(fields.date_calendar?.value||"").toLowerCase(),modelNormalizedCalendar=["hijri","islamic","buddhist","other"].includes(calendar),evidenceDate=modelNormalizedCalendar?null:receiptDateFromEvidence(fields.date.evidence),normalizedDate=evidenceDate||receiptDateToISO(fields.date.value);if(normalizedDate)fields.date={...fields.date,value:normalizedDate,confidence:!fields.date.evidence?"low":evidenceDate&&normalizedDate!==fields.date.value?"medium":fields.date.confidence};else fields.date={...fields.date,value:null,confidence:"low"}}
+    if(fields.date.value){const calendar=String(fields.date_calendar?.value||"").toLowerCase(),modelNormalizedCalendar=["hijri","islamic","buddhist","other"].includes(calendar),evidenceDate=modelNormalizedCalendar?receiptDateFromEvidence(fields.date.evidence,calendar):receiptDateFromEvidence(fields.date.evidence,calendar),normalizedDate=evidenceDate||receiptDateToISO(fields.date.value);if(normalizedDate)fields.date={...fields.date,value:normalizedDate,confidence:!fields.date.evidence?"low":evidenceDate&&normalizedDate!==fields.date.value?"medium":fields.date.confidence};else fields.date={...fields.date,value:null,confidence:"low"}}
     if(fields.direction.value&&!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
     if(fields.direction.value==="transfer"){fields.category={...fields.category,value:null,confidence:"low"};const from=matchAccount(fields.from_account_id.value),to=matchAccount(fields.to_account_id.value);if(from)fields.from_account_id={...fields.from_account_id,value:from.id};else fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};if(to)fields.to_account_id={...fields.to_account_id,value:to.id};else fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(from&&to&&from.id!==to.id&&from.currency!==to.currency)fields.amount={...fields.amount,confidence:"low"}}else{fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(fields.category.value&&!categories.some(c=>c.id===fields.category.value&&(!fields.direction.value||c.kind===fields.direction.value)))fields.category={...fields.category,value:null,confidence:"low"}}
