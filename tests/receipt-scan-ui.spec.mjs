@@ -44,26 +44,28 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   const destinationAccountId = createdAccounts[1].body.item.id;
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
-  const scenarios = ["expense", "income", "transfer", "transfer-uncertain"];
-  let scenarioIndex = 0;
+  const scenarios = ["expense", "income", "transfer", "transfer-uncertain", "transfer-persian", "transfer-disagree"];
+  let scanReadCount = 0;
   await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
-    const scenario = scenarios[scenarioIndex++] || "expense";
+    const readIndex = scanReadCount++;
+    const scenario = scenarios[Math.floor(readIndex / 2)] || "expense";
+    const secondRead = readIndex % 2 === 1;
     const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
     const fields = {
       direction: field(scenario.startsWith("transfer") ? "transfer" : scenario, scenario.startsWith("transfer") ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
-      currency: field("EUR", "€"),
-      amount: field("100.50", "Total: 100,50 €", scenario === "transfer-uncertain" ? "low" : "high"),
-      date: field("2024-10-14", "Date: October 14, 2024", scenario === "transfer-uncertain" ? "low" : "high"),
-      date_raw: field("October 14, 2024", "Date: October 14, 2024"),
-      date_calendar: field("gregorian", "Date: October 14, 2024"),
+      currency: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "IRR" : "EUR", scenario === "transfer-persian" || scenario === "transfer-disagree" ? "ریال" : "€"),
+      amount: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? (scenario === "transfer-disagree" && secondRead ? "7000000000" : "70000000000") : "100.50", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال" : "Total: 100,50 €", scenario === "transfer-uncertain" ? "low" : "high"),
+      date: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? (scenario === "transfer-disagree" && secondRead ? "2022-07-05" : "2021-10-06") : "2024-10-14", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024", scenario === "transfer-uncertain" ? "low" : "high"),
+      date_raw: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "۱۴۰۰/۰۷/۱۴" : "October 14, 2024", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024"),
+      date_calendar: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "persian" : "gregorian", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تقویم شمسی" : "Date: October 14, 2024"),
       merchant: field("Example Store", "Example Store"),
-      from_bank: field(scenario.startsWith("transfer") ? "Bank Alpha" : null, "Source bank"),
-      to_bank: field(scenario.startsWith("transfer") ? "Bank Beta" : null, "Destination bank"),
-      country: field(scenario.startsWith("transfer") ? "Germany" : null, "Country: Germany"),
-      counterparty: field(scenario.startsWith("transfer") ? "Example Recipient" : null, "Recipient: Example Recipient"),
-      amount_words: field("one hundred euros and fifty cents", "Amount in words"),
-      language: field("en", "English"),
-      receipt_text: field("Total: 100,50 €\\nDate: October 14, 2024\\nExample Store", "full receipt")
+      from_bank: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "بانک پاسارگاد" : scenario.startsWith("transfer") ? "Bank Alpha" : null, "Source bank"),
+      to_bank: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "بانک ملی" : scenario.startsWith("transfer") ? "Bank Beta" : null, "Destination bank"),
+      country: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? null : scenario.startsWith("transfer") ? "Germany" : null, "Country: Germany"),
+      counterparty: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? null : scenario.startsWith("transfer") ? "Example Recipient" : null, "Recipient: Example Recipient"),
+      amount_words: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "هفتاد میلیارد ریال" : "one hundred euros and fifty cents", "Amount in words"),
+      language: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "fa" : "en", scenario === "transfer-persian" || scenario === "transfer-disagree" ? "فارسی" : "English"),
+      receipt_text: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال\\nتاریخ: ۱۴۰۰/۰۷/۱۴\\nبانک مبدأ: پاسارگاد\\nبانک مقصد: ملی" : "Total: 100,50 €\\nDate: October 14, 2024\\nExample Store", "full receipt")
     };
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ success: true, is_receipt: true, model: "test-fixture", fields, timings_ms: {}, processing_ms: 5 }) });
   });
@@ -120,6 +122,22 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=occurred_on]")).toContainText("تاریخ با اطمینان خوانده نشد");
   await page.locator("#finance-transfer-form [data-transfer-review-alert]").click();
   await expect(page.locator("#finance-transfer-form [name=amount]")).toBeFocused();
+  await page.locator("#finance-sheet-root .sheet-x").click();
+
+  await scan("transfer-persian");
+  await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("70000000000");
+  await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2021-10-06");
+  await expect(page.locator("#finance-transfer-form [name=bank]")).toHaveValue("بانک پاسارگاد");
+  await expect(page.locator("#finance-transfer-form [name=to_bank]")).toHaveValue("بانک ملی");
+  await expect(page.locator("#finance-transfer-form [name=counterparty]")).toHaveValue("");
+  await expect(page.locator("#finance-transfer-form [data-counterparty-visibility]")).toHaveText("نام روی رسید دیده نمی‌شود");
+  await page.locator("#finance-sheet-root .sheet-x").click();
+
+  await scan("transfer-disagree");
+  await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("");
+  await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("");
+  await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=amount]")).toContainText("مبلغ با اطمینان خوانده نشد");
+  await page.locator("#finance-sheet-root .sheet-x").click();
 
 });
 
