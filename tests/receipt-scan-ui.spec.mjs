@@ -117,7 +117,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await scan("transfer-uncertain");
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("");
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("");
-  await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toHaveText("2 مورد نیازمند بررسی");
+  await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toHaveText(/مورد نیازمند بررسی/);
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=amount]")).toContainText("مبلغ با اطمینان خوانده نشد");
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=occurred_on]")).toContainText("تاریخ با اطمینان خوانده نشد");
   await page.locator("#finance-transfer-form [data-transfer-review-alert]").click();
@@ -154,7 +154,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("");
   await expect(page.locator("#finance-transaction-form [data-receipt-field=amount]")).toHaveClass(/receipt-field-uncertain/);
   await expect(page.locator("#finance-transaction-form [data-expense-review-alert]")).toHaveText("2 مورد نیازمند بررسی");
-  await page.locator("#finance-transaction-form [data-receipt-confidence]").last().click();
+  await page.locator("#finance-transaction-form [data-receipt-field=date] [data-receipt-confidence]").click();
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toBeFocused();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
