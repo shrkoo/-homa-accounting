@@ -20,6 +20,15 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  let scanRequests=0,scanFixture={success:true,request_id:"fixture-receipt-scan",model:"gemini-4-carbon",provider:"gemini",is_receipt:true,processing_ms:42,timings_ms:{lookup:2,image_encode:3,model:30,server_total:42},technical_details:[{provider:"Gemini",model:"gemini-4-carbon",http_status:200,stage:"complete",duration_ms:30,message:"fixture success"}],fields:{is_receipt:{value:true,confidence:"high",evidence:"receipt"},direction:{value:"transfer",confidence:"high",evidence:"transfer between own accounts"},amount:{value:"12.34",confidence:"high",evidence:"Amount 12.34 EUR"},currency:{value:"EUR",confidence:"high",evidence:"EUR"},date:{value:"2024-10-14",confidence:"high",evidence:"Date 14 Oct 2024"},date_raw:{value:"14 Oct 2024",confidence:"high",evidence:"Date 14 Oct 2024"},from_account_id:{value:source,confidence:"high",evidence:"Source"},to_account_id:{value:destination,confidence:"high",evidence:"Destination"},receipt_text:{value:"Transfer between own accounts",confidence:"high",evidence:"Transfer"}}};
  await page.route(new RegExp("api/finance/receipts/scan$"),async route=>{scanRequests++;await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify(scanFixture)})});
  const pngBase64=await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=1600;canvas.height=1000;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,1600,1000);ctx.fillStyle="#111";ctx.font="bold 54px sans-serif";ctx.fillText("BANK TRANSFER RECEIPT",90,140);ctx.font="36px sans-serif";["Date: 14 Oct 2024","Amount: 12.34 EUR","From account: Source","To account: Destination","Reference: SAMPLE-2026"].forEach((line,index)=>ctx.fillText(line,100,260+index*110));return canvas.toDataURL("image/png").split(",")[1]});const png=Buffer.from(pngBase64,"base64");
+ const financeSheet=page.locator("#finance-sheet-root");
+ if(await financeSheet.isVisible().catch(()=>false)){
+  await page.keyboard.press("Escape");
+  if(await financeSheet.isVisible().catch(()=>false)){
+   const close=financeSheet.locator(".sheet-x,[data-sheet-close],button[aria-label='Close'],button[aria-label='بستن']").first();
+   if(await close.isVisible().catch(()=>false))await close.click({force:true});
+  }
+  await expect(financeSheet).toBeHidden({timeout:10000});
+ }
  await page.locator('[data-action="scan-receipt"]').click();
  await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
  await expect(page.getByTestId("finance-receipt-options")).not.toContainText("راهنمای اسکن رسید");
@@ -46,6 +55,15 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
   {provider:"Gemini",model:"gemini-4-carbon",http_status:200,stage:"complete",duration_ms:2800,message:"پاسخ JSON معتبر دریافت شد."},
   {provider:"Groq",model:"qwen/qwen3.8-27b",http_status:200,stage:"complete",duration_ms:2100,message:"comparison success"}
  ],fields:{is_receipt:{value:true,confidence:"high",evidence:"receipt"},direction:{value:"income",confidence:"high",evidence:"Received from"},counterparty:{value:"Windmill Fashion Imports B.V.",confidence:"high",evidence:"Received from Windmill Fashion Imports B.V."},merchant:{value:"Windmill Fashion Imports B.V.",confidence:"high",evidence:"Received from Windmill Fashion Imports B.V."},amount:{value:null,confidence:"low",evidence:"",review_options:[{value:"340.50",source:"Gemini",label:"340.50"},{value:"304.50",source:"Groq",label:"304.50"}],review_reason:"دو خواندن مستقل متفاوت است"},currency:{value:"EUR",confidence:"high",evidence:"EUR"},date:{value:null,confidence:"low",evidence:"",review_options:[{value:"2026-11-23",source:"Gemini",label:"2026-11-23"},{value:"2026-11-13",source:"Groq",label:"2026-11-13"}],review_reason:"دو خواندن مستقل متفاوت است"},date_raw:{value:"23-Nov-2026",confidence:"high",evidence:"23-Nov-2026"},amount_words:{value:null,confidence:"low",evidence:""},amount_bbox:{x:.12,y:.28,width:.28,height:.07},date_bbox:{x:.12,y:.52,width:.22,height:.06},receipt_text:{value:"Receipt / Received from Windmill Fashion Imports B.V. / EUR 340.50 / 23-Nov-2026",confidence:"high",evidence:""}}};
+ const financeSheet=page.locator("#finance-sheet-root");
+ if(await financeSheet.isVisible().catch(()=>false)){
+  await page.keyboard.press("Escape");
+  if(await financeSheet.isVisible().catch(()=>false)){
+   const close=financeSheet.locator(".sheet-x,[data-sheet-close],button[aria-label='Close'],button[aria-label='بستن']").first();
+   if(await close.isVisible().catch(()=>false))await close.click({force:true});
+  }
+  await expect(financeSheet).toBeHidden({timeout:10000});
+ }
  await page.locator('[data-action="scan-receipt"]').click();
  await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
  await page.locator("#finance-receipt-gallery").setInputFiles({name:"european.png",mimeType:"image/png",buffer:png});
@@ -76,6 +94,15 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  if(euroReceiptId)await page.evaluate(async id=>{const r=await fetch("/api/finance/receipts/"+encodeURIComponent(id),{method:"DELETE",credentials:"include"});if(!r.ok&&r.status!==404)throw new Error("European fixture receipt cleanup failed")},euroReceiptId);
  await page.locator("#finance-sheet-root .sheet-x").click();
  scanFixture={success:true,request_id:"fixture-blubank-user-roles",model:"gemini-4-carbon",provider:"gemini",is_receipt:true,processing_ms:4200,timings_ms:{lookup:2,image_encode:3,model:4100,server_total:4200},technical_details:[{provider:"Gemini",model:"gemini-4-carbon",http_status:200,stage:"complete",duration_ms:2200,message:"fixture success"},{provider:"Groq",model:"qwen/qwen3.8-27b",http_status:200,stage:"complete",duration_ms:1900,message:"comparison success"}],fields:{is_receipt:{value:true,confidence:"high",evidence:"receipt"},direction:{value:"transfer",confidence:"high",evidence:"انتقال بین حساب‌ها"},sender:{value:"شیردل علی زاده",confidence:"high",evidence:"انتقال‌دهنده شیردل علی زاده"},recipient:{value:"رسول علی زاده",confidence:"high",evidence:"گیرنده رسول علی زاده"},counterparty:{value:"رسول علی زاده",confidence:"high",evidence:"گیرنده رسول علی زاده"},merchant:{value:"رسول علی زاده",confidence:"high",evidence:"گیرنده رسول علی زاده"},amount:{value:"50000",confidence:"high",evidence:"۵۰٬۰۰۰ ریال"},currency:{value:"IRR",confidence:"high",evidence:"ریال"},date:{value:"2026-12-15",confidence:"high",evidence:"۲۴ آذر ۱۴۰۵"},date_raw:{value:"سه‌شنبه، ۲۴ آذر ۱۴۰۵",confidence:"high",evidence:"سه‌شنبه، ۲۴ آذر ۱۴۰۵"},time:{value:"11:33",confidence:"high",evidence:"۱۱:۳۳"},amount_words:{value:null,confidence:"low",evidence:""},receipt_text:{value:"رسید انتقال موفق / سه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳ / ۵۰٬۰۰۰ ریال / انتقال‌دهنده شیردل علی زاده / گیرنده رسول علی زاده / بلو به بلو / blubank.com / IR-40...",confidence:"high",evidence:""}}};
+ const financeSheet=page.locator("#finance-sheet-root");
+ if(await financeSheet.isVisible().catch(()=>false)){
+  await page.keyboard.press("Escape");
+  if(await financeSheet.isVisible().catch(()=>false)){
+   const close=financeSheet.locator(".sheet-x,[data-sheet-close],button[aria-label='Close'],button[aria-label='بستن']").first();
+   if(await close.isVisible().catch(()=>false))await close.click({force:true});
+  }
+  await expect(financeSheet).toBeHidden({timeout:10000});
+ }
  await page.locator('[data-action="scan-receipt"]').click();
  await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
  await page.locator("#finance-receipt-gallery").setInputFiles({name:"blubank.png",mimeType:"image/png",buffer:png});
