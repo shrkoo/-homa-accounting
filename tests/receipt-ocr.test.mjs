@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
@@ -55,6 +55,32 @@ test("the supplied bank receipt fixture retains all exact printed values", () =>
     from_bank: "پاسارگاد",
     to_bank: "ملی"
   });
+});
+
+
+test("dark BluBank Persian receipt fixture extracts exact amount, date, parties, method and document number", () => {
+  const text = "رسید انتقال موفق\nسه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳\n۵۰,۰۰۰ ریالمبلغ انتقال\nانتقال‌دهندهشیردل علی‌زادهگیرنده رسول علی‌زادهروش انتقالبلو به بلوسپرده مبدأIR-40...\nشماره سند 1405822170766 7\nblubank.com\nکشور: IR";
+  assert.equal(receiptAmountFromEvidence("۵۰,۰۰۰ ریال"), "50000");
+  assert.equal(receiptAmountFromEvidence(text), "50000");
+  assert.equal(receiptCurrencyFromEvidence(text), "IRR");
+  assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳"), "2026-12-15");
+  assert.equal(receiptDateFromEvidence("24 آذر 1405"), "2026-12-15");
+  const parties = receiptPartiesFromEvidence(text);
+  assert.equal(parties.sender.value, "شیردل علی‌زاده");
+  assert.equal(parties.recipient.value, "رسول علی‌زاده");
+  const details = receiptTransferDetailsFromEvidence(text);
+  assert.equal(details.bank, "بلوبانک");
+  assert.equal(details.method, "بلو به بلو");
+  assert.equal(details.document, "1405822170766 7");
+  assert.equal(details.country.value, "IR");
+  assert.equal(details.to_bank, undefined);
+});
+test("receipt parser accepts currency adjacent to amount and does not invent a destination bank from IBAN", () => {
+  assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "50000");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "IRR");
+  const details = receiptTransferDetailsFromEvidence("سپرده مبدأ IR-40... blubank.com");
+  assert.equal(details.bank, "بلوبانک");
+  assert.equal(details.to_bank, undefined);
 });
 
 test("foreign-currency transactions do not change the account's own-currency balance", () => {
