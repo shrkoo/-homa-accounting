@@ -285,7 +285,7 @@ async function scanReceiptWithAI(file){
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
-function receiptNumber(value){return String(value??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬،,\s]/g,"").replace(/[٫]/g,".")}
+function receiptNumber(value){const source=String(value??"").normalize("NFKC").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫]/g,".");const match=source.match(/[0-9][0-9٬،,.\s]*/);if(!match)return "";let token=match[0].trim().replace(/[٬،,\s]/g,"");if(/^\d{1,3}(?:\.\d{3})+$/.test(token))token=token.replace(/\./g,"");return /^\d+(?:\.\d+)?$/.test(token)?token:""}
 function receiptCurrencyMatches(currency,accountValue){const c=String(currency||"").toUpperCase(),a=String(accountValue?.currency||"").toUpperCase();return !!c&&!!a&&(c===a||(["IRR","IRT"].includes(c)&&["IRR","IRT"].includes(a)))}
 function receiptReadableDate(value){const options={day:"numeric",month:"long",year:"numeric",calendar:financeCalendar(),timeZone:"UTC",numberingSystem:financeCountry()==="IR"&&["fa","prs"].includes(loc())?"arabext":window.HomaRegional?.preferences?.numbering_system||undefined};return new Intl.DateTimeFormat(financeDateLocale(),options).format(new Date(String(value)+"T12:00:00Z"))}
 function setReceiptDate(input,value){
