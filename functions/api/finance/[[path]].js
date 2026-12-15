@@ -1,10 +1,10 @@
 import { ACCOUNT_BALANCE_SQL } from "./ledger.mjs";
 export const RECEIPT_MODEL_ID="gemini-4-carbon";
 export const RECEIPT_MODEL_TIMEOUT_MS=15000;
-export function resolveReceiptGeminiModel(env={}){const value=String(env?.GEMINI_MODEL||"").trim().replace(/^models\\//,"");return /^[A-Za-z0-9._-]{3,100}$/.test(value)?value:RECEIPT_MODEL_ID}
+export function resolveReceiptGeminiModel(env={}){const value=String(env?.GEMINI_MODEL||"").trim().replace(/^models\//,"");return /^[A-Za-z0-9._-]{3,100}$/.test(value)?value:RECEIPT_MODEL_ID}
 export function isGeminiModelUnavailable(error){return Number(error?.status||error?.http_status)===404||/no longer available|not available to new users/i.test(String(error?.message||error?.error?.message||""))}
 export function selectGeminiVisionFallbackModels(payload,primary=RECEIPT_MODEL_ID){
- const names=(Array.isArray(payload?.models)?payload.models:[]).filter(model=>Array.isArray(model?.supportedGenerationMethods)&&model.supportedGenerationMethods.includes("generateContent")).map(model=>String(model.name||"").replace(/^models\\//,"")).filter(name=>/^gemini-/.test(name)&&name!==primary&&!/^gemini-(?:1\\.|2\\.0)/.test(name)&&/(?:flash|pro)/i.test(name));
+ const names=(Array.isArray(payload?.models)?payload.models:[]).filter(model=>Array.isArray(model?.supportedGenerationMethods)&&model.supportedGenerationMethods.includes("generateContent")).map(model=>String(model.name||"").replace(/^models\//,"")).filter(name=>/^gemini-/.test(name)&&name!==primary&&!/^gemini-(?:1\.|2\.0)/.test(name)&&/(?:flash|pro)/i.test(name));
  const score=name=>/pro/i.test(name)?0:/flash/i.test(name)?1:2;
  return [...new Set(names)].sort((a,b)=>score(a)-score(b)).slice(0,2);
 }
