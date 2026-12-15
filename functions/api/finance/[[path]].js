@@ -294,9 +294,9 @@ async function route(req,env,path){
       const body=await response.json().catch(()=>({}));if(!response.ok)throw Object.assign(new Error(String(body?.error?.message||"Gemini HTTP "+response.status).slice(0,180)),{status:response.status,stage:"http"});
       const output=typeof body.output_text==="string"?body.output_text:Array.isArray(body.output)?body.output.flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):Array.isArray(body.steps)?body.steps.filter(x=>x.type==="model_output").flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):"";
       const result=parseModelJson(output,RECEIPT_MODEL_ID,body.status==="completed"?"stop":"unknown");
-      modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:response.status,stage:"complete",message:"پاسخ معتبر دریافت شد."});
+      modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ معتبر دریافت شد."});
       return {result,model:RECEIPT_MODEL_ID,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
-     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:status,stage,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
+     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
      finally{deadline.clear()}
     };
     const callGroq=async()=>{
