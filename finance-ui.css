@@ -644,3 +644,5 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-receipt-preview-wrap button{min-width:0;max-width:100%;border:0;background:transparent;color:inherit;padding:0;text-align:start}
 .finance-receipt-preview-wrap img{max-width:100%;object-fit:contain;cursor:zoom-in}
 @media(max-width:390px){.finance-receipt-choice{grid-template-columns:minmax(0,1fr)}.finance-receipt-choice small{grid-column:1}.finance-receipt-diagnostics pre{font-size:10px}}
+
+.finance-receipt-diagnostics,#finance-sheet-root .finance-transaction-form{max-width:100%;min-width:0;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-word}
