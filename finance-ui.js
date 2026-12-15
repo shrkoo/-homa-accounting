@@ -200,7 +200,7 @@ function receiptCountryFlag(code){return [...String(code||"")].length===2?String
 function receiptCountryOptions(selected=""){return RECEIPT_COUNTRY_CODES.map(code=>'<option value="'+code+'" '+(code===selected?"selected":"")+'>'+receiptCountryFlag(code)+' '+esc(receiptCountryName(code))+'</option>').join("")}
 function inferReceiptCountry(fields){
  const explicit=String(fields?.country?.value||"").trim().toUpperCase(),currency=String(fields?.currency?.value||"").toUpperCase(),language=String(fields?.language?.value||"").toLowerCase();
- if(/^(IR|IRAN|ایران)$/.test(explicit))return "IR";
+ const countryAliases={"IRAN":"IR","ISLAMIC REPUBLIC OF IRAN":"IR","ایران":"IR","GERMANY":"DE","DEUTSCHLAND":"DE","آلمان":"DE","UNITED STATES":"US","UNITED STATES OF AMERICA":"US","USA":"US","US":"US","آمریکا":"US","UNITED KINGDOM":"GB","UK":"GB","BRITAIN":"GB","INDIA":"IN","هند":"IN","TURKEY":"TR","TÜRKIYE":"TR","FRANCE":"FR","فرانسه":"FR","CANADA":"CA","کانادا":"CA","AUSTRALIA":"AU","استرالیا":"AU","UNITED ARAB EMIRATES":"AE","UAE":"AE","امارات":"AE","SAUDI ARABIA":"SA","عربستان":"SA"};if(countryAliases[explicit])return countryAliases[explicit];
  const bank=[fields?.from_bank?.value,fields?.to_bank?.value,fields?.bank?.value].filter(Boolean).join(" ").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  if(/پاسارگاد|بانک\s*ملی|بانک\s*ملي|بانک\s*ملت/.test(bank)&&(currency==="IRR"||language==="fa"||language==="prs"))return "IR";
  if(currency==="IRR"&&["fa","prs"].includes(language))return "IR";
