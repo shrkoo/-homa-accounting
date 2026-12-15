@@ -1,7 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
+
+
+test("receipt model deadline aborts a deliberately stalled upstream request", async () => {
+  const deadline = createReceiptModelDeadline(20);
+  const stalledRequest = new Promise((resolve, reject) => {
+    deadline.signal.addEventListener("abort", () => reject(deadline.signal.reason), { once: true });
+  });
+  await assert.rejects(stalledRequest, /RECEIPT_MODEL_TIMEOUT/);
+  assert.equal(deadline.signal.aborted, true);
+  deadline.clear();
+});
 
 test("Persian receipt digits normalize without changing their order", () => {
   assert.equal(receiptDigits("۷۰٬۰۰۰٬۰۰۰٬۰۰۰"), "70٬000٬000٬000");
