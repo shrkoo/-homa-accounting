@@ -263,6 +263,35 @@ test("European sample receipt extracts a named Persian month date and transactio
   assert.equal(normalizeReceiptDirection("Transfer"), "transfer");
 });
 
+test("Gemini model config defaults to Carbon and discovers current vision fallbacks", () => {
+  assert.equal(resolveReceiptGeminiModel({}), "gemini-4-carbon");
+  assert.equal(resolveReceiptGeminiModel({GEMINI_MODEL:"gemini-custom-vision"}), "gemini-custom-vision");
+  assert.equal(resolveReceiptGeminiModel({GEMINI_MODEL:"models/gemini-custom-vision"}), "gemini-custom-vision");
+  assert.equal(isGeminiModelUnavailable({status:404}), true);
+  assert.equal(isGeminiModelUnavailable({message:"This model is no longer available to new users"}), true);
+  assert.equal(isGeminiModelUnavailable({status:429,message:"quota"}), false);
+  assert.deepEqual(selectGeminiVisionFallbackModels({models:[
+    {name:"models/gemini-2.0-flash",supportedGenerationMethods:["generateContent"]},
+    {name:"models/gemini-3.1-flash",supportedGenerationMethods:["generateContent"]},
+    {name:"models/gemini-3.1-pro",supportedGenerationMethods:["generateContent"]},
+    {name:"models/gemini-embedding-001",supportedGenerationMethods:["embedContent"]}
+  ]},"gemini-4-carbon"),["gemini-3.1-pro","gemini-3.1-flash"]);
+});
+
+test("receipt roles resolve the payer for income and payee for expense", () => {
+  const text = "Receipt / Received from Windmill Fashion Imports B.V. / EUR 340.50 / 23-Nov-2026";
+  assert.equal(receiptRoleDirectionFromEvidence(text), "income");
+  assert.equal(receiptCounterpartyFromEvidence(text, "income").value, "Windmill Fashion Imports B.V.");
+  assert.equal(receiptCounterpartyFromEvidence(text, "income").confidence, "high");
+  assert.equal(receiptRoleDirectionFromEvidence("Invoice / Paid to Northstar Supplies Ltd. / USD 50.00"), "expense");
+  assert.equal(receiptCounterpartyFromEvidence("Invoice / Paid to Northstar Supplies Ltd. / USD 50.00", "expense").value, "Northstar Supplies Ltd.");
+  assert.equal(receiptCounterpartyFromEvidence("Bill to: Northstar Supplies Ltd.", "expense").value, "Northstar Supplies Ltd.");
+});
+
+test("business payer maps to the business income category", () => {
+  const categories = [{id:"business-income-id",category_key:"business",kind:"income"},{id:"other-income-id",category_key:"other_income",kind:"income"}];
+  assert.equal(receiptInferCategoryId(categories,"income","Received from Windmill Fashion Imports B.V.")?.id,"business-income-id");
+});
 test("receipt OCR config uses bounded Gemini and Groq fallback deadlines", () => {
   assert.equal(RECEIPT_MODEL_ID, "gemini-4-carbon");
   assert.equal(RECEIPT_MODEL_TIMEOUT_MS, 15000);
