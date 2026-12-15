@@ -101,7 +101,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("[data-transfer-receipt-lightbox]")).toBeVisible();
   await page.locator("[data-transfer-receipt-lightbox]").click({ position: { x: 4, y: 4 } });
   await expect(page.locator("[data-transfer-receipt-lightbox]")).toBeHidden();
-  await page.locator(".finance-transaction-sheet .sheet-x").click();
+  await page.locator("#finance-sheet-root .sheet-x").click();
 
   await scan("transfer-uncertain");
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("");
