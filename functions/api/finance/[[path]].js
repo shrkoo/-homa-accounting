@@ -169,6 +169,10 @@ export function receiptAmountFromGroups(groups,digitCount=null,zeroCount=null,fr
  const decimal=receiptDigits(fraction).replace(/[^0-9]/g,"");
  return integer+(decimal?"."+decimal:"");
 }
+export function receiptBuildReviewOptions(primary,secondary,normalize=value=>String(value??"").trim()){
+ const values=[{value:primary,source:"Gemini",label:primary},{value:secondary,source:"Groq",label:secondary}].filter(item=>item.value!=null&&String(item.value).trim()).map(item=>({...item,value:normalize(item.value)})).filter(item=>item.value);
+ return values.filter((item,index,array)=>array.findIndex(other=>other.value===item.value)===index);
+}
 export function receiptClassifyDirectionForUser(sender,recipient,userName,fromOwn=false,toOwn=false){
  if(fromOwn&&toOwn)return "transfer";
  const key=value=>String(value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌\u200e\u200f.,،؛:()\-]+/g,"").toLocaleLowerCase("fa");
