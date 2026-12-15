@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -234,6 +234,16 @@ test("Persian named-month receipt date with weekday and time is normalized on se
   assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "IRR");
 });
 
-test("receipt OCR uses one Gemini frontier model", () => {
+test("receipt OCR config uses bounded Gemini and Groq fallback deadlines", () => {
   assert.equal(RECEIPT_MODEL_ID, "gemini-4-argon");
+  assert.equal(RECEIPT_MODEL_TIMEOUT_MS, 15000);
+  assert.equal(RECEIPT_GROQ_TIMEOUT_MS, 15000);
+  assert.equal(RECEIPT_TOTAL_TIMEOUT_MS, 35000);
+});
+
+test("receipt amount with a printed rial suffix and named Jalali date are parsed", () => {
+  assert.equal(receiptAmountFromEvidence("۵۰,۰۰۰ ریال"), "50000");
+  assert.equal(receiptCurrencyFromEvidence("۵۰,۰۰۰ ریال"), "IRR");
+  assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵"), "2026-12-15");
+  assert.equal(receiptDateFromEvidence("24 آذر 1405"), "2026-12-15");
 });
