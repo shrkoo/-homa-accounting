@@ -317,7 +317,7 @@ async function compressReceiptImage(file){
   let best=null;
   const sourceLong=Math.max(bitmap.width,bitmap.height),targetStart=Math.min(2400,Math.max(1600,sourceLong));
   for(const targetLong of [...new Set([targetStart,2000,1800,1600])]){
-   const scale=Math.min(1.5,targetLong/sourceLong),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
+   const scale=targetLong/sourceLong,width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
    canvas.width=width;canvas.height=height;
    const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("RECEIPT_COMPRESSION_FAILED");
    context.fillStyle="#fff";context.fillRect(0,0,width,height);context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.filter="contrast(1.16) brightness(1.05)";context.drawImage(bitmap,0,0,width,height);context.filter="none";
@@ -450,9 +450,9 @@ function classifyReceiptDirectionForUser(fields){
   const counterparty=direction==="income"?sender:direction==="expense"?recipient:"";
   fields.counterparty={value:counterparty||null,confidence:counterparty?"high":"low",evidence:counterparty?(direction==="income"?(fields.sender?.evidence||"فرستندهٔ غیر از صاحب حساب"):(fields.recipient?.evidence||"گیرندهٔ غیر از صاحب حساب")):"انتقال بین حساب‌های متعلق به کاربر"};
   fields.merchant={...fields.counterparty};
-  if(direction==="income"&&!fields.category?.value){
-   const category=S.categories.find(c=>c.kind==="income"&&c.category_key==="business")||S.categories.find(c=>c.kind==="income"&&c.category_key==="other_income");
-   if(category)fields.category={value:category.id,confidence:"high",evidence:"واریز به حساب خود کاربر از فرستندهٔ دیگر"};
+  if(["income","expense"].includes(direction)&&!S.categories.some(c=>c.id===fields.category?.value&&c.kind===direction)){
+   const category=direction==="income"?(S.categories.find(c=>c.kind==="income"&&c.category_key==="business")||S.categories.find(c=>c.kind==="income"&&c.category_key==="other_income")):S.categories.find(c=>c.kind==="expense"&&c.category_key==="other_expense");
+   if(category)fields.category={value:category.id,confidence:"medium",evidence:direction==="income"?"واریز به حساب خود کاربر از فرستندهٔ دیگر":"پرداخت از حساب خود کاربر به گیرندهٔ دیگر"};
   }
  }else if(String(fields.direction?.value||"")==="transfer"){
   fields.direction={...fields.direction,value:null,confidence:"low",evidence:"انتقال بین حساب‌های خود کاربر تأیید نشد؛ نوع تراکنش را انتخاب کنید"};
@@ -500,7 +500,7 @@ function renderReceiptChoiceButtons(input,name,field,onChoose){
 function applyReceiptAIFields(fields){
  S.receiptReviewBatch=true;
  const uncertain=[],has=name=>receiptHasValue(fields,name),high=name=>receiptIsCertain(fields,name),mark=name=>{markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name]||name)};
- const direction=has("direction")?String(fields.direction.value):"expense",knownKind=["income","expense"].includes(direction),certainKind=knownKind,form=$("#finance-transaction-form"),hidden=form?.querySelector("[name=kind]");
+ const direction=has("direction")?String(fields.direction.value):"expense",knownKind=["income","expense"].includes(direction),certainKind=knownKind&&high("direction"),form=$("#finance-transaction-form"),hidden=form?.querySelector("[name=kind]");
  if(certainKind&&hidden&&!S.receiptUserEdited?.direction){hidden.value=direction;S.sheet.kind=direction;S.receiptKindUncertain=!high("direction");form.querySelectorAll("[data-transaction-kind]").forEach(x=>x.classList.toggle("active",x.dataset.transactionKind===direction));const amountField=form.querySelector(".finance-amount-field");amountField?.classList.toggle("income",direction==="income");amountField?.classList.toggle("expense",direction==="expense");const title=$("#finance-sheet-title");if(title)title.textContent=financeText(direction==="income"?"ثبت درآمد":"ثبت هزینه");form.querySelector("[data-kind-question]")?.remove();const choices=form.querySelector("[data-testid=transaction-category-chips]"),categoryInput=form.querySelector("[name=category_id]");if(categoryInput)categoryInput.value="";if(choices)choices.innerHTML='<button type="button" data-category-choice="" class="active">بدون دسته</button>'+S.categories.filter(c=>c.kind===direction).map(c=>'<button type="button" data-category-choice="'+esc(c.id)+'">'+esc(categoryIcon(c))+' '+esc(catLabel(c))+'</button>').join("");clearReceiptField("direction");if(!high("direction"))mark("direction")}
  else{S.receiptKindUncertain=true;form?.querySelectorAll("[data-transaction-kind]").forEach(x=>x.classList.remove("active"));let question=form?.querySelector("[data-kind-question]");if(!question&&form){question=document.createElement("p");question.className="finance-kind-question";question.dataset.kindQuestion="";form.querySelector("[data-receipt-field=direction]")?.after(question)}if(question)question.textContent=financeText("هزینه است یا درآمد یا انتقال؟");mark("direction")};
  if(has("account_id")&&!S.receiptUserEdited?.account_id){const field=$("#finance-transaction-form [name=account_id]"),matched=account(fields.account_id.value);if(field&&matched){field.value=matched.id;field.dispatchEvent(new Event("change",{bubbles:true}));clearReceiptField("account_id");if(!high("account_id"))mark("account_id")}else mark("account_id")}else if(S.accounts.length>1)mark("account_id");
