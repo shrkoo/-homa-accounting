@@ -44,7 +44,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   const destinationAccountId = createdAccounts[1].body.item.id;
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
-  const scenarios = ["expense", "income", "transfer", "transfer-uncertain", "transfer-persian", "transfer-disagree"];
+  const scenarios = ["expense", "income", "transfer", "transfer-uncertain", "transfer-persian", "transfer-disagree", "expense-disagree"];
   let scanReadCount = 0;
   await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
     const readIndex = scanReadCount++;
@@ -52,9 +52,9 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     const secondRead = readIndex % 2 === 1;
     const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
     const fields = {
-      direction: field(scenario.startsWith("transfer") ? "transfer" : scenario, scenario.startsWith("transfer") ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
-      currency: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "IRR" : "EUR", scenario === "transfer-persian" || scenario === "transfer-disagree" ? "ریال" : "€"),
-      amount: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? (scenario === "transfer-disagree" && secondRead ? "7000000000" : "70000000000") : "100.50", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال" : "Total: 100,50 €", scenario === "transfer-uncertain" ? "low" : "high"),
+      direction: field(scenario.startsWith("transfer") ? "transfer" : scenario.startsWith("expense") ? "expense" : scenario, scenario.startsWith("transfer") ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
+      currency: field(scenario === "transfer-persian" || scenario === "transfer-disagree" || scenario === "expense-disagree" ? "IRR" : "EUR", scenario === "transfer-persian" || scenario === "transfer-disagree" ? "ریال" : "€"),
+      amount: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? ((scenario === "transfer-disagree" || scenario === "expense-disagree") && secondRead ? "7000000000" : "70000000000") : "100.50", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال" : "Total: 100,50 €", scenario === "transfer-uncertain" ? "low" : "high"),
       date: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? (scenario === "transfer-disagree" && secondRead ? "2022-07-05" : "2021-10-06") : "2024-10-14", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024", scenario === "transfer-uncertain" ? "low" : "high"),
       date_raw: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "۱۴۰۰/۰۷/۱۴" : "October 14, 2024", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تاریخ: ۱۴۰۰/۰۷/۱۴" : "Date: October 14, 2024"),
       date_calendar: field(scenario === "transfer-persian" || scenario === "transfer-disagree" ? "persian" : "gregorian", scenario.startsWith("transfer-persian") || scenario === "transfer-disagree" ? "تقویم شمسی" : "Date: October 14, 2024"),
@@ -78,7 +78,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
     await page.locator("#finance-receipt-gallery").setInputFiles([]);
     await page.locator("#finance-receipt-gallery").setInputFiles(image);
-    if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible({timeout:30000});
+    if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="expense-disagree")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("",{timeout:30000});else await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible({timeout:30000});
   };
   await scan("expense");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
@@ -147,6 +147,12 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("");
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("");
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=amount]")).toContainText("مبلغ با اطمینان خوانده نشد");
+  await page.locator("#finance-sheet-root .sheet-x").click();
+
+  await scan("expense-disagree");
+  await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("");
+  await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("");
+  await expect(page.locator("#finance-transaction-form [data-receipt-field=amount]")).toHaveClass(/receipt-field-uncertain/);
   await page.locator("#finance-sheet-root .sheet-x").click();
 
 });
