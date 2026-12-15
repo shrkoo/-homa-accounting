@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = {
-  country: "US", language: "en", currency: "USD", currency_unit: "standard",
+  country: "US", language: "en", currency: "EUR", currency_unit: "standard",
   calendar: "gregory", timezone: "America/New_York", week_start: 1,
   date_locale: "en", number_locale: "en", numbering_system: "latn"
 };
@@ -29,6 +29,19 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     return response.status;
   });
   expect(security).toBe(200);
+  const createdAccounts = await page.evaluate(async () => {
+    const create = async name => {
+      const response = await fetch("/api/finance/accounts", {
+        method: "POST", credentials: "include", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, account_type: "bank", currency: "EUR", opening_balance_minor: 0 })
+      });
+      return { status: response.status, body: await response.json() };
+    };
+    return Promise.all([create("Bank Alpha"), create("Bank Beta")]);
+  });
+  expect(createdAccounts.map(x => x.status)).toEqual([201, 201]);
+  const sourceAccountId = createdAccounts[0].body.item.id;
+  const destinationAccountId = createdAccounts[1].body.item.id;
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
   const scenarios = ["expense", "income", "transfer"];
@@ -80,6 +93,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50");
   await expect(page.locator("#finance-transfer-form [data-amount-words]")).toHaveText("one hundred euros and fifty cents");
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2024-10-14");
+  await expect(page.locator("#finance-transfer-form [name=from_account_id]")).toHaveValue(sourceAccountId);
+  await expect(page.locator("#finance-transfer-form [name=to_account_id]")).toHaveValue(destinationAccountId);
   await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Bank Alpha|Source bank/);
 });
 
