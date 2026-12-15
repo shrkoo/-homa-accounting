@@ -486,7 +486,7 @@ function syncReceiptSubmitAvailability(){
 function renderReceiptChoiceButtons(input,name,field,onChoose){
  const options=Array.isArray(field?.review_options)?field.review_options.filter(x=>x?.value!=null&&String(x.value).trim()):[];
  if(!input||!options.length)return;
- const parent=input.closest(".field")||input.parentElement;if(!parent)return;
+ const parent=input.closest("[data-receipt-field]")||input.closest(".field")||input.parentElement;if(!parent)return;
  parent.querySelectorAll('[data-receipt-choice="'+name+'"]').forEach(node=>node.remove());
  const group=document.createElement("div");group.className="finance-receipt-choice";group.dataset.receiptChoice=name;group.dataset.receiptChoicePending="true";
  const heading=document.createElement("small");heading.textContent=field.review_reason||"دو خواندن مستقل متفاوت است؛ یکی را انتخاب کنید.";group.append(heading);
