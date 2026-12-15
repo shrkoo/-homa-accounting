@@ -122,8 +122,12 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toHaveText(/مورد نیازمند بررسی/);
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=amount]")).toContainText("مبلغ با اطمینان خوانده نشد");
   await expect(page.locator("#finance-transfer-form [data-transfer-warning-for=occurred_on]")).toContainText("تاریخ با اطمینان خوانده نشد");
+  await expect(page.locator("#finance-transfer-form [data-testid=transfer-submit]")).toBeDisabled();
   await page.locator("#finance-transfer-form [data-transfer-review-alert]").click();
-  await expect(page.locator("#finance-transfer-form [name=country]")).toBeFocused();
+  await expect(page.locator("#finance-transfer-form [name=amount]")).toBeFocused();
+  await page.locator("#finance-transfer-form [name=amount]").fill("100.50");
+  await page.locator("#finance-transfer-form [name=occurred_on]").fill("2024-10-14");
+  await expect(page.locator("#finance-transfer-form [data-testid=transfer-submit]")).toBeEnabled();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
   await scan("transfer-persian");
