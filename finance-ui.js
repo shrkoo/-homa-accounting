@@ -252,12 +252,12 @@ function transferForm(item){
   '<input type="hidden" name="id" value="'+esc(old?.id||"")+'"><input type="hidden" name="request_id" value="'+(old?"":crypto.randomUUID())+'"><input type="hidden" name="receipt_id" value="'+esc(old?.receipt_id||S.pendingReceiptId||"")+'">'+
   '<div class="finance-transaction-fields"><div class="finance-receipt-attach-control"><button type="button" class="secondary" data-action="receipt-attach">پیوست رسید</button><input id="finance-receipt-attach" type="file" accept="image/jpeg,image/png,image/webp" hidden><small data-receipt-upload-status role="status"></small></div>'+'<small data-receipt-upload-status role="status"></small>'+'<div class="finance-form-grid"><label>'+financeText("از حساب")+'<select name="from_account_id" data-testid="transfer-from" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===old?.from_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="from_account_id"></small></label>'+
   '<label>'+financeText("به حساب")+'<select name="to_account_id" data-testid="transfer-to" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===old?.to_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="to_account_id"></small></label></div>'+
-  '<div class="finance-form-grid"><div class="field"><label>کشور</label><input type="search" data-transfer-country-search placeholder="جست‌وجوی کشور" autocomplete="off"><div class="input-wrap"><select id="finance-transfer-country" name="country"><option value="">انتخاب کشور</option>'+receiptCountryOptions()+'</select></div></div><label>بانک مبدأ<input name="bank" autocomplete="off" value=""></label><label>بانک مقصد<input name="to_bank" autocomplete="off" value=""></label><label>طرف حساب<input name="counterparty" autocomplete="off" value=""><small data-counterparty-visibility>روی رسید دیده نمی‌شود</small></label></div>'+
+
   '<label>'+financeText("مبلغ")+'<input name="amount" inputmode="decimal" autocomplete="off" data-testid="transfer-amount" required value="'+amount+'" placeholder="0.00"></label><small class="finance-transfer-currency" data-transfer-currency></small><small class="finance-amount-words" data-amount-words></small><small class="finance-field-error" data-error-for="amount"></small>'+
   '<div class="finance-transfer-account-hint hidden" data-transfer-account-hint></div>'+
   '<label>'+financeText("تاریخ")+'<input name="occurred_on" type="date" lang="'+dateInputLang()+'" value="'+esc(old?.occurred_on||today())+'" required></label>'+
   '<label>'+financeText("یادداشت")+'<input name="note" maxlength="1000" value="'+esc(old?.note||"") +'" placeholder="'+financeText("اختیاری")+'"></label>'+
-  '<small data-receipt-ocr-status role="status">'+esc(S.receiptOcrStatus||"") +'</small><small data-receipt-upload-status role="status"></small></div><p class="finance-form-error" role="alert"></p><button class="primary" type="button" data-form-submit data-testid="transfer-submit">'+financeText(old?"ذخیره تغییرات":"ثبت انتقال")+'</button>'+
+  '</div><p class="finance-form-error" role="alert"></p><button class="primary" type="button" data-form-submit data-testid="transfer-submit">'+financeText(old?"ذخیره تغییرات":"ثبت انتقال")+'</button>'+
  '</form>';
 }
 function accounts(){
@@ -589,7 +589,7 @@ async function handleReceiptSelection(file){
  if(file.size>20*1024*1024){toast(homeText("حجم تصویر اصلی بیش از حد مجاز است."));return}
  const form=document.querySelector("#finance-transfer-form, #finance-transaction-form");
  if(!form){toast(homeText("ابتدا فرم هزینه، درآمد یا انتقال را باز کنید."));return}
- if(!form.dataset.manualSubmitBound){const updateManualSubmit=()=>syncReceiptSubmitAvailability(form);form.addEventListener("input",updateManualSubmit);form.addEventListener("change",updateManualSubmit);form.querySelectorAll("[name=amount],[name=occurred_on],[name=account_id],[name=kind],[name=from_account_id],[name=to_account_id]").forEach(control=>{control.addEventListener("input",updateManualSubmit);control.addEventListener("change",updateManualSubmit)});form.dataset.manualSubmitBound="true";}
+ if(!form.dataset.manualSubmitBound){S.receiptOcrStatus="";S.receiptCurrency="";S.receiptCurrencyUncertain=false;S.receiptKindUncertain=false;S.receiptPendingFields={};const updateManualSubmit=()=>syncReceiptSubmitAvailability(form);form.addEventListener("input",updateManualSubmit);form.addEventListener("change",updateManualSubmit);form.querySelectorAll("[name=amount],[name=occurred_on],[name=account_id],[name=kind],[name=from_account_id],[name=to_account_id]").forEach(control=>{control.addEventListener("input",updateManualSubmit);control.addEventListener("change",updateManualSubmit)});form.dataset.manualSubmitBound="true";}
  try{
   const uploadFile=await compressReceiptImage(file);
   if(!uploadFile||uploadFile.size>RECEIPT_MAX_BYTES)throw new Error("RECEIPT_COMPRESSION_FAILED");
@@ -887,8 +887,7 @@ async function submit(e){
  f.dataset.submitting="true";if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=financeText("در حال ثبت…")}
  try{const d=new FormData(f),amountRaw=d.getAll("amount").map(value=>String(value??"")).find(value=>value.trim())||"",formId=f.getAttribute("id");
  if(formId==="finance-transaction-form"){
-  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(S.receiptCurrency||a?.currency||"").toUpperCase(),amount=a?minor(amountRaw,exp(transactionCurrency||a.currency)):null;let invalid=false;
-  if(S.receiptKindUncertain)throw Error(financeText("کدام نوع است؟"));if(S.receiptCurrencyUncertain)throw Error("واحد پول رسید مشخص نیست؛ پیش از ثبت، واحد پول را دستی تأیید کنید.");if(S.receiptCurrency&&a&&!receiptCurrencyMatches(S.receiptCurrency,a))toast("هشدار: ارز رسید "+S.receiptCurrency+" با ارز حساب "+a.currency+" متفاوت است؛ مبلغ بدون تبدیل با ارز رسید ثبت می‌شود.");
+  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(a?.currency||"").toUpperCase(),amount=a?minor(amountRaw,exp(transactionCurrency||a.currency)):null;let invalid=false;
   if(!amountRaw.trim()||!amount){setError("amount",financeText("مبلغ باید مثبت باشد. سقف دقیق هر تراکنش ۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۱ واحد خرد است؛ جداکننده‌ها را بررسی کنید."));invalid=true}
   if(!a){setError("account_id",financeText("یک حساب انتخاب کنید."));invalid=true}
   if(!String(d.get("occurred_on")||"").trim()){setError("occurred_on",financeText("تاریخ را انتخاب کنید."));invalid=true}
@@ -904,7 +903,7 @@ async function submit(e){
   await api("accounts"+(id?"/"+id:""),id?"PATCH":"POST",{name:d.get("name"),account_type:d.get("account_type"),currency:c,opening_balance_minor:opening||0});S.newAccountCurrency="";if(fromSheet){S.sheet=null;S.tab="home"}await refresh();toast(financeText("حساب با موفقیت ذخیره شد."));
  }else if(formId==="finance-transfer-form"){
   let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),n=a?minor(amountRaw,a.currency_exponent??exp(a.currency)):null,invalid=false;
-  if(S.receiptCurrencyUncertain)throw Error("واحد پول رسید مشخص نیست؛ پیش از ثبت، واحد پول و حساب مبدأ را دستی تأیید کنید.");if(S.receiptCurrency&&a&&!receiptCurrencyMatches(S.receiptCurrency,a))throw Error("ارز رسید "+S.receiptCurrency+" است؛ حساب مبدأ با همین ارز انتخاب کنید. مبلغ تبدیل نشده است.");if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
+  if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
   if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
   if(a&&b&&a.currency!==b.currency){setError("to_account_id",financeText("ارز حساب مبدأ و مقصد باید یکسان باشد."));invalid=true}
