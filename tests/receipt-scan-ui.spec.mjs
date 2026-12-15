@@ -44,21 +44,21 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   const destinationAccountId = createdAccounts[1].body.item.id;
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
-  const scenarios = ["expense", "income", "transfer"];
+  const scenarios = ["expense", "income", "transfer", "transfer-uncertain"];
   let scenarioIndex = 0;
   await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
     const scenario = scenarios[scenarioIndex++] || "expense";
     const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
     const fields = {
-      direction: field(scenario, scenario === "transfer" ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
+      direction: field(scenario.startsWith("transfer") ? "transfer" : scenario, scenario.startsWith("transfer") ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
       currency: field("EUR", "€"),
-      amount: field("100.50", "Total: 100,50 €"),
-      date: field("2024-10-14", "Date: October 14, 2024"),
+      amount: field("100.50", "Total: 100,50 €", scenario === "transfer-uncertain" ? "low" : "high"),
+      date: field("2024-10-14", "Date: October 14, 2024", scenario === "transfer-uncertain" ? "low" : "high"),
       date_raw: field("October 14, 2024", "Date: October 14, 2024"),
       date_calendar: field("gregorian", "Date: October 14, 2024"),
       merchant: field("Example Store", "Example Store"),
-      from_bank: field(scenario === "transfer" ? "Bank Alpha" : null, "Source bank"),
-      to_bank: field(scenario === "transfer" ? "Bank Beta" : null, "Destination bank"),
+      from_bank: field(scenario.startsWith("transfer") ? "Bank Alpha" : null, "Source bank"),
+      to_bank: field(scenario.startsWith("transfer") ? "Bank Beta" : null, "Destination bank"),
       amount_words: field("one hundred euros and fifty cents", "Amount in words"),
       language: field("en", "English"),
       receipt_text: field("Total: 100,50 €\\nDate: October 14, 2024\\nExample Store", "full receipt")
