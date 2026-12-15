@@ -34,8 +34,9 @@ export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const number="([0-9]+(?:[\\s\\u00a0\\u202f][0-9]{3})*(?:[٬٫،,.][0-9]+)*)";
  const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
- const before=source.match(new RegExp(labels.source+"\\s*[:：]?\\s*"+number,"i"));
- const after=source.match(new RegExp(number+"\\s*(?:ریال|تومان|IRR|IRT|US\\s*\\$|USD|EUR|GBP|CAD|AUD|CHF|[$€£])\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)?","i"));
+ const currencyPrefix="(?:[A-Z]{3}\\s*|[€£$]\\s*)?";
+ const before=source.match(new RegExp(labels.source+"\\s*[:：]?\\s*"+currencyPrefix+number,"i"));
+ const after=source.match(new RegExp(currencyPrefix+number+"\\s*(?:ریال|تومان|IRR|IRT|US\\s*\\$|USD|EUR|GBP|CAD|AUD|CHF|[$€£])\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)?","i"));
  const match=before||after;if(!match)return null;
  let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
@@ -73,7 +74,7 @@ export function receiptDateFromEvidence(evidence,calendar=""){
  const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
  if(textual&&months[textual[2]])return receiptJalaliToISO(Number(textual[3]),months[textual[2]],Number(textual[1]));
  const monthNames={january:1,jan:1,enero:1,janvier:1,januar:1,ocak:1,января:1,январь:1,february:2,feb:2,febrero:2,fevrier:2,février:2,februar:2,şubat:2,subat:2,февраля:2,февраль:2,march:3,mar:3,marzo:3,mars:3,март:3,марта:3,april:4,apr:4,abril:4,avril:4,апрель:4,апреля:4,may:5,mayo:5,mai:5,май:5,мая:5,june:6,jun:6,junio:6,juin:6,juni:6,haziran:6,июнь:6,июня:6,july:7,jul:7,julio:7,juillet:7,juli:7,temmuz:7,июль:7,июля:7,august:8,aug:8,agosto:8,aout:8,août:8,augustus:8,август:8,августа:8,september:9,sep:9,sept:9,septiembre:9,septembre:9,сентябрь:9,сентября:9,october:10,oct:10,octubre:10,octobre:10,oktober:10,ekim:10,октябрь:10,октября:10,november:11,nov:11,noviembre:11,novembre:11,ноябрь:11,ноября:11,december:12,dec:12,diciembre:12,decembre:12,décembre:12,dezember:12,aralık:12,aralik:12,декабрь:12,декабря:12};
- const dayFirstGregorian=source.match(/(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[,\s]+)?(\d{1,2})\s+([a-zA-ZÀ-ÿ]+)\s+(\d{4})(?:\s+\d{1,2}:\d{2})?/i);
+ const dayFirstGregorian=source.match(/(?:(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)[,\s]+)?(\d{1,2})[\s./-]+([a-zA-ZÀ-ÿ]+)[\s./-]+(\d{4})(?:\s+\d{1,2}:\d{2})?/i);
  if(dayFirstGregorian){const month=monthNames[dayFirstGregorian[2].toLocaleLowerCase("en").normalize("NFD").replace(/[\u0300-\u036f]/g,"")],day=Number(dayFirstGregorian[1]),year=Number(dayFirstGregorian[3]);if(month){const iso=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");if(isoDate(iso))return iso}}
  const monthFirstGregorian=source.match(/(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)?[,\s]*(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})(?:\s+\d{1,2}:\d{2})?/i);
  if(monthFirstGregorian){const month=monthNames[monthFirstGregorian[1].toLowerCase()],day=Number(monthFirstGregorian[2]),year=Number(monthFirstGregorian[3]),iso=year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");if(isoDate(iso))return iso}
