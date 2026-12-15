@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptEvidenceRules, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
@@ -90,6 +90,13 @@ test("receipt currency detection covers common international currencies without 
   assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ دولار أمريكي"), "USD");
   assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ جنيه مصري"), "EGP");
   assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ دينار كويتي"), "KWD");
+});
+
+test("unlisted ISO currencies are validated against localized printed currency names", () => {
+  assert.equal(receiptCurrencyEvidenceSupportsCode("New Taiwan Dollar", "TWD"), true);
+  assert.equal(receiptCurrencyEvidenceSupportsCode("Canadian Dollar", "CAD"), true);
+  assert.equal(receiptCurrencyEvidenceSupportsCode("دلار آمریکا", "USD"), true);
+  assert.equal(receiptCurrencyEvidenceSupportsCode("$", "USD"), false);
 });
 
 test("receipt bank and identifier evidence labels are accepted across supported scripts", () => {
