@@ -488,10 +488,10 @@ function syncReceiptSubmitAvailability(targetForm){
  const amountValid=normalizedAmount!==""&&Number.isFinite(Number(normalizedAmount))&&Number(normalizedAmount)>0;
  let ready=false;
  if(form.id==="finance-transaction-form"){
-  const accountId=String(form.querySelector("[name=account_id]")?.value||""),kind=String(form.querySelector("[name=kind]")?.value||"");
+  const accountId=String(form.elements.account_id?.value||""),kind=String(form.elements.kind?.value||"");
   ready=form.checkValidity()&&!!accountId&&["expense","income"].includes(kind)&&amountValid&&validDate;
  }else{
-  const fromId=String(form.querySelector("[name=from_account_id]")?.value||""),toId=String(form.querySelector("[name=to_account_id]")?.value||""),from=account(fromId),to=account(toId);
+  const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||""),from=account(fromId),to=account(toId);
   ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
  button.dataset.manualGuardReady=String(ready);button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
