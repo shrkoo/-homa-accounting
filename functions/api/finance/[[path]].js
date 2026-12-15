@@ -156,6 +156,26 @@ export function receiptInferDirection(value){
  if(/purchase|payment|paid|bill|invoice|expense|debit|پرداخت|خرید|قبض|هزینه|برداشت|مصروف|فاتورة/i.test(raw))return "expense";
  return "expense";
 }
+export function receiptRoleDirectionFromEvidence(evidence){
+ const source=String(evidence||"");
+ if(/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer)\s*[:：-]?/im.test(source))return "income";
+ if(/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary)\s*[:：-]?/im.test(source))return "expense";
+ return null;
+}
+export function receiptCounterpartyFromEvidence(evidence,direction){
+ const source=String(evidence||"");
+ const pattern=direction==="income"?/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:direction==="expense"?/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:null;
+ const match=pattern?.exec(source),value=match?.[1]?.replace(/[\s,;:]+$/g,"").trim();
+ return value?{value:value.slice(0,160),confidence:"high",evidence:match[0].trim().slice(0,180)}:{value:null,confidence:"low",evidence:""};
+}
+export function receiptInferCategoryId(categories,direction,evidence){
+ if(!Array.isArray(categories)||!["income","expense"].includes(direction))return null;
+ const source=String(evidence||"").toLowerCase();
+ let key;
+ if(direction==="income")key=/salary|payroll|wage|حقوق|دستمزد/i.test(source)?"salary":/received\s+from|paid\s+by|sale|sales|customer|client|فروش|دریافت از/i.test(source)?"business":"other_income";
+ else key=/electric|water|gas bill|utility|internet bill|قبض|خدماتی/i.test(source)?"bills":/rent|housing|اجاره|مسکن/i.test(source)?"housing":/grocery|groceries|food|restaurant|مواد غذایی|خوراک/i.test(source)?"food":/transport|taxi|fuel|حمل.?ونقل|سوخت/i.test(source)?"transport":/medical|health|pharmacy|درمان|دارو/i.test(source)?"health":/shopping|purchase|خرید/i.test(source)?"shopping":"other_expense";
+ return categories.find(item=>item.category_key===key&&item.kind===direction)||categories.find(item=>item.kind===direction&&item.category_key===(direction==="income"?"other_income":"other_expense"))||null;
+}
 export function receiptPercentChange(current,previous){
  const now=Number(current),before=Number(previous);
  if(!Number.isFinite(now)||!Number.isFinite(before)||before===0||Math.abs(before)<=Math.abs(now)*0.01)return null;
