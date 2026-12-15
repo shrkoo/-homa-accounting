@@ -220,6 +220,33 @@ function inferredReceiptCountryConfidence(fields,code){
  const knownBank=/پاسارگاد|بانک\s*ملی|بانک\s*ملي|بانک\s*ملت|mellat bank|bank pasargad|melli bank|deutsche bank|commerzbank|sparkasse|volksbank|barclays|lloyds bank|natwest|hsbc uk|monzo|revolut uk|chase|jpmorgan|bank of america|wells fargo|capital one|citibank usa|bnp paribas|credit agricole|societe generale|icici|hdfc bank|state bank of india|axis bank|emirates nbd|first abu dhabi bank|al rajhi|saudi national bank|garanti bbva|isbank|ziraat bank|bank of china|icbc|mizuho|dbs bank|ocbc|banco do brasil|itau|bradesco|standard bank|absa/i.test(bank);
  return strongCurrencies.includes(currency)||strongSymbols.includes(symbol)||knownBank?"high":"medium";
 }
+function syncTransferAccountOptions(form,changed){
+ const from=form.elements.namedItem("from_account_id"),to=form.elements.namedItem("to_account_id");
+ if(!from||!to)return;
+ let a=account(from.value),b=account(to.value);
+ if(changed==="from"&&a&&(!b||a.id===b.id||a.currency!==b.currency)){
+  const replacement=S.accounts.find(x=>x.id!==a.id&&x.currency===a.currency);
+  to.value=replacement?.id||"";b=replacement||null;
+ }
+ if(changed==="to"&&b&&(!a||a.id===b.id||a.currency!==b.currency)){
+  const replacement=S.accounts.find(x=>x.id!==b.id&&x.currency===b.currency);
+  if(replacement){from.value=replacement.id;a=replacement}
+ }
+ a=account(from.value);b=account(to.value);
+ for(const option of to.options){const item=account(option.value);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||item.currency!==a.currency)}
+ for(const option of from.options){const item=account(option.value);option.disabled=!!option.value&&!!b&&(!item||item.id===b.id||item.currency!==b.currency)}
+ const hint=form.querySelector("[data-transfer-account-hint]");
+ const pair=S.accounts.some(x=>a&&x.id!==a.id&&x.currency===a.currency);
+ if(hint){hint.classList.toggle("hidden",!!pair);hint.textContent="برای انتقال، دو حساب متفاوت با ارز یکسان انتخاب کنید. اگر حساب دوم ندارید، ابتدا آن را اضافه کنید."}
+ const amount=form.elements.namedItem("amount"),label=form.querySelector("[data-transfer-currency]");
+ if(label)label.textContent=a?.currency||"";
+ if(amount&&a&&changed==="from"){amount.dataset.amountExponent=String(a.currency_exponent??exp(a.currency));}
+}
+document.body.addEventListener("change",event=>{
+ const form=event.target.closest?.("#finance-transfer-form");if(!form)return;
+ if(event.target.matches('[name="from_account_id"]'))syncTransferAccountOptions(form,"from");
+ if(event.target.matches('[name="to_account_id"]'))syncTransferAccountOptions(form,"to");
+});
 function transferForm(item){
  const old=item||null,from=account(old?.from_account_id),places=Number(from?.currency_exponent??exp(old?.currency||"USD")),amount=old?amountInputDisplay(old.amount_minor,places):"";
  return '<form id="finance-transfer-form" class="finance-form finance-transaction-form" data-testid="finance-transfer-form">'+
@@ -289,16 +316,18 @@ async function compressReceiptImage(file){
  if(file.size<=RECEIPT_MAX_BYTES)return file;
  const bitmap=await createImageBitmap(file);
  try{
-  const sourceLong=Math.max(bitmap.width,bitmap.height),targetLong=Math.min(2400,sourceLong),scale=targetLong/sourceLong,width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
-  canvas.width=width;canvas.height=height;
-  const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("RECEIPT_COMPRESSION_FAILED");
-  context.fillStyle="#fff";context.fillRect(0,0,width,height);context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.drawImage(bitmap,0,0,width,height);
   let best=null;
-  for(const quality of [.94,.9,.86,.82,.78,.74]){
-   const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
-   if(!blob)continue;
-   best=blob;
-   if(blob.size<=RECEIPT_MAX_BYTES)return new File([blob],"homa-receipt.jpg",{type:"image/jpeg",lastModified:Date.now()});
+  for(const targetLong of [2400,2000,1600,1400,1200,1000]){
+   const sourceLong=Math.max(bitmap.width,bitmap.height),scale=Math.min(1,targetLong/sourceLong),width=Math.max(1,Math.round(bitmap.width*scale)),height=Math.max(1,Math.round(bitmap.height*scale)),canvas=document.createElement("canvas");
+   canvas.width=width;canvas.height=height;
+   const context=canvas.getContext("2d",{alpha:false});if(!context)throw new Error("RECEIPT_COMPRESSION_FAILED");
+   context.fillStyle="#fff";context.fillRect(0,0,width,height);context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.drawImage(bitmap,0,0,width,height);
+   for(const quality of [.88,.8,.72,.64,.56]){
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));
+    if(!blob)continue;
+    if(!best||blob.size<best.size)best=blob;
+    if(blob.size<=RECEIPT_MAX_BYTES)return new File([blob],"homa-receipt.jpg",{type:"image/jpeg",lastModified:Date.now()});
+   }
   }
   if(best&&best.size<=RECEIPT_MAX_BYTES)return new File([best],"homa-receipt.jpg",{type:"image/jpeg",lastModified:Date.now()});
   throw new Error("RECEIPT_COMPRESSION_FAILED");
@@ -505,7 +534,16 @@ async function handleReceiptSelection(file){
    return S.pendingReceiptId;
   }catch(error){
    S.receiptStorageError=String(error?.message||"RECEIPT_STORAGE_UNAVAILABLE");
-   const message=document.querySelector("#finance-transfer-form [data-receipt-upload-status]");if(message)message.textContent="ذخیره تصویر رسید ناموفق بود؛ دوباره عکس را انتخاب کنید.";
+   const messages={
+    RECEIPT_USER_LIMIT:"سهمیهٔ ۵۰ عکس در ۳۰ روز پر شده است؛ رسیدهای قبلی را نگه دارید و بعداً دوباره تلاش کنید.",
+    RECEIPT_STORAGE_FULL:"فضای ذخیرهٔ رسیدها موقتاً پر شده است.",
+    RECEIPT_SIZE_INVALID:"حجم تصویر پس از فشرده‌سازی هنوز زیاد است؛ تصویر دیگری انتخاب کنید.",
+    RECEIPT_TYPE_INVALID:"فرمت تصویر پشتیبانی نمی‌شود؛ JPG، PNG یا WebP انتخاب کنید.",
+    RECEIPT_SIGNATURE_INVALID:"محتوای فایل تصویر معتبر نیست.",
+    RECEIPT_STORAGE_WRITE_FAILED:"ذخیره‌سازی رسید موقتاً خطا داد؛ دوباره تلاش کنید."
+   };
+   const message=document.querySelector("#finance-transfer-form [data-receipt-upload-status]");
+   if(message)message.textContent=messages[S.receiptStorageError]||"ذخیره تصویر رسید انجام نشد ("+S.receiptStorageError+")؛ دوباره تلاش کنید.";
    console.error("Homa manual receipt upload failed",S.receiptStorageError);
    return "";
   }
@@ -802,7 +840,7 @@ async function submit(e){
   let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),n=a?minor(d.get("amount"),a.currency_exponent??exp(a.currency)):null,invalid=false;
   if(S.receiptCurrencyUncertain)throw Error("واحد پول رسید مشخص نیست؛ پیش از ثبت، واحد پول و حساب مبدأ را دستی تأیید کنید.");if(S.receiptCurrency&&a&&!receiptCurrencyMatches(S.receiptCurrency,a))throw Error("ارز رسید "+S.receiptCurrency+" است؛ حساب مبدأ با همین ارز انتخاب کنید. مبلغ تبدیل نشده است.");if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
-  if(a&&b&&a.id===b.id){setError("to_account_id",financeText("مبدأ و مقصد باید متفاوت باشند."));invalid=true}
+  if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
   if(a&&b&&a.currency!==b.currency){setError("to_account_id",financeText("ارز حساب مبدأ و مقصد باید یکسان باشد."));invalid=true}
   if(!n){setError("amount",financeText("مبلغ باید بیشتر از صفر و معتبر باشد."));invalid=true}
   if(invalid)throw Error("");
