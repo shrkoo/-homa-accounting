@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const regional = { country:"US",language:"en",currency:"EUR",currency_unit:"standard",calendar:"gregory",timezone:"America/New_York",week_start:1,date_locale:"en",number_locale:"en",numbering_system:"latn" };
-test("manual receipt selection opens transfer form and persists the linked image",async({page})=>{
+test("smart receipt scan classifies a transfer and persists the linked image",async({page})=>{
  test.setTimeout(120000);
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
@@ -15,14 +15,14 @@ test("manual receipt selection opens transfer form and persists the linked image
  expect(accounts.map(x=>x.status)).toEqual([201,201]);
  const source=accounts[0].body.item.id,destination=accounts[1].body.item.id;
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- let scanRequests=0;await page.route(/\/api\/finance\/receipts\/scan$/,async route=>{scanRequests++;await route.abort()});
+ let scanRequests=0;await page.route(/\/api\/finance\/receipts\/scan$/,async route=>{scanRequests++;await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({success:true,request_id:"fixture-receipt-scan",model:"gemini-4-argon",provider:"gemini",is_receipt:true,processing_ms:42,timings_ms:{lookup:2,image_encode:3,model:30,server_total:42},technical_details:[{provider:"Gemini",model:"gemini-4-argon",http_status:200,stage:"complete",message:"fixture success"}],fields:{is_receipt:{value:true,confidence:"high",evidence:"receipt"},direction:{value:"transfer",confidence:"high",evidence:"transfer between own accounts"},amount:{value:"12.34",confidence:"high",evidence:"Amount 12.34 EUR"},currency:{value:"EUR",confidence:"high",evidence:"EUR"},date:{value:"2024-10-14",confidence:"high",evidence:"Date 14 Oct 2024"},date_raw:{value:"14 Oct 2024",confidence:"high",evidence:"Date 14 Oct 2024"},from_account_id:{value:source,confidence:"high",evidence:"Source"},to_account_id:{value:destination,confidence:"high",evidence:"Destination"},receipt_text:{value:"Transfer between own accounts",confidence:"high",evidence:"Transfer"}}})})});
  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pXcAAAAASUVORK5CYII=","base64");
  await page.locator('[data-action="scan-receipt"]').click();
  await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
  await expect(page.getByTestId("finance-receipt-options")).not.toContainText("راهنمای اسکن رسید");
  await page.locator("#finance-receipt-gallery").setInputFiles({name:"transfer.png",mimeType:"image/png",buffer:png});
  await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
- await expect(page.locator("#finance-transfer-form [data-transfer-receipt-review]")).toContainText("تصویر رسید پیوست شد");
+ await expect(page.locator("#finance-transfer-form [data-transfer-receipt-review]")).toContainText("12.34");
  const receiptInput=page.locator("#finance-transfer-form [name=receipt_id]");
  await expect(receiptInput).not.toHaveValue("",{timeout:20000});
  await expect(page.locator("#finance-transfer-form [data-receipt-upload-status]")).toContainText("تصویر رسید ذخیره شد");
@@ -32,7 +32,7 @@ test("manual receipt selection opens transfer form and persists the linked image
  await page.locator('#finance-transfer-form [name="occurred_on"]').fill("2024-10-14");
  await page.locator('#finance-transfer-form [data-form-submit]').click();
  await expect(page.locator("#finance-transfer-form")).toHaveCount(0);
- expect(scanRequests).toBe(0);
+ expect(scanRequests).toBe(1);
  const saved=await page.evaluate(async()=>{const r=await fetch("/api/finance/transfers?limit=100",{credentials:"include",cache:"no-store"});const b=await r.json();return (b.items||[]).find(x=>x.receipt_id)});
  expect(saved).toBeTruthy();expect(saved.receipt_id).toBeTruthy();
  const receipt=await page.evaluate(async id=>{const r=await fetch("/api/finance/receipts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"});return{status:r.status,type:r.headers.get("content-type"),bytes:(await r.arrayBuffer()).byteLength}},saved.receipt_id);
