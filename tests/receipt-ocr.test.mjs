@@ -281,6 +281,8 @@ test("Gemini model config defaults to Carbon and discovers current vision fallba
 test("receipt roles resolve the payer for income and payee for expense", () => {
   const text = "Receipt / Received from Windmill Fashion Imports B.V. / EUR 340.50 / 23-Nov-2026";
   assert.equal(receiptRoleDirectionFromEvidence(text), "income");
+  assert.equal(receiptParseAmountToken("EUR 340.50"), "340.50");
+  assert.equal(receiptDateFromEvidence("23-Nov-2026", "gregorian"), "2026-11-23");
   assert.equal(receiptCounterpartyFromEvidence(text, "income").value, "Windmill Fashion Imports B.V.");
   assert.equal(receiptCounterpartyFromEvidence(text, "income").confidence, "high");
   assert.equal(receiptRoleDirectionFromEvidence("Invoice / Paid to Northstar Supplies Ltd. / USD 50.00"), "expense");
