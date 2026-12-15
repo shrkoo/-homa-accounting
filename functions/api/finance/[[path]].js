@@ -32,7 +32,7 @@ export function receiptDateToISO(value){
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمالي|الكلي))?|المجموع|الإجمالي|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)\s*[:：]?\s*([0-9][0-9٬٫،,.\s]*)/i);
+ const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)\s*[:：]?\s*([0-9][0-9٬٫،,.\s]*)/i);
  if(!match)return null;
  let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
@@ -43,7 +43,7 @@ export function receiptAmountFromEvidence(evidence){
 }
 export function receiptDateFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
+ const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|تاريخ|التاريخ|التاریخ|date|fecha|data|datum|tarih|дата)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
  if(labelled)return receiptDateToISO(labelled[1]);
  const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};
  const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
