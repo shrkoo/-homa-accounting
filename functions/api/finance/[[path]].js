@@ -35,16 +35,16 @@ export function receiptDateToISO(value){
  const iso=receiptDigits(value);return isoDate(iso)?iso:null;
 }
 export function receiptParseAmountToken(value){
- let token=receiptDigits(value).normalize("NFKC").replace(/[\\u200e\\u200f\\u202a-\\u202e]/g,"").trim();
- token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").replace(/[\\s\\u00a0\\u202f\\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
- if(!/^\\d[\\d.,]*$/.test(token))return null;
+ let token=receiptDigits(value).normalize("NFKC").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
+ token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").replace(/[\s\u00a0\u202f\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
+ if(!/^\d[\d.,]*$/.test(token))return null;
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
- if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\\./g,"").replace(",",".")}
+ if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
  else if(comma>=0){const tail=token.length-comma-1,groups=token.split(",");token=tail===3&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token.replace(",",".")}
  else if(dot>=0){const groups=token.split(".");token=groups.length>1&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token}
- if(!/^\\d+(?:\\.\\d+)?$/.test(token))return null;
+ if(!/^\d+(?:\.\d+)?$/.test(token))return null;
  const n=Number(token);if(!Number.isFinite(n)||n<=0)return null;
- const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\\d)/,"")+(fraction!==undefined?"."+fraction:"");
+ const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\d)/,"")+(fraction!==undefined?"."+fraction:"");
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
