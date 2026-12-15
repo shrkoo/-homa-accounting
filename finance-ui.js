@@ -346,21 +346,57 @@ function compareCriticalReceiptReads(first,second){
  return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
 }
 async function scanReceiptWithAI(file,signal){
- const attempts=[];let gemini=null,geminiError=null;
- S.receiptActiveStage="gemini_model";let started=performance.now();console.info("Homa receipt scan stage",{stage:S.receiptActiveStage,phase:"started"});
- try{gemini=await receiptScanRequest(file,"gemini",signal);S.receiptStageTimings.gemini=Math.round(performance.now()-started);attempts.push({provider:"gemini",status:"success",durationMs:S.receiptStageTimings.gemini,model:gemini.model});console.info("Homa receipt scan stage",{stage:S.receiptActiveStage,phase:"complete",durationMs:S.receiptStageTimings.gemini,model:gemini.model})}
- catch(error){geminiError=error;S.receiptStageTimings.gemini=Math.round(performance.now()-started);attempts.push({provider:"gemini",status:"error",durationMs:S.receiptStageTimings.gemini,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});console.warn("Homa receipt scan stage",{stage:S.receiptActiveStage,phase:"failed",durationMs:S.receiptStageTimings.gemini,code:String(error?.message||"MODEL_FAILED")})}
- S.receiptActiveStage="groq_fallback";started=performance.now();console.info("Homa receipt scan stage",{stage:S.receiptActiveStage,phase:"started"});
- try{
-  const groq=await receiptScanRequest(file,"groq",signal);S.receiptStageTimings.groq=Math.round(performance.now()-started);attempts.push({provider:"groq",status:"success",durationMs:S.receiptStageTimings.groq,model:groq.model});console.info("Homa receipt scan stage",{stage:S.receiptActiveStage,phase:"complete",durationMs:S.receiptStageTimings.groq,model:groq.model});
-  if(!gemini)return {...groq,attempts,fallbackUsed:true};
-  if(gemini.isReceipt!==groq.isReceipt){const chosen=gemini.isReceipt===true?gemini:groq,fields={...(chosen.fields||{})};for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"دو مدل درباره رسید بودن تصویر توافق ندارند"};return {...chosen,fields,attempts,classificationDisagreement:true}}
-  return {...compareCriticalReceiptReads(gemini,groq),attempts};
- }catch(error){
-  S.receiptStageTimings.groq=Math.round(performance.now()-started);attempts.push({provider:"groq",status:"error",durationMs:S.receiptStageTimings.groq,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});
-  if(gemini){const fields={...(gemini.fields||{})};for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Qwen برای تأیید نتیجه کامل نشد"};return {...gemini,fields,attempts,secondReadError:String(error?.message||"GROQ_READ_FAILED")}}
-  const failure=new Error("RECEIPT_ALL_MODELS_FAILED");failure.code="RECEIPT_ALL_MODELS_FAILED";failure.stage=S.receiptActiveStage;failure.attempts=attempts;failure.upstreamStatus=Number(error?.upstreamStatus||geminiError?.upstreamStatus)||0;failure.requestId=error?.requestId||geminiError?.requestId||"";throw failure;
+ const attempts=[];
+ S.receiptActiveStage="parallel_models";
+ console.info("Homa receipt scan stage",{stage:"parallel_models",phase:"started",providers:["gemini","groq"]});
+ const read=async provider=>{
+  const started=performance.now(),stage=provider==="gemini"?"gemini_model":"qwen_via_groq";
+  S.receiptStageTimings[provider]=null;
+  console.info("Homa receipt scan stage",{stage,phase:"started"});
+  try{
+   const result=await receiptScanRequest(file,provider,signal),durationMs=Math.round(performance.now()-started);
+   S.receiptStageTimings[provider]=durationMs;
+   attempts.push({provider,model:result.model||"",status:"success",durationMs});
+   console.info("Homa receipt scan stage",{stage,phase:"complete",durationMs,model:result.model||""});
+   return result;
+  }catch(error){
+   const durationMs=Math.round(performance.now()-started);
+   S.receiptStageTimings[provider]=durationMs;
+   attempts.push({provider,status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});
+   console.warn("Homa receipt scan stage",{stage,phase:"failed",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0});
+   throw error;
+  }
+ };
+ // Run independent vision models concurrently; serial execution could consume the entire 40s client deadline.
+ const [geminiResult,qwenResult]=await Promise.allSettled([read("gemini"),read("groq")]);
+ const gemini=geminiResult.status==="fulfilled"?geminiResult.value:null;
+ const qwen=qwenResult.status==="fulfilled"?qwenResult.value:null;
+ if(!gemini&&!qwen){
+  const geminiError=geminiResult.reason||{},qwenError=qwenResult.reason||{};
+  const failure=new Error("RECEIPT_ALL_MODELS_FAILED");
+  failure.code="RECEIPT_ALL_MODELS_FAILED";
+  failure.stage="parallel_models";
+  failure.attempts=attempts;
+  failure.upstreamStatus=Number(qwenError.upstreamStatus||geminiError.upstreamStatus)||0;
+  failure.requestId=qwenError.requestId||geminiError.requestId||"";
+  throw failure;
  }
+ if(!gemini){
+  console.info("Homa receipt scan fallback",{selected:"qwen",reason:"gemini_failed"});
+  return {...qwen,attempts,fallbackUsed:true,model:qwen.model||"qwen/qwen3.8-27b"};
+ }
+ if(!qwen){
+  const fields={...(gemini.fields||{})};
+  for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Qwen برای تأیید نتیجه کامل نشد"};
+  console.info("Homa receipt scan fallback",{selected:"gemini",reason:"qwen_failed"});
+  return {...gemini,fields,attempts,secondReadError:String(geminiResult.status==="fulfilled"?"QWEN_READ_FAILED":"")};
+ }
+ if(gemini.isReceipt!==qwen.isReceipt){
+  const chosen=gemini.isReceipt===true?gemini:qwen,fields={...(chosen.fields||{})};
+  for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"دو مدل درباره رسید بودن تصویر توافق ندارند"};
+  return {...chosen,fields,attempts,classificationDisagreement:true};
+ }
+ return {...compareCriticalReceiptReads(gemini,qwen),attempts};
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient","sender"].flatMap(name=>[fields?.[name]?.value,fields?.[name]?.evidence]).concat(fields?.receipt_text?.value||"").filter(Boolean).join(" ");return /(?:\*{2,}|[xX]{3,}|[•●]{2,}|█{2,}|<redacted>|redacted|censored|masked|hidden|پوشیده|سانسور|مخفی|محو(?:\s+شده)?)/i.test(String(parts))}
