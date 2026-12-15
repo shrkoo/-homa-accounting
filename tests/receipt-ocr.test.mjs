@@ -77,6 +77,9 @@ test("receipt currency detection covers common international currencies without 
   assert.equal(receiptCurrencyFromEvidence("Total A$100"), "AUD");
   assert.equal(receiptCurrencyFromEvidence("Total 100 CHF"), "CHF");
   assert.equal(receiptCurrencyFromEvidence("مبلغ ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
+  assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ دولار أمريكي"), "USD");
+  assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ جنيه مصري"), "EGP");
+  assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ دينار كويتي"), "KWD");
 });
 
 test("receipt bank and identifier evidence labels are accepted across supported scripts", () => {
