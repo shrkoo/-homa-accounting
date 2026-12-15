@@ -483,13 +483,15 @@ function syncReceiptSubmitAvailability(targetForm){
  if(!form)return;
  const button=form.querySelector("[data-form-submit]");if(!button)return;
  const dateInput=form.querySelector("[name=occurred_on]"),amountInput=form.querySelector("[name=amount]"),dateValue=String(dateInput?.value||"").trim(),validDate=Boolean(dateValue)&&dateInput?.checkValidity?.()!==false;
+ const normalizedAmount=String(amountInput?.value||"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٬,\s]/g,"").replace(/[٫]/g,".");
+ const amountValid=normalizedAmount!==""&&Number.isFinite(Number(normalizedAmount))&&Number(normalizedAmount)>0;
  let ready=false;
  if(form.id==="finance-transaction-form"){
-  const accountId=String(form.elements.account_id?.value||""),selected=account(accountId),kind=String(form.elements.kind?.value||""),currency=String(selected?.currency||S.settings?.default_currency||"USD").toUpperCase(),amount=minor(amountInput?.value,Number(selected?.currency_exponent??exp(currency)));
-  ready=form.checkValidity()&&!!accountId&&["expense","income"].includes(kind)&&amount!==null&&validDate;
+  const accountId=String(form.querySelector("[name=account_id]")?.value||""),kind=String(form.querySelector("[name=kind]")?.value||"");
+  ready=form.checkValidity()&&!!accountId&&["expense","income"].includes(kind)&&amountValid&&validDate;
  }else{
-  const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||""),from=account(fromId),to=account(toId),currency=String(from?.currency||"USD").toUpperCase(),amount=minor(amountInput?.value,Number(from?.currency_exponent??exp(currency)));
-  ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amount!==null&&validDate;
+  const fromId=String(form.querySelector("[name=from_account_id]")?.value||""),toId=String(form.querySelector("[name=to_account_id]")?.value||""),from=account(fromId),to=account(toId);
+  ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
  button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
@@ -587,7 +589,7 @@ async function handleReceiptSelection(file){
  if(file.size>20*1024*1024){toast(homeText("حجم تصویر اصلی بیش از حد مجاز است."));return}
  const form=document.querySelector("#finance-transfer-form, #finance-transaction-form");
  if(!form){toast(homeText("ابتدا فرم هزینه، درآمد یا انتقال را باز کنید."));return}
- if(!form.dataset.manualSubmitBound){const updateManualSubmit=()=>syncReceiptSubmitAvailability(form);form.addEventListener("input",updateManualSubmit);form.addEventListener("change",updateManualSubmit);form.dataset.manualSubmitBound="true";}
+ if(!form.dataset.manualSubmitBound){const updateManualSubmit=()=>syncReceiptSubmitAvailability(form);form.addEventListener("input",updateManualSubmit);form.addEventListener("change",updateManualSubmit);form.querySelectorAll("[name=amount],[name=occurred_on],[name=account_id],[name=kind],[name=from_account_id],[name=to_account_id]").forEach(control=>{control.addEventListener("input",updateManualSubmit);control.addEventListener("change",updateManualSubmit)});form.dataset.manualSubmitBound="true";}
  try{
   const uploadFile=await compressReceiptImage(file);
   if(!uploadFile||uploadFile.size>RECEIPT_MAX_BYTES)throw new Error("RECEIPT_COMPRESSION_FAILED");
