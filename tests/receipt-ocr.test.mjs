@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
@@ -52,4 +52,16 @@ test("the supplied bank receipt fixture retains all exact printed values", () =>
 
 test("foreign-currency transactions do not change the account's own-currency balance", () => {
   assert.match(ACCOUNT_BALANCE_SQL, /t\.currency=a\.currency/);
+});
+
+test("receipt amount evidence restores omitted zeros from the printed amount line", () => {
+  assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "70000000000");
+  assert.equal(receiptAmountFromEvidence("مبلغ: 7,000,000,000"), "7000000000");
+  assert.equal(receiptAmountFromEvidence("شماره پیگیری: ۲۳۰۷۹۷"), null);
+});
+
+test("receipt date evidence takes the printed Jalali date over a model Gregorian guess", () => {
+  assert.equal(receiptDateFromEvidence("تاریخ تراکنش: ۱۴۰۰/۰۷/۱۴"), "2021-10-06");
+  assert.equal(receiptDateFromEvidence("تاریخ: 1400-07-14"), "2021-10-06");
+  assert.equal(receiptDateFromEvidence("شماره تراکنش: 1024"), null);
 });
