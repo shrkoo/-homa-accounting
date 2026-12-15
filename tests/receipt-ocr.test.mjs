@@ -25,6 +25,13 @@ test("card-to-card does not imply transfer between the user's own accounts", () 
   assert.equal(normalizeReceiptDirection("کارت به کارت"), null);
   assert.equal(normalizeReceiptDirection("پایا"), null);
   assert.equal(normalizeReceiptDirection("انتقال بین حساب"), "transfer");
+  assert.equal(normalizeReceiptDirection("Virement"), "transfer");
+  assert.equal(normalizeReceiptDirection("Überweisung"), "transfer");
+  assert.equal(normalizeReceiptDirection("تحويل بين الحسابات"), "transfer");
+  assert.equal(normalizeReceiptDirection("Ingreso"), "income");
+  assert.equal(normalizeReceiptDirection("Einzahlung"), "income");
+  assert.equal(normalizeReceiptDirection("Pago"), "expense");
+  assert.equal(normalizeReceiptDirection("付款"), "expense");
 });
 
 test("the supplied bank receipt fixture retains all exact printed values", () => {
