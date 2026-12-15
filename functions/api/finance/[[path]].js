@@ -33,7 +33,7 @@ export function receiptDateToISO(value){
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const number="([0-9]+(?:[\\s\\u00a0\\u202f][0-9]{3})*(?:[٬٫،,.][0-9]+)*)";
- const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount(?:\\s+received)?|total(?:\\s+amount)?|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
+ const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount(?:\s+received)?|total(?:\s+amount)?|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
  const currencyPrefix="(?:[A-Z]{3}\\s*|[€£$]\\s*)?";
  const before=source.match(new RegExp(labels.source+"\\s*[:：]?\\s*"+currencyPrefix+number,"i"));
  const after=source.match(new RegExp(currencyPrefix+number+"\\s*(?:ریال|تومان|IRR|IRT|US\\s*\\$|USD|EUR|GBP|CAD|AUD|CHF|[$€£])\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)?","i"));
