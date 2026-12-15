@@ -526,7 +526,20 @@ async function handleReceiptSelection(file){
   if(result.isReceipt===false){S.receiptScanning=false;S.receiptNotImage=true;S.receiptManualAvailable=false;S.receiptOcrStatus="این تصویر رسید یا سند مالی نیست. لطفاً تصویر دیگری انتخاب کنید.";S.receiptOcrErrorCode="RECEIPT_NOT_FINANCIAL_DOCUMENT";S.receiptStageTimings.error={stage:"document_validation",code:S.receiptOcrErrorCode,upstreamStatus:0,requestId:""};render();return}
   const fields=result.fields||{};S.receiptPendingFields=fields;S.receiptCurrency=String(fields.currency?.value||"").toUpperCase();S.receiptScanning=false;S.receiptOcrStatus=result.provider==="groq"?"رسید با مدل جایگزین خوانده شد؛ اطلاعات را بررسی کنید.":"رسید خوانده شد؛ اطلاعات را بررسی کنید.";
   let direction=String(fields.direction?.value||"");const bill=!!fields.bill_type?.value||/bill|utility|قبض|شارژ/i.test(String(fields.document_type?.value||"")+" "+String(fields.category?.value||""));if(bill){fields.direction={...(fields.direction||{}),value:"expense",confidence:"high",evidence:fields.direction?.evidence||"قبض، شارژ یا پرداخت خدماتی هزینه محسوب می‌شود"};direction="expense"}
-  if(direction==="transfer"&&!bill){S.sheet={kind:"transfer",item:null};render();applyTransferReceiptReview(fields)}
+  if(direction==="transfer"&&!bill){
+   S.sheet={kind:"transfer",item:null};render();
+   const form=document.querySelector("#finance-transfer-form"),from=form?.elements?.from_account_id,to=form?.elements?.to_account_id,amount=form?.elements?.amount,dateInput=form?.elements?.occurred_on,note=form?.elements?.note;
+   const receiptCurrency=String(fields.currency?.value||"").toUpperCase();let fromAccount=receiptHasValue(fields,"from_account_id")?account(fields.from_account_id.value):null;const toAccount=receiptHasValue(fields,"to_account_id")?account(fields.to_account_id.value):null;
+   if(from&&fromAccount)from.value=fromAccount.id;
+   if(receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)){const matching=S.accounts.find(a=>receiptCurrencyMatches(receiptCurrency,a));if(matching&&from){from.value=matching.id;fromAccount=matching}}
+   S.receiptCurrency=receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)?receiptCurrency:"";
+   const currencyLabel=form?.querySelector("[data-transfer-currency]");if(currencyLabel)currencyLabel.textContent=amountUnit(S.receiptCurrency||fromAccount?.currency||receiptCurrency||"USD");
+   if(to&&toAccount)to.value=toAccount.id;
+   if(amount&&receiptHasValue(fields,"amount")&&fields.amount.confidence==="high"){const raw=receiptNumber(fields.amount.value);if(/^\\d+(?:\\.\\d+)?$/.test(raw)){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}))}}
+   if(dateInput&&receiptHasValue(fields,"date")&&fields.date.confidence==="high")setReceiptDate(dateInput,fields.date.value);
+   if(note)note.value=[fields.bank?.value,fields.merchant?.value].filter(Boolean).join(" · ");
+   applyTransferReceiptReview(fields);
+  }
   else{const kind=bill?"expense":(["income","expense"].includes(direction)?direction:"expense");S.sheet={kind,item:null};S.receiptKindUncertain=!bill&&!["income","expense"].includes(direction);render();applyReceiptAIFields(fields)}
   S.receiptOcrErrorCode="";S.receiptScanTimedOut=false;
   const uploadStarted=performance.now();S.receiptUploadPromise=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(response.ok&&data.receipt?.id){S.pendingReceiptId=data.receipt.id;const field=document.querySelector("#finance-transfer-form [name=receipt_id], #finance-transaction-form [name=receipt_id]");if(field)field.value=S.pendingReceiptId;const status=document.querySelector("#finance-transfer-form [data-receipt-upload-status], #finance-transaction-form [data-receipt-upload-status]");if(status)status.textContent="تصویر رسید ذخیره شد."}S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted);return S.pendingReceiptId}catch(error){S.receiptStorageError=String(error?.message||"RECEIPT_STORAGE_UNAVAILABLE");S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted);return ""}})();
