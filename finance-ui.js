@@ -351,18 +351,19 @@ async function scanReceiptWithAI(file,signal){
  console.info("Homa receipt scan stage",{stage:"parallel_models",phase:"started",providers:["gemini","groq"]});
  const read=async provider=>{
   const started=performance.now(),stage=provider==="gemini"?"gemini_model":"qwen_via_groq";
-  S.receiptStageTimings[provider]=null;
+  const timingKey=provider==="groq"?"qwen":"gemini";
+  S.receiptStageTimings[timingKey]=null;
   console.info("Homa receipt scan stage",{stage,phase:"started"});
   try{
    const result=await receiptScanRequest(file,provider,signal),durationMs=Math.round(performance.now()-started);
-   S.receiptStageTimings[provider]=durationMs;
-   attempts.push({provider,model:result.model||"",status:"success",durationMs});
+   S.receiptStageTimings[timingKey]=durationMs;
+   attempts.push({provider:timingKey,gateway:provider==="groq"?"groq":undefined,model:result.model||"",status:"success",durationMs});
    console.info("Homa receipt scan stage",{stage,phase:"complete",durationMs,model:result.model||""});
    return result;
   }catch(error){
    const durationMs=Math.round(performance.now()-started);
-   S.receiptStageTimings[provider]=durationMs;
-   attempts.push({provider,status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});
+   S.receiptStageTimings[timingKey]=durationMs;
+   attempts.push({provider:timingKey,gateway:provider==="groq"?"groq":undefined,status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});
    console.warn("Homa receipt scan stage",{stage,phase:"failed",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0});
    throw error;
   }
