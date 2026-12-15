@@ -454,7 +454,7 @@ async function handleReceiptSelection(file){
  const preview=document.querySelector("#finance-receipt-preview");if(preview)preview.src=S.receiptPreviewUrl;
  let uploadFile=null;const compressionStarted=performance.now();
  try{uploadFile=await compressReceiptImage(file)}catch{S.receiptStorageError="RECEIPT_COMPRESSION_FAILED"}finally{S.receiptStageTimings.compression=Math.round(performance.now()-compressionStarted)}
- if(!uploadFile){S.receiptOcrStatus="فشرده‌سازی عکس انجام نشد؛ مبلغ و جزئیات را دستی وارد کنید."}
+ if(!uploadFile){clearTimeout(manualTimer);S.receiptScanning=false;S.receiptOcrErrorCode="RECEIPT_COMPRESSION_FAILED";S.receiptOcrStatus="فشرده‌سازی عکس انجام نشد؛ اطلاعات را دستی وارد کنید.";S.sheet={kind:"expense",item:null};render();updateReceiptOcrStatus();return}
  else{
   const uploadStarted=performance.now(),aiStarted=performance.now();const uploadTask=(async()=>{try{const form=new FormData();form.append("file",uploadFile);const response=await fetch("/api/finance/receipts",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.code||"RECEIPT_STORAGE_UNAVAILABLE");return data.receipt?.id||""}finally{S.receiptStageTimings.upload=Math.round(performance.now()-uploadStarted)}})();
   const aiTask=scanReceiptWithAI(uploadFile).finally(()=>{S.receiptStageTimings.ai=Math.round(performance.now()-aiStarted)});
@@ -496,6 +496,7 @@ async function handleReceiptSelection(file){
    console.info("Homa receipt scan", {model:aiResult.value.model, timings:aiResult.value.timings, processingMs:aiResult.value.processingMs, clientTotalMs:Math.round(performance.now()-S.receiptClientStartedAt), imageBytes:uploadFile.size});
    }
   }else{
+   S.receiptScanning=false;S.receiptNotImage=false;S.sheet={kind:"expense",item:null};render();
    for(const name of Object.keys(RECEIPT_FIELD_LABELS)){markReceiptField(name);uncertain.push(RECEIPT_FIELD_LABELS[name])}
    const e=aiResult.reason||{};S.receiptOcrErrorCode=String(e.message||"RECEIPT_AI_UNAVAILABLE");S.receiptStageTimings.error={code:S.receiptOcrErrorCode,upstreamStatus:Number(e.upstreamStatus||0),requestId:String(e.requestId||"")};S.receiptStageTimings.server=e.timings||{};S.receiptOcrStatus=S.pendingReceiptId?"خواندن رسید انجام نشد؛ عکس ذخیره شده است. اطلاعات را دستی بررسی کنید.":"خواندن رسید انجام نشد؛ اطلاعات را دستی وارد کنید.";
   }
