@@ -30,6 +30,18 @@ export function receiptDateToISO(value){
  if(/^\d{4}\/\d{1,2}\/\d{1,2}$/.test(s)){const [y,m,d]=s.split("/").map(Number);if(y>=1200&&y<=1600)return receiptJalaliToISO(y,m,d);const iso=[y,String(m).padStart(2,"0"),String(d).padStart(2,"0")].join("-");return isoDate(iso)?iso:null}
  const iso=receiptDigits(value);return isoDate(iso)?iso:null;
 }
+export function receiptAmountFromEvidence(evidence){
+ const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+ const match=source.match(/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|amount|total)\s*[:：]?\s*([0-9][0-9٬،,.\s]*)/i);
+ if(!match)return null;
+ const token=match[1].trim().replace(/[\s٬،]/g,"").replace(/\.(?=.*\.)/g,"");
+ return /^\d+(?:\.\d+)?$/.test(token)?token:null;
+}
+export function receiptDateFromEvidence(evidence){
+ const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+ const match=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2})/i);
+ return match?receiptDateToISO(match[1]):null;
+}
 export const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(کارتبهکارت|پایا|ساتنا)$/.test(s))return null;if(/^(transfer|transferred|انتقال|انتقالوجه|بینحساب|حوالهداخلی)$/.test(s))return "transfer";if(/^(income|received|deposit|دریافت|درآمد)$/.test(s))return "income";if(/^(expense|payment|paid|هزینه|پرداخت)$/.test(s))return "expense";return value;};
 const normalizeReceiptAccount=value=>String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g,"").trim().toLocaleLowerCase("fa");
 const RECEIPT_MAX_BYTES=2*1024*1024;
