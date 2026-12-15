@@ -56,6 +56,7 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("qwen/qwen3.8-27b");
  await expect(page.locator("#finance-transaction-form")).toContainText("HTTP 429");
  await expect(page.locator("#finance-transaction-form")).toContainText("1200ms");
+ await expect(page.locator("#finance-transaction-form [name=receipt_id]")).not.toHaveValue("",{timeout:20000});
  const euroReceiptId=await page.locator("#finance-transaction-form [name=receipt_id]").inputValue();
  if(euroReceiptId)await page.evaluate(async id=>{const r=await fetch("/api/finance/receipts/"+encodeURIComponent(id),{method:"DELETE",credentials:"include"});if(!r.ok&&r.status!==404)throw new Error("European fixture receipt cleanup failed")},euroReceiptId);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
