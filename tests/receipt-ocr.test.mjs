@@ -301,6 +301,7 @@ test("receipt month-name date and transaction direction are normalized for form 
 test("dashboard percentage baseline is suppressed when zero or insignificant", () => {
   assert.equal(receiptPercentChange(100, 0), null);
   assert.equal(receiptPercentChange(100, 0.5), null);
+  assert.equal(receiptPercentChange(-5790007000, 50000), null);
   assert.equal(receiptPercentChange(100, 2), 4900);
   assert.equal(receiptPercentChange(100, 50), 100);
 });
