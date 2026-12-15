@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -264,7 +264,7 @@ test("European sample receipt extracts a named Persian month date and transactio
 });
 
 test("receipt OCR config uses bounded Gemini and Groq fallback deadlines", () => {
-  assert.equal(RECEIPT_MODEL_ID, "gemini-4-argon");
+  assert.equal(RECEIPT_MODEL_ID, "gemini-4-carbon");
   assert.equal(RECEIPT_MODEL_TIMEOUT_MS, 15000);
   assert.equal(RECEIPT_GROQ_TIMEOUT_MS, 15000);
   assert.equal(RECEIPT_TOTAL_TIMEOUT_MS, 35000);
