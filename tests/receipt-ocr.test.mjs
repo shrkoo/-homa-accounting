@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -232,4 +232,8 @@ test("Persian named-month receipt date with weekday and time is normalized on se
   assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳", "jalali"), "2026-12-15");
   assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "50000");
   assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "IRR");
+});
+
+test("receipt OCR uses one Gemini frontier model", () => {
+  assert.equal(RECEIPT_MODEL_ID, "gemini-4-argon");
 });
