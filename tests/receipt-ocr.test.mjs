@@ -21,6 +21,14 @@ test("Jalali receipt date converts deterministically in server code", () => {
   assert.equal(receiptDateToISO("۱۴۰۰/۱۳/۱۴"), null);
 });
 
+
+test("Pasargad receipt fixture keeps the original Jalali date and high-value amount", () => {
+  assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "70000000000");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
+  assert.equal(receiptDateFromEvidence("تاریخ: ۱۴۰۰/۰۷/۱۴", "jalali"), "2021-10-06");
+  assert.equal(receiptDateFromEvidence("۱۴۰۰/۰۷/۱۴", "jalali"), "2021-10-06");
+});
+
 test("card-to-card does not imply transfer between the user's own accounts", () => {
   assert.equal(normalizeReceiptDirection("کارت به کارت"), null);
   assert.equal(normalizeReceiptDirection("پایا"), null);
