@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, receiptAmountFromGroups, receiptClassifyDirectionForUser, receiptWeekdayValidation, receiptTimeTo24h, receiptBankNamesFromEvidence, receiptBuildReviewOptions, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -335,4 +335,40 @@ test("dashboard percentage baseline is suppressed when zero or insignificant", (
   assert.equal(receiptPercentChange(-5790007000, 50000), null);
   assert.equal(receiptPercentChange(100, 2), 4900);
   assert.equal(receiptPercentChange(100, 50), 100);
+});
+
+
+test("Pasargad three-group OCR preserves every zero and rejects the one-zero-short amount", () => {
+  assert.equal(receiptAmountFromGroups(["70","000","000","000"], 11, 10), "70000000000");
+  assert.equal(receiptAmountFromGroups(["7","000","000","000"], 10, 9), "7000000000");
+  assert.equal(receiptAmountFromGroups(["70","000","000","000"], 11, 9), null);
+  assert.deepEqual(receiptBuildReviewOptions("70000000000","7000000000").map(x=>x.value),["70000000000","7000000000"]);
+  assert.equal(receiptDateFromEvidence("۱۴۰۰/۰۷/۱۴","jalali"),"2021-10-06");
+  assert.deepEqual(receiptBankNamesFromEvidence("بانک مبدأ پاسارگاد\nبانک مقصد ملی"),{from_bank:"پاسارگاد",to_bank:"ملی",bank:"پاسارگاد"});
+});
+
+test("BluBank receipt keeps IRR, exact 50,000 amount, time and signed-in user roles", () => {
+  const evidence="رسید انتقال موفق\nسه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳\nمبلغ انتقال ۵۰,۰۰۰ ریال\nانتقال‌دهنده شیردل علی زاده\nگیرنده رسول علی زاده\nروش انتقال بلو به بلو\nسپرده مبدأ IR-40...\nblubank.com";
+  assert.equal(receiptAmountFromGroups(["50","000"],5,4),"50000");
+  assert.equal(receiptCurrencyFromEvidence(evidence),"IRR");
+  assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵","jalali"),"2026-12-15");
+  assert.equal(receiptTimeTo24h("۱۱:۳۳"),"11:33");
+  assert.deepEqual(receiptWeekdayValidation("2026-12-15","سه‌شنبه، ۲۴ آذر ۱۴۰۵").valid,true);
+  assert.deepEqual(receiptWeekdayValidation("2026-12-15","چهارشنبه، ۲۴ آذر ۱۴۰۵").valid,false);
+  assert.equal(receiptClassifyDirectionForUser("شیردل علی زاده","رسول علی زاده","رسول علی زاده"),"income");
+  assert.equal(receiptClassifyDirectionForUser("رسول علی زاده","شیردل علی زاده","رسول علی زاده"),"expense");
+  assert.equal(receiptClassifyDirectionForUser("رسول علی زاده","رسول علی زاده","رسول علی زاده"),"transfer");
+  assert.equal(receiptClassifyDirectionForUser("شیردل علی زاده","رسول علی زاده","رسول علی زاده",false,false),"income");
+  assert.equal(receiptClassifyDirectionForUser("شخص الف","شخص ب","رسول علی زاده"),null);
+  assert.deepEqual(receiptBuildReviewOptions("50000","50000").map(x=>x.value),["50000"]);
+  assert.deepEqual(receiptBuildReviewOptions("50000","49000").map(x=>x.value),["50000","49000"]);
+});
+
+test("Windmill Fashion Imports European receipt fixture stays EUR income with the payer as counterparty", () => {
+  const evidence="Receipt\nReceived from Windmill Fashion Imports B.V.\nEUR 340.50\n23-Nov-2026";
+  assert.equal(receiptRoleDirectionFromEvidence(evidence),"income");
+  assert.equal(receiptCounterpartyFromEvidence(evidence,"income").value,"Windmill Fashion Imports B.V.");
+  assert.equal(receiptAmountFromEvidence(evidence),"340.50");
+  assert.equal(receiptCurrencyFromEvidence(evidence),"EUR");
+  assert.equal(receiptDateFromEvidence(evidence,"gregorian"),"2026-11-23");
 });
