@@ -83,6 +83,9 @@ test("receipt currency detection covers common international currencies without 
   assert.equal(receiptCurrencyFromEvidence("Total C$100"), "CAD");
   assert.equal(receiptCurrencyFromEvidence("Total A$100"), "AUD");
   assert.equal(receiptCurrencyFromEvidence("Total 100 CHF"), "CHF");
+  assert.equal(receiptCurrencyFromEvidence("Saudi riyal"), "SAR");
+  assert.equal(receiptCurrencyFromEvidence("Omani rial"), "OMR");
+  assert.equal(receiptCurrencyFromEvidence("rial"), null);
   assert.equal(receiptCurrencyFromEvidence("مبلغ ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
   assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ دولار أمريكي"), "USD");
   assert.equal(receiptCurrencyFromEvidence("المبلغ: ١٠٠ جنيه مصري"), "EGP");
