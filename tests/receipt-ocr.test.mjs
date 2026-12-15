@@ -71,6 +71,7 @@ test("receipt currency detection covers common international currencies without 
   assert.equal(receiptCurrencyFromEvidence("Total 100 ₹"), "INR");
   assert.equal(receiptCurrencyFromEvidence("Amount 100 ₺"), "TRY");
   assert.equal(receiptCurrencyFromEvidence("Total $100"), null);
+  assert.equal(receiptCurrencyFromEvidence("Total US$100"), "USD");
   assert.equal(receiptCurrencyFromEvidence("Total C$100"), "CAD");
   assert.equal(receiptCurrencyFromEvidence("Total A$100"), "AUD");
   assert.equal(receiptCurrencyFromEvidence("Total 100 CHF"), "CHF");
