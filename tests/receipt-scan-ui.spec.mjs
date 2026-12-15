@@ -38,6 +38,7 @@ test("manual receipt selection opens transfer form and persists the linked image
  const receipt=await page.evaluate(async id=>{const r=await fetch("/api/finance/receipts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"});return{status:r.status,type:r.headers.get("content-type"),bytes:(await r.arrayBuffer()).byteLength}},saved.receipt_id);
  expect(receipt.status).toBe(200);expect(receipt.type).toContain("image/png");expect(receipt.bytes).toBeGreaterThan(20);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.locator('[data-testid="finance-tab-activity"]').click();
  await expect(page.locator(".finance-transfer-row .finance-receipt-download")).toBeVisible();
 });
 test.afterEach(async ({ page }) => {
