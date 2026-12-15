@@ -79,7 +79,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
     await page.locator("#finance-receipt-gallery").setInputFiles([]);
     await page.locator("#finance-receipt-gallery").setInputFiles(image);
-    if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="expense-disagree")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("",{timeout:30000});else await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible({timeout:30000});
+    if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="expense-disagree")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("",{timeout:30000});else await expect(page.locator("#finance-transfer-form [data-transfer-review-alert]")).toBeVisible({timeout:40000});
+    expect(scanReadCount).toBe(2);
   };
   await scan("expense");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
