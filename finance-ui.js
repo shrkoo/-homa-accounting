@@ -488,9 +488,9 @@ function applyTransferReceiptReview(fields){
  const issues=[];
  const check=(name,ok,message)=>{const control=form.elements.namedItem(name);if(!ok){issues.push({name,message});control?.classList.add("finance-receipt-uncertain");let note=form.querySelector('[data-transfer-warning-for="'+name+'"]');if(!note&&control){note=document.createElement("small");note.className="finance-receipt-warning";note.dataset.transferWarningFor=name;control.insertAdjacentElement("afterend",note)}if(note)note.textContent=message}else{control?.classList.remove("finance-receipt-uncertain");form.querySelector('[data-transfer-warning-for="'+name+'"]')?.remove()}};
  const edited=name=>!!S.receiptUserEdited?.[name]&&String(form.elements.namedItem(name)?.value||"").trim()!=="";
- const amount=(receiptHasValue(fields,"amount")&&Number(receiptNumber(fields.amount.value))>0&&["high","medium"].includes(fields.amount.confidence))||edited("amount");
+ const amount=(receiptHasValue(fields,"amount")&&Number(receiptNumber(fields.amount.value))>0&&fields.amount.confidence==="high")||edited("amount");
  const currency=receiptHasValue(fields,"currency")&&fields.currency.confidence==="high"&&/^[A-Z]{3}$/.test(String(fields.currency.value).toUpperCase());
- const date=receiptHasValue(fields,"date")||edited("occurred_on");
+ const date=receiptHasValue(fields,"date")&&fields.date.confidence==="high"||edited("occurred_on");
  check("amount",amount,"مبلغ با اطمینان خوانده نشد؛ لطفاً بررسی کنید.");
  check("occurred_on",date,"تاریخ با اطمینان خوانده نشد؛ لطفاً بررسی کنید.");
  const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||"");
