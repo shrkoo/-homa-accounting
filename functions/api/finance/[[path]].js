@@ -36,7 +36,7 @@ export function receiptDateToISO(value){
 }
 export function receiptParseAmountToken(value){
  let token=receiptDigits(value).normalize("NFKC").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
- token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"");
+ token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").trim();
  const groupPattern=/[ \t\u00a0\u202f\u2009'’‘٬]/;
  if(groupPattern.test(token)){
   const decimalAt=Math.max(token.lastIndexOf("."),token.lastIndexOf(","),token.lastIndexOf("٫"));
