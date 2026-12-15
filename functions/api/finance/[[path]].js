@@ -535,6 +535,7 @@ async function route(req,env,path){
     };
     verifyCritical("amount",value=>receiptParseAmountToken(value));
     verifyCritical("date",value=>receiptDateToISO(value)||receiptDateFromEvidence(value,"jalali"));
+    verifyCritical("time",value=>receiptTimeTo24h(value));
     if(fields.date.value){
      const weekday=receiptWeekdayValidation(fields.date.value,[fields.date_raw.value,fields.date_raw.evidence,fields.receipt_text.value].filter(Boolean).join(" "));
      fields.date.weekday_validation=weekday;
@@ -552,7 +553,7 @@ async function route(req,env,path){
     const transcript=String(fields.receipt_text.value||"");
     const roleDirection=receiptRoleDirectionFromEvidence(transcript);
     if(roleDirection){const rolePattern=roleDirection==="income"?"received\\s+from|paid\\s+by|payer|customer":"paid\\s+to|bill\\s+to|payee|vendor|supplier|merchant|beneficiary";const roleMatch=new RegExp(rolePattern,"i").exec(transcript);fields.direction={...fields.direction,value:roleDirection,confidence:"high",evidence:roleMatch?.[0]||"نقش طرف حساب روی رسید"};}
-    if(!["income","expense","transfer"].includes(fields.direction.value)){const classification=String(fields.document_type.value||"")+" "+String(fields.category.value||"")+" "+String(fields.description.value||"")+" "+transcript;const inferred=receiptInferDirection(classification);fields.direction={...fields.direction,value:inferred,confidence:"low",evidence:"نوع تراکنش نامطمئن است؛ گزینه پیش‌فرض برای بازبینی انتخاب شد"};}
+    if(!["income","expense","transfer"].includes(fields.direction.value)){fields.direction={...fields.direction,value:null,confidence:"low",evidence:"نقش صاحب حساب و طرف مقابل از رسید تأیید نشد؛ نوع تراکنش باید انتخاب شود",review_options:[]};}
     const roleParty=receiptCounterpartyFromEvidence(transcript,fields.direction.value);
     if(roleParty.value){fields.counterparty=roleParty;fields.merchant=roleParty;}
     const suggestedCategory=receiptInferCategoryId(categories,fields.direction.value,transcript);
