@@ -152,12 +152,11 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   expect(transferLayout.submitHeight).toBeGreaterThanOrEqual(48);
   const fromSelect = transferForm.getByTestId("transfer-from"), toSelect = transferForm.getByTestId("transfer-to");
   await fromSelect.selectOption(accountId);
-  await toSelect.selectOption(accountId);
   await expect(fromSelect).toHaveValue(accountId);
-  await expect(toSelect).toHaveValue(accountId);
+  await expect(toSelect).toHaveValue(destinationId);
+  await expect(toSelect.locator('option[value="' + accountId + '"]')).toBeDisabled();
   await page.getByTestId("transfer-amount").fill("5.00");
-  await page.getByTestId("transfer-submit").click();
-  await expect(transferForm.locator('[data-error-for="to_account_id"]')).not.toBeEmpty();
+  await expect(toSelect).not.toHaveValue(accountId);
 
   await toSelect.selectOption(destinationId);
   await expect(fromSelect).toHaveValue(accountId);
