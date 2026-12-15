@@ -157,7 +157,7 @@ export function receiptInferDirection(value){
  if(/transfer|remittance|wire|überweisung|virement|transferencia|traspaso|havale|انتقال|حواله|تحويل|송금|转账/i.test(raw))return "transfer";
  if(/sale|income|deposit|refund|received|salary|درآمد|واریز|دریافت|استرداد|حقوق|فروش|gutschrift|geldeingang|ingreso/i.test(raw))return "income";
  if(/purchase|payment|paid|bill|invoice|expense|debit|پرداخت|خرید|قبض|هزینه|برداشت|مصروف|فاتورة/i.test(raw))return "expense";
- return "expense";
+ return null;
 }
 export function receiptAmountFromGroups(groups,digitCount=null,zeroCount=null,fraction=""){
  if(!Array.isArray(groups)||groups.length<1||groups.length>8)return null;
