@@ -494,7 +494,7 @@ function syncReceiptSubmitAvailability(targetForm){
   const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||""),from=account(fromId),to=account(toId);
   ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
- button.dataset.manualGuardReady=String(ready);button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
+ button.dataset.manualGuardReady=String(ready);button.dataset.manualGuardReason=JSON.stringify({formValid:form.checkValidity(),formId:form.id,amountValue:amountInput?.value||"",normalizedAmount,amountValid,accountId:form.elements.account_id?.value||"",kind:form.elements.kind?.value||"",dateValue,validDate});button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
  const options=Array.isArray(field?.review_options)?field.review_options.filter(x=>x?.value!=null&&String(x.value).trim()):[];
