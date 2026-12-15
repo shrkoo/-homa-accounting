@@ -9,7 +9,7 @@ const sha=async s=>hex(await crypto.subtle.digest("SHA-256",enc(s)));
 const cookie=(req,name)=>((req.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(name+"="))||"").split("=").slice(1).join("=");
 const now=()=>Date.now();
 const isoDate=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+"T00:00:00Z"))&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
-export const receiptDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
+export const receiptDigits=s=>String(s??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
 export const receiptAmountDigits=s=>receiptDigits(s).replace(/[٬،,\s]/g,"").replace(/[٫]/g,".");
 export function receiptJalaliToISO(jy,jm,jd){
  jy=Number(jy);jm=Number(jm);jd=Number(jd);
