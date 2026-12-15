@@ -8,7 +8,7 @@ const regional = {
   date_locale: "fa-IR", number_locale: "fa-IR", numbering_system: "arabext"
 };
 
-test("mobile home, receipt guide, transfer form and activity layout", async ({ page }) => {
+test("mobile home, manual receipt entry, transfer form and activity layout", async ({ page }) => {
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
   const email = "finance-mobile-" + randomUUID() + "@example.test";
@@ -44,42 +44,14 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
   await expect(page.locator("#finance-account-form")).toBeVisible();
   await page.getByTestId("finance-account-sheet").locator(".sheet-x").click();
 
-  // The receipt guide routes to the prepared guide, not a fake AI response.
+  // Receipt scanning help is intentionally removed; this is now a manual transfer attachment flow.
   await home.locator('[data-action="scan-receipt"]').click();
   const receiptOptions = page.getByTestId("finance-receipt-options");
   await expect(receiptOptions).toBeVisible();
-  await expect(receiptOptions.locator(".finance-form-help")).toHaveCount(1);
-  await receiptOptions.locator(".finance-form-help").click();
-  const receiptHelp = page.locator(".finance-help-sheet");
-  await expect(receiptHelp).toBeVisible();
-  await expect(receiptHelp.locator("ol li")).toHaveCount(3);
-  const receiptAiGuide = page.locator(".finance-ai-guide");
-  const receiptHitTest = await receiptAiGuide.evaluate(button => {
-    const rect = button.getBoundingClientRect();
-    const top = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
-    const style = getComputedStyle(button);
-    return {
-      hit: top === button || button.contains(top),
-      topElement: top?.tagName + (top?.className ? "." + String(top.className).replace(/\\s+/g, ".") : ""),
-      rect: { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom },
-      viewport: { width: innerWidth, height: innerHeight },
-      zIndex: style.zIndex,
-      pointerEvents: style.pointerEvents,
-      inertAncestor: Boolean(button.closest("[inert]"))
-    };
-  });
-  expect(receiptHitTest.hit, "AI guide hit-test: " + JSON.stringify(receiptHitTest)).toBe(true);
-  await receiptAiGuide.evaluate(button => { window.__receiptAiGuideNode = button; });
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  expect(await receiptAiGuide.evaluate(button => button.isConnected && window.__receiptAiGuideNode === button)).toBe(true);
-  await receiptAiGuide.click();
-  const assistant = page.getByTestId("finance-assistant-sheet");
-  await expect(assistant).toBeVisible();
-  await expect(assistant.locator('#finance-assistant-form input[name="question"]')).toHaveValue("راهنمای اسکن رسید");
-  await expect(assistant.locator(".finance-chat-disclaimer")).toContainText("گفت‌وگوی هوش مصنوعی هنوز فعال نشده است");
-  await assistant.locator('#finance-assistant-form button[type="submit"]').click();
-  await expect(assistant).toContainText("راهنمای آماده اسکن رسید");
-  await assistant.locator(".sheet-x").click();
+  await expect(receiptOptions.locator(".finance-form-help")).toHaveCount(0);
+  await expect(receiptOptions).not.toContainText("راهنمای اسکن رسید");
+  await expect(receiptOptions).toContainText("فرم انتقال وجه");
+  await receiptOptions.locator(".sheet-x").click();
 
   // Create two same-currency accounts so the transfer can be validated end-to-end.
   await page.getByTestId("finance-tab-accounts").click();
