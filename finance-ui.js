@@ -204,7 +204,7 @@ function inferReceiptCountry(fields){
  const bank=[fields?.from_bank?.value,fields?.to_bank?.value,fields?.bank?.value].filter(Boolean).join(" ").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  if(/پاسارگاد|بانک\s*ملی|بانک\s*ملي|بانک\s*ملت/.test(bank)&&(currency==="IRR"||language==="fa"||language==="prs"))return "IR";
  if(currency==="IRR"&&["fa","prs"].includes(language))return "IR";
- for(const code of RECEIPT_COUNTRY_CODES){if(receiptCountryName(code).toLocaleLowerCase().replace(/\s/g,"")===explicit.toLocaleLowerCase().replace(/\s/g,""))return code}
+ const normalizeCountryLabel=value=>String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[\\s._-]/g,"");const wanted=normalizeCountryLabel(explicit);for(const code of RECEIPT_COUNTRY_CODES){const names=[receiptCountryName(code),code];for(const locale of ["en","fa","de","fr","es","ar","tr"]){try{names.push(new Intl.DisplayNames([locale],{type:"region"}).of(code))}catch{}}if(names.some(name=>normalizeCountryLabel(name)===wanted))return code}
  return /^[A-Z]{2}$/.test(explicit)&&RECEIPT_COUNTRY_CODES.includes(explicit)?explicit:"";
 }
 function transferForm(item){
