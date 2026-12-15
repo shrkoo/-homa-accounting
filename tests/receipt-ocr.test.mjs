@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, receiptAmountFromGroups, receiptCardLastFour, receiptClassifyDirectionForUser, receiptWeekdayValidation, receiptTimeTo24h, receiptBankNamesFromEvidence, receiptBuildReviewOptions, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, receiptRoleDirectionFromEvidence, receiptCounterpartyFromEvidence, receiptInferCategoryId, receiptAmountFromGroups, receiptCardLastFour, receiptClassifyDirectionForUser, receiptWeekdayValidation, receiptTimeTo24h, receiptBankNamesFromEvidence, receiptBuildReviewOptions, resolveReceiptGeminiModel, selectGeminiVisionFallbackModels, isGeminiModelUnavailable, isGeminiQuotaError, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -416,4 +416,11 @@ test("independent OCR disagreement always creates explicit choices rather than a
  assert.deepEqual(options.map(x=>x.source),["Gemini","Groq"]);
  const agreement=receiptBuildReviewOptions("50,000","50,000",receiptParseAmountToken);
  assert.equal(agreement.length,1);
+});
+
+
+test("Gemini quota and tier errors are recognized for retry and user messaging",()=>{
+ assert.equal(isGeminiQuotaError({status:429,message:"RESOURCE_EXHAUSTED"}),true);
+ assert.equal(isGeminiQuotaError({status:403,message:"Quota exceeded for your tier; check billing"}),true);
+ assert.equal(isGeminiQuotaError({status:500,message:"Internal server error"}),false);
 });
