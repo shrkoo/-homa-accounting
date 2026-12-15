@@ -100,7 +100,7 @@ jobs:
           echo "Changed-area baseline: $BASE"
           git diff --name-only "$BASE" "$GITHUB_SHA" > /tmp/changed-files.txt
           cat /tmp/changed-files.txt
-          if grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/.*|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs|tests/receipt-ocr\.test\.mjs|tests/receipt-scan-ui\.spec\.mjs)$' /tmp/changed-files.txt; then
+          if grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/.*|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance-home\.spec\.mjs|tests/finance\.spec\.mjs|tests/receipt-ocr\.test\.mjs|tests/receipt-scan-ui\.spec\.mjs)$' /tmp/changed-files.txt; then
             echo "finance=true" >> "$GITHUB_OUTPUT"
           else
             echo "finance=false" >> "$GITHUB_OUTPUT"
@@ -115,7 +115,7 @@ jobs:
           else
             echo "auth=false" >> "$GITHUB_OUTPUT"
           fi
-          if [ -s /tmp/changed-files.txt ] && ! grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance\.spec\.mjs|tests/receipt-ocr\.test\.mjs|tests/receipt-scan-ui\.spec\.mjs|\.github/workflows/auth-tests\.yml|regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs|functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
+          if [ -s /tmp/changed-files.txt ] && ! grep -Eq '^(finance-ui\.(js|css)|app\.js|production-theme\.css|functions/api/finance/|tests/finance-(ui|actions|sheet-measure)\.spec\.mjs|tests/finance-home\.spec\.mjs|tests/finance\.spec\.mjs|tests/receipt-ocr\.test\.mjs|tests/receipt-scan-ui\.spec\.mjs|\.github/workflows/auth-tests\.yml|regional-settings\.js|i18n\.js|tests/(theme-locale-audit|i18n-visible-keys)\.spec\.mjs|functions/api/auth/|tests/(auth|auth-flow|security-onboarding)\.spec\.mjs)' /tmp/changed-files.txt; then
             echo "general=true" >> "$GITHUB_OUTPUT"
           else
             echo "general=false" >> "$GITHUB_OUTPUT"
