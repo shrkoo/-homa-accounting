@@ -535,7 +535,7 @@ async function handleReceiptSelection(file){
    S.receiptCurrency=receiptCurrency&&/^[A-Z]{3}$/.test(receiptCurrency)&&!receiptCurrencyMatches(receiptCurrency,fromAccount)?receiptCurrency:"";
    const currencyLabel=form?.querySelector("[data-transfer-currency]");if(currencyLabel)currencyLabel.textContent=amountUnit(S.receiptCurrency||fromAccount?.currency||receiptCurrency||"USD");
    if(to&&toAccount)to.value=toAccount.id;
-   if(amount&&receiptHasValue(fields,"amount")&&fields.amount.confidence==="high"){const raw=receiptNumber(fields.amount.value);if(/^\\d+(?:\\.\\d+)?$/.test(raw)){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}))}}
+   if(amount&&receiptHasValue(fields,"amount")&&fields.amount.confidence==="high"){const raw=receiptNumber(fields.amount.value);if(raw){amount.value=raw;amount.dispatchEvent(new Event("input",{bubbles:true}))}}
    if(dateInput&&receiptHasValue(fields,"date")&&fields.date.confidence==="high")setReceiptDate(dateInput,fields.date.value);
    if(note)note.value=[fields.bank?.value,fields.merchant?.value].filter(Boolean).join(" · ");
    applyTransferReceiptReview(fields);
