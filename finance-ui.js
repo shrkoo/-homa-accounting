@@ -291,7 +291,7 @@ async function compressReceiptImage(file){
   throw new Error("RECEIPT_COMPRESSION_FAILED");
  }finally{bitmap.close?.()}
 }
-async async function cropReceiptDetail(file){
+async function cropReceiptDetail(file){
  let bitmap;
  try{
   bitmap=await createImageBitmap(file);
@@ -329,7 +329,7 @@ function compareCriticalReceiptReads(first,second){
  }
  return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
 }
-async async function scanReceiptWithAI(file){
+async function scanReceiptWithAI(file){
  const first=await receiptScanRequest(file);
  if(first.isReceipt!==true)return first;
  try{
