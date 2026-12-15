@@ -140,3 +140,11 @@ test("receipt digit normalization supports Persian, Arabic, Devanagari and Latin
   assert.equal(receiptDigits("70,000"), "70,000");
   assert.equal(receiptAmountFromEvidence("Total: ७०,००० ₹"), "70000");
 });
+
+test("receipt digit normalization supports Persian, Arabic, Devanagari and Latin scripts", () => {
+  assert.equal(receiptDigits("۷۰٬۰۰۰"), "70٬000");
+  assert.equal(receiptDigits("٧٠٬٠٠٠"), "70٬000");
+  assert.equal(receiptDigits("७०,०००"), "70,000");
+  assert.equal(receiptDigits("70,000"), "70,000");
+  assert.equal(receiptAmountFromEvidence("Total: ७०,००० ₹"), "70000");
+});
