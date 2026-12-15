@@ -63,6 +63,7 @@ test("multilingual receipt amounts preserve locale-specific decimal and grouping
 
 test("receipt date evidence accepts common Gregorian month names across languages", () => {
   assert.equal(receiptDateFromEvidence("Date: October 14, 2024"), "2024-10-14");
+  assert.equal(receiptDateFromEvidence("التاريخ: 2024/10/14"), "2024-10-14");
   assert.equal(receiptDateFromEvidence("Fecha: 14 octubre 2024"), "2024-10-14");
   assert.equal(receiptDateFromEvidence("Datum: 14 Oktober 2024"), "2024-10-14");
 });
