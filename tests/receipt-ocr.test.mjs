@@ -132,3 +132,11 @@ test("receipt currency is derived from printed currency evidence", () => {
   assert.equal(receiptCurrencyFromEvidence("Total: € 50.00"), "EUR");
   assert.equal(receiptCurrencyFromEvidence("مبلغ: 700"), null);
 });
+
+test("receipt digit normalization supports Persian, Arabic, Devanagari and Latin scripts", () => {
+  assert.equal(receiptDigits("۷۰٬۰۰۰"), "70٬000");
+  assert.equal(receiptDigits("٧٠٬٠٠٠"), "70٬000");
+  assert.equal(receiptDigits("७०,०००"), "70,000");
+  assert.equal(receiptDigits("70,000"), "70,000");
+  assert.equal(receiptAmountFromEvidence("Total: ७०,००० ₹"), "70000");
+});
