@@ -376,3 +376,42 @@ test("Windmill Fashion Imports European receipt fixture stays EUR income with th
   assert.equal(receiptCurrencyFromEvidence(evidence),"EUR");
   assert.equal(receiptDateFromEvidence(evidence,"gregorian"),"2026-11-23");
 });
+
+
+test("Pasargad 70-billion-rial fixture preserves every three-digit group, card suffix, date and named banks",()=>{
+ const groups=receiptAmountFromGroups(["70","000","000","000"],11,10);
+ assert.equal(groups,"70000000000");
+ assert.equal(receiptAmountFromGroups(["7","000","000","000"],10,9),"7000000000");
+ assert.equal(receiptAmountFromGroups(["70","000","000","000"],10,9),null);
+ assert.equal(receiptCardLastFour("6037-9912-3456-9098"),"9098");
+ assert.equal(receiptDateFromEvidence("تاریخ: 1400/07/14","jalali"),"2021-10-06");
+ assert.deepEqual(receiptBankNamesFromEvidence("بانک مبدأ: پاسارگاد\\nبانک مقصد: ملی"),{from_bank:"پاسارگاد",to_bank:"ملی",bank:"پاسارگاد"});
+});
+
+test("dark BluBank receipt fixture preserves 50,000 IRR, 24 Azar, time and counterparty role",()=>{
+ const evidence="سه‌شنبه، ۲۴ آذر ۱۴۰۵ ساعت ۱۱:۳۳\\nمبلغ انتقال ۵۰,۰۰۰ ریال\\nانتقال‌دهنده: شیردل علی زاده\\nگیرنده: رسول علی زاده\\nblubank.com";
+ assert.equal(receiptAmountFromEvidence(evidence),"50000");
+ assert.equal(receiptCurrencyFromEvidence(evidence),"IRR");
+ assert.equal(receiptDateFromEvidence(evidence),"2026-12-15");
+ assert.equal(receiptTimeTo24h("۱۱:۳۳"),"11:33");
+ const parties=receiptPartiesFromEvidence(evidence);
+ assert.equal(receiptClassifyDirectionForUser(parties.sender.value,parties.recipient.value,"رسول علی زاده"),"income");
+ assert.equal(receiptClassifyDirectionForUser(parties.sender.value,parties.recipient.value,"شیردل علی زاده"),"expense");
+ assert.equal(receiptClassifyDirectionForUser("شیردل علی زاده","رسول علی زاده","رسول علی زاده"),"income");
+ assert.equal(receiptClassifyDirectionForUser("رسول علی زاده","شیردل علی زاده","رسول علی زاده"),"expense");
+ assert.equal(receiptClassifyDirectionForUser("رسول علی زاده","رسول علی زاده","رسول علی زاده"),"transfer");
+ assert.equal(receiptClassifyDirectionForUser("فرستنده نامشخص","گیرنده نامشخص","رسول علی زاده"),null);
+});
+
+test("a printed Persian weekday is checked against the resolved calendar date",()=>{
+ assert.deepEqual(receiptWeekdayValidation("2026-12-15","سه‌شنبه، ۲۴ آذر ۱۴۰۵"),{valid:true,printed:"سه‌شنبه",expected:"سه‌شنبه"});
+ assert.equal(receiptWeekdayValidation("2026-12-15","چهارشنبه، ۲۴ آذر ۱۴۰۵").valid,false);
+});
+
+test("independent OCR disagreement always creates explicit choices rather than a silent amount",()=>{
+ const options=receiptBuildReviewOptions("70,000,000,000","7,000,000,000",receiptParseAmountToken);
+ assert.deepEqual(options.map(x=>x.value),["70000000000","7000000000"]);
+ assert.deepEqual(options.map(x=>x.source),["Gemini","Groq"]);
+ const agreement=receiptBuildReviewOptions("50,000","50,000",receiptParseAmountToken);
+ assert.equal(agreement.length,1);
+});
