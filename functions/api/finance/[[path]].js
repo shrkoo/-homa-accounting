@@ -49,7 +49,7 @@ export function receiptParseAmountToken(value){
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount(?:\s+received)?|total(?:\s+amount)?|grand\s*total|paid|montant(?:\s*total)?|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
- const number="[0-9](?:[0-9\\s\\u00a0\\u202f'’‘٬،.,]*[0-9])?";
+ const number="[0-9](?:[0-9 \t\u00a0\u202f'’‘٬،٫.,]*[0-9])?";
  const afterLabel=new RegExp(labels.source+"\\s*[:：]?\\s*(?:(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم)\\s*|[€$£₹₺₽¥₩₫₪₦]\\s*)?("+number+")(?=\\s*(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])|\\s|$)","iu").exec(source);
  if(afterLabel){const parsed=receiptParseAmountToken(afterLabel[1]);if(parsed)return parsed}
  const currencyAmount=new RegExp("(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])\\s*("+number+")|("+number+")\\s*(?:[A-Z]{3}|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|EUR|USD|GBP|CAD|AUD|CHF|INR|JPY|CNY|TRY|ریال|تومان|درهم|[€$£₹₺₽¥₩₫₪₦])","iu").exec(source);
