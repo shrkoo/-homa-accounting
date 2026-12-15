@@ -107,6 +107,8 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await page.locator("#finance-transaction-form [data-transaction-kind=expense]").click();
  await page.locator("#finance-transaction-form [name=amount]").fill("200.00");
  await page.locator("#finance-transaction-form [name=occurred_on]").fill("2026-11-20");
+ const receiptSubmitDebug=await page.locator("#finance-transaction-form").evaluate(form=>({kind:form.elements.kind?.value,account:form.elements.account_id?.value,amount:form.elements.amount?.value,date:form.elements.occurred_on?.value,disabled:form.querySelector("[data-form-submit]")?.disabled,pending:[...form.querySelectorAll('[data-receipt-choice-pending="true"]')].map(x=>x.dataset.receiptChoice),currencyLabel:form.querySelector("[data-amount-currency]")?.textContent,uncertain:form.querySelectorAll(".receipt-field-uncertain,[data-receipt-confidence]").length,summary:form.querySelector("[data-receipt-final-summary]")?.textContent}));
+ console.log("RECEIPT_SUBMIT_DEBUG",JSON.stringify(receiptSubmitDebug));
  await expect(page.locator("#finance-transaction-form [data-form-submit]")).toBeEnabled();
  await expect(page.locator("#finance-transaction-form [data-receipt-final-summary]")).toContainText("200.00");
  const manualReceiptId=await page.locator("#finance-transaction-form [name=receipt_id]").inputValue();
