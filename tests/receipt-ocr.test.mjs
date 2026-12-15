@@ -395,6 +395,8 @@ test("dark BluBank receipt fixture preserves 50,000 IRR, 24 Azar, time and count
  assert.equal(receiptDateFromEvidence(evidence),"2026-12-15");
  assert.equal(receiptTimeTo24h("۱۱:۳۳"),"11:33");
  const parties=receiptPartiesFromEvidence(evidence);
+ assert.equal(parties.sender.value,"شیردل علی زاده");
+ assert.equal(parties.recipient.value,"رسول علی زاده");
  assert.equal(receiptClassifyDirectionForUser(parties.sender.value,parties.recipient.value,"رسول علی زاده"),"income");
  assert.equal(receiptClassifyDirectionForUser(parties.sender.value,parties.recipient.value,"شیردل علی زاده"),"expense");
  assert.equal(receiptClassifyDirectionForUser("شیردل علی زاده","رسول علی زاده","رسول علی زاده"),"income");
