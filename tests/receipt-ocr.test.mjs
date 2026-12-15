@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptEvidenceRules, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
@@ -73,6 +73,16 @@ test("receipt currency detection covers common international currencies without 
   assert.equal(receiptCurrencyFromEvidence("Total $100"), null);
   assert.equal(receiptCurrencyFromEvidence("Total 100 CHF"), "CHF");
   assert.equal(receiptCurrencyFromEvidence("مبلغ ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
+});
+
+test("receipt bank and identifier evidence labels are accepted across supported scripts", () => {
+  assert.match(receiptEvidenceRules.transaction_number, /transaction/i);
+  assert.equal(receiptEvidenceRules.transaction_number.test("Número de transacción"), true);
+  assert.equal(receiptEvidenceRules.tracking_number.test("رقم التتبع"), true);
+  assert.equal(receiptEvidenceRules.reference_number.test("Referenznummer"), true);
+  assert.equal(receiptEvidenceRules.payment_id.test("رقم الدفع"), true);
+  assert.equal(receiptEvidenceRules.from_bank.test("Banque émettrice"), true);
+  assert.equal(receiptEvidenceRules.to_bank.test("收款银行"), true);
 });
 
 test("receipt amount evidence restores omitted zeros from the printed amount line", () => {
