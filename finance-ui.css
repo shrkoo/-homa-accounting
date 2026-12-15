@@ -633,12 +633,12 @@ body.finance-sheet-open .finance-nav{display:none!important}
 html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transaction-fields{max-width:100%;overflow-x:hidden}
 .finance-receipt-diagnostics,.finance-receipt-diagnostics pre,.finance-receipt-diagnostics summary,.finance-receipt-choice,.finance-receipt-final-summary{max-width:100%;min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .finance-receipt-diagnostics pre{white-space:pre-wrap;overflow-x:hidden;line-height:1.8}
-.finance-receipt-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:var(--surface-2);border:1px solid var(--income);color:var(--text)}
+.finance-receipt-choice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;background:var(--surface-2);border:1px solid var(--green);color:var(--text)}
 .finance-receipt-choice small{grid-column:1/-1;color:var(--text);font-weight:800;font-size:13px}
-.finance-receipt-choice .finance-receipt-choice-option{min-width:0;min-height:46px;padding:9px 12px;border:1px solid var(--income);border-radius:11px;background:var(--income);color:var(--text);font:800 13px Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 8px #0003}
-.finance-receipt-choice .finance-receipt-choice-option.is-selected{background:var(--text);border-color:var(--income);color:#fff;box-shadow:inset 0 0 0 2px var(--income)}
+.finance-receipt-choice .finance-receipt-choice-option{min-width:0;min-height:46px;padding:9px 12px;border:1px solid var(--green);border-radius:11px;background:var(--green);color:var(--text);font:800 13px Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;box-shadow:0 2px 8px #0003}
+.finance-receipt-choice .finance-receipt-choice-option.is-selected{background:var(--text);border-color:var(--green);color:#fff;box-shadow:inset 0 0 0 2px var(--green)}
 .finance-receipt-choice .finance-receipt-choice-option:disabled{opacity:1;cursor:default}
-.finance-receipt-final-summary{margin:12px 0 4px;padding:11px 13px;border:1px solid var(--income);border-radius:12px;background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;line-height:1.8}
+.finance-receipt-final-summary{margin:12px 0 4px;padding:11px 13px;border:1px solid var(--green);border-radius:12px;background:var(--surface-2);color:var(--text);font-size:13px;font-weight:800;line-height:1.8}
 .finance-receipt-final-summary[hidden]{display:none}
 .finance-receipt-preview-wrap{min-width:0;max-width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .finance-receipt-preview-wrap button{min-width:0;max-width:100%;border:0;background:transparent;color:inherit;padding:0;text-align:start}
