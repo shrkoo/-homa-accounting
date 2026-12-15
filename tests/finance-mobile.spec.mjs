@@ -96,6 +96,7 @@ test("mobile home, receipt guide, transfer form and activity layout", async ({ p
       const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
       return (await response.json()).items.filter(item => item.name === n).length;
     }, name)).toBe(1);
+    await expect(accountForm.locator('[name="name"]')).toHaveValue("");
   }
   const accounts = await page.evaluate(async names => {
     const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
