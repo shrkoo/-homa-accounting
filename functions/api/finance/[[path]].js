@@ -169,6 +169,7 @@ export function receiptAmountFromGroups(groups,digitCount=null,zeroCount=null,fr
  const decimal=receiptDigits(fraction).replace(/[^0-9]/g,"");
  return integer+(decimal?"."+decimal:"");
 }
+export function receiptCardLastFour(value){const digits=receiptDigits(value).replace(/[^0-9]/g,"");return digits.length>=4?digits.slice(-4):null}
 export function receiptBuildReviewOptions(primary,secondary,normalize=value=>String(value??"").trim()){
  const values=[{value:primary,source:"Gemini",label:primary},{value:secondary,source:"Groq",label:secondary}].filter(item=>item.value!=null&&String(item.value).trim()).map(item=>({...item,value:normalize(item.value)})).filter(item=>item.value);
  return values.filter((item,index,array)=>array.findIndex(other=>other.value===item.value)===index);
@@ -502,7 +503,7 @@ async function route(req,env,path){
      if(name==="amount"){if(Array.isArray(obj?.amount_groups)&&obj.amount_groups.length)return receiptAmountFromGroups(obj.amount_groups,obj.amount_integer_digit_count,obj.amount_zero_count,obj.amount_fraction?.value||"");return raw?receiptParseAmountToken(raw)||receiptAmountFromEvidence(obj?.amount?.evidence||""):null;}
      if(name==="date")return receiptDateFromEvidence(verifiedValue(obj,"date_raw")||raw,obj?.date_calendar?.value||"")||(raw?receiptDateToISO(raw):null);
      if(name==="time")return raw?receiptTimeTo24h(raw):null;
-     if(name==="card_number")return raw?normalizeIdentifier(raw).slice(-4):null;
+     if(name==="card_number")return raw?receiptCardLastFour(raw):null;
      if(["iban","account_number","from_account_id","to_account_id"].includes(name))return raw?normalizeIdentifier(raw):null;
      return raw;
     };
