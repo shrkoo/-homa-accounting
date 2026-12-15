@@ -385,6 +385,7 @@ async function route(req,env,path){
  }
  if(resource==="receipts"){
   if(method==="POST"&&id==="scan"){
+    if(String(env.AI_RECEIPT_ENABLED||"false").toLowerCase()!=="true")return fail("خواندن خودکار رسید فعلاً غیرفعال است.",409,"RECEIPT_AI_DISABLED");
    const scanStartedAt=Date.now(),requestId=crypto.randomUUID();
    const form=await req.formData(),file=form.get("file");
    let provider="gemini",modelName=resolveReceiptGeminiModel(env);
