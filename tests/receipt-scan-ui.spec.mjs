@@ -100,7 +100,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2024-10-14");
   await expect(page.locator("#finance-transfer-form [name=from_account_id]")).toHaveValue(sourceAccountId);
   await expect(page.locator("#finance-transfer-form [name=to_account_id]")).toHaveValue(destinationAccountId);
-  await expect(page.locator("#finance-transfer-form [name=country]")).toHaveValue("Germany");
+  await expect(page.locator("#finance-transfer-form [name=country]")).toHaveValue("DE");
   await expect(page.locator("#finance-transfer-form [name=bank]")).toHaveValue("Bank Alpha");
   await expect(page.locator("#finance-transfer-form [name=counterparty]")).toHaveValue("Example Recipient");
   await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Example Store/);
@@ -126,6 +126,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
 
   await scan("transfer-persian");
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("70000000000");
+  await expect(page.locator("#finance-transfer-form [name=country]")).toHaveValue("IR");
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2021-10-06");
   await expect(page.locator("#finance-transfer-form [name=bank]")).toHaveValue("بانک پاسارگاد");
   await expect(page.locator("#finance-transfer-form [name=to_bank]")).toHaveValue("بانک ملی");
