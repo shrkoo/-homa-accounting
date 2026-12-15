@@ -54,6 +54,10 @@ export function receiptParseAmountToken(value){
  const n=Number(token);if(!Number.isFinite(n)||n<=0)return null;
  const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\d)/,"")+(fraction!==undefined?"."+fraction:"");
 }
+export function receiptHasAmountWordsEvidence(evidence){
+ const source=receiptDigits(evidence).normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLocaleLowerCase();
+ return /(?:amount\\s+(?:written\\s+)?in\\s+words|amount\\s+words|in\\s+words|written\\s+amount|amount\\s+spelled|amount\\s+in\\s+letters|مبلغ\\s*(?:به|ب)\\s*حروف|مبلغ\\s*کتبی|المبلغ\\s*(?:بالحروف|كتابة)|montant\\s+en\\s+lettres|betrag\\s+in\\s+wörtern)/iu.test(source);
+}
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount(?:\s+received)?|total(?:\s+amount)?|grand\s*total|paid|montant(?:\s*total)?|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
@@ -386,7 +390,11 @@ async function route(req,env,path){
     verifyCritical("amount",(value)=>receiptParseAmountToken(value)||receiptAmountFromEvidence(value));
     verifyCritical("date",(value,source)=>receiptDateToISO(value)||receiptDateFromEvidence(value,source?.date_calendar?.value||"jalali"));
     const wordsPrimary=verifiedValue(fields,"amount_words"),wordsSecondary=verifiedValue(verificationParsed,"amount_words");
-    if(wordsPrimary&&wordsSecondary){verifyCritical("amount_words",(value)=>receiptDigits(value).replace(/[\\s،,؛;]+/g," ").trim().toLowerCase());}else if(wordsPrimary||wordsSecondary){fields.amount_words={...fields.amount_words,value:wordsPrimary||wordsSecondary,confidence:"low",evidence:"رسید مبلغ به حروف دارد، اما دو خوانش آن را تأیید نکردند"}}else fields.amount_words={...fields.amount_words,value:null,confidence:"low",evidence:""};
+    const amountWordsEvidence=receiptHasAmountWordsEvidence([fields.receipt_text.value,fields.amount_words.evidence].filter(Boolean).join(" "));
+    if(!amountWordsEvidence)fields.amount_words={...fields.amount_words,value:null,confidence:"low",evidence:""};
+    else if(wordsPrimary&&wordsSecondary){verifyCritical("amount_words",(value)=>receiptDigits(value).replace(/[\\s،,؛;]+/g," ").trim().toLowerCase());}
+    else if(wordsPrimary||wordsSecondary){fields.amount_words={...fields.amount_words,value:wordsPrimary||wordsSecondary,confidence:"low",evidence:"رسید مبلغ به حروف دارد، اما دو خوانش آن را تأیید نکردند"}}
+    else fields.amount_words={...fields.amount_words,value:null,confidence:"low",evidence:"رسید دارای مبلغ به حروف است، اما متن آن خوانده نشد"};
     if(fields.direction.value){fields.direction.value=normalizeReceiptDirection(fields.direction.value);if(!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};}
      if(!["income","expense","transfer"].includes(fields.direction.value)){const classification=String(fields.document_type.value||"")+" "+String(fields.category.value||"")+" "+String(fields.description.value||"")+" "+String(fields.receipt_text.value||"");const inferred=receiptInferDirection(classification);fields.direction={...fields.direction,value:inferred,confidence:"low",evidence:"نوع تراکنش نامطمئن است؛ گزینه پیش‌فرض برای بازبینی انتخاب شد"}}
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
