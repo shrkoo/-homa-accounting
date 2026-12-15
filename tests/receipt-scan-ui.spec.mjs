@@ -135,3 +135,5 @@ test.afterEach(async ({ page }) => {
     if (session.status !== 401) throw new Error("Finance actions test session still exists");
   });
 });
+
+// Transfer receipt review UI is exercised in the receipt scan test.
