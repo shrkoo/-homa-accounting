@@ -196,3 +196,22 @@ test("Hijri receipt dates convert using the labelled source calendar", () => {
   assert.equal(receiptDateFromEvidence("Date: 1445/09/10", "hijri"), "2024-03-20");
   assert.equal(receiptDateFromEvidence("التاريخ: ١٤٤٥/٠٩/١٠", "hijri"), "2024-03-20");
 });
+
+test("foreign receipt fixture reads localized amount with currency and weekday month-name date", () => {
+  const foreignReceipt = {
+    amount: receiptAmountFromEvidence("Total amount: 7.000,50 EUR"),
+    currency: receiptCurrencyFromEvidence("Total amount: 7.000,50 EUR"),
+    date: receiptDateFromEvidence("Tuesday, 24 December 2024 11:33", "gregorian")
+  };
+  assert.deepEqual(foreignReceipt, {
+    amount: "7000.50",
+    currency: "EUR",
+    date: "2024-12-24"
+  });
+});
+
+test("Persian named-month receipt date with weekday and time is normalized on server", () => {
+  assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵ ۱۱:۳۳", "jalali"), "2026-12-15");
+  assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "50000");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "IRR");
+});
