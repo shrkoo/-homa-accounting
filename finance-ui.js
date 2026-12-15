@@ -318,8 +318,8 @@ async function cropReceiptDetail(file,fields={}){
   return new File([blob],"homa-receipt-critical-fields.jpg",{type:"image/jpeg",lastModified:Date.now()});
  }catch{return file}finally{bitmap?.close?.()}
 }
-async function receiptScanRequest(file){
- const form=new FormData();form.append("file",file);
+async function receiptScanRequest(file,provider="groq"){
+ const form=new FormData();form.append("file",file);form.append("provider",provider);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form}),data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.upstreamStatus=Number(data.upstream_status)||0;error.requestId=data.request_id||"";error.timings=data.timings_ms||{};error.suggestedModel=data.suggested_model||"";throw error}
  return {fields:data.fields||{},timings:data.timings_ms||{},processingMs:Number(data.processing_ms)||0,model:data.model||"",isReceipt:data.is_receipt,message:data.message||""};
@@ -346,20 +346,15 @@ function compareCriticalReceiptReads(first,second){
  return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
 }
 async function scanReceiptWithAI(file){
- const first=await receiptScanRequest(file);
- if(first.isReceipt!==true)return first;
- const fields=first.fields||{};
- try{
-  const crop=await cropReceiptDetail(file,fields);
-  console.info("Homa receipt scan stage",{stage:"critical_second_read",phase:"started",bytes:crop.size,model:first.model});
-  const second=await receiptScanRequest(crop);
-  console.info("Homa receipt scan stage",{stage:"critical_second_read",phase:"complete",model:second.model,timings:second.timings});
-  return compareCriticalReceiptReads(first,second);
- }catch(error){
-  const uncertain={...fields};
-  for(const name of ["amount","date"])uncertain[name]={...(uncertain[name]||{}),confidence:"low",review_reason:"خواندن دوم کامل نشد؛ تأیید مستقل موجود نیست"};
-  return {...first,fields:uncertain,secondReadError:String(error?.message||"SECOND_READ_FAILED")};
- }
+ const [groqResult,geminiResult]=await Promise.allSettled([receiptScanRequest(file,"groq"),receiptScanRequest(file,"gemini")]);
+ if(groqResult.status==="rejected"&&geminiResult.status==="rejected")throw groqResult.reason||geminiResult.reason;
+ if(groqResult.status==="rejected"){const only=geminiResult.value,fields={...(only.fields||{})};for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Groq در دسترس نبود"};return {...only,fields,secondReadError:"GROQ_READ_FAILED"}}
+ if(geminiResult.status==="rejected"){const only=groqResult.value,fields={...(only.fields||{})};for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Gemini کامل نشد"};return {...only,fields,secondReadError:String(geminiResult.reason?.message||"GEMINI_READ_FAILED")}}
+ const first=groqResult.value,second=geminiResult.value;
+ if(first.isReceipt!==true&&second.isReceipt!==true)return first;
+ if(first.isReceipt!==second.isReceipt){const chosen=first.isReceipt===true?first:second,fields={...(chosen.fields||{})};for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"دو مدل درباره رسید بودن تصویر توافق ندارند"};return {...chosen,fields,classificationDisagreement:true,secondRead:{model:second.model||"",timings:second.timings||{}}}}
+ console.info("Homa receipt scan stage",{stage:"independent_second_read",phase:"complete",models:[first.model,second.model],timings:[first.timings,second.timings]});
+ return compareCriticalReceiptReads(first,second);
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient","sender"].flatMap(name=>[fields?.[name]?.value,fields?.[name]?.evidence]).concat(fields?.receipt_text?.value||"").filter(Boolean).join(" ");return /(?:\*{2,}|[xX]{3,}|[•●]{2,}|█{2,}|<redacted>|redacted|censored|masked|hidden|پوشیده|سانسور|مخفی|محو(?:\s+شده)?)/i.test(String(parts))}
