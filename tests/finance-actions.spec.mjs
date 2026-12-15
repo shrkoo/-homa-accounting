@@ -219,8 +219,10 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   expect(security).toBe(200);
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
+  const scenarios = ["expense", "income", "transfer"];
+  let scenarioIndex = 0;
   await page.route(/\/api\/finance\/receipts\/scan$/, async route => {
-    const scenario = route.request().headers()["x-test-receipt-kind"] || "expense";
+    const scenario = scenarios[scenarioIndex++] || "expense";
     const field = (value, evidence = "", confidence = "high") => ({ value, evidence, confidence });
     const fields = {
       direction: field(scenario, scenario === "transfer" ? "bank transfer" : scenario === "income" ? "deposit received" : "purchase payment"),
@@ -252,8 +254,8 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
   await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50");
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("2024-10-14");
-  await expect(page.locator("#finance-transaction-form [name=note]")).toContainText?.("Example Store");
-  await page.locator("#finance-transaction-form [data-action=close-sheet]").click();
+  await expect(page.locator("#finance-transaction-form [name=note]")).toHaveValue(/Example Store/);
+  await page.locator(".finance-transaction-sheet .sheet-x").click();
 
   await scan("income");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("income");
