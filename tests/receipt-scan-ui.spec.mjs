@@ -56,6 +56,12 @@ test.afterEach(async ({ page }) => {
       read("/api/finance/accounts?limit=100")
     ]);
     if (!transfers || !transactions || !categories || !accounts) return;
+    for (const transfer of transfers.items || []) {
+      if (transfer.receipt_id) {
+        const receipt = await fetch("/api/finance/receipts/" + encodeURIComponent(transfer.receipt_id), { method: "DELETE", credentials: "include" });
+        if (!receipt.ok && receipt.status !== 404) throw new Error("Receipt cleanup failed");
+      }
+    }
     for (const [path, items] of [
       ["/api/finance/transfers/", transfers.items || []],
       ["/api/finance/transactions/", transactions.items || []],
