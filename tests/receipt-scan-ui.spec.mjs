@@ -168,7 +168,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
 
   // Intentionally never answer either model request. The client watchdog must
   // abort both attempts and replace the waiting screen with actionable timeout UI.
-  await page.route(/\\/api\\/finance\\/receipts\\/scan$/, async () => new Promise(() => {}));
+  await page.route(/\/api\/finance\/receipts\/scan$/, async () => new Promise(() => {}));
   await page.locator('[data-action="scan-receipt"]').click();
   await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
   await page.locator("#finance-receipt-gallery").setInputFiles(image);
