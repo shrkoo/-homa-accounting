@@ -51,10 +51,11 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("2026-12-15");
  await expect(page.locator("#finance-transaction-form [data-amount-words]")).toHaveText("");
  await expect(page.locator("#finance-receipt-ocr-status")).toContainText("مدل جایگزین");
+ expect(scanRequests).toBe(2);
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("HTTP 429");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("1200ms");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("qwen/qwen3.8-27b");
- expect(scanRequests).toBe(2);
+ expect(scanRequests).toBe(1);
  await expect(page.locator("#finance-transaction-form")).toContainText("HTTP 429");
  await expect(page.locator("#finance-transaction-form")).toContainText("1200ms");
  await expect(page.locator("#finance-transaction-form [name=receipt_id]")).not.toHaveValue("",{timeout:20000});
