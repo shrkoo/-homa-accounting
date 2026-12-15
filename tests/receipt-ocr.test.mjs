@@ -54,6 +54,27 @@ test("foreign-currency transactions do not change the account's own-currency bal
   assert.match(ACCOUNT_BALANCE_SQL, /t\.currency=a\.currency/);
 });
 
+test("multilingual receipt amounts preserve locale-specific decimal and grouping separators", () => {
+  assert.equal(receiptAmountFromEvidence("Total: 7.000,50 EUR"), "7000.50");
+  assert.equal(receiptAmountFromEvidence("Montant: 7 000,50 €"), "7000.50");
+  assert.equal(receiptAmountFromEvidence("المبلغ الإجمالي: ٧٬٠٠٠٫٥٠ ريال"), "7000.50");
+  assert.equal(receiptAmountFromEvidence("Amount: 7,000.50 USD"), "7000.50");
+});
+
+test("receipt date evidence accepts common Gregorian month names across languages", () => {
+  assert.equal(receiptDateFromEvidence("Date: October 14, 2024"), "2024-10-14");
+  assert.equal(receiptDateFromEvidence("Fecha: 14 octubre 2024"), "2024-10-14");
+  assert.equal(receiptDateFromEvidence("Datum: 14 Oktober 2024"), "2024-10-14");
+});
+
+test("receipt currency detection covers common international currencies without guessing ambiguous symbols", () => {
+  assert.equal(receiptCurrencyFromEvidence("Total 100 ₹"), "INR");
+  assert.equal(receiptCurrencyFromEvidence("Amount 100 ₺"), "TRY");
+  assert.equal(receiptCurrencyFromEvidence("Total $100"), null);
+  assert.equal(receiptCurrencyFromEvidence("Total 100 CHF"), "CHF");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
+});
+
 test("receipt amount evidence restores omitted zeros from the printed amount line", () => {
   assert.equal(receiptAmountFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "70000000000");
   assert.equal(receiptAmountFromEvidence("مبلغ: 7,000,000,000"), "7000000000");
