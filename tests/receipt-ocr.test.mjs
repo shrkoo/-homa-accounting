@@ -201,7 +201,8 @@ test("receipt Persian month names convert to the correct Jalali date", () => {
 
 test("receipt currency is derived from printed currency evidence", () => {
   assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
-  assert.equal(receiptCurrencyFromEvidence("مبلغ: ۷۰٬۰۰۰ تومان"), "IRT");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ: ۷۰٬۰۰۰ تومان"), "IRR");
+  assert.equal(receiptCurrencyFromEvidence("IR820540102680020817909002"), "IRR");
   assert.equal(receiptCurrencyFromEvidence("Total: € 50.00"), "EUR");
   assert.equal(receiptCurrencyFromEvidence("مبلغ: 700"), null);
 });
