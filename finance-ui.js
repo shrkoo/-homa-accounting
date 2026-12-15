@@ -199,12 +199,18 @@ function receiptCountryName(code){try{return new Intl.DisplayNames([loc()==="fa"
 function receiptCountryFlag(code){return [...String(code||"")].length===2?String.fromCodePoint(...[...String(code).toUpperCase()].map(ch=>127397+ch.charCodeAt(0))):"🌐"}
 function receiptCountryOptions(selected=""){return RECEIPT_COUNTRY_CODES.map(code=>'<option value="'+code+'" '+(code===selected?"selected":"")+'>'+receiptCountryFlag(code)+' '+esc(receiptCountryName(code))+'</option>').join("")}
 function inferReceiptCountry(fields){
- const explicit=String(fields?.country?.value||"").trim().toUpperCase(),currency=String(fields?.currency?.value||"").toUpperCase(),language=String(fields?.language?.value||"").toLowerCase();
+ const explicit=String(fields?.country?.value||"").trim().toUpperCase(),currency=String(fields?.currency?.value||"").toUpperCase(),symbol=String(fields?.currency_symbol?.value||"").normalize("NFKC").trim(),language=String(fields?.language?.value||"").toLowerCase();
  const countryAliases={"IRAN":"IR","ISLAMIC REPUBLIC OF IRAN":"IR","ایران":"IR","GERMANY":"DE","DEUTSCHLAND":"DE","آلمان":"DE","UNITED STATES":"US","UNITED STATES OF AMERICA":"US","USA":"US","US":"US","آمریکا":"US","UNITED KINGDOM":"GB","UK":"GB","BRITAIN":"GB","INDIA":"IN","هند":"IN","TURKEY":"TR","TÜRKIYE":"TR","FRANCE":"FR","فرانسه":"FR","CANADA":"CA","کانادا":"CA","AUSTRALIA":"AU","استرالیا":"AU","UNITED ARAB EMIRATES":"AE","UAE":"AE","امارات":"AE","SAUDI ARABIA":"SA","عربستان":"SA"};if(countryAliases[explicit])return countryAliases[explicit];
- const bank=[fields?.from_bank?.value,fields?.to_bank?.value,fields?.bank?.value].filter(Boolean).join(" ").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- if(/پاسارگاد|بانک\s*ملی|بانک\s*ملي|بانک\s*ملت/.test(bank)&&(currency==="IRR"||language==="fa"||language==="prs"))return "IR";
- if(currency==="IRR"&&["fa","prs"].includes(language))return "IR";
  const normalizeCountryLabel=value=>String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[\\s._-]/g,"");const wanted=normalizeCountryLabel(explicit);for(const code of RECEIPT_COUNTRY_CODES){const names=[receiptCountryName(code),code];for(const locale of ["en","fa","de","fr","es","ar","tr"]){try{names.push(new Intl.DisplayNames([locale],{type:"region"}).of(code))}catch{}}if(names.some(name=>normalizeCountryLabel(name)===wanted))return code}
+ const bank=[fields?.from_bank?.value,fields?.to_bank?.value,fields?.bank?.value].filter(Boolean).join(" ").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLowerCase();
+ const bankRules=[[/پاسارگاد|بانک\\s*ملی|بانک\\s*ملي|بانک\\s*ملت|mellat bank|bank pasargad|melli bank/,"IR"],[/deutsche bank|commerzbank|sparkasse|volksbank/,"DE"],[/barclays|lloyds bank|natwest|hsbc uk|monzo|revolut uk/,"GB"],[/chase|jpmorgan|bank of america|wells fargo|capital one|citibank usa/,"US"],[/bnp paribas|credit agricole|societe generale|la banque postale/,"FR"],[/ing bank|rabobank|abn amro/,"NL"],[/icici|hdfc bank|state bank of india|axis bank/,"IN"],[/emirates nbd|first abu dhabi bank|adcb|mashreq/,"AE"],[/al rajhi|saudi national bank|riyad bank/,"SA"],[/garanti bbva|isbank|ziraat bank/,"TR"],[/bank of china|icbc|china construction bank/,"CN"],[/mizuho|mitsubishi ufj|sumitomo mitsui/,"JP"],[/dbs bank|ocbc|united overseas bank/,"SG"],[/banco do brasil|itau|bradesco/,"BR"],[/standard bank|absa|fnb south africa/,"ZA"]];
+ for(const [pattern,code] of bankRules)if(pattern.test(bank))return code;
+ const currencyCountry={IRR:"IR",IRT:"IR",GBP:"GB",INR:"IN",TRY:"TR",AED:"AE",SAR:"SA",JPY:"JP",CNY:"CN",KRW:"KR",THB:"TH",CHF:"CH",SEK:"SE",NOK:"NO",DKK:"DK",PLN:"PL",CZK:"CZ",HUF:"HU",PKR:"PK",BDT:"BD",IDR:"ID",MYR:"MY",SGD:"SG",HKD:"HK",NZD:"NZ",ZAR:"ZA",BRL:"BR",MXN:"MX",PHP:"PH",VND:"VN",EGP:"EG",KWD:"KW",QAR:"QA",OMR:"OM",BHD:"BH",JOD:"JO",LKR:"LK",NPR:"NP",TWD:"TW",RUB:"RU",UAH:"UA",ILS:"IL",NGN:"NG",KES:"KE",GHS:"GH"};
+ if(currencyCountry[currency])return currencyCountry[currency];
+ const symbolCountry={"₹":"IN","₺":"TR","₩":"KR","zł":"PL","R$":"BR","S$":"SG","HK$":"HK","A$":"AU","C$":"CA","NZ$":"NZ","د.إ":"AE","ر.س":"SA","£":"GB"};
+ if(symbolCountry[symbol])return symbolCountry[symbol];
+ if(["fa","prs"].includes(language))return "IR";
+ const languageCountry={de:"DE",fr:"FR",es:"ES",tr:"TR"};if(languageCountry[language])return languageCountry[language];
  return /^[A-Z]{2}$/.test(explicit)&&RECEIPT_COUNTRY_CODES.includes(explicit)?explicit:"";
 }
 function transferForm(item){
