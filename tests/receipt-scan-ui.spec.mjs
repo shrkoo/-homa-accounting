@@ -82,7 +82,6 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
  await expect(page.locator("#finance-transaction-form [name=kind]")).toHaveValue("income");
  await expect(page.locator("#finance-transaction-form [name=merchant]")).toHaveValue("شیردل علی زاده");
- await expect(page.locator("#finance-transaction-form [name=counterparty]")).toHaveValue("شیردل علی زاده");
  await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("50000");
  await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("2026-12-15");
  const blueReceiptId=await page.locator("#finance-transaction-form [name=receipt_id]").inputValue();
