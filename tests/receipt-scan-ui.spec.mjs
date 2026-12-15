@@ -73,7 +73,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
     await page.locator('[data-action="scan-receipt"]').click();
     await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
     await page.locator("#finance-receipt-gallery").setInputFiles(image);
-    if(kind!=="transfer-uncertain")await expect(page.locator("#finance-transaction-form [name=amount], #finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else await expect(page.getByTestId("finance-transfer-form")).toBeVisible({timeout:30000});
+    if(kind==="expense"||kind==="income")await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else if(kind==="transfer")await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50", { timeout: 30000 });else await expect(page.getByTestId("finance-transfer-form")).toBeVisible({timeout:30000});
   };
   await scan("expense");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
