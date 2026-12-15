@@ -428,7 +428,7 @@ async function route(req,env,path){
        return {result,model,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
       }catch(error){
        const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");
-       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,2000)});
+       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ")});
        throw error;
       }
      };
@@ -472,7 +472,7 @@ async function route(req,env,path){
       const output=body?.choices?.[0]?.message?.content||"",result=parseModelJson(output,model,body?.choices?.[0]?.finish_reason);
       modelErrors.push({provider:"Groq",model,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ معتبر دریافت شد."});
       return {result,model,provider:"groq",httpStatus:response.status,elapsed:Date.now()-started};
-     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,2000)});throw error}
+     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ")});throw error}
      finally{deadline.clear()}
     };
     try{
