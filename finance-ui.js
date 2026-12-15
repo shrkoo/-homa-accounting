@@ -400,13 +400,13 @@ function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient",
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
 function receiptNumber(value){
  let source=String(value??"").normalize("NFKC").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(/[٫]/g,".").replace(/[\u200e\u200f\u202a-\u202e]/g,"");
- const match=source.match(/[0-9][0-9.,'’‘\\s\\u00a0\\u202f\\u2009٬،]*/);if(!match)return "";
- let token=match[0].trim().replace(/[\\s\\u00a0\\u202f\\u2009'’‘٬،]/g,"");
+ const match=source.match(/[0-9][0-9.,'’‘\s\u00a0\u202f\u2009٬،]*/);if(!match)return "";
+ let token=match[0].trim().replace(/[\s\u00a0\u202f\u2009'’‘٬،]/g,"");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
- if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\\./g,"").replace(",",".")}
+ if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
  else if(comma>=0){const groups=token.split(","),tail=groups.at(-1);token=tail.length===3&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token.replace(",",".")}
  else if(dot>=0){const groups=token.split(".");token=groups.length>1&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token}
- return /^\\d+(?:\\.\\d+)?$/.test(token)&&Number.isFinite(Number(token))?token:"";
+ return /^\d+(?:\.\d+)?$/.test(token)&&Number.isFinite(Number(token))?token:"";
 }
 function receiptCurrencyMatches(currency,accountValue){const c=String(currency||"").toUpperCase(),a=String(accountValue?.currency||"").toUpperCase();return !!c&&!!a&&c===a}
 function receiptBankAccount(bank,currency){
@@ -475,7 +475,7 @@ function applyReceiptAIFields(fields){
  setReceiptAmountWords(form,fields);
  S.receiptReviewBatch=false;syncExpenseReceiptReview();S.receiptReviewFinalized=true;syncReceiptSubmitAvailability();return [...new Set(uncertain)];
 }
-function receiptHasAmountWordsEvidence(fields){const source=[fields?.receipt_text?.value,fields?.amount_words?.evidence].filter(Boolean).join(" ").normalize("NFKC");return /(?:amount\\s+(?:written\\s+)?in\\s+words|amount\\s+words|in\\s+words|written\\s+amount|amount\\s+spelled|amount\\s+in\\s+letters|مبلغ\\s*(?:به|ب)\\s*حروف|مبلغ\\s*کتبی|المبلغ\\s*(?:بالحروف|كتابة)|montant\\s+en\\s+lettres|betrag\\s+in\\s+wörtern)/iu.test(source)}
+function receiptHasAmountWordsEvidence(fields){const source=[fields?.receipt_text?.value,fields?.amount_words?.evidence].filter(Boolean).join(" ").normalize("NFKC");return /(?:amount\s+(?:written\s+)?in\s+words|amount\s+words|in\s+words|written\s+amount|amount\s+spelled|amount\s+in\s+letters|مبلغ\s*(?:به|ب)\s*حروف|مبلغ\s*کتبی|المبلغ\s*(?:بالحروف|كتابة)|montant\s+en\s+lettres|betrag\s+in\s+wörtern)/iu.test(source)}
 function setReceiptAmountWords(form,fields){const node=form?.querySelector("[data-amount-words]"),value=String(fields?.amount_words?.value||"").trim(),present=receiptHasAmountWordsEvidence(fields),verified=present&&!!value&&String(fields?.amount_words?.confidence||"").toLowerCase()==="high";if(node){node.textContent=!present||!value?"":verified?value.slice(0,240):"مبلغ به حروف روی رسید وجود دارد، اما در دو خواندن تأیید نشد؛ بررسی کنید.";node.classList.toggle("finance-receipt-uncertain",present&&!!value&&!verified);node.classList.toggle("hidden",!present||!value)}}
 function receiptExtraNotes(fields){
  const labels=[["document_type","نوع سند"],["bill_type","نوع قبض"],["bill_id","شناسه قبض"],["payment_id","شناسه پرداخت"],["language","زبان رسید"],["time","ساعت"],["amount_words","مبلغ به حروف"],["bank_branch","شعبه بانک"],["account_number","شماره حساب"],["iban","IBAN"],["card_number","شماره کارت"],["cardholder","صاحب کارت"],["recipient","گیرنده"],["sender","فرستنده"],["counterparty","طرف حساب"],["country","کشور"],["invoice_number","شماره فاکتور"],["terminal_id","شماره پایانه"],["tax_id","شناسه مالیاتی"],["address","نشانی"],["description","شرح"],["subtotal","جمع جزء"],["tax_amount","مالیات"],["fee","کارمزد"],["discount","تخفیف"],["balance_after","مانده"],["exchange_rate","نرخ تبدیل"],["due_date","سررسید"],["date_raw","تاریخ چاپ‌شده"]];
