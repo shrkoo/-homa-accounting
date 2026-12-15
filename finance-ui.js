@@ -606,7 +606,7 @@ async function handleReceiptSelection(file){
    if(dateInput&&receiptHasValue(fields,"date")&&["high","medium"].includes(fields.date.confidence)){setReceiptDate(dateInput,fields.date.value);if(fields.date.confidence!=="high")dateInput.classList.add("finance-receipt-uncertain")}
    if(note)note.value=[fields.bank?.value,fields.merchant?.value].filter(Boolean).join(" · ");
    renderReceiptChoiceButtons(amount,"currency",fields.currency,(value)=>{S.receiptCurrency=value;S.receiptCurrencyUncertain=false;fields.currency={...fields.currency,value,confidence:"high"};if(amount)amount.dataset.amountExponent=String(exp(value));if(currencyLabel)currencyLabel.textContent=amountUnit(value)});
-   renderReceiptChoiceButtons(amount,"amount",fields.amount,(value)=>{if(amount){amount.value=receiptNumber(value);amount.dispatchEvent(new Event("input",{bubbles:true}));fields.amount={...fields.amount,value:receiptNumber(value),confidence:"high"}})});
+   renderReceiptChoiceButtons(amount,"amount",fields.amount,(value)=>{if(amount){amount.value=receiptNumber(value);amount.dispatchEvent(new Event("input",{bubbles:true}));fields.amount={...fields.amount,value:receiptNumber(value),confidence:"high"};}});
    renderReceiptChoiceButtons(dateInput,"date",fields.date,(value)=>{if(dateInput){setReceiptDate(dateInput,value);fields.date={...fields.date,value,confidence:"high"}}});
    renderReceiptChoiceButtons(note,"time",fields.time,(value)=>{if(note){note.value=[note.value,"ساعت رسید: "+value].filter(Boolean).join(" · ");fields.time={...fields.time,value,confidence:"high"}}});
    applyTransferReceiptReview(fields);
