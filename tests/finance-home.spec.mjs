@@ -89,6 +89,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(created.status).toBe(201);
   expect(created.results.every(item => item.status === 201)).toBe(true);
   expect(created.currencyAccounts.every(item => item.status === 201)).toBe(true);
+  await page.evaluate(id => localStorage.setItem("homa-finance-selected-account", id), created.account.id);
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true && document.body.dataset.appState === "app" && !!document.querySelector("#homa-personal-shadow-host"), null, { timeout: 15000 });
