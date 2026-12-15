@@ -354,7 +354,7 @@ async function route(req,env,path){
      else fields[name]={...fields[name],value:null,confidence:"low",evidence:[fields[name].evidence,"عدم تطابق دو خوانش؛ نیازمند بازبینی"].filter(Boolean).join(" | ")};
     };
     verifyCritical("amount",(value)=>receiptAmountFromEvidence(value)||receiptAmountDigits(value));
-    verifyCritical("date",(value,source)=>receiptDateFromEvidence(value,source?.date_calendar?.value||"jalali")||receiptDateToISO(value));
+    verifyCritical("date",(value,source)=>receiptDateToISO(value)||receiptDateFromEvidence(value,source?.date_calendar?.value||"jalali"));
     verifyCritical("amount_words",(value)=>receiptDigits(value).replace(/[\s،,؛;]+/g," ").trim().toLowerCase());
     if(fields.direction.value&&!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
