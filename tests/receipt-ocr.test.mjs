@@ -234,6 +234,23 @@ test("Persian named-month receipt date with weekday and time is normalized on se
   assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۵۰,۰۰۰ ریال"), "IRR");
 });
 
+
+test("European and US receipt amount formats normalize with currencies and grouping marks", () => {
+  assert.equal(receiptParseAmountToken("€ 1.234,56"), "1234.56");
+  assert.equal(receiptParseAmountToken("USD 1,234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("1'234.56 EUR"), "1234.56");
+  assert.equal(receiptParseAmountToken("1 234,56 AED"), "1234.56");
+  assert.equal(receiptParseAmountToken("۱٬۲۳۴٫۵۶ €"), "1234.56");
+  assert.equal(receiptParseAmountToken("0"), null);
+});
+
+test("European sample receipt extracts a named Persian month date and transaction direction", () => {
+  assert.equal(receiptAmountFromEvidence("Total amount: € 1.234,56"), "1234.56");
+  assert.equal(receiptDateFromEvidence("24 آذر 1405", "gregorian"), "2026-12-15");
+  assert.equal(normalizeReceiptDirection("Payment"), "expense");
+  assert.equal(normalizeReceiptDirection("Transfer"), "transfer");
+});
+
 test("receipt OCR config uses bounded Gemini and Groq fallback deadlines", () => {
   assert.equal(RECEIPT_MODEL_ID, "gemini-4-argon");
   assert.equal(RECEIPT_MODEL_TIMEOUT_MS, 15000);
