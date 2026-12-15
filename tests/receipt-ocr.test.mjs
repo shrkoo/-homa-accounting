@@ -327,6 +327,7 @@ test("receipt month-name date and transaction direction are normalized for form 
   assert.equal(receiptInferDirection("Bank transfer receipt"), "transfer");
   assert.equal(receiptInferDirection("Purchase payment receipt"), "expense");
   assert.equal(receiptInferDirection("Refund received"), "income");
+  assert.equal(receiptInferDirection("unclear bank document"), null);
 });
 
 test("dashboard percentage baseline is suppressed when zero or insignificant", () => {
