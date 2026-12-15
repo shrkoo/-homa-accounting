@@ -1,6 +1,13 @@
 import { ACCOUNT_BALANCE_SQL } from "./ledger.mjs";
-export const RECEIPT_MODEL_ID="gemini-4-argon";
+export const RECEIPT_MODEL_ID="gemini-4-carbon";
 export const RECEIPT_MODEL_TIMEOUT_MS=15000;
+export function resolveReceiptGeminiModel(env={}){const value=String(env?.GEMINI_MODEL||"").trim().replace(/^models\\//,"");return /^[A-Za-z0-9._-]{3,100}$/.test(value)?value:RECEIPT_MODEL_ID}
+export function isGeminiModelUnavailable(error){return Number(error?.status||error?.http_status)===404||/no longer available|not available to new users/i.test(String(error?.message||error?.error?.message||""))}
+export function selectGeminiVisionFallbackModels(payload,primary=RECEIPT_MODEL_ID){
+ const names=(Array.isArray(payload?.models)?payload.models:[]).filter(model=>Array.isArray(model?.supportedGenerationMethods)&&model.supportedGenerationMethods.includes("generateContent")).map(model=>String(model.name||"").replace(/^models\\//,"")).filter(name=>/^gemini-/.test(name)&&name!==primary&&!/^gemini-(?:1\\.|2\\.0)/.test(name)&&/(?:flash|pro)/i.test(name));
+ const score=name=>/pro/i.test(name)?0:/flash/i.test(name)?1:2;
+ return [...new Set(names)].sort((a,b)=>score(a)-score(b)).slice(0,2);
+}
 export const RECEIPT_GROQ_TIMEOUT_MS=15000;
 export const RECEIPT_TOTAL_TIMEOUT_MS=35000;
 export function createReceiptModelDeadline(timeoutMs=RECEIPT_MODEL_TIMEOUT_MS){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(new Error("RECEIPT_MODEL_TIMEOUT")),timeoutMs);return{signal:controller.signal,clear:()=>clearTimeout(timer)}}
@@ -299,8 +306,8 @@ async function route(req,env,path){
   if(method==="POST"&&id==="scan"){
    const scanStartedAt=Date.now(),requestId=crypto.randomUUID();
    const form=await req.formData(),file=form.get("file");
-   let provider="gemini",modelName=RECEIPT_MODEL_ID;
-   if(!env.GEMINI_API_KEY&&!env.GROQ_API_KEY)return json({error:"کلید امن هیچ‌یک از سرویس‌های خواندن رسید تنظیم نشده است.",code:"RECEIPT_MODEL_KEYS_MISSING",request_id:requestId,technical_details:[{provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:null,stage:"configuration",message:"GEMINI_API_KEY تنظیم نشده است."},{provider:"Groq",model:"qwen/qwen3.8-27b",http_status:null,stage:"configuration",message:"GROQ_API_KEY تنظیم نشده است."}]},503);
+   let provider="gemini",modelName=resolveReceiptGeminiModel(env);
+   if(!env.GEMINI_API_KEY&&!env.GROQ_API_KEY)return json({error:"کلید امن هیچ‌یک از سرویس‌های خواندن رسید تنظیم نشده است.",code:"RECEIPT_MODEL_KEYS_MISSING",request_id:requestId,technical_details:[{provider:"Gemini",model:modelName,http_status:null,stage:"configuration",message:"GEMINI_API_KEY تنظیم نشده است."},{provider:"Groq",model:"qwen/qwen3.8-27b",http_status:null,stage:"configuration",message:"GROQ_API_KEY تنظیم نشده است."}]},503);
    if(!(file instanceof File)||!file.size||file.size>RECEIPT_MAX_BYTES||!["image/jpeg","image/png","image/webp"].includes(file.type))return fail("تصویر برای اسکن هوشمند معتبر نیست.",413,"RECEIPT_AI_IMAGE_INVALID");
    const lookupStartedAt=Date.now();
    const categories=await rows(env,"SELECT id,category_key,kind,name_fa,name_en,name_ku FROM financial_categories WHERE user_id=? AND archived_at IS NULL ORDER BY is_default DESC,created_at ASC LIMIT 30",[user.id]);
@@ -320,16 +327,53 @@ async function route(req,env,path){
     const callGemini=async()=>{
      if(!env.GEMINI_API_KEY)throw Object.assign(new Error("GEMINI_API_KEY_NOT_CONFIGURED"),{stage:"configuration"});
      const deadline=createReceiptModelDeadline(Math.min(RECEIPT_MODEL_TIMEOUT_MS,Math.max(1,totalDeadline-Date.now())));
-     const started=Date.now();console.info("RECEIPT_SCAN_STAGE",JSON.stringify({requestId,stage:"model",provider:"gemini",model:RECEIPT_MODEL_ID,phase:"started",timeoutMs:RECEIPT_MODEL_TIMEOUT_MS}));
+     const primaryModel=modelName,startedAll=Date.now();
+     const callGeminiModel=async(model,legacy=false)=>{
+      const started=Date.now();
+      console.info("RECEIPT_SCAN_STAGE",JSON.stringify({requestId,stage:"model",provider:"gemini",model,phase:"started",timeoutMs:Math.max(1,RECEIPT_MODEL_TIMEOUT_MS-(Date.now()-startedAll))}));
+      try{
+       const endpoint=legacy?"https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent":"https://generativelanguage.googleapis.com/v1beta/interactions";
+       const generationConfig={temperature:0.1,maxOutputTokens:1200,responseMimeType:"application/json"};
+       if(/^gemini-2\\.5/.test(model))generationConfig.thinkingConfig={thinkingBudget:1024};
+       else generationConfig.thinkingConfig={thinkingLevel:"low"};
+       const payload=legacy?{contents:[{role:"user",parts:[{text:prompt},{inlineData:{mimeType:file.type,data:image64}}]}],generationConfig}:{model,store:false,input:[{type:"text",text:prompt},{type:"image",data:image64,mime_type:file.type}],response_format:{type:"text",mime_type:"application/json"},generation_config:{temperature:0.1,thinking_level:"minimal",max_output_tokens:1200}};
+       const response=await fetch(endpoint,{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"content-type":"application/json","Api-Revision":"2026-05-20"},body:JSON.stringify(payload),signal:deadline.signal});
+       const body=await response.json().catch(()=>({}));
+       if(!response.ok)throw Object.assign(new Error(String(body?.error?.message||"Gemini HTTP "+response.status).slice(0,220)),{status:response.status,stage:"http"});
+       const output=legacy?(body?.candidates?.[0]?.content?.parts||[]).map(part=>String(part.text||"")).join("\\n"):typeof body.output_text==="string"?body.output_text:Array.isArray(body.output)?body.output.flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\\n"):Array.isArray(body.steps)?body.steps.filter(x=>x.type==="model_output").flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\\n"):"";
+       const finishReason=legacy?String(body?.candidates?.[0]?.finishReason||"stop").toLowerCase():body.status==="completed"?"stop":"unknown";
+       const result=parseModelJson(output,model,finishReason);
+       modelErrors.push({provider:"Gemini",model,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ JSON معتبر دریافت شد."});
+       return {result,model,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
+      }catch(error){
+       const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");
+       modelErrors.push({provider:"Gemini",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\\r\\n\\t]+/g," ").slice(0,220)});
+       throw error;
+      }
+     };
      try{
-      const response=await fetch("https://generativelanguage.googleapis.com/v1beta/interactions",{method:"POST",headers:{"x-goog-api-key":env.GEMINI_API_KEY,"content-type":"application/json","Api-Revision":"2026-05-20"},body:JSON.stringify({model:RECEIPT_MODEL_ID,store:false,input:[{type:"text",text:prompt},{type:"image",data:image64,mime_type:file.type}],response_format:{type:"text",mime_type:"application/json"},generation_config:{thinking_level:"low",max_output_tokens:1200}}),signal:deadline.signal});
-      const body=await response.json().catch(()=>({}));if(!response.ok)throw Object.assign(new Error(String(body?.error?.message||"Gemini HTTP "+response.status).slice(0,180)),{status:response.status,stage:"http"});
-      const output=typeof body.output_text==="string"?body.output_text:Array.isArray(body.output)?body.output.flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):Array.isArray(body.steps)?body.steps.filter(x=>x.type==="model_output").flatMap(x=>Array.isArray(x.content)?x.content:[]).map(x=>String(x.text||"")).join("\n"):"";
-      const result=parseModelJson(output,RECEIPT_MODEL_ID,body.status==="completed"?"stop":"unknown");
-      modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ معتبر دریافت شد."});
-      return {result,model:RECEIPT_MODEL_ID,provider:"gemini",httpStatus:response.status,elapsed:Date.now()-started};
-     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Gemini",model:RECEIPT_MODEL_ID,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
-     finally{deadline.clear()}
+      try{return await callGeminiModel(primaryModel,false)}
+      catch(primaryError){
+       if(!isGeminiModelUnavailable(primaryError))throw primaryError;
+       let candidates=[];
+       try{
+        const discoveryStarted=Date.now(),discovery=await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",{method:"GET",headers:{"x-goog-api-key":env.GEMINI_API_KEY,accept:"application/json"},signal:deadline.signal});
+        const listing=await discovery.json().catch(()=>({}));
+        if(!discovery.ok)throw Object.assign(new Error(String(listing?.error?.message||"Gemini ListModels HTTP "+discovery.status).slice(0,180)),{status:discovery.status});
+        candidates=selectGeminiVisionFallbackModels(listing,primaryModel);
+        modelErrors.push({provider:"Gemini discovery",model:"ListModels",http_status:discovery.status,stage:"complete",duration_ms:Date.now()-discoveryStarted,message:"فهرست مدل‌های دارای generateContent بررسی شد؛ "+candidates.length+" مدل جایگزین واجد شرایط."});
+       }catch(discoveryError){
+        modelErrors.push({provider:"Gemini discovery",model:"ListModels",http_status:Number(discoveryError?.status)||null,stage:"discovery",duration_ms:0,message:String(discoveryError?.message||discoveryError).replace(/[\\r\\n\\t]+/g," ").slice(0,180)});
+       }
+       if(!candidates.length)candidates=["gemini-3.1-pro-preview","gemini-2.5-flash"].filter(name=>name!==primaryModel);
+       let lastError=primaryError;
+       for(const candidate of candidates){
+        try{return await callGeminiModel(candidate,true)}
+        catch(candidateError){lastError=candidateError;if(Date.now()-startedAll>=RECEIPT_MODEL_TIMEOUT_MS)break}
+       }
+       throw lastError;
+      }
+     }finally{deadline.clear()}
     };
     const callGroq=async()=>{
      const model="qwen/qwen3.8-27b";
