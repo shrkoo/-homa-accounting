@@ -35,7 +35,7 @@ export function receiptAmountFromEvidence(evidence){
  const number="([0-9]+(?:[\\s\\u00a0\\u202f][0-9]{3})*(?:[٬٫،,.][0-9]+)*)";
  const labels=/(?:مبلغ(?:\s*(?:انتقال|تراکنش|کل))?|المبلغ(?:\s*(?:الإجمال[يی]|ال[كک]ل[يی]))?|المجموع|الإجمال[يی]|الاجمال[يی]|amount|total|grand\s*total|paid|montant|montant\s*total|betrag|gesamtbetrag|summe|importe|total\s*a\s*pagar|valor\s*(?:total|a\s*pagar)|toplam|tutar|сумма|итого|оплачено|tổng\s*cộng|số\s*tiền|合計|金額|总计|付款金额|금액|합계|결제금액)/i;
  const before=source.match(new RegExp(labels.source+"\\s*[:：]?\\s*"+number,"i"));
- const after=source.match(new RegExp(number+"\\s*(?:ریال|تومان|IRR|IRT|US\\\\s*\\\\$|USD|EUR|GBP|CAD|AUD|CHF|[$€£])\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)?","i"));
+ const after=source.match(new RegExp(number+"\\s*(?:ریال|تومان|IRR|IRT|US\\s*\\$|USD|EUR|GBP|CAD|AUD|CHF|[$€£])\\s*(?:مبلغ(?:\\s*(?:انتقال|تراکنش|کل))?|amount|total)?","i"));
  const match=before||after;if(!match)return null;
  let token=match[1].trim().replace(/[\s٬،]/g,"").replace(/٫/g,".");
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
