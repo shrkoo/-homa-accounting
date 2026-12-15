@@ -389,7 +389,7 @@ async function scanReceiptWithAI(file,signal){
   const fields={...(gemini.fields||{})};
   for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Qwen برای تأیید نتیجه کامل نشد"};
   console.info("Homa receipt scan fallback",{selected:"gemini",reason:"qwen_failed"});
-  return {...gemini,fields,attempts,secondReadError:String(geminiResult.status==="fulfilled"?"QWEN_READ_FAILED":"")};
+  return {...gemini,fields,attempts,secondReadError:String(qwenResult.reason?.message||"QWEN_READ_FAILED")};
  }
  if(gemini.isReceipt!==qwen.isReceipt){
   const chosen=gemini.isReceipt===true?gemini:qwen,fields={...(chosen.fields||{})};
