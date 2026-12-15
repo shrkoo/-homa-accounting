@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -246,4 +246,32 @@ test("receipt amount with a printed rial suffix and named Jalali date are parsed
   assert.equal(receiptCurrencyFromEvidence("۵۰,۰۰۰ ریال"), "IRR");
   assert.equal(receiptDateFromEvidence("سه‌شنبه، ۲۴ آذر ۱۴۰۵"), "2026-12-15");
   assert.equal(receiptDateFromEvidence("24 آذر 1405"), "2026-12-15");
+});
+
+test("European, US and apostrophe-grouped receipt amounts normalize without accepting zero", () => {
+  assert.equal(receiptParseAmountToken("1.234,56"), "1234.56");
+  assert.equal(receiptParseAmountToken("1,234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("1'234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("1 234,56"), "1234.56");
+  assert.equal(receiptParseAmountToken("€ 1.234,56"), "1234.56");
+  assert.equal(receiptParseAmountToken("AED 1,234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("0"), null);
+  assert.equal(receiptAmountFromEvidence("Total amount: € 1.234,56"), "1234.56");
+  assert.equal(receiptAmountFromEvidence("Amount: 1,234.56 USD"), "1234.56");
+  assert.equal(receiptAmountFromEvidence("Total: 1'234,56 CHF"), "1234.56");
+});
+
+test("receipt month-name date and transaction direction are normalized for form routing", () => {
+  assert.equal(receiptDateFromEvidence("Date: 24 آذر 1405", "jalali"), "2026-12-15");
+  assert.equal(receiptDateFromEvidence("Date: 24 December 2026", "gregorian"), "2026-12-24");
+  assert.equal(receiptInferDirection("Bank transfer receipt"), "transfer");
+  assert.equal(receiptInferDirection("Purchase payment receipt"), "expense");
+  assert.equal(receiptInferDirection("Refund received"), "income");
+});
+
+test("dashboard percentage baseline is suppressed when zero or insignificant", () => {
+  assert.equal(receiptPercentChange(100, 0), null);
+  assert.equal(receiptPercentChange(100, 0.5), null);
+  assert.equal(receiptPercentChange(100, 2), 4900);
+  assert.equal(receiptPercentChange(100, 50), 100);
 });
