@@ -156,15 +156,62 @@ export function receiptInferDirection(value){
  if(/purchase|payment|paid|bill|invoice|expense|debit|پرداخت|خرید|قبض|هزینه|برداشت|مصروف|فاتورة/i.test(raw))return "expense";
  return "expense";
 }
+export function receiptAmountFromGroups(groups,digitCount=null,zeroCount=null,fraction=""){
+ if(!Array.isArray(groups)||groups.length<2||groups.length>8)return null;
+ const parts=groups.map(item=>receiptDigits(typeof item==="object"&&item?item.value??item.digits??"":item).replace(/[^0-9]/g,""));
+ if(parts.some((part,index)=>!part||(index===0?(part.length<1||part.length>3):part.length!==3)))return null;
+ const integer=parts.join(""),zeros=(integer.match(/0/g)||[]).length;
+ if(digitCount!=null&&Number(digitCount)!==integer.length)return null;
+ if(zeroCount!=null&&Number(zeroCount)!==zeros)return null;
+ const decimal=receiptDigits(fraction).replace(/[^0-9]/g,"");
+ return integer+(decimal?"."+decimal:"");
+}
+export function receiptClassifyDirectionForUser(sender,recipient,userName,fromOwn=false,toOwn=false){
+ if(fromOwn&&toOwn)return "transfer";
+ const key=value=>String(value||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌\u200e\u200f.,،؛:()\-]+/g,"").toLocaleLowerCase("fa");
+ const user=key(userName),from=key(sender),to=key(recipient);
+ if(!user)return null;
+ const senderIsUser=!!from&&from===user,recipientIsUser=!!to&&to===user;
+ if(senderIsUser&&recipientIsUser)return "transfer";
+ if(recipientIsUser&&!senderIsUser)return "income";
+ if(senderIsUser&&!recipientIsUser)return "expense";
+ return null;
+}
+export function receiptWeekdayValidation(dateISO,rawDate){
+ if(!isoDate(dateISO))return {valid:null,printed:null,expected:null};
+ const text=String(rawDate||"");
+ const persian=text.match(/(شنبه|یکشنبه|دوشنبه|سه[‌ ]شنبه|چهارشنبه|پنجشنبه|جمعه)/u)?.[1];
+ const english=text.match(/\b(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)\b/i)?.[1];
+ const printed=persian||english||null;if(!printed)return {valid:null,printed:null,expected:null};
+ const date=new Date(dateISO+"T12:00:00Z");
+ const expected=persian?new Intl.DateTimeFormat("fa-IR",{weekday:"long",timeZone:"UTC"}).format(date):new Intl.DateTimeFormat("en-US",{weekday:"long",timeZone:"UTC"}).format(date);
+ const norm=value=>String(value||"").replace(/‌/g,"").toLocaleLowerCase("fa");
+ return {valid:norm(printed)===norm(expected),printed,expected};
+}
+export function receiptTimeTo24h(value){
+ const match=receiptDigits(value).match(/(?:^|[^0-9])(\d{1,2})[:٫.](\d{2})(?:[:٫.](\d{2}))?(?:\s*(AM|PM))?/i);
+ if(!match)return null;let hour=Number(match[1]),minute=Number(match[2]),second=Number(match[3]||0),ampm=String(match[4]||"").toUpperCase();
+ if(minute>59||second>59||hour>23)return null;
+ if(ampm){if(hour<1||hour>12)return null;hour=hour%12+(ampm==="PM"?12:0)}
+ return String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0")+(match[3]?":"+String(second).padStart(2,"0"):"");
+}
+export function receiptBankNamesFromEvidence(evidence){
+ const source=String(evidence||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک");
+ const banks=[["پاسارگاد",/پاسارگاد|pasargad/i],["ملی",/بانک\s*ملی|ملی\s*ایران|bank\s*melli|melli\s*iran/i],["بلوبانک",/بلوبانک|بلو\s*بانک|blubank/i],["ملت",/بانک\s*ملت|bank\s*mellat|mellat/i],["تجارت",/بانک\s*تجارت|bank\s*tejarat/i],["صادرات",/بانک\s*صادرات|bank\s*saderat/i],["سامان",/بانک\s*سامان|bank\s*saman/i],["سپه",/بانک\s*سپه|bank\s*sepah/i],["کشاورزی",/بانک\s*کشاورزی|bank\s*keshavarzi/i],["رفاه",/بانک\s*رفاه|bank\s*refah/i],["شهر",/بانک\s*شهر|bank\s*shahr/i],["آینده",/بانک\s*آینده|bank\s*ayandeh/i],["پارسیان",/بانک\s*پارسیان|bank\s*parsian/i]];
+ const find=text=>banks.find(([,re])=>re.test(text))?.[0]||null;
+ const fromText=/(?:بانک\s*مبدأ|بانک\s*مبدا|from\s*bank|source\s*bank)\s*[:：]?\s*([^\n|]{1,80})/iu.exec(source)?.[1]||"";
+ const toText=/(?:بانک\s*مقصد|بانک\s*دریافت\s*کننده|destination\s*bank|receiving\s*bank|to\s*bank)\s*[:：]?\s*([^\n|]{1,80})/iu.exec(source)?.[1]||"";
+ return {from_bank:find(fromText),to_bank:find(toText),bank:find(source)};
+}
 export function receiptRoleDirectionFromEvidence(evidence){
  const source=String(evidence||"");
- if(/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer)\s*[:：-]?/im.test(source))return "income";
- if(/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary)\s*[:：-]?/im.test(source))return "expense";
+ if(/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer|دریافت\s*از|واریز\s*از)\s*[:：-]?/im.test(source))return "income";
+ if(/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary|پرداخت\s*به|پرداخت\s*برای)\s*[:：-]?/im.test(source))return "expense";
  return null;
 }
 export function receiptCounterpartyFromEvidence(evidence,direction){
  const source=String(evidence||"");
- const pattern=direction==="income"?/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:direction==="expense"?/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:null;
+ const pattern=direction==="income"?/(?:^|[\n|/])\s*(?:received\s+from|paid\s+by|payer|customer|دریافت\s*از|واریز\s*از)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:direction==="expense"?/(?:^|[\n|/])\s*(?:paid\s+to|bill\s+to|payee|vendor|supplier|merchant|beneficiary|پرداخت\s*به|پرداخت\s*برای)\s*[:：-]?\s*([^\n|/]+?)(?=\s*(?:[|/]|$))/im:null;
  const match=pattern?.exec(source),value=match?.[1]?.replace(/[\s,;:]+$/g,"").trim();
  return value?{value:value.slice(0,160),confidence:"high",evidence:match[0].trim().slice(0,180)}:{value:null,confidence:"low",evidence:""};
 }
