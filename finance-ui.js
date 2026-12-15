@@ -492,7 +492,6 @@ function syncReceiptSubmitAvailability(){
  if(form.id==="finance-transaction-form"){
   const selected=account(form.elements.account_id?.value),currency=String(S.receiptCurrency||selected?.currency||"").toUpperCase(),amount=selected?minor(form.elements.amount?.value,exp(currency||selected.currency)):null,date=String(form.elements.occurred_on?.value||"").trim(),kind=String(form.elements.kind?.value||"");
   ready=!S.receiptKindUncertain&&!S.receiptCurrencyUncertain&&["expense","income"].includes(kind)&&!!selected&&!!amount&&!!date&&(!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,selected));
-  console.info("RECEIPT_SUBMIT_GUARD",JSON.stringify({kindUncertain:S.receiptKindUncertain,currencyUncertain:S.receiptCurrencyUncertain,kind,selected:!!selected,selectedCurrency:selected?.currency,receiptCurrency:S.receiptCurrency,amountRaw:form.elements.amount?.value,amountParsed:amount,date,receiptCurrencyMatches:!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,selected)}));
  }else{
   const from=account(form.elements.from_account_id?.value),to=account(form.elements.to_account_id?.value),currency=String(S.receiptCurrency||from?.currency||"").toUpperCase(),amount=from?minor(form.elements.amount?.value,from.currency_exponent??exp(currency||from.currency)):null,date=String(form.elements.occurred_on?.value||"").trim();
   ready=!S.receiptCurrencyUncertain&&!!from&&!!to&&from.id!==to.id&&from.currency===to.currency&&!!amount&&!!date&&(!S.receiptCurrency||receiptCurrencyMatches(S.receiptCurrency,from));
