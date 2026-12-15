@@ -300,9 +300,10 @@ async function route(req,env,path){
      finally{deadline.clear()}
     };
     const callGroq=async()=>{
-     if(!env.GROQ_API_KEY)throw Object.assign(new Error("GROQ_API_KEY_NOT_CONFIGURED"),{stage:"configuration"});
+     const model="qwen/qwen3.8-27b";
+     if(!env.GROQ_API_KEY){modelErrors.push({provider:"Groq",model,http_status:null,stage:"configuration",message:"GROQ_API_KEY تنظیم نشده است."});throw Object.assign(new Error("GROQ_API_KEY_NOT_CONFIGURED"),{stage:"configuration"})}
      if(Date.now()>=totalDeadline)throw Object.assign(new Error("RECEIPT_TOTAL_DEADLINE_EXCEEDED"),{stage:"total_timeout"});
-     const model="qwen/qwen3.8-27b",deadline=createReceiptModelDeadline(Math.min(RECEIPT_GROQ_TIMEOUT_MS,Math.max(1,totalDeadline-Date.now()))),started=Date.now();
+     const deadline=createReceiptModelDeadline(Math.min(RECEIPT_GROQ_TIMEOUT_MS,Math.max(1,totalDeadline-Date.now()))),started=Date.now();
      console.info("RECEIPT_SCAN_STAGE",JSON.stringify({requestId,stage:"model",provider:"groq",model,phase:"started",timeoutMs:RECEIPT_GROQ_TIMEOUT_MS}));
      try{
       const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+env.GROQ_API_KEY,"content-type":"application/json"},body:JSON.stringify({model,messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_completion_tokens:1200,reasoning_effort:"none",response_format:{type:"json_object"}}),signal:deadline.signal});
