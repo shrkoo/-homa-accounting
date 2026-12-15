@@ -64,6 +64,7 @@ export function receiptCurrencyFromEvidence(evidence){
 export function receiptCurrencyEvidenceSupportsCode(evidence,code){
  const raw=String(evidence||"").normalize("NFKC"),target=String(code||"").toUpperCase();
  if(!/^[A-Z]{3}$/.test(target))return false;
+ if(receiptCurrencyFromEvidence(raw)===target)return true;
  if(raw.toUpperCase().split(/[^A-Z0-9]+/).includes(target))return true;
  const normalized=raw.replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLocaleLowerCase("fa").replace(/\\s+/g," ").trim();
  for(const locale of ["en","fa","ar","es","fr","de","pt","it","tr","ru","zh","ja","ko"]){
