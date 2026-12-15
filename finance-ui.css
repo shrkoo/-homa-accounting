@@ -661,3 +661,6 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #finance-transfer-form label:has([name="occurred_on"]){grid-column:2;grid-row:2}
 #finance-transfer-form .finance-form-grid,#finance-transfer-form .finance-transfer-account-hint,#finance-transfer-form .finance-receipt-ocr-status,#finance-transfer-form .finance-form-error{grid-column:1/-1}
 @media(max-width:390px){#finance-transaction-form .finance-transaction-fields:has(#finance-receipt-preview),#finance-transfer-form .finance-transaction-fields:has(.finance-transfer-receipt-review){grid-template-columns:minmax(88px,.65fr) minmax(0,1.35fr);column-gap:8px}#finance-transaction-form .finance-receipt-preview-wrap img{height:110px}}
+
+#finance-transaction-form:has(.finance-kind-question) .finance-kind-switch button{min-height:44px;padding:10px 14px;border:1px solid var(--green);border-radius:11px;background:var(--text);color:#fff;font-weight:850;box-shadow:0 2px 8px #0002}
+#finance-transaction-form:has(.finance-kind-question) .finance-kind-switch button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
