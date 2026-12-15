@@ -9,7 +9,7 @@ const regional = {
 };
 
 test("receipt scanner routes multilingual income expense and transfer into the correct forms", async ({ page }) => {
-  test.setTimeout(120000);
+  test.setTimeout(180000);
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
   const email = "receipt-routing-" + randomUUID() + "@example.test";
@@ -166,6 +166,17 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toBeFocused();
   await page.locator("#finance-sheet-root .sheet-x").click();
 
+  // Intentionally never answer either model request. The client watchdog must
+  // abort both attempts and replace the waiting screen with actionable timeout UI.
+  await page.route(/\\/api\\/finance\\/receipts\\/scan$/, async () => new Promise(() => {}));
+  await page.locator('[data-action="scan-receipt"]').click();
+  await expect(page.getByTestId("finance-receipt-options")).toBeVisible();
+  await page.locator("#finance-receipt-gallery").setInputFiles(image);
+  await expect(page.locator(".finance-receipt-wait")).toContainText("تلاش دوباره", { timeout: 45000 });
+  await expect(page.locator(".finance-receipt-wait")).toContainText("ثبت دستی");
+  await expect(page.locator(".finance-receipt-wait [data-action=copy-receipt-diagnostics]")).toBeVisible();
+  await expect(page.locator("#finance-transaction-form, #finance-transfer-form")).toHaveCount(0);
+  await expect(page.locator(".finance-receipt-wait")).toContainText("RECEIPT_SCAN_TIMEOUT");
 });
 
 test.afterEach(async ({ page }) => {
