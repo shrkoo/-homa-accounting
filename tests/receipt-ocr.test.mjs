@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptParseAmountToken, receiptHasAmountWordsEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, receiptCurrencyEvidenceSupportsCode, receiptEvidenceRules, normalizeReceiptDirection, receiptInferDirection, receiptPercentChange, receiptPartiesFromEvidence, receiptTransferDetailsFromEvidence, createReceiptModelDeadline, RECEIPT_MODEL_ID, RECEIPT_MODEL_TIMEOUT_MS, RECEIPT_GROQ_TIMEOUT_MS, RECEIPT_TOTAL_TIMEOUT_MS } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 
@@ -119,6 +119,18 @@ test("multilingual receipt amounts preserve locale-specific decimal and grouping
   assert.equal(receiptAmountFromEvidence("المبلغ الإجمالي: ٧٬٠٠٠٫٥٠ ريال"), "7000.50");
   assert.equal(receiptAmountFromEvidence("Amount: 7,000.50 USD"), "7000.50");
   assert.equal(receiptAmountFromEvidence("۱۴۵۷ ۰۱۵۰,۰۰۰ ریالمبلغ انتقال"), "150000");
+});
+
+test("European and American amounts, apostrophe grouping and printed amount-in-words detection", () => {
+  assert.equal(receiptParseAmountToken("€ 1.234,56"), "1234.56");
+  assert.equal(receiptParseAmountToken("USD 1,234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("1 234,56 EUR"), "1234.56");
+  assert.equal(receiptParseAmountToken("AED 1'234.56"), "1234.56");
+  assert.equal(receiptParseAmountToken("١٬٢٣٤٫٥٦ AED"), "1234.56");
+  assert.equal(receiptParseAmountToken("0"), null);
+  assert.equal(receiptHasAmountWordsEvidence("Total amount: € 1.234,56"), false);
+  assert.equal(receiptHasAmountWordsEvidence("Amount in words: one thousand two hundred thirty four euros"), true);
+  assert.equal(receiptHasAmountWordsEvidence("مبلغ به حروف: هزار و دویست یورو"), true);
 });
 
 test("receipt date evidence accepts common Gregorian month names across languages", () => {
