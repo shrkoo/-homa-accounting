@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
+import { receiptDigits, receiptAmountDigits, receiptDateToISO, receiptAmountFromEvidence, receiptDateFromEvidence, receiptCurrencyFromEvidence, normalizeReceiptDirection } from "../functions/api/finance/[[path]].js";
 import { ACCOUNT_BALANCE_SQL } from "../functions/api/finance/ledger.mjs";
 
 test("Persian receipt digits normalize without changing their order", () => {
@@ -64,4 +64,16 @@ test("receipt date evidence takes the printed Jalali date over a model Gregorian
   assert.equal(receiptDateFromEvidence("تاریخ تراکنش: ۱۴۰۰/۰۷/۱۴"), "2021-10-06");
   assert.equal(receiptDateFromEvidence("تاریخ: 1400-07-14"), "2021-10-06");
   assert.equal(receiptDateFromEvidence("شماره تراکنش: 1024"), null);
+});
+
+test("receipt Persian month names convert to the correct Jalali date", () => {
+  assert.equal(receiptDateFromEvidence("تاریخ تراکنش: ۱۴ مهر ۱۴۰۰"), "2021-10-06");
+  assert.equal(receiptDateFromEvidence("تاریخ: ۱۴ مرداد ۱۴۰۰"), "2021-08-05");
+});
+
+test("receipt currency is derived from printed currency evidence", () => {
+  assert.equal(receiptCurrencyFromEvidence("مبلغ انتقال: ۷۰٬۰۰۰٬۰۰۰٬۰۰۰ ریال"), "IRR");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ: ۷۰٬۰۰۰ تومان"), "IRT");
+  assert.equal(receiptCurrencyFromEvidence("Total: € 50.00"), "EUR");
+  assert.equal(receiptCurrencyFromEvidence("مبلغ: 700"), null);
 });
