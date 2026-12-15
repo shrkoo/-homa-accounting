@@ -35,27 +35,16 @@ export function receiptDateToISO(value){
  const iso=receiptDigits(value);return isoDate(iso)?iso:null;
 }
 export function receiptParseAmountToken(value){
- let token=receiptDigits(value).normalize("NFKC").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
- token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").replace(/[\s\u00a0\u202f\u2009'’‘٬]/g,"").replace(/[٫]/g,".");
- if(!/^\d[\d.,]*$/.test(token))return null;
+ let token=receiptDigits(value).normalize("NFKC").replace(/[\\u200e\\u200f\\u202a-\\u202e]/g,"").trim();
+ token=token.replace(/(?:EUR|USD|GBP|CAD|AUD|CHF|AED|IRR|IRT|SAR|QAR|KWD|BHD|OMR|JPY|CNY|INR|TRY|RUB|BRL|MXN|NZD|SGD|HKD|ZAR|EGP|PKR|AFN|ریال|تومان|درهم|یورو|دلار|€|\\$|£|₹|₺|₽|¥|₩|₫|₪|₦)/gi,"").replace(/[\\s\\u00a0\\u202f\\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
+ if(!/^\\d[\\d.,]*$/.test(token))return null;
  const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
- if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
+ if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\\./g,"").replace(",",".")}
  else if(comma>=0){const tail=token.length-comma-1,groups=token.split(",");token=tail===3&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token.replace(",",".")}
  else if(dot>=0){const groups=token.split(".");token=groups.length>1&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token}
- if(!/^\d+(?:\.\d+)?$/.test(token))return null;
+ if(!/^\\d+(?:\\.\\d+)?$/.test(token))return null;
  const n=Number(token);if(!Number.isFinite(n)||n<=0)return null;
- const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\d)/,"")+(fraction!==undefined?"."+fraction:"");
-}
- let token=receiptDigits(value).normalize("NFKC").replace(/[\u200e\u200f\u202a-\u202e]/g,"").trim();
- token=token.replace(/[\s\u00a0\u202f\u2009'’‘٬،]/g,"").replace(/[٫]/g,".");
- if(!/^\d[\d.,]*$/.test(token))return null;
- const dot=token.lastIndexOf("."),comma=token.lastIndexOf(",");
- if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
- else if(comma>=0){const tail=token.length-comma-1;const groups=token.split(",");token=tail===3&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token.replace(",",".")}
- else if(dot>=0){const groups=token.split(".");token=groups.length>1&&groups.slice(1).every(x=>x.length===3)?groups.join(""):token}
- if(!/^\d+(?:\.\d+)?$/.test(token))return null;
- const n=Number(token);if(!Number.isFinite(n)||n<=0)return null;
- const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\d)/,"")+(fraction!==undefined?"."+fraction:"");
+ const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\\d)/,"")+(fraction!==undefined?"."+fraction:"");
 }
 export function receiptAmountFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
@@ -141,6 +130,19 @@ export function receiptCurrencyEvidenceSupportsCode(evidence,code){
 }
 export const receiptEvidenceRules={transaction_number:/شماره\s*(?:تراکنش|سند)|transaction\s*(?:no\.?|number|id|#)|número\s*de\s*transacción|numero\s*de\s*transaction|numéro\s*de\s*transaction|transaktionsnummer|transaktionsnr|işlem\s*(?:no|numarası)|номер\s*транзакции|رقم\s*المعاملة|رقم\s*العملية|交易号|交易編號|거래번호/i,tracking_number:/شماره\s*پیگیری|tracking\s*(?:no\.?|number|id)|número\s*de\s*seguimiento|numéro\s*de\s*suivi|sendungsverfolgungsnummer|takip\s*(?:no|numarası)|رقم\s*التتبع|رقم\s*المتابعة|номер\s*отслеживания|追踪号|追跡番号/i,reference_number:/شماره\s*ارجاع|reference\s*(?:no\.?|number|id)|referenznummer|número\s*de\s*referencia|numéro\s*de\s*référence|referans\s*(?:no|numarası)|رقم\s*المرجع|الرقم\s*المرجعي|номер\s*ссылки|参考号/i,payment_id:/شناسه\s*پرداخت|payment\s*(?:id|reference|no\.?|number)|zahlungsreferenz|número\s*de\s*pago|numéro\s*de\s*paiement|ödeme\s*(?:no|numarası)|رقم\s*الدفع|معرف\s*الدفع|номер\s*платежа|支付编号|결제번호/i,from_bank:/بانک\s*مبدأ|بانک\s*مبدا|source\s*bank|from\s*bank|issuing\s*bank|originating\s*bank|banco\s*de\s*origen|banque\s*émettrice|ausgangsbank|gönderen\s*banka|بنك\s*المصدر|مصرف\s*المصدر|банк\s*отправителя|付款银行/i,to_bank:/بانک\s*مقصد|destination\s*bank|to\s*bank|beneficiary\s*bank|receiving\s*bank|banco\s*de\s*destino|banque\s*bénéficiaire|empfängerbank|alıcı\s*banka|بنك\s*المستفيد|بنك\s*الوجهة|банк\s*получателя|收款银行|수취은행/i};
 export const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(کارتبهکارت|پایا|ساتنا)$/.test(s))return null;if(/^(transfer|transferred|banktransfer|wiretransfer|internaltransfer|انتقال|انتقالوجه|انتقالبینحساب|بینحساب|حوالهداخلی|تحويل|تحويلبينالحسابات|تحويلداخلي|حوالة|transferencia|traspaso|virement|überweisung|ueberweisung|havale|eft|перевод|переводмеждусчетами|转账|轉帳|이체|송금)$/.test(s))return "transfer";if(/^(income|received|deposit|credit|refund|sale|دریافت|درآمد|واریز|بستانکار|استرداد|إيداع|ايداع|إيراد|دخل|ingreso|depósito|deposito|reembolso|encaissement|gutschrift|einzahlung|geldeingang|gelir|yatırma|доход|зачисление|возврат|入金|収入|입금|수입)$/.test(s))return "income";if(/^(expense|payment|paid|purchase|debit|bill|هزینه|پرداخت|خرید|برداشت|بدهکار|پرداختی|دفع|شراء|مصروف|مصروفات|gasto|pago|compra|paiement|achat|ausgabe|zahlung|kauf|harcama|ödeme|расход|платеж|покупка|支出|付款|결제|지출)$/.test(s))return "expense";return value;};
+export function receiptInferDirection(value){
+ const raw=String(value||"").toLowerCase();
+ if(/transfer|remittance|wire|überweisung|virement|transferencia|traspaso|havale|انتقال|حواله|تحويل|송금|转账/i.test(raw))return "transfer";
+ if(/sale|income|deposit|refund|received|salary|درآمد|واریز|دریافت|استرداد|حقوق|فروش|gutschrift|geldeingang|ingreso/i.test(raw))return "income";
+ if(/purchase|payment|paid|bill|invoice|expense|debit|پرداخت|خرید|قبض|هزینه|برداشت|مصروف|فاتورة/i.test(raw))return "expense";
+ return "expense";
+}
+export function receiptPercentChange(current,previous){
+ const now=Number(current),before=Number(previous);
+ if(!Number.isFinite(now)||!Number.isFinite(before)||before===0||Math.abs(before)<=Math.abs(now)*0.01)return null;
+ const value=(now-before)/Math.abs(before)*100;
+ return Number.isFinite(value)?value:null;
+}
 const normalizeReceiptAccount=value=>String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g,"").trim().toLocaleLowerCase("fa");
 const RECEIPT_MAX_BYTES=2*1024*1024;
 
@@ -379,7 +381,7 @@ async function route(req,env,path){
     if(wordsPrimary||wordsSecondary){verifyCritical("amount_words",(value)=>receiptDigits(value).replace(/[\s،,؛;]+/g," ").trim().toLowerCase());}
     else fields.amount_words={...fields.amount_words,value:null,confidence:"low",evidence:""};
     if(fields.direction.value){fields.direction.value=normalizeReceiptDirection(fields.direction.value);if(!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};}
-     if(!["income","expense","transfer"].includes(fields.direction.value)){const classification=String(fields.document_type.value||"")+" "+String(fields.category.value||"")+" "+String(fields.description.value||"")+" "+String(fields.receipt_text.value||"");const inferred=/transfer|remittance|wire|überweisung|virement|transferencia|traspaso|havale|انتقال|حواله|تحويل|واریز بین/i.test(classification)?"transfer":/sale|income|deposit|refund|received|salary|درآمد|واریز|دریافت|استرداد|حقوق|فروش/i.test(classification)?"income":/purchase|payment|paid|bill|invoice|expense|debit|پرداخت|خرید|قبض|هزینه|برداشت/i.test(classification)?"expense":"expense";fields.direction={...fields.direction,value:inferred,confidence:"low",evidence:"نوع تراکنش نامطمئن است؛ گزینه پیش‌فرض برای بازبینی انتخاب شد"}}
+     if(!["income","expense","transfer"].includes(fields.direction.value)){const classification=String(fields.document_type.value||"")+" "+String(fields.category.value||"")+" "+String(fields.description.value||"")+" "+String(fields.receipt_text.value||"");const inferred=receiptInferDirection(classification);fields.direction={...fields.direction,value:inferred,confidence:"low",evidence:"نوع تراکنش نامطمئن است؛ گزینه پیش‌فرض برای بازبینی انتخاب شد"}}
     const matchAccount=value=>{if(!value)return null;const raw=String(value);return accounts.find(a=>a.id===raw)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(raw))||null};
     if(fields.direction.value==="transfer"){fields.category={...fields.category,value:null,confidence:"low"};const from=matchAccount(fields.from_account_id.value),to=matchAccount(fields.to_account_id.value);if(from)fields.from_account_id={...fields.from_account_id,value:from.id};else fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};if(to)fields.to_account_id={...fields.to_account_id,value:to.id};else fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(from&&to&&from.id!==to.id&&from.currency!==to.currency)fields.amount={...fields.amount,confidence:"low"}}else{fields.from_account_id={...fields.from_account_id,value:null,confidence:"low"};fields.to_account_id={...fields.to_account_id,value:null,confidence:"low"};if(fields.category.value&&!categories.some(c=>c.id===fields.category.value&&(!fields.direction.value||c.kind===fields.direction.value)))fields.category={...fields.category,value:null,confidence:"low"}}
     if(fields.merchant.value&&fields.merchant.value.length>160)fields.merchant.value=fields.merchant.value.slice(0,160);if(fields.bank.value&&fields.bank.value.length>100)fields.bank.value=fields.bank.value.slice(0,100);if(fields.account_id.value){const matched=accounts.find(a=>a.id===fields.account_id.value)||accounts.find(a=>normalizeReceiptAccount(a.name)===normalizeReceiptAccount(fields.account_id.value));if(matched)fields.account_id.value=matched.id;else fields.account_id={...fields.account_id,value:null,confidence:"low"}}
