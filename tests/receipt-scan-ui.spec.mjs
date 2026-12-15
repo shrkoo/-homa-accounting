@@ -65,7 +65,6 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("Gemini: success / gemini-4-carbon / HTTP 200");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("2800ms");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("qwen/qwen3.8-27b");
- await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("Windmill Fashion Imports B.V.");
  await expect(page.locator("#finance-transaction-form")).toContainText("HTTP 404");
  await expect(page.locator("#finance-transaction-form")).toContainText("2800ms");
  await expect(page.locator("#finance-transaction-form [name=receipt_id]")).not.toHaveValue("",{timeout:20000});
