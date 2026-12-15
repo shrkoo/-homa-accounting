@@ -482,6 +482,12 @@ function syncReceiptSubmitAvailability(){
  const form=document.querySelector("#finance-transaction-form, #finance-transfer-form");
  if(!form||!S.receiptPreviewUrl)return;
  const button=form.querySelector("[data-form-submit]");if(!button)return;
+ const confirmedCurrency=String(S.receiptCurrency||"").toUpperCase();
+ if(/^[A-Z]{3}$/.test(confirmedCurrency)){
+  const selectedId=form.id==="finance-transaction-form"?form.elements.account_id?.value:form.elements.from_account_id?.value;
+  const selectedAccount=account(selectedId);
+  if(selectedAccount&&receiptCurrencyMatches(confirmedCurrency,selectedAccount))S.receiptCurrencyUncertain=false;
+ }
  let ready=false;
  if(form.id==="finance-transaction-form"){
   const selected=account(form.elements.account_id?.value),currency=String(S.receiptCurrency||selected?.currency||"").toUpperCase(),amount=selected?minor(form.elements.amount?.value,exp(currency||selected.currency)):null,date=String(form.elements.occurred_on?.value||"").trim(),kind=String(form.elements.kind?.value||"");
