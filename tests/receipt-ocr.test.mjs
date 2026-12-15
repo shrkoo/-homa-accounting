@@ -91,6 +91,13 @@ test("receipt parser accepts currency adjacent to amount and does not invent a d
   assert.equal(details.to_bank, undefined);
 });
 
+test("uploaded foreign freight receipt extracts EUR amount and hyphenated date", () => {
+  const evidence = "Amount received EUR 340.50\\nDate 23-Nov-2026\\nStatus Posted";
+  assert.equal(receiptAmountFromEvidence(evidence), "340.50");
+  assert.equal(receiptCurrencyFromEvidence(evidence), "EUR");
+  assert.equal(receiptDateFromEvidence(evidence, "gregorian"), "2026-11-23");
+});
+
 test("foreign-currency transactions do not change the account's own-currency balance", () => {
   assert.match(ACCOUNT_BALANCE_SQL, /t\.currency=a\.currency/);
 });
