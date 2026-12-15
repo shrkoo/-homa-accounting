@@ -39,8 +39,20 @@ export function receiptAmountFromEvidence(evidence){
 }
 export function receiptDateFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
- const match=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{4}[/.\-]\d{1,2}[/.\-]\d{1,2})/i);
- return match?receiptDateToISO(match[1]):null;
+ const labelled=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{4}[/.-]\d{1,2}[/.-]\d{1,2})/i);
+ if(labelled)return receiptDateToISO(labelled[1]);
+ const months={فروردین:1,اردیبهشت:2,خرداد:3,تیر:4,مرداد:5,شهریور:6,مهر:7,آبان:8,آذر:9,دی:10,بهمن:11,اسفند:12};
+ const textual=source.match(/(?:تاریخ(?:\s*(?:تراکنش|پرداخت))?|date)\s*[:：]?\s*(\d{1,2})\s+([آ-ی]+)\s+(\d{4})/i);
+ if(textual&&months[textual[2]])return receiptJalaliToISO(Number(textual[3]),months[textual[2]],Number(textual[1]));
+ return null;
+}
+export function receiptCurrencyFromEvidence(evidence){
+ const source=String(evidence||"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").toLocaleLowerCase("fa");
+ if(/\b(?:irr)\b|ریال|rial/.test(source))return "IRR";
+ if(/\b(?:irt)\b|تومان|toman/.test(source))return "IRT";
+ if(/\b(?:eur)\b|€|یورو|euro/.test(source))return "EUR";
+ if(/\b(?:usd)\b|\$|دلار|dollar/.test(source))return "USD";
+ return null;
 }
 export const normalizeReceiptDirection=value=>{const s=receiptDigits(value).toLocaleLowerCase("fa").replace(/[\s‌_-]+/g,"");if(/^(کارتبهکارت|پایا|ساتنا)$/.test(s))return null;if(/^(transfer|transferred|انتقال|انتقالوجه|بینحساب|حوالهداخلی)$/.test(s))return "transfer";if(/^(income|received|deposit|دریافت|درآمد)$/.test(s))return "income";if(/^(expense|payment|paid|هزینه|پرداخت)$/.test(s))return "expense";return value;};
 const normalizeReceiptAccount=value=>String(value??"").normalize("NFKC").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[\s‌]+/g,"").trim().toLocaleLowerCase("fa");
@@ -214,7 +226,7 @@ async function route(req,env,path){
     const fields={is_receipt:{value:typeof parsed.is_receipt?.value==="boolean"?parsed.is_receipt.value:parsed.is_receipt===true?true:parsed.is_receipt===false?false:null,confidence:["high","medium","low"].includes(String(parsed.is_receipt?.confidence||"low").toLowerCase())?String(parsed.is_receipt?.confidence||"low").toLowerCase():"low",evidence:String(parsed.is_receipt?.evidence||"").slice(0,180)},direction:field(parsed.direction),currency:field(parsed.currency),amount:field(parsed.amount),date:field(parsed.date),category:field(parsed.category),merchant:field(parsed.merchant),bank:field(parsed.bank),from_bank:field(parsed.from_bank),to_bank:field(parsed.to_bank),account_id:field(parsed.account_id),from_account_id:field(parsed.from_account_id),to_account_id:field(parsed.to_account_id),bill_type:field(parsed.bill_type),bill_id:field(parsed.bill_id),payment_id:field(parsed.payment_id),transaction_number:field(parsed.transaction_number),tracking_number:field(parsed.tracking_number),reference_number:field(parsed.reference_number)};
     const receiptEvidenceRules={transaction_number:/شماره\s*تراکنش|transaction\s*(?:no\.?|number)/i,tracking_number:/شماره\s*پیگیری|tracking\s*(?:no\.?|number)/i,reference_number:/شماره\s*ارجاع|reference\s*(?:no\.?|number)/i,payment_id:/شناسه\s*پرداخت|payment\s*id/i,from_bank:/بانک\s*مبدأ|بانک\s*مبدا|source\s*bank/i,to_bank:/بانک\s*مقصد|destination\s*bank/i};for(const [name,labelPattern] of Object.entries(receiptEvidenceRules)){const item=fields[name];if(item.value&&(item.confidence!=="high"||!labelPattern.test(item.evidence||"")))fields[name]={...item,value:null,confidence:"low"}}
     if(fields.direction.value)fields.direction.value=normalizeReceiptDirection(fields.direction.value);
-     if(fields.currency.value){fields.currency.value=String(fields.currency.value).trim().toUpperCase();if(!/^[A-Z]{3}$/.test(fields.currency.value)||(fields.currency.value==="EUR"&&!/(?:EUR|€|euro|یورو)/i.test(fields.currency.evidence||"")))fields.currency={...fields.currency,value:null,confidence:"low"}}
+     const evidenceCurrency=receiptCurrencyFromEvidence(fields.currency.evidence)||receiptCurrencyFromEvidence(fields.amount.evidence);if(evidenceCurrency){fields.currency={...fields.currency,value:evidenceCurrency,confidence:"high"}}else if(fields.currency.value){fields.currency.value=String(fields.currency.value).trim().toUpperCase();if(!/^[A-Z]{3}$/.test(fields.currency.value)||(fields.currency.value==="EUR"&&!/(?:EUR|€|euro|یورو)/i.test(fields.currency.evidence||"")))fields.currency={...fields.currency,value:null,confidence:"low"}}
     if(fields.amount.value){const normalizedAmount=receiptAmountDigits(fields.amount.value),evidenceAmount=receiptAmountFromEvidence(fields.amount.evidence);if(evidenceAmount){fields.amount={...fields.amount,value:evidenceAmount,confidence:normalizedAmount===evidenceAmount?fields.amount.confidence:"medium"}}else if(/^\d+(?:\.\d+)?$/.test(normalizedAmount))fields.amount={...fields.amount,value:normalizedAmount};else fields.amount={...fields.amount,value:null,confidence:"low"}}
     if(fields.date.value){const evidenceDate=receiptDateFromEvidence(fields.date.evidence),normalizedDate=evidenceDate||receiptDateToISO(fields.date.value);if(normalizedDate)fields.date={...fields.date,value:normalizedDate,confidence:evidenceDate&&normalizedDate!==fields.date.value?"medium":fields.date.confidence};else fields.date={...fields.date,value:null,confidence:"low"}}
     if(fields.direction.value&&!["income","expense","transfer"].includes(fields.direction.value))fields.direction={...fields.direction,value:null,confidence:"low"};
