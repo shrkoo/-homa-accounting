@@ -645,7 +645,7 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-receipt-preview-wrap img{max-width:100%;object-fit:contain;cursor:zoom-in}
 @media(max-width:390px){.finance-receipt-choice{grid-template-columns:minmax(0,1fr)}.finance-receipt-choice small{grid-column:1}.finance-receipt-diagnostics pre{font-size:10px}}
 
-.finance-receipt-diagnostics,#finance-sheet-root .finance-transaction-form{max-width:100%;min-width:0;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-word}
+.finance-receipt-diagnostics,#finance-sheet-root .finance-transaction-form,#finance-sheet-root .finance-transfer-form,#finance-sheet-root #finance-transfer-form{max-width:100%;min-width:0;overflow-x:hidden;overflow-wrap:anywhere;word-break:break-word}
 
 /* Keep the receipt image beside the two fields that need the fastest human check. */
 #finance-transaction-form .finance-transaction-fields:has(#finance-receipt-preview){display:grid;grid-template-columns:minmax(96px,.7fr) minmax(0,1.3fr);align-items:start;column-gap:12px}
