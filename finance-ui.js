@@ -477,7 +477,7 @@ function receiptExtraNotes(fields){
 function transferReceiptReviewMarkup(receiptId=""){
  const imageUrl=S.receiptPreviewUrl||(receiptId?"/api/finance/receipts/"+encodeURIComponent(receiptId):"");
  if(!imageUrl)return "";
- const fields=S.receiptPendingFields||{},value=name=>receiptHasValue(fields,name)&&["high","medium"].includes(String(fields[name].confidence||""))?String(fields[name].value):"";
+ const fields=S.receiptPendingFields||{},value=name=>receiptHasValue(fields,name)?String(fields[name].value):"";
  const amount=value("amount"),currency=value("currency"),date=value("date_raw")||value("date"),manual=!Object.keys(fields).length;
  return '<div class="finance-transfer-receipt-review" data-transfer-receipt-review><button type="button" class="finance-transfer-receipt-thumb" data-action="open-transfer-receipt" aria-label="نمایش تصویر رسید"><img src="'+esc(imageUrl)+'" alt="تصویر رسید"><span>نمایش رسید</span></button><div class="finance-transfer-receipt-values"><b>'+(manual?"تصویر رسید پیوست شد":"مبلغ: "+esc(amount||"خوانده نشد")+(currency?" "+esc(currency):""))+'</b><small>'+(manual?"اطلاعات انتقال را دستی وارد کنید":"تاریخ: "+esc(date||"خوانده نشد"))+'</small></div></div><div class="finance-transfer-receipt-lightbox" data-transfer-receipt-lightbox hidden role="dialog" aria-modal="true" aria-label="پیش‌نمایش رسید"><button type="button" data-action="close-transfer-receipt" aria-label="بستن">×</button><img src="'+esc(imageUrl)+'" alt="تصویر رسید"></div>';
 }
