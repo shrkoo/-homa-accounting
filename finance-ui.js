@@ -318,7 +318,7 @@ async function cropReceiptDetail(file,fields={}){
   return new File([blob],"homa-receipt-critical-fields.jpg",{type:"image/jpeg",lastModified:Date.now()});
  }catch{return file}finally{bitmap?.close?.()}
 }
-async function receiptScanRequest(file,provider="groq",signal){
+async function receiptScanRequest(file,provider="gemini",signal){
  const form=new FormData();form.append("file",file);form.append("provider",provider);
  const response=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body:form,signal}),data=await response.json().catch(()=>({}));
  if(!response.ok){const error=new Error(data.code||"RECEIPT_AI_UNAVAILABLE");error.status=response.status;error.upstreamStatus=Number(data.upstream_status)||0;error.requestId=data.request_id||"";error.timings=data.timings_ms||{};error.suggestedModel=data.suggested_model||"";throw error}
@@ -346,58 +346,24 @@ function compareCriticalReceiptReads(first,second){
  return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
 }
 async function scanReceiptWithAI(file,signal){
- const attempts=[];
- S.receiptActiveStage="parallel_models";
- console.info("Homa receipt scan stage",{stage:"parallel_models",phase:"started",providers:["gemini","groq"]});
- const read=async provider=>{
-  const started=performance.now(),stage=provider==="gemini"?"gemini_model":"qwen_via_groq";
-  const timingKey=provider==="groq"?"qwen":"gemini";
-  S.receiptStageTimings[timingKey]=null;
-  console.info("Homa receipt scan stage",{stage,phase:"started"});
-  try{
-   const result=await receiptScanRequest(file,provider,signal),durationMs=Math.round(performance.now()-started);
-   S.receiptStageTimings[timingKey]=durationMs;
-   attempts.push({provider:timingKey,gateway:provider==="groq"?"groq":undefined,model:result.model||"",status:"success",durationMs});
-   console.info("Homa receipt scan stage",{stage,phase:"complete",durationMs,model:result.model||""});
-   return result;
-  }catch(error){
-   const durationMs=Math.round(performance.now()-started);
-   S.receiptStageTimings[timingKey]=durationMs;
-   attempts.push({provider:timingKey,gateway:provider==="groq"?"groq":undefined,status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""});
-   console.warn("Homa receipt scan stage",{stage,phase:"failed",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0});
-   throw error;
-  }
- };
- // Run independent vision models concurrently; serial execution could consume the entire 40s client deadline.
- const [geminiResult,qwenResult]=await Promise.allSettled([read("gemini"),read("groq")]);
- const gemini=geminiResult.status==="fulfilled"?geminiResult.value:null;
- const qwen=qwenResult.status==="fulfilled"?qwenResult.value:null;
- if(!gemini&&!qwen){
-  const geminiError=geminiResult.reason||{},qwenError=qwenResult.reason||{};
-  const failure=new Error("RECEIPT_ALL_MODELS_FAILED");
-  failure.code="RECEIPT_ALL_MODELS_FAILED";
-  failure.stage="parallel_models";
-  failure.attempts=attempts;
-  failure.upstreamStatus=Number(qwenError.upstreamStatus||geminiError.upstreamStatus)||0;
-  failure.requestId=qwenError.requestId||geminiError.requestId||"";
-  throw failure;
+ const started=performance.now();
+ S.receiptActiveStage="gemini_model";
+ S.receiptStageTimings.gemini=null;
+ console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"started",model:"gemini-4-argon"});
+ try{
+  const result=await receiptScanRequest(file,"gemini",signal);
+  const durationMs=Math.round(performance.now()-started);
+  S.receiptStageTimings.gemini=durationMs;
+  const attempts=[{provider:"gemini",model:result.model||"gemini-4-argon",status:"success",durationMs}];
+  console.info("Homa receipt scan stage",{stage:"gemini_model",phase:"complete",durationMs,model:result.model||"gemini-4-argon"});
+  return {...result,attempts};
+ }catch(error){
+  const durationMs=Math.round(performance.now()-started);
+  S.receiptStageTimings.gemini=durationMs;
+  error.attempts=[{provider:"gemini",model:"gemini-4-argon",status:"error",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0,requestId:error?.requestId||""}];
+  console.warn("Homa receipt scan stage",{stage:"gemini_model",phase:"failed",durationMs,code:String(error?.message||"MODEL_FAILED"),upstreamStatus:Number(error?.upstreamStatus)||0});
+  throw error;
  }
- if(!gemini){
-  console.info("Homa receipt scan fallback",{selected:"qwen",reason:"gemini_failed"});
-  return {...qwen,attempts,fallbackUsed:true,model:qwen.model||"qwen/qwen3.8-27b"};
- }
- if(!qwen){
-  const fields={...(gemini.fields||{})};
-  for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"خواندن مستقل Qwen برای تأیید نتیجه کامل نشد"};
-  console.info("Homa receipt scan fallback",{selected:"gemini",reason:"qwen_failed"});
-  return {...gemini,fields,attempts,secondReadError:String(qwenResult.reason?.message||"QWEN_READ_FAILED")};
- }
- if(gemini.isReceipt!==qwen.isReceipt){
-  const chosen=gemini.isReceipt===true?gemini:qwen,fields={...(chosen.fields||{})};
-  for(const name of ["amount","date"])fields[name]={...(fields[name]||{}),confidence:"low",review_reason:"دو مدل درباره رسید بودن تصویر توافق ندارند"};
-  return {...chosen,fields,attempts,classificationDisagreement:true};
- }
- return {...compareCriticalReceiptReads(gemini,qwen),attempts};
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
 function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient","sender"].flatMap(name=>[fields?.[name]?.value,fields?.[name]?.evidence]).concat(fields?.receipt_text?.value||"").filter(Boolean).join(" ");return /(?:\*{2,}|[xX]{3,}|[•●]{2,}|█{2,}|<redacted>|redacted|censored|masked|hidden|پوشیده|سانسور|مخفی|محو(?:\s+شده)?)/i.test(String(parts))}
