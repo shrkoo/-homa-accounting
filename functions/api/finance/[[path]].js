@@ -309,9 +309,9 @@ async function route(req,env,path){
       const response=await fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{authorization:"Bearer "+env.GROQ_API_KEY,"content-type":"application/json"},body:JSON.stringify({model,messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:"+file.type+";base64,"+image64}}]}],temperature:0.1,max_completion_tokens:1200,reasoning_effort:"none",response_format:{type:"json_object"}}),signal:deadline.signal});
       const body=await response.json().catch(()=>({}));if(!response.ok)throw Object.assign(new Error(String(body?.error?.message||"Groq HTTP "+response.status).slice(0,180)),{status:response.status,stage:"http"});
       const output=body?.choices?.[0]?.message?.content||"",result=parseModelJson(output,model,body?.choices?.[0]?.finish_reason);
-      modelErrors.push({provider:"Groq",model,http_status:response.status,stage:"complete",message:"پاسخ معتبر دریافت شد."});
+      modelErrors.push({provider:"Groq",model,http_status:response.status,stage:"complete",duration_ms:Date.now()-started,message:"پاسخ معتبر دریافت شد."});
       return {result,model,provider:"groq",httpStatus:response.status,elapsed:Date.now()-started};
-     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
+     }catch(error){const status=Number(error?.status)||null,stage=error?.stage||(error?.name==="AbortError"||/timeout|abort/i.test(String(error?.message))?"timeout":"request");modelErrors.push({provider:"Groq",model,http_status:status,stage,duration_ms:Date.now()-started,message:String(error?.message||error).replace(/[\r\n\t]+/g," ").slice(0,180)});throw error}
      finally{deadline.clear()}
     };
     try{
