@@ -11,4 +11,4 @@ CREATE INDEX idx_receipt_images_transaction ON receipt_images(user_id,transactio
 CREATE INDEX idx_receipt_images_transfer_user ON receipt_images(user_id,transfer_id,expires_at);
 CREATE INDEX idx_receipt_images_user_created ON receipt_images(user_id,created_at);
 INSERT INTO receipt_images(id,user_id,mime_type,size_bytes,image_blob,created_at,expires_at)
- VALUES('legacy-test','migration-test','image/jpeg',100000,zeroblob(100000),1,2);
+ VALUES('legacy-test','migration-test','image/jpeg',100000,zeroblob(100000),1,4102444800000);
