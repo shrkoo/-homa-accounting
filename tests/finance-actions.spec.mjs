@@ -253,6 +253,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await scan("expense");
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("expense");
   await expect(page.locator("#finance-transaction-form [name=amount]")).toHaveValue("100.50");
+  await expect(page.locator("#finance-transaction-form [data-amount-words]")).toHaveText("one hundred euros and fifty cents");
   await expect(page.locator("#finance-transaction-form [name=occurred_on]")).toHaveValue("2024-10-14");
   await expect(page.locator("#finance-transaction-form [name=note]")).toHaveValue(/Example Store/);
   await page.locator(".finance-transaction-sheet .sheet-x").click();
@@ -265,6 +266,7 @@ test("receipt scanner routes multilingual income expense and transfer into the c
   await scan("transfer");
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
   await expect(page.locator("#finance-transfer-form [name=amount]")).toHaveValue("100.50");
+  await expect(page.locator("#finance-transfer-form [data-amount-words]")).toHaveText("one hundred euros and fifty cents");
   await expect(page.locator("#finance-transfer-form [name=occurred_on]")).toHaveValue("2024-10-14");
   await expect(page.locator("#finance-transfer-form [name=note]")).toHaveValue(/Bank Alpha|Source bank/);
 });
