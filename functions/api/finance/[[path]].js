@@ -40,7 +40,7 @@ export function receiptAmountFromEvidence(evidence){
  if(dot>=0&&comma>=0){if(dot>comma)token=token.replace(/,/g,"");else token=token.replace(/\./g,"").replace(",",".")}
  else if(comma>=0){const tail=token.length-comma-1;token=tail===3?token.replace(/,/g,""):token.replace(",",".")}
  else if(dot>=0){const groups=token.split(".");if(groups.length>1&&groups.slice(1).every(x=>x.length===3))token=groups.join("")}
- return /^\d+(?:\.\d+)?$/.test(token)?token:null;
+ if(!/^\d+(?:\.\d+)?$/.test(token))return null;const [whole,fraction]=token.split(".");return whole.replace(/^0+(?=\d)/,"")+(fraction!==undefined?"."+fraction:"");
 }
 export function receiptHijriToISO(hy,hm,hd){
  hy=Number(hy);hm=Number(hm);hd=Number(hd);
