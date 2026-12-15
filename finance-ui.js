@@ -329,7 +329,7 @@ function compareCriticalReceiptReads(first,second){
  }
  return {...first,fields,secondRead:{model:second.model||"",timings:second.timings||{}}};
 }
-async function scanReceiptWithAI(file){
+async async function scanReceiptWithAI(file){
  const first=await receiptScanRequest(file);
  if(first.isReceipt!==true)return first;
  try{
