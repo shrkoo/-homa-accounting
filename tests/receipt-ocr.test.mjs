@@ -111,6 +111,13 @@ test("receipt date evidence accepts common Gregorian month names across language
   assert.equal(receiptDateFromEvidence("تاریخ چاپ‌شده: ۱۴۰۵ آذر ۲۴"), "2026-12-15");
 });
 
+
+test("receipt date parser handles weekday, time, Gregorian month names and Hijri month names", () => {
+  assert.equal(receiptDateFromEvidence("Tuesday, 24 December 2024 11:33"), "2024-12-24");
+  assert.equal(receiptDateFromEvidence("December 24, 2024 11:33"), "2024-12-24");
+  assert.equal(receiptDateFromEvidence("15 Ramadan 1447"), receiptDateFromEvidence("15 رمضان 1447"));
+});
+
 test("receipt currency detection covers common international currencies without guessing ambiguous symbols", () => {
   assert.equal(receiptCurrencyFromEvidence("Total 100 ₹"), "INR");
   assert.equal(receiptCurrencyFromEvidence("Amount 100 ₺"), "TRY");
