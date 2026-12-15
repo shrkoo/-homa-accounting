@@ -116,8 +116,9 @@ export function receiptDateFromEvidence(evidence,calendar=""){
 export function receiptPartiesFromEvidence(evidence){
  const source=receiptDigits(evidence).replace(/[يى]/g,"ی").replace(/ك/g,"ک");
  const extract=(label,next)=>{const re=new RegExp(label+"\\s*[:：]?\\s*(.+?)(?="+next+"|$)","iu");const m=source.match(re);const value=m?.[1]?.replace(/[،,:؛\s]+$/g,"").trim();return value?{value,confidence:"high",evidence:m[0].trim().slice(0,180)}:{value:null,confidence:"low",evidence:""}};
- const sender=extract("(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)","(?:روش\\s*انتقال|گیرنده|ذی[‌ ]?نفع|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا)");
- const recipient=extract("(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)","(?:فرستنده|انتقال[‌ ]?دهنده|روش\\s*انتقال|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا)");
+ const stop="(?:روش\\s*انتقال|گیرنده|ذی[‌ ]?نفع|شماره\\s*سند|شماره\\s*تراکنش|سپرده\\s*مبدأ|سپرده\\s*مبدا|کشور|country|(?:www\\.)?[a-z0-9.-]+\\.(?:com|ir|net)|https?://)";
+ const sender=extract("(?:انتقال[‌ ]?دهنده|فرستنده|ارسال[‌ ]?کننده|sender)",stop);
+ const recipient=extract("(?:گیرنده|دریافت[‌ ]?کننده|ذی[‌ ]?نفع|recipient|beneficiary)","(?:فرستنده|انتقال[‌ ]?دهنده|"+stop.slice(3));
  return {sender,recipient};
 }
 export function receiptTransferDetailsFromEvidence(evidence){
