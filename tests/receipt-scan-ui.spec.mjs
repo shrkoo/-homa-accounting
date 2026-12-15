@@ -35,7 +35,7 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await page.locator('#finance-transfer-form [name="occurred_on"]').fill("2024-10-14");
  await page.locator('#finance-transfer-form [data-form-submit]').click();
  await expect(page.locator("#finance-transfer-form")).toHaveCount(0);
- expect(scanRequests).toBe(2);
+ expect(scanRequests).toBe(1);
  const saved=await page.evaluate(async()=>{const r=await fetch("/api/finance/transfers?limit=100",{credentials:"include",cache:"no-store"});const b=await r.json();return (b.items||[]).find(x=>x.receipt_id)});
  expect(saved).toBeTruthy();expect(saved.receipt_id).toBeTruthy();
  const receipt=await page.evaluate(async id=>{const r=await fetch("/api/finance/receipts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"});return{status:r.status,type:r.headers.get("content-type"),bytes:(await r.arrayBuffer()).byteLength}},saved.receipt_id);
@@ -54,6 +54,7 @@ test("smart receipt scan classifies a transfer and persists the linked image",as
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("HTTP 429");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("1200ms");
  await expect(page.locator("#finance-receipt-ocr-status details pre")).toContainText("qwen/qwen3.8-27b");
+ expect(scanRequests).toBe(2);
  await expect(page.locator("#finance-transaction-form")).toContainText("HTTP 429");
  await expect(page.locator("#finance-transaction-form")).toContainText("1200ms");
  await expect(page.locator("#finance-transaction-form [name=receipt_id]")).not.toHaveValue("",{timeout:20000});
