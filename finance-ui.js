@@ -343,7 +343,7 @@ async function scanReceiptWithAI(file){
  }
 }
 function receiptHasValue(fields,name){return fields?.[name]?.value!=null&&String(fields[name].value).trim()!==""}
-function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient","sender"].flatMap(name=>[fields?.[name]?.value,fields?.[name]?.evidence]).filter(Boolean).join(" ");return /(?:\\*{2,}|[xX]{3,}|[•●]{2,}|█{2,}|<redacted>|redacted|censored|masked|hidden|پوشیده|سانسور|مخفی|محو(?:\\s+شده)?)/i.test(String(parts))}
+function receiptPartyIsRedacted(fields){const parts=["counterparty","recipient","sender"].flatMap(name=>[fields?.[name]?.value,fields?.[name]?.evidence]).filter(Boolean).join(" ");return /(?:\*{2,}|[xX]{3,}|[•●]{2,}|█{2,}|<redacted>|redacted|censored|masked|hidden|پوشیده|سانسور|مخفی|محو(?:\s+شده)?)/i.test(String(parts))}
 function receiptIsCertain(fields,name){return receiptHasValue(fields,name)&&fields[name].confidence==="high"}
 function receiptNumber(value){const source=String(value??"").normalize("NFKC").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[०-९]/g,c=>"०१२३४५६७८९".indexOf(c)).replace(/[٫]/g,".");const match=source.match(/[0-9][0-9٬،,.\s]*/);if(!match)return "";let token=match[0].trim().replace(/[٬،,\s]/g,"");if(/^\d{1,3}(?:\.\d{3})+$/.test(token))token=token.replace(/\./g,"");return /^\d+(?:\.\d+)?$/.test(token)?token:""}
 function receiptCurrencyMatches(currency,accountValue){const c=String(currency||"").toUpperCase(),a=String(accountValue?.currency||"").toUpperCase();return !!c&&!!a&&c===a}
