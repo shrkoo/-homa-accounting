@@ -389,7 +389,7 @@ test("Pasargad 70-billion-rial fixture preserves every three-digit group, card s
 });
 
 test("dark BluBank receipt fixture preserves 50,000 IRR, 24 Azar, time and counterparty role",()=>{
- const evidence="سه‌شنبه، ۲۴ آذر ۱۴۰۵ ساعت ۱۱:۳۳\\nمبلغ انتقال ۵۰,۰۰۰ ریال\\nانتقال‌دهنده: شیردل علی زاده\\nگیرنده: رسول علی زاده\\nblubank.com";
+ const evidence="سه‌شنبه، ۲۴ آذر ۱۴۰۵ ساعت ۱۱:۳۳\nمبلغ انتقال ۵۰,۰۰۰ ریال\nانتقال‌دهنده: شیردل علی زاده\nگیرنده: رسول علی زاده\nblubank.com";
  assert.equal(receiptAmountFromEvidence(evidence),"50000");
  assert.equal(receiptCurrencyFromEvidence(evidence),"IRR");
  assert.equal(receiptDateFromEvidence(evidence),"2026-12-15");
