@@ -100,8 +100,8 @@ test("360x740 finance scrolling, visible form actions, account card and Persian 
   await expenseSubmit.click();
   await expect(expenseForm).toHaveCount(0);
   const afterExpense = await page.evaluate(async id => {
-    const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { credentials: "include", cache: "no-store" });
-    return (await response.json()).item.balance_minor;
+    const response = await fetch("/api/finance/accounts?limit=100", { credentials: "include", cache: "no-store" });
+    return (await response.json()).items.find(item => item.id === id)?.balance_minor;
   }, account.id);
   expect(afterExpense).toBe(initialBalance - 100000);
 
