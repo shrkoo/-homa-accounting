@@ -728,3 +728,15 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 /* Keep transaction actions reachable on touch devices and in mobile activity lists. */
 .finance-tx-row .tx-actions{display:flex!important;visibility:visible!important;opacity:1!important}
 .finance-tx-row .tx-actions button{pointer-events:auto!important}
+
+
+/* Compact receipt action near the amount and remove the blank native date box. */
+.finance-transaction-fields>.finance-receipt-attach-control{order:1!important}
+.finance-transaction-fields>.finance-amount-field{order:2!important}
+#finance-transfer-form .finance-receipt-attach-control{order:1!important}
+#finance-transaction-form .finance-receipt-preview-wrap,#finance-transfer-form .finance-receipt-preview-wrap{position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:9px!important;width:100%!important;min-height:72px!important;margin:5px 0!important;padding:6px 8px!important;grid-column:1/-1!important}
+#finance-transaction-form .finance-receipt-preview-wrap img,#finance-transfer-form .finance-receipt-preview-wrap img{width:58px!important;height:58px!important;max-width:58px!important;flex:0 0 58px!important;object-fit:cover!important}
+#finance-transaction-form input[name="occurred_on"],#finance-transfer-form input[name="occurred_on"]{display:block!important;position:relative!important;width:1px!important;min-width:1px!important;max-width:1px!important;height:1px!important;min-height:1px!important;padding:0!important;margin:0!important;border:0!important;opacity:0!important;overflow:hidden!important;box-shadow:none!important}
+.finance-amount-input-wrap input{border-inline:0!important;border-left:0!important;border-right:0!important;outline:0!important;box-shadow:none!important}
+.finance-amount-input-wrap .finance-amount-unit-select{border-inline-start:0!important;box-shadow:none!important;appearance:auto}
+.finance-amount-equivalent:empty,.finance-amount-words:empty{display:none!important;min-height:0!important;padding:0!important;margin:0!important}
