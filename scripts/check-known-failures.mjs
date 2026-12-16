@@ -1,0 +1,57 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const baselinePath = "tests/known-failures.baseline.json";
+const activePath = "tests/known-failures.json";
+const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+const active = JSON.parse(fs.readFileSync(activePath, "utf8"));
+const key = x => [x.project, x.file.replaceAll("\\\\", "/"), x.title].join(" :: ");
+const baselineMap = new Map(baseline.failures.map(x => [key(x), x]));
+const activeMap = new Map(active.failures.map(x => [key(x), x]));
+const errors = [];
+for (const k of activeMap.keys()) if (!baselineMap.has(k)) errors.push("ALLOWLIST GROWTH is forbidden: " + k);
+const files = process.argv.slice(2);
+if (!files.length) throw new Error("No Playwright JSON reports supplied.");
+const observed = new Map();
+function visit(suite, inheritedFile = "") {
+  const file = (suite.file || inheritedFile).replaceAll("\\\\", "/");
+  for (const spec of suite.specs || []) {
+    const specFile = (spec.file || file).replaceAll("\\\\", "/");
+    for (const test of spec.tests || []) {
+      const project = test.projectName || test.project || "";
+      const status = test.status || (test.results?.at(-1)?.status === "passed" ? "expected" : "unexpected");
+      const item = { project, file: specFile, title: spec.title || "", status, results: (test.results || []).map(r => r.status) };
+      const k = key(item);
+      const previous = observed.get(k) || [];
+      previous.push(item);
+      observed.set(k, previous);
+    }
+  }
+  for (const child of suite.suites || []) visit(child, file);
+}
+for (const file of files) {
+  if (!fs.existsSync(file)) throw new Error("Missing Playwright JSON report: " + file);
+  const report = JSON.parse(fs.readFileSync(file, "utf8"));
+  for (const suite of report.suites || []) visit(suite);
+}
+for (const [k, baselineItem] of baselineMap) {
+  const rows = observed.get(k) || [];
+  if (!rows.length) { errors.push("BASELINE TEST MISSING (deletion/filter/skip not allowed): " + k); continue; }
+  const isActive = activeMap.has(k);
+  for (const row of rows) {
+    if (isActive && row.status !== "unexpected") errors.push("KNOWN FAILURE no longer fails strictly (remove from active list only after confirmed pass): " + k + " [" + row.status + "]");
+    if (!isActive && row.status !== "expected") errors.push("RESOLVED baseline test regressed or was skipped: " + k + " [" + row.status + "]");
+  }
+}
+for (const [k, rows] of observed) {
+  for (const row of rows) {
+    if (row.status === "unexpected" && !baselineMap.has(k)) errors.push("NEW FAILURE outside baseline: " + k);
+    if (row.status === "flaky") errors.push("FLAKY test (must be deterministic): " + k);
+  }
+}
+if (errors.length) {
+  console.error("Known-failure monotonicity gate FAILED:");
+  for (const error of errors) console.error(" - " + error);
+  process.exit(1);
+}
+console.log("Known-failure monotonicity gate passed. Baseline=" + baselineMap.size + ", active=" + activeMap.size + ".");
