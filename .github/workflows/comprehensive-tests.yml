@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Enforce strict Playwright assertions
         run: |
-          if git grep -n 'expect\\.soft' -- tests; then
+          if git grep -n 'expect\.soft' -- tests; then
             echo 'Forbidden expect.soft assertions found under tests/. All assertions must remain strict.'
             exit 1
           else
