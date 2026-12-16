@@ -124,7 +124,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   await expect(transferForm.locator('select[name="from_account_id"]')).toHaveValue(accounts.find(a => a.name === firstName).id);
   await expect(transferForm.locator('select[name="to_account_id"]')).toHaveValue(accounts.find(a => a.name === secondName).id);
   await transferForm.locator('input[name="amount"]').fill("70000000000");
-  await expect(transferForm.locator('input[name="amount"]')).toHaveValue("۷۰٬۰۰۰٬۰۰۰٬۰۰۰");
+  await expect(transferForm.locator('input[name="amount"]')).toHaveValue("۷۰,۰۰۰,۰۰۰,۰۰۰");
   await expect(transferForm.locator("[data-amount-words]")).toContainText("میلیارد تومان");
   await transferForm.locator('input[name="occurred_on"]').fill(new Date().toISOString().slice(0, 10));
   await transferForm.locator("[data-form-submit]").click();
@@ -248,7 +248,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator('[name="account_id"]').selectOption(source.id);
  await expense.locator('[name="account_id"]').selectOption(largeAccount.id);
  await expense.locator("[data-amount-unit]").selectOption("rial");
- await expenseAmount.fill("10000000000000");await expect(expenseAmount).toHaveValue("۱۰٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰");
+ await expenseAmount.fill("10000000000000");await expect(expenseAmount).toHaveValue("۱۰,۰۰۰,۰۰۰,۰۰۰,۰۰۰");
  await expense.locator('[name="merchant"]').fill("Large IRR precision 10000 billion");
  await expense.locator("[data-form-submit]").click();await expect(expense).toHaveCount(0);
  const largeRecord=await page.evaluate(async()=>{const r=await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(item=>item.merchant==="Large IRR precision 10000 billion")});
