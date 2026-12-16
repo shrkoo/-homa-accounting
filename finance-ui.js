@@ -22,7 +22,7 @@ function amountModel(rawValue,context={}){
  const dotGrouping=dot>=0&&comma<0&&tail.length===3&&/^\d{1,3}(?:\.\d{3})+$/.test(compact);
  let wholeText=compact,fraction="";
  if(commaDecimal){wholeText=prefix.replace(/[.,]/g,"")||"0";fraction=tail}
- else if(dot>=0&&!dotGrouping&&dot>comma){wholeText=prefix.replace(/[.,]/g,"");if(exponent===0||!tail||!/^\d+$/.test(tail))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};fraction=tail.slice(0,exponent)}
+ else if(dot>=0&&!dotGrouping&&dot>comma){wholeText=prefix.replace(/[.,]/g,"")||"0";if(exponent===0||!tail||!/^\d+$/.test(tail))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};fraction=tail.slice(0,exponent)}
  else wholeText=compact.replace(/[.,]/g,"");
  wholeText=wholeText.replace(/^0+(?=\d)/,"");
  if(!/^\d+$/.test(wholeText)||fraction&&!/^\d+$/.test(fraction))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};
