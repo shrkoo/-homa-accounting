@@ -9,38 +9,37 @@ async function api(path,method="GET",body){let r=await fetch("/api/finance/"+pat
 function exp(c){if(["IRT","IRR"].includes(String(c||"").toUpperCase()))return 0;try{return new Intl.NumberFormat("en",{style:"currency",currency:c}).resolvedOptions().maximumFractionDigits}catch{return 2}}
 function amountUnit(c){return c==="IRT"||prefersToman(c)?"تومان":c==="IRR"?"ریال":c}
 function normalizeAmountDigits(value){return String(value??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫]/g,".").replace(/[٬،]/g,",")}
-function minor(value,exponent){
- const places=Number.isInteger(Number(exponent))?Math.max(0,Math.min(6,Number(exponent))):0;
- let raw=normalizeAmountDigits(value).trim().replace(/[\s\u00a0\u202f\u2009\u066c\u0027\u2019]/g,"");
- if(!raw)return null;const comma=raw.lastIndexOf(","),dot=raw.lastIndexOf("."),last=Math.max(comma,dot);let whole=raw,fraction="";
- if(last>=0){const tail=raw.slice(last+1),mark=raw[last],other=mark===","?".":",",decimal=places>0&&/^\d*$/.test(tail)&&tail.length<=places&&(dot<0||comma<0||raw.lastIndexOf(other)<last);if(decimal){whole=raw.slice(0,last).replace(/[.,]/g,"");fraction=tail}else whole=raw.replace(/[.,]/g,"")}
- whole=whole.replace(/^0+(?=\d)/,"");if(!/^\d+$/.test(whole)||fraction&&!/^\d+$/.test(fraction))return null;
- try{const result=BigInt(whole)*10n**BigInt(places)+BigInt((fraction||"").padEnd(places,"0")||"0");return result>0n?result:null}catch{return null}
+function resolveAmountContext(form,input){
+ const transfer=form?.id==="finance-transfer-form",field=form?.elements?.namedItem(transfer?"from_account_id":"account_id"),selected=field?.value||S.selected,selectedAccount=account(selected),currency=String(selectedAccount?.currency||input?.dataset.amountCurrency||"").toUpperCase(),unitSelect=form?.querySelector("[data-amount-unit]"),unit=currency==="IRR"?(unitSelect?.value||(prefersToman(currency)?"toman":"rial")):"standard",exponent=currency==="IRR"?(unit==="toman"?1:0):(Number.isInteger(Number(input?.dataset.amountExponent))?Math.max(0,Math.min(6,Number(input.dataset.amountExponent))):exp(currency));
+ return {currency,unit,exponent,account:selectedAccount};
 }
+function amountModel(rawValue,context={}){
+ const raw=normalizeAmountDigits(rawValue).trim(),currency=String(context.currency||"").toUpperCase(),unit=context.unit||"standard",exponent=Number.isInteger(Number(context.exponent))?Math.max(0,Math.min(6,Number(context.exponent))):exp(currency);
+ let compact=raw.replace(/[\s\u00a0\u202f\u2009'’]/g,"").replace(/,/g,"");
+ if(!compact)return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};
+ const last=compact.lastIndexOf("."),tail=last>=0?compact.slice(last+1):"",prefix=last>=0?compact.slice(0,last):compact,dotAsGrouping=last>=0&&tail.length===3&&/^\d{1,3}(?:\.\d{3})+$/.test(compact);
+ let wholeText=compact,fraction="";
+ if(last>=0&&!dotAsGrouping){if(exponent===0||tail.length>exponent||!/^\d*$/.test(tail))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};wholeText=prefix.replace(/\./g,"");fraction=tail}
+ else if(last>=0)wholeText=compact.replace(/\./g,"");
+ wholeText=wholeText.replace(/^0+(?=\d)/,"");
+ if(!/^\d+$/.test(wholeText)||fraction&&!/^\d+$/.test(fraction))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};
+ try{const value=BigInt(wholeText)*10n**BigInt(exponent)+BigInt((fraction||"").padEnd(exponent,"0")||"0");if(value<=0n)return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};const grouped=wholeText.replace(/\B(?=(\d{3})+(?!\d))/g,","),locale=numberLocale(),localize=x=>x.replace(/\d/g,d=>new Intl.NumberFormat(locale,{useGrouping:false}).format(Number(d))),display=localize(grouped)+(fraction?"."+localize(fraction):"");return {raw,value,minor:value,display,currency,unit,exponent,valid:true}}catch{return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false}}
+}
+function minor(value,exponent){return amountModel(value,{exponent}).minor}
 function formatAmountInput(input){
  if(!input||input.dataset.composing==="true")return;
- const form=input.closest("form"),currency=String((form?.id==="finance-transfer-form"?account(form.elements.from_account_id?.value)?.currency:account(form?.elements.account_id?.value||S.selected)?.currency)||input.dataset.amountCurrency||"").toUpperCase(),exponent=formAmountExponent(form,currency,input.dataset.amountExponent),raw=normalizeAmountDigits(input.value);
- const start=input.selectionStart??raw.length,end=input.selectionEnd??start,before=raw.slice(0,start),beforeDigits=(before.match(/\d/g)||[]).length,afterDigits=(raw.slice(0,end).match(/\d/g)||[]).length;
- const compact=raw.replace(/[\s\u00a0\u202f\u2009\u066c'’]/g,""),comma=compact.lastIndexOf(","),dot=compact.lastIndexOf("."),last=Math.max(comma,dot),mark=last>=0?compact[last]:"",tail=last>=0?compact.slice(last+1):"",typedDecimal=input.dataset.amountDecimalTyped==="true";
- if(mark==="."&&last===dot&&exponent>0&&(tail.length===0||tail.length<=exponent)){input.dataset.amountDecimalTyped="true";typedDecimal=true}
- if(dot<0){input.dataset.amountDecimalTyped="false";typedDecimal=false}
- const decimalMark=typedDecimal&&mark==="."&&last===dot&&exponent>0||exponent>0&&last>=0&&tail.length>0&&tail.length<=exponent&&(mark===","||mark==="."&&(comma<0||comma<dot));
- let wholeRaw=compact,fraction="";
- if(decimalMark){wholeRaw=compact.slice(0,last).replace(/[.,]/g,"");fraction=tail.replace(/\D/g,"").slice(0,exponent)}
- else wholeRaw=compact.replace(/[.,]/g,"");
- wholeRaw=wholeRaw.replace(/\D/g,"").replace(/^0+(?=\d)/,"");
- if(!wholeRaw&&!fraction){input.value="";input.dataset.amountDecimalTyped="false";updateAmountReadouts(input,null,currency,exponent);return}
- const whole=wholeRaw||"0",digits=String(whole).replace(/\B(?=(\d{3})+(?!\d))/g,","),localizedWhole=digits.replace(/\d/g,d=>new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(Number(d))),localizedFraction=fraction.replace(/\d/g,d=>new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(Number(d))),formatted=localizedWhole+(decimalMark?"."+localizedFraction:"");
- const locate=count=>{let seen=0,pos=0;for(;pos<formatted.length;pos++){if(/[0-9۰-۹٠-٩]/.test(formatted[pos]))seen++;if(seen>=count&&count>0){pos++;break}}if(/[.,]/.test(before)&&decimalMark){const dp=formatted.indexOf(".");if(dp>=0&&pos<=dp)pos=dp+1}return Math.min(pos,formatted.length)};
- input.value=formatted;try{input.setSelectionRange(locate(beforeDigits),locate(afterDigits))}catch{}input.dataset.amountTouched="true";updateAmountReadouts(input,minor(wholeRaw+(decimalMark?"."+fraction:""),exponent),currency,exponent);
+ const context=resolveAmountContext(input.closest("form"),input),shown=input.value,raw=normalizeAmountDigits(shown).replace(/[\s\u00a0\u202f\u2009'’]/g,"").replace(/,/g,""),start=input.selectionStart??shown.length,end=input.selectionEnd??start,beforeDigits=(shown.slice(0,start).match(/[0-9۰-۹٠-٩]/g)||[]).length,afterDigits=(shown.slice(0,end).match(/[0-9۰-۹٠-٩]/g)||[]).length,model=amountModel(raw,context);
+ if(!model.valid){input.dataset.amountRaw=raw;input.dataset.amountModelValid="false";if(!raw){input.value="";input.dataset.amountDecimalTyped="false"}updateAmountReadouts(input,null,context.currency,context.exponent,context.unit);return}
+ const formatted=model.display,locate=count=>{let seen=0,pos=0;for(;pos<formatted.length;pos++){if(/[0-9۰-۹٠-٩]/.test(formatted[pos]))seen++;if(seen>=count&&count>0){pos++;break}}return Math.min(pos,formatted.length)};
+ input.dataset.amountRaw=model.raw;input.dataset.amountDisplay=formatted;input.dataset.amountModelValid="true";input.dataset.amountExponent=String(context.exponent);input.dataset.amountCurrency=context.currency;input.value=formatted;try{input.setSelectionRange(locate(beforeDigits),locate(afterDigits))}catch{}input.dataset.amountTouched="true";updateAmountReadouts(input,model.minor,context.currency,context.exponent,context.unit);
 }
-function updateAmountReadouts(input,value,currency,exponent){
- const form=input.closest("form"),words=form?.querySelector("[data-amount-words]"),equivalent=form?.querySelector("[data-amount-equivalent]"),unit=formAmountUnitMode(form,currency);
+function updateAmountReadouts(input,value,currency,exponent,unitOverride){
+ const form=input.closest("form"),words=form?.querySelector("[data-amount-words]"),equivalent=form?.querySelector("[data-amount-equivalent]"),unit=unitOverride||formAmountUnitMode(form,currency);
  if(words)words.textContent=value!==null?amountWords(value,currency,exponent,unit):(input.dataset.amountBlurred==="true"?"مبلغ را وارد کنید.":"");
- if(equivalent){if(value!==null&&currency==="IRR"){const rial=unit==="toman"?value:value*10n,toman=rial/10n,remainder=rial%10n,decimal=new Intl.NumberFormat(numberLocale()).formatToParts(1.1).find(part=>part.type==="decimal")?.value||".";equivalent.textContent="معادل "+new Intl.NumberFormat(numberLocale()).format(unit==="toman"?rial:toman)+(unit==="rial"&&remainder?decimal+new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(remainder):"")+" "+(unit==="toman"?"ریال":"تومان")}else equivalent.textContent=""}
+ if(equivalent){if(value!==null&&currency==="IRR"){const rial=unit==="toman"?value*10n:value,toman=rial/10n,remainder=rial%10n,decimal=new Intl.NumberFormat(numberLocale()).formatToParts(1.1).find(part=>part.type==="decimal")?.value||".";equivalent.textContent="معادل "+new Intl.NumberFormat(numberLocale()).format(unit==="toman"?rial:toman)+(unit==="rial"&&remainder?decimal+new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(remainder):"")+" "+(unit==="toman"?"ریال":"تومان")}else equivalent.textContent=""}
 }
 function bindAmountInput(input){
- if(!input)return;input.inputMode="decimal";if(input.dataset.amountEventsBound!=="true"){input.addEventListener("compositionstart",()=>{input.dataset.composing="true"});input.addEventListener("compositionend",()=>{input.dataset.composing="false";formatAmountInput(input)});input.addEventListener("input",event=>{if(event.isComposing||input.dataset.composing==="true")return;formatAmountInput(input)});input.addEventListener("focus",()=>{delete input.dataset.amountBlurred});input.addEventListener("blur",()=>{input.dataset.amountBlurred="true";if(!input.value.trim()){const form=input.closest("form"),currency=String(input.dataset.amountCurrency||"").toUpperCase();updateAmountReadouts(input,null,currency,formAmountExponent(form,currency,input.dataset.amountExponent))}});input.dataset.amountEventsBound="true"}if(input.value)formatAmountInput(input);
+ if(!input)return;input.inputMode="decimal";if(input.dataset.amountEventsBound!=="true"){input.addEventListener("compositionstart",()=>{input.dataset.composing="true"});input.addEventListener("compositionend",()=>{input.dataset.composing="false";formatAmountInput(input)});input.addEventListener("input",event=>{if(event.isComposing||input.dataset.composing==="true")return;formatAmountInput(input)});input.addEventListener("focus",()=>{delete input.dataset.amountBlurred});input.addEventListener("blur",()=>{input.dataset.amountBlurred="true";if(!input.value.trim()){const context=resolveAmountContext(input.closest("form"),input);updateAmountReadouts(input,null,context.currency,context.exponent,context.unit)}});input.dataset.amountEventsBound="true"}if(input.value)formatAmountInput(input);
 }
 function faNumberWords(value){let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "صفر";const ones=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه"],teens=["ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"],tens=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"],hundreds=["","صد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"],scales=["","هزار","میلیون","میلیارد","تریلیون","کوادریلیون"];const chunkWords=x=>{const a=[];if(x>=100)a.push(hundreds[Math.floor(x/100)]);const r=x%100;if(r>=10&&r<20)a.push(teens[r-10]);else{if(Math.floor(r/10))a.push(tens[Math.floor(r/10)]);if(r%10)a.push(ones[r%10])}return a.join(" و ")};let parts=[],i=0;while(n>0n&&i<scales.length){const chunk=Number(n%1000n);if(chunk)parts.unshift(chunkWords(chunk)+(scales[i]?" "+scales[i]:""));n/=1000n;i++}return parts.join(" و ")}
 function enNumberWords(value){
@@ -946,7 +945,7 @@ async function submit(e){
  f.dataset.submitting="true";if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=financeText("در حال ثبت…")}
  try{const d=new FormData(f),amountRaw=d.getAll("amount").map(value=>String(value??"")).find(value=>value.trim())||"",formId=f.getAttribute("id");
  if(formId==="finance-transaction-form"){
-  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(a?.currency||"").toUpperCase(),amount=a?minor(amountRaw,formAmountExponent(f,transactionCurrency||a.currency,a.currency_exponent??exp(transactionCurrency||a.currency))):null;let invalid=false;
+  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),amountContext=resolveAmountContext(f,f.elements.namedItem("amount")),transactionCurrency=String(a?.currency||amountContext.currency||"").toUpperCase(),amount=a?amountModel(amountRaw,{...amountContext,currency:transactionCurrency}).minor:null;let invalid=false;
   if(!amountRaw.trim()||!amount){const words=f.querySelector("[data-amount-words]");if(words)words.textContent="";setError("amount",financeText(amountRaw.trim()?"مبلغ معتبر نیست.":"مبلغ را وارد کنید."));invalid=true}
   if(!a){setError("account_id",financeText("یک حساب انتخاب کنید."));invalid=true}
   if(!String(d.get("occurred_on")||"").trim()){setError("occurred_on",financeText("تاریخ را انتخاب کنید."));invalid=true}
@@ -961,7 +960,7 @@ async function submit(e){
   let id=d.get("id"),c=String(d.get("currency")).toUpperCase(),e=exp(c),opening=minor(d.get("opening"),amountEntryExponent(c,e)),fromSheet=!!S.sheet;if(!/^[A-Z]{3}$/.test(c)||opening===null&&d.get("opening")!=="0")throw Error(financeText("ارز یا موجودی اولیه معتبر نیست."));
   await api("accounts"+(id?"/"+id:""),id?"PATCH":"POST",{name:d.get("name"),account_type:d.get("account_type"),currency:c,opening_balance_minor:Number(opening||0n)});S.newAccountCurrency="";if(fromSheet){S.sheet=null;S.tab="home"}await refresh();toast(financeText("حساب با موفقیت ذخیره شد."));
  }else if(formId==="finance-transfer-form"){
-  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),n=a?minor(amountRaw,formAmountExponent(f,a.currency,a.currency_exponent??exp(a.currency))):null,invalid=false;
+  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),transferContext=resolveAmountContext(f,f.elements.namedItem("amount")),n=a?amountModel(amountRaw,{...transferContext,currency:a.currency}).minor:null,invalid=false;
   if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
   if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
