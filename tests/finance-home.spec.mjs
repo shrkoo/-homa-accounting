@@ -13,7 +13,7 @@ const expectCommaDecimalContract = async page => expect(await page.evaluate(() =
 test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
   const pageErrors = [];
   page.on("pageerror", error => pageErrors.push(String(error?.stack || error?.message || error)));
-  await page.setViewportSize({ width: 390, height: 844 });
+  // Respect the 360/390/430 viewports configured by Playwright.
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
 
@@ -96,6 +96,9 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance");
   await expect(home.locator(".homa-home-unread")).toHaveCount(0);
   await expect(home.locator(".homa-home-stat .homa-home-change")).toHaveCount(2);
+  const initialViewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, homeWidth: document.querySelector("#homa-personal-shadow-host")?.getBoundingClientRect().width || 0 }));
+  expect(initialViewport.documentWidth).toBeLessThanOrEqual(initialViewport.width);
+  expect(initialViewport.homeWidth).toBeLessThanOrEqual(initialViewport.width);
   await expect(home.locator(".homa-home-change")).toContainText("—");
   await expect(home.locator(".homa-home-change")).not.toContainText("جدید");
   await home.locator('[data-action="toggle-balance"]').click();
@@ -170,7 +173,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await page.getByTestId("finance-tab-home").click();
   await home.locator('.homa-home-stat[data-action="home-expense-list"]').click();
   await expect(page.locator('[data-finance-panel="activity"]')).toBeVisible();
-  await expect(page.locator('[data-testid="finance-filter-type-expense"]')).toHaveAttribute("aria-pressed","true");
+  await expect(page.locator("#finance-filter-type")).toHaveValue("expense");
   await page.getByTestId("finance-tab-home").click();
   await page.getByTestId("finance-tab-stats").click();
   const financeChart = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
