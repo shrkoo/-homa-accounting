@@ -288,7 +288,7 @@ function syncTransferAccountOptions(form,changed){
   amount.dataset.amountExponent=String(nextExponent);
   if(previousMinor!==null)amount.value=amountInputDisplay(previousMinor,nextExponent);
   amount.dataset.amountCurrency=String(a.currency||"").toUpperCase();
-  amount.dispatchEvent(new Event("input",{bubbles:true}));
+  if(previousMinor!==null||amount.value.trim())amount.dispatchEvent(new Event("input",{bubbles:true}));
  }
 }
 document.body.addEventListener("change",event=>{
@@ -940,7 +940,7 @@ async function submit(e){
  try{const d=new FormData(f),amountRaw=d.getAll("amount").map(value=>String(value??"")).find(value=>value.trim())||"",formId=f.getAttribute("id");
  if(formId==="finance-transaction-form"){
   const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),transactionCurrency=String(a?.currency||"").toUpperCase(),amount=a?minor(amountRaw,formAmountExponent(f,transactionCurrency||a.currency,a.currency_exponent??exp(transactionCurrency||a.currency))):null;let invalid=false;
-  if(!amountRaw.trim()||!amount){setError("amount",financeText("مبلغ باید مثبت باشد. سقف دقیق هر تراکنش ۹٬۰۰۷٬۱۹۹٬۲۵۴٬۷۴۰٬۹۹۱ واحد خرد است؛ جداکننده‌ها را بررسی کنید."));invalid=true}
+  if(!amountRaw.trim()||!amount){const words=f.querySelector("[data-amount-words]");if(words)words.textContent="";setError("amount",financeText(amountRaw.trim()?"مبلغ معتبر نیست.":"مبلغ را وارد کنید."));invalid=true}
   if(!a){setError("account_id",financeText("یک حساب انتخاب کنید."));invalid=true}
   if(!String(d.get("occurred_on")||"").trim()){setError("occurred_on",financeText("تاریخ را انتخاب کنید."));invalid=true}
   if(invalid)throw Error("");
@@ -959,7 +959,7 @@ async function submit(e){
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
   if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
   if(a&&b&&a.currency!==b.currency){setError("to_account_id",financeText("ارز حساب مبدأ و مقصد باید یکسان باشد."));invalid=true}
-  if(!n){setError("amount",financeText("مبلغ باید بیشتر از صفر و معتبر باشد."));invalid=true}
+  if(!n){const words=f.querySelector("[data-amount-words]");if(words)words.textContent="";setError("amount",financeText(amountRaw.trim()?"مبلغ معتبر نیست.":"مبلغ را وارد کنید."));invalid=true}
   if(invalid)throw Error("");
   let receiptId=String(d.get("receipt_id")||"");if(S.receiptImageSelected){receiptId=await S.receiptUploadPromise;if(!receiptId)throw Error("تصویر رسید ذخیره نشد؛ انتقال ثبت نشد. لطفاً عکس را دوباره انتخاب کنید.")}const transferId=d.get("id"),details=[d.get("country")?"کشور: "+receiptCountryName(String(d.get("country")).toUpperCase()):"",d.get("bank")?"بانک مبدأ: "+d.get("bank"):"",d.get("to_bank")?"بانک مقصد: "+d.get("to_bank"):"",d.get("counterparty")?"طرف حساب: "+d.get("counterparty"):""].filter(Boolean).join(" · "),payloadNote=[String(d.get("note")||"").trim(),details].filter(Boolean).join(" · ").slice(0,1000),payload={from_account_id:a.id,to_account_id:b.id,amount_minor:Number(n),occurred_on:d.get("occurred_on"),note:payloadNote,request_id:d.get("request_id"),receipt_id:receiptId||null};await api("transfers"+(transferId?"/"+transferId:""),transferId?"PATCH":"POST",payload);S.sheet=null;S.pendingReceiptId="";S.pendingReceiptName="";S.receiptImageSelected=false;S.receiptUploadPromise=null;S.receiptPreviewUrl="";S.receiptOcrStatus="";S.receiptCurrency="";S.receiptStorageError="";render();await refresh();toast(financeText(transferId?"انتقال با موفقیت ویرایش شد.":"انتقال با موفقیت ثبت شد."));
  }else if(formId==="finance-settings-form"){
