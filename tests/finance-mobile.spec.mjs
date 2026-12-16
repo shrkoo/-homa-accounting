@@ -141,7 +141,9 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   await page.getByTestId("finance-tab-home").click();
   const transferHome = page.locator("#homa-personal-shadow-host");
   await expect(transferHome.locator(".homa-home-balance-amount")).toContainText("تومان");
+  await expect(transferHome.locator("svg.homa-home-chart")).toBeVisible();
   const transferChartToman = await transferHome.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  expect(transferChartToman.length).toBeGreaterThan(0);
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
   await expect(transferHome.locator(".homa-home-balance-amount")).toContainText("﷼");
   const transferChartRial = await transferHome.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
