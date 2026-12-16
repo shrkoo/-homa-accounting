@@ -56,7 +56,7 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   const expense = await openForm(page, "expense");
   const selector = expense.locator("[data-amount-unit]");
   await expect(selector).toBeHidden();
-  await expense.locator('[name="account_id"]').selectOption(account.id);
+  await expect(expense.locator('[name="account_id"]')).toHaveValue(account.id);
   await expect(selector).toBeHidden();
   await expense.locator('[name="amount"]').fill("10000000000000");
   await expense.locator('[name="merchant"]').fill("IRR default-off ten trillion");
@@ -86,7 +86,7 @@ test("IRR selector opt-in: enabled key keeps the selector and toman conversion",
   const account = await prepareIrrAccount(page, true);
   const expense = await openForm(page, "expense");
   const selector = expense.locator("[data-amount-unit]");
-  await expense.locator('[name="account_id"]').selectOption(account.id);
+  await expect(expense.locator('[name="account_id"]')).toHaveValue(account.id);
   await expect(selector).toBeVisible();
   await selector.selectOption("toman");
   await expense.locator('[name="amount"]').fill("50000");
