@@ -234,7 +234,7 @@ function syncTransferAccountOptions(form,changed){
  const from=form.elements.namedItem("from_account_id"),to=form.elements.namedItem("to_account_id");
  if(!from||!to)return;
  const previousAccount=account(from.value),previousCurrency=String(previousAccount?.currency||"").toUpperCase(),unit=form.querySelector("[data-amount-unit]"),previousUnit=unit?.value||"";
- let a=previousAccount,b=account(to.value);
+ let a=previousAccount||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null),b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
  // Only replace an opposite account when the user has already selected an incompatible one.
  // An empty opposite field must stay empty; auto-selecting an arbitrary account is unsafe.
  if(changed==="from"&&a&&b&&(a.id===b.id||a.currency!==b.currency)){
@@ -245,14 +245,14 @@ function syncTransferAccountOptions(form,changed){
   const replacement=S.accounts.find(x=>x.id!==b.id&&x.currency===b.currency);
   if(replacement){from.value=replacement.id;a=replacement}else{from.value="";a=null}
  }
- a=account(from.value);b=account(to.value);
- for(const option of to.options){const item=account(option.value);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||item.currency!==a.currency)}
- for(const option of from.options){const item=account(option.value);option.disabled=!!option.value&&!!b&&(!item||item.id===b.id||item.currency!==b.currency)}
+ a=account(from.value)||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null);b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
+ for(const option of to.options){const item=account(option.value)||((option.dataset.currency)?{id:option.value,currency:option.dataset.currency}:null);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||String(item.currency).toUpperCase()!==String(a.currency).toUpperCase())}
+ for(const option of from.options){const item=account(option.value)||((option.dataset.currency)?{id:option.value,currency:option.dataset.currency}:null);option.disabled=!!option.value&&!!b&&(!item||item.id===b.id||String(item.currency).toUpperCase()!==String(b.currency).toUpperCase())}
  const amount=form.elements.namedItem("amount"),label=form.querySelector("[data-transfer-currency]");
  if(label)label.textContent=a?.currency||"";
  if(unit){
   const nextCurrency=String(a?.currency||"").toUpperCase();
-  unit.hidden=nextCurrency!=="IRR";
+  if(nextCurrency==="IRR")unit.removeAttribute("hidden");else unit.setAttribute("hidden","");
   if(nextCurrency==="IRR")unit.value=previousCurrency==="IRR"&&(previousUnit==="toman"||previousUnit==="rial")?previousUnit:(prefersToman(a?.currency)?"toman":"rial");
  }
  if(amount&&a&&changed==="from"){
@@ -272,8 +272,8 @@ function transferForm(item){
  const old=item||null,from=account(old?.from_account_id),places=amountEntryExponent(from?.currency||old?.currency||"USD",from?.currency_exponent??exp(old?.currency||"USD")),amount=old?amountInputDisplay(old.amount_minor,places):"";
  return '<form id="finance-transfer-form" class="finance-form finance-transaction-form" data-testid="finance-transfer-form">'+
   '<input type="hidden" name="id" value="'+esc(old?.id||"")+'"><input type="hidden" name="request_id" value="'+(old?"":crypto.randomUUID())+'"><input type="hidden" name="receipt_id" value="'+esc(old?.receipt_id||S.pendingReceiptId||"")+'">'+
-  '<div class="finance-transaction-fields"><div class="finance-receipt-attach-control"><button type="button" class="secondary" data-action="receipt-attach">پیوست رسید</button><input id="finance-receipt-attach" type="file" accept="image/jpeg,image/png,image/webp" hidden><small data-receipt-upload-status role="status"></small></div>'+'<div class="finance-form-grid"><label>'+financeText("از حساب")+'<select name="from_account_id" data-testid="transfer-from" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===old?.from_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="from_account_id"></small></label>'+
-  '<label>'+financeText("به حساب")+'<select name="to_account_id" data-testid="transfer-to" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" '+(a.id===old?.to_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="to_account_id"></small></label></div>'+
+  '<div class="finance-transaction-fields"><div class="finance-receipt-attach-control"><button type="button" class="secondary" data-action="receipt-attach">پیوست رسید</button><input id="finance-receipt-attach" type="file" accept="image/jpeg,image/png,image/webp" hidden><small data-receipt-upload-status role="status"></small></div>'+'<div class="finance-form-grid"><label>'+financeText("از حساب")+'<select name="from_account_id" data-testid="transfer-from" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" data-currency="'+esc(a.currency)+'" '+(a.id===old?.from_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="from_account_id"></small></label>'+
+  '<label>'+financeText("به حساب")+'<select name="to_account_id" data-testid="transfer-to" required><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(a=>'<option value="'+esc(a.id)+'" data-currency="'+esc(a.currency)+'" '+(a.id===old?.to_account_id?"selected":"")+'>'+esc(a.name)+' · '+esc(a.currency)+'</option>').join("")+'</select><small class="finance-field-error" data-error-for="to_account_id"></small></label></div>'+
 
   '<label>'+financeText("مبلغ")+'<div class="finance-amount-input-wrap"><input name="amount" inputmode="decimal" autocomplete="off" data-testid="transfer-amount" data-amount-exponent="'+places+'" required value="'+amount+'" placeholder="0.00">'+'<select class="finance-amount-unit-select" data-amount-unit aria-label="واحد مبلغ" '+(String(from?.currency||old?.currency||"").toUpperCase()!=="IRR"?"hidden":"")+'><option value="rial" '+(!prefersToman(from?.currency||old?.currency)?"selected":"")+'>ریال</option><option value="toman" '+(prefersToman(from?.currency||old?.currency)?"selected":"")+'>تومان</option></select>'+'</div></label><small class="finance-transfer-currency" data-transfer-currency></small><small class="finance-amount-equivalent" data-amount-equivalent>مبلغ را وارد کنید.</small><small class="finance-amount-words" data-amount-words>مبلغ را وارد کنید تا به حروف نمایش داده شود.</small><small class="finance-field-error" data-error-for="amount"></small>'+
   '<div class="finance-transfer-account-hint hidden" data-transfer-account-hint></div>'+
