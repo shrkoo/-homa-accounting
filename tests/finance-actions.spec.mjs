@@ -33,18 +33,25 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
-  await expect(page.getByTestId("finance-action-pay")).toBeVisible();
+  const home = page.locator("#homa-personal-shadow-host");
+  await expect(home.locator(".homa-personal-home")).toBeVisible();
+  await expect(home.locator(".homa-home-actions button")).toHaveCount(4);
   await page.evaluate(async () => { await window.HomaI18n.apply("en"); });
 
-  for (const action of ["finance-action-pay", "finance-action-receive", "finance-action-more", "finance-action-new-transaction"]) {
-    await page.getByTestId(action).click();
+  for (const action of ["expense", "income", "scan-receipt"]) {
+    await home.locator('[data-action="' + action + '"]').click();
     await expect(page.getByTestId("finance-account-sheet")).toBeVisible();
     await expect(page.locator("#finance-account-form")).toBeVisible();
     await page.getByTestId("finance-account-sheet").locator("[data-action=close-sheet]").click();
   }
-  await expect(page.getByTestId("finance-first-transaction")).toHaveCount(1);
+  await home.locator('[data-action="transfer"]').click();
+  await expect(page.locator('[data-finance-panel="accounts"]')).toBeVisible();
+  await page.getByTestId("finance-tab-home").click();
+  await home.getByTestId("finance-tab-more").click();
+  await expect(page.getByTestId("finance-more-sheet")).toBeVisible();
+  await page.locator(".finance-more-sheet .sheet-x").click();
 
-  await page.getByTestId("finance-action-pay").click();
+  await home.locator('[data-action="expense"]').click();
   await page.locator("#finance-account-form input[name=name]").fill("Action wallet");
   await page.locator("#finance-account-form input[name=currency]").fill("USD");
   await page.locator("#finance-account-form input[name=opening]").fill("1000");
@@ -56,7 +63,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   });
   expect(accountId).toBeTruthy();
 
-  await page.getByTestId("finance-action-pay").click();
+  await home.locator('[data-action="expense"]').click();
   await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
   await page.getByTestId("transaction-submit").click();
   await expect(page.locator('#finance-transaction-form [data-error-for="amount"]')).not.toBeEmpty();
@@ -67,14 +74,14 @@ test("finance action sheets handle no-account, expense, income, transfer and val
     const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
     return (await response.json()).item.balance_minor;
   }, accountId)).toBe(97500);
-  await expect(page.getByTestId("finance-notifications").locator(".finance-unread-dot")).toHaveText("1");
-  await page.getByTestId("finance-notifications").click();
+  await expect(home.locator('[data-action="notifications"]').locator(".finance-unread-dot")).toHaveText("1");
+  await home.locator('[data-action="notifications"]').click();
   await expect(page.getByTestId("finance-notifications-sheet")).toContainText(/New transaction|تراکنش جدید/);
   const readState = await page.evaluate(async () => (await (await fetch("/api/finance/notifications?limit=100", { credentials: "include" })).json()).unreadCount);
   expect(readState).toBe(0);
   await page.locator(".finance-notifications-sheet .sheet-x").click();
 
-  await page.getByTestId("finance-action-receive").click();
+  await home.locator('[data-action="income"]').click();
   await expect(page.getByTestId("finance-transaction-form")).toBeVisible();
   await expect(page.locator("#finance-transaction-form input[name=kind]")).toHaveValue("income");
   await page.getByTestId("transaction-amount").fill("10.00");
@@ -85,7 +92,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
     return (await response.json()).item.balance_minor;
   }, accountId)).toBe(98500);
 
-  await page.getByTestId("finance-action-more").click();
+  await home.getByTestId("finance-tab-more").click();
   const moreSheet = page.getByTestId("finance-more-sheet");
   await expect(moreSheet).toBeVisible();
   await expect(moreSheet.locator(".finance-more-actions button")).toHaveCount(2);
@@ -102,24 +109,30 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   expect(reportCsv).toContain("نوع");
   await moreSheet.locator(".sheet-x").click();
   await page.getByTestId("finance-tab-home").click();
-  const homeScrollLayout = await page.evaluate(() => {
-    const shadow = document.querySelector("#homa-personal-shadow-host")?.shadowRoot;
-    const sheet = shadow?.querySelector(".finance-home-transactions");
-    const content = sheet?.querySelector(".finance-activity-content");
-    const shell = shadow?.querySelector(".home-shell");
+  const homeScrollLayout = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    const shell = root.querySelector(".home-shell");
+    const actions = root.querySelector(".homa-home-actions").getBoundingClientRect();
+    const assistant = root.querySelector(".homa-home-assistant").getBoundingClientRect();
+    const nav = root.querySelector(".homa-personal-nav");
     return {
       documentOverflowY: getComputedStyle(document.documentElement).overflowY,
-      sheetHeight: sheet?.getBoundingClientRect().height || 0,
-      contentOverflowY: content ? getComputedStyle(content).overflowY : "",
-      rootPaddingBottom: shell ? parseFloat(getComputedStyle(shell).paddingBottom) || 0 : 0
+      actionsHeight: actions.height,
+      actionsBeforeAssistant: actions.bottom <= assistant.top,
+      assistantBottom: assistant.bottom,
+      navTop: nav.getBoundingClientRect().top,
+      navPosition: getComputedStyle(nav).position,
+      rootPaddingBottom: parseFloat(getComputedStyle(shell).paddingBottom) || 0
     };
   });
   expect(homeScrollLayout.documentOverflowY).toBe("auto");
-  expect(homeScrollLayout.sheetHeight).toBeGreaterThan(0);
-  expect(homeScrollLayout.contentOverflowY).toBe("auto");
+  expect(homeScrollLayout.actionsHeight).toBeGreaterThan(0);
+  expect(homeScrollLayout.actionsBeforeAssistant).toBe(true);
+  expect(homeScrollLayout.navPosition).toBe("fixed");
+  expect(homeScrollLayout.assistantBottom).toBeLessThanOrEqual(homeScrollLayout.navTop);
   expect(homeScrollLayout.rootPaddingBottom).toBeGreaterThanOrEqual(80);
 
-  await page.getByTestId("finance-action-more").click();
+  await home.getByTestId("finance-tab-more").click();
   await page.getByTestId("more-manage-accounts").click();
   await expect(page.getByTestId("finance-tab-accounts")).toHaveClass(/active/);
   await page.locator("#finance-account-form input[name=name]").fill("Destination wallet");
@@ -134,9 +147,7 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   expect(destinationId).toBeTruthy();
 
   await page.getByTestId("finance-tab-home").click();
-  await page.getByTestId("finance-action-new-transaction").click();
-  await expect(page.locator(".finance-quick-sheet button[data-action]")).toHaveCount(5);
-  await page.locator(".finance-quick-sheet [data-action=transfer]").click();
+  await home.locator('[data-action="transfer"]').click();
   await expect(page.getByTestId("finance-transfer-form")).toBeVisible();
   const transferForm = page.locator("#finance-sheet-root #finance-transfer-form");
   await expect(page.locator(".finance-transfer-sheet .finance-form-help")).toHaveCount(1);
