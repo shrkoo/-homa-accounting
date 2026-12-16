@@ -11,6 +11,7 @@ const iso = date => date.toISOString().slice(0, 10);
 const expectCommaDecimalContract = async page => expect(await page.evaluate(() => { const content = [document.body.innerText, ...Array.from(document.querySelectorAll("*"), el => el.shadowRoot?.textContent || "")].join("\n"); return content.includes("\u066c"); })).toBe(false);
 
 test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
   const pageErrors = [];
   const balanceHistoryRequests = [];
   page.on("request", request => {
