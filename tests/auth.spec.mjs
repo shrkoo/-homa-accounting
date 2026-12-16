@@ -450,7 +450,7 @@ test("local Pages service worker installs and activates the expected offline she
   throw new Error("Local Service Worker failed to activate: "+String(error?.message||error)+"; diagnostics="+JSON.stringify({browserDiagnostics,serviceWorker:diagnostics}));
  }
  expect(state.activeScriptPath).toBe("/sw.js");
- expect(state.cacheNames).toContain("homa-shell-v42-home-dashboard-polish");
+ expect(state.cacheNames).toContain("homa-shell-v43-home-dashboard-polish");
 });
 
 test("canonical Production serves the current authentication UI and PWA assets",async({page},testInfo)=>{
