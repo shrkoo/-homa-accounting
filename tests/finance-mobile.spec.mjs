@@ -189,6 +189,8 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  expect(usdResponse.status).toBe(201);const usdAccount=usdResponse.item;
  const eurResponse=await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({name:"Unit EUR "+crypto.randomUUID().slice(0,6),account_type:"bank",currency:"EUR",opening_balance_minor:0})});return {status:r.status,item:(await r.json()).item}});
  expect(eurResponse.status).toBe(201);const eurAccount=eurResponse.item;
+ const largeResponse=await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({name:"Unit Large IRR "+crypto.randomUUID().slice(0,6),account_type:"bank",currency:"IRR",opening_balance_minor:0})});return {status:r.status,item:(await r.json()).item}});
+ expect(largeResponse.status).toBe(201);const largeAccount=largeResponse.item;
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.getByTestId("finance-tab-home").click();
  const home=page.locator("#homa-personal-shadow-host");
@@ -223,8 +225,15 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator('[name="account_id"]').selectOption(eurAccount.id);
  await expenseAmount.fill("50000.50");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰٫۵۰");
  await expense.locator('[name="account_id"]').selectOption(source.id);
+ await expense.locator('[name="account_id"]').selectOption(largeAccount.id);
  await expense.locator("[data-amount-unit]").selectOption("rial");
  await expenseAmount.fill("10000000000000");await expect(expenseAmount).toHaveValue("۱۰٬۰۰۰٬۰۰۰٬۰۰۰٬۰۰۰");
+ await expense.locator('[name="merchant"]').fill("Large IRR precision 10000 billion");
+ await expense.locator("[data-form-submit]").click();await expect(expense).toHaveCount(0);
+ const largeRecord=await page.evaluate(async()=>{const r=await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(item=>item.merchant==="Large IRR precision 10000 billion")});
+ expect(largeRecord.amount_minor).toBe(10000000000000);
+ await home.locator('[data-action="expense"]').click();await expect(expense).toBeVisible();
+ await expense.locator('[name="account_id"]').selectOption(source.id);
  await expense.locator("[data-amount-unit]").selectOption("toman");
  await expenseAmount.fill("50000");
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
