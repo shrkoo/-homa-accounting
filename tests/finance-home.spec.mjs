@@ -57,7 +57,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const created = await page.evaluate(async ({ dates }) => {
     const accountResponse = await fetch("/api/finance/accounts", {
       method: "POST", credentials: "include", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ name: "کیف پول آزمایشی", account_type: "cash", currency: "IRR", opening_balance_minor: 100000 })
+      body: JSON.stringify({ name: "کیف پول آزمایشی", account_type: "cash", currency: "IRR", opening_balance_minor: 25000 })
     });
     const accountData = await accountResponse.json();
     if (!accountResponse.ok) return { status: accountResponse.status, body: accountData };
@@ -106,7 +106,13 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home).toBeVisible();
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۱۲۵٬۰۰۰");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("﷼");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵۰٬۰۰۰");
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
   const currencyBreakdown = home.locator('[data-testid="currency-balance-breakdown"]');
   await expect(currencyBreakdown).toContainText("IRR");
   await expect(currencyBreakdown).toContainText("EUR");
@@ -131,7 +137,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   });
   expect(history.status).toBe(200);
   expect(history.body.items).toHaveLength(30);
-  expect(history.body.items.at(-1).balance_minor).toBe(125000);
+  expect(history.body.items.at(-1).balance_minor).toBe(50000);
 
   await home.locator('[data-action="expense"]').click();
   const form = page.locator("#finance-transaction-form");
@@ -142,6 +148,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await dateInput.fill(dates.previous);
   await expect(form.locator("[data-date-readable]")).not.toContainText(dates.today);
   await form.locator('[name="amount"]').fill("7000");
+  await expect(form.locator("[data-amount-words]")).toContainText("هفت هزار تومان");
   await form.locator('[name="merchant"]').fill("فروشگاه آزمایشی");
   await form.locator("[data-form-submit]").click();
 
@@ -151,7 +158,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     const data = await response.json();
     return data.items.find(item => item.merchant === "فروشگاه آزمایشی");
   });
-  expect(saved.amount_minor).toBe(7000);
+  expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
 
   await home.locator('[data-action="expense"]').click();
@@ -179,5 +186,5 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     const data = await response.json();
     return data.items.find(item => item.merchant === "آزمایش مبلغ بزرگ");
   });
-  expect(largeSaved.amount_minor).toBe(70000000000);
+  expect(largeSaved.amount_minor).toBe(700000000000);
 });
