@@ -29,6 +29,7 @@ test("manual receipt attachment and expense/income/transfer ledger stay consiste
  expect(accounts.map(x=>x.status)).toEqual([201,201]);
  const source=accounts[0].body.item.id,destination=accounts[1].body.item.id;
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.waitForFunction(()=>{const root=document.querySelector("#homa-personal-shadow-host")?.shadowRoot;const amount=root?.querySelector(".homa-home-balance-amount")?.textContent?.trim();return Boolean(root&&amount&&amount!=="—"&&!root.querySelector('[data-testid="home-skeleton"]'))},{timeout:15000});
  let scanRequests=0;
  await page.route("**/api/finance/receipts/scan",async route=>{scanRequests++;await route.fulfill({status:500,body:"unexpected OCR request"})});
  const pngBase64=await page.evaluate(()=>{const canvas=document.createElement("canvas");canvas.width=900;canvas.height=600;const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,900,600);ctx.fillStyle="#111";ctx.font="bold 32px sans-serif";ctx.fillText("MANUAL RECEIPT",40,80);ctx.font="24px sans-serif";ctx.fillText("EUR 10.00",40,160);return canvas.toDataURL("image/png").split(",")[1]});
