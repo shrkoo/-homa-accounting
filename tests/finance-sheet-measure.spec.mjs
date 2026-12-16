@@ -24,7 +24,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     });
     return { status: response.status, body: await response.json() };
   }, { ...guard(), ...regional, email, name: "Finance Sheet Measure", password, confirm: password, account_type: "personal" });
-  expect(registration.status).toBe(200);
+  expect.soft(registration.status).toBe(200);
 
   const security = await page.evaluate(async () => {
     const response = await fetch("/api/auth/security", {
@@ -33,7 +33,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     });
     return { status: response.status, body: await response.json() };
   });
-  expect(security.status).toBe(200);
+  expect.soft(security.status).toBe(200);
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
@@ -42,11 +42,11 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     document.documentElement.lang = "en";
     document.documentElement.dir = "ltr";
   });
-  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect.soft(page.locator("#homa-personal-shadow-host")).toBeVisible();
   await page.getByTestId("finance-tab-activity").click();
-  await expect(page.locator("#finance-app-root")).toBeVisible();
-  await expect(page.getByTestId("finance-transactions-sheet")).toBeVisible();
-  await expect(page.getByTestId("finance-first-transaction")).toBeVisible();
+  await expect.soft(page.locator("#finance-app-root")).toBeVisible();
+  await expect.soft(page.getByTestId("finance-transactions-sheet")).toBeVisible();
+  await expect.soft(page.getByTestId("finance-first-transaction")).toBeVisible();
 
   const measure = async (state, viewport) => {
     await page.setViewportSize(viewport);
@@ -163,7 +163,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     }
     return { accountId: account.id, transactionCount: 30 };
   });
-  expect(populated.transactionCount).toBe(30);
+  expect.soft(populated.transactionCount).toBe(30);
 
   await page.reload();
   await page.waitForFunction(() => window.HomaReady === true && window.HomaRegionalReady === true);
@@ -172,10 +172,10 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     document.documentElement.lang = "en";
     document.documentElement.dir = "ltr";
   });
-  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect.soft(page.locator("#homa-personal-shadow-host")).toBeVisible();
   await page.getByTestId("finance-tab-activity").click();
-  await expect(page.locator("#finance-app-root")).toBeVisible();
-  await expect(page.getByTestId("finance-transaction-row").first()).toBeVisible();
+  await expect.soft(page.locator("#finance-app-root")).toBeVisible();
+  await expect.soft(page.getByTestId("finance-transaction-row").first()).toBeVisible();
 
   for (const viewport of viewports) await measure("transactions", viewport);
 
@@ -185,12 +185,12 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     viewportHeight: window.innerHeight,
     rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom)
   }));
-  expect(pageMetrics.documentHeight).toBeGreaterThan(pageMetrics.viewportHeight);
-  expect(pageMetrics.rootPaddingBottom).toBeGreaterThanOrEqual(72);
+  expect.soft(pageMetrics.documentHeight).toBeGreaterThan(pageMetrics.viewportHeight);
+  expect.soft(pageMetrics.rootPaddingBottom).toBeGreaterThanOrEqual(72);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const lastRow = page.getByTestId("finance-transaction-row").last();
-  await expect(lastRow).toBeVisible();
+  await expect.soft(lastRow).toBeVisible();
   const [lastBox, navBox] = await Promise.all([lastRow.boundingBox(), page.getByTestId("bottom-nav").boundingBox()]);
-  expect(lastBox).not.toBeNull(); expect(navBox).not.toBeNull();
-  expect(lastBox.y + lastBox.height).toBeLessThanOrEqual(navBox.y + 1);
+  expect.soft(lastBox).not.toBeNull(); expect.soft(navBox).not.toBeNull();
+  expect.soft(lastBox.y + lastBox.height).toBeLessThanOrEqual(navBox.y + 1);
 });
