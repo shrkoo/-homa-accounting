@@ -228,12 +228,11 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await largeForm.locator('[name="merchant"]').fill("آزمایش مبلغ بزرگ");
   await largeForm.locator("[data-form-submit]").click();
   await expect(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
-  const largeSaved = await page.evaluate(async () => {
-    const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" });
+  await expect.poll(async () => page.evaluate(async () => {
+    const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" });
     const data = await response.json();
-    return data.items.find(item => item.merchant === "آزمایش مبلغ بزرگ");
-  });
-  expect(largeSaved.amount_minor).toBe(700000000000);
+    return data.items.find(item => item.merchant === "آزمایش مبلغ بزرگ")?.amount_minor ?? null;
+  }), { timeout: 10000 }).toBe(700000000000);
 
   await home.locator('[data-action="expense"]').click();
   const fractionalForm = page.locator("#finance-transaction-form");
