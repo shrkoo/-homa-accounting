@@ -724,3 +724,7 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #finance-transaction-form input[name="occurred_on"]::-webkit-calendar-picker-indicator,#finance-transfer-form input[name="occurred_on"]::-webkit-calendar-picker-indicator{opacity:1!important;cursor:pointer}
 .finance-date-persian{display:block;direction:ltr;text-align:right;font-weight:800;letter-spacing:.02em;color:var(--homa-green-dark)!important}
 .finance-date-gregorian{display:block;color:#718579!important}
+
+/* Keep transaction actions reachable on touch devices and in mobile activity lists. */
+.finance-tx-row .tx-actions{display:flex!important;visibility:visible!important;opacity:1!important}
+.finance-tx-row .tx-actions button{pointer-events:auto!important}
