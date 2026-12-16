@@ -176,7 +176,7 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           response="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments?env=production&per_page=1")"
-          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.id||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to capture current Production deployment: "+JSON.stringify(x.errors||x));console.log("Rollback deployment:",x.result[0].id);console.log("Rollback SHA:",x.result[0].deployment_trigger.metadata.commit_hash);process.stdout.write("id="+x.result[0].id+"\nsha="+x.result[0].deployment_trigger.metadata.commit_hash+"\n")' "$response" >> "$GITHUB_OUTPUT"
+          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.id||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to capture current Production deployment: "+JSON.stringify(x.errors||x));process.stdout.write("id="+x.result[0].id+"\nsha="+x.result[0].deployment_trigger.metadata.commit_hash+"\n")' "$response" >> "$GITHUB_OUTPUT"
       - name: Refuse stale commit deployment
         run: |
           BRANCH_SHA="$(git ls-remote origin refs/heads/work/global-auth-redesign | cut -f1)"
