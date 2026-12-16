@@ -16,6 +16,14 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - name: Enforce strict Playwright assertions
+        run: |
+          if git grep -n 'expect\.soft' -- tests; then
+            echo 'Forbidden expect.soft assertions found under tests/. All assertions must remain strict.'
+            exit 1
+          else
+            echo 'Strict assertion guard passed: no expect.soft found under tests/.'
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: 22
