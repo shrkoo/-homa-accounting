@@ -245,8 +245,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
   await page.getByTestId("finance-filter-from").fill(dates.previous);
   await page.getByTestId("finance-filter-to").fill(dates.previous);
-  const expenseActivityRows = page.getByTestId("finance-transaction-row");
-  const expenseActivityRow = expenseActivityRows.filter({ hasText: "فروشگاه آزمایشی" });
+  const expenseActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${saved.id}"]`);
   await expect(expenseActivityRow).toHaveCount(1);
   await expect(expenseActivityRow).toContainText("تومان");
   await expectCommaDecimalContract(page);
