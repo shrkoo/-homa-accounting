@@ -1,4 +1,4 @@
-name: Fast CI and Production deploy # rerun after Pages config validation fix
+name: Fast CI (no automatic deployment)
 on:
   push:
     branches:
