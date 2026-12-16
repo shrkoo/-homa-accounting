@@ -167,3 +167,62 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   expect(activityLayout.navOverlap).toBe(false);
   expect(["auto", "scroll", "visible"]).toContain(activityLayout.contentOverflow);
 });
+
+
+test("IRR unit selector, real local expense/income/transfer saves, and mobile form geometry",async({page},testInfo)=>{
+ await page.setViewportSize({width:360,height:740});
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ const email="finance-unit-"+randomUUID()+"@example.test",password="SecurePass123";
+ const registration=await page.evaluate(async({email,password})=>{const response=await fetch("/api/auth/register",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({...{},country:"IR",language:"fa",currency:"IRR",currency_unit:"standard",calendar:"persian",timezone:"Asia/Tehran",week_start:6,date_locale:"fa-IR",number_locale:"fa-IR",numbering_system:"arabext",email,name:"Finance Unit Test",password,confirm:password,account_type:"personal",website:"",startedAt:Date.now()-4000})});return {status:response.status,body:await response.json()}},{email,password});
+ expect(registration.status).toBe(200);
+ const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return r.status});
+ expect(security).toBe(200);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.getByTestId("finance-tab-accounts").click();
+ const form=page.locator("#finance-account-form"),names=["Unit Source "+randomUUID().slice(0,6),"Unit Target "+randomUUID().slice(0,6)];
+ for(const [i,name] of names.entries()){
+  await form.locator('[name="name"]').fill(name);await form.locator('[name="currency"]').fill("IRR");await form.locator('[name="opening"]').fill(i===0?"10000000":"0");await form.locator("[data-form-submit]").click();
+  await expect.poll(async()=>page.evaluate(async n=>(await (await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"})).json()).items.filter(x=>x.name===n).length,name)).toBe(1);
+ }
+ const accounts=await page.evaluate(async names=>(await (await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"})).json()).items.filter(x=>names.includes(x.name)),names);
+ expect(accounts).toHaveLength(2);
+ const [source,target]=accounts;
+ await page.getByTestId("finance-tab-home").click();
+ const home=page.locator("#homa-personal-shadow-host");
+ await home.locator('[data-action="expense"]').click();
+ const expense=page.locator("#finance-transaction-form");await expect(expense).toBeVisible();
+ await expense.locator('[name="account_id"]').selectOption(source.id);
+ const unit=expense.locator("[data-amount-unit]");await expect(unit).toBeVisible();await unit.selectOption("toman");
+ await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
+ await expense.locator('[name="amount"]').fill("50000");
+ await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
+ await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
+ await expect(expense.locator("[data-date-persian]")).toBeVisible();
+ await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");
+ const geometry=await expense.evaluate(form=>{
+  const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
+  const boxes=selectors.flatMap(sel=>Array.from(form.querySelectorAll(sel)).filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {selector:sel,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
+  const overlaps=[];for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){const a=boxes[i],b=boxes[j];if(a.x<b.right&&a.right>b.x&&a.y<b.bottom&&a.bottom>b.y)overlaps.push([a.selector,b.selector])}
+  return {boxes,overlaps,horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
+ });
+ expect(geometry.overlaps).toEqual([]);expect(geometry.horizontalOverflow).toBe(false);
+ const expenseSubmit=expense.locator("[data-form-submit]");await expenseSubmit.click();await expect(expense).toHaveCount(0);
+ const expenseRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="expense"),source.id);
+ expect(expenseRecord.amount_minor).toBe(500000);
+ await home.locator('[data-action="receive"]').click();
+ const income=page.locator("#finance-transaction-form");await expect(income).toBeVisible();await income.locator('[name="account_id"]').selectOption(source.id);
+ await income.locator("[data-amount-unit]").selectOption("rial");await income.locator('[name="amount"]').fill("50000");await income.locator("[data-form-submit]").click();await expect(income).toHaveCount(0);
+ const incomeRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="income"),source.id);
+ expect(incomeRecord.amount_minor).toBe(50000);
+ await home.locator('[data-action="transfer"]').click();
+ const transfer=page.locator("#finance-transfer-form");await expect(transfer).toBeVisible();
+ await transfer.locator('[name="from_account_id"]').selectOption(source.id);await transfer.locator('[name="to_account_id"]').selectOption(target.id);
+ await expect(transfer.locator("[data-amount-unit]")).toBeVisible();await transfer.locator("[data-amount-unit]").selectOption("toman");
+ await transfer.locator('[name="amount"]').fill("10000");await transfer.locator("[data-form-submit]").click();await expect(transfer).toHaveCount(0);
+ const transferRecord=await page.evaluate(async()=> (await (await fetch("/api/finance/transfers?limit=100",{credentials:"include",cache:"no-store"})).json()).items[0]);
+ expect(transferRecord.amount_minor).toBe(100000);
+ const balances=await page.evaluate(async ids=>Promise.all(ids.map(async id=>(await (await fetch("/api/finance/accounts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"})).json()).item.balance_minor)),[source.id,target.id]);
+ expect(balances).toEqual([9450000,100000]);
+ await page.screenshot({path:testInfo.outputPath("mobile-finance-forms.png"),fullPage:true});
+});
