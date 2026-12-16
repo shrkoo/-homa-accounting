@@ -174,6 +174,11 @@ jobs:
           node-version: 22
       - name: Install Wrangler
         run: npm install --no-save --package-lock=false wrangler@4
+      - name: Refuse stale commit deployment
+        run: |
+          BRANCH_SHA="$(git ls-remote origin refs/heads/work/global-auth-redesign | cut -f1)"
+          test -n "$BRANCH_SHA"
+          test "$BRANCH_SHA" = "$GITHUB_SHA"
       - name: Deploy exact tested commit to canonical Production
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
