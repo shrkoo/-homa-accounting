@@ -134,6 +134,40 @@ async function pressPin(page,id,value){
 async function expectFinanceHomeReady(page,timeout=10000){
  await expect(page.locator("#homa-personal-shadow-host .homa-personal-home:visible, #finance-app-root .finance-view:visible").first()).toBeVisible({timeout});
 }
+async function enrollBiometricForUnlock(page){
+ const cdp=await page.context().newCDPSession(page);
+ await cdp.send("WebAuthn.enable");
+ const {authenticatorId}=await cdp.send("WebAuthn.addVirtualAuthenticator",{options:{
+  protocol:"ctap2",transport:"internal",hasResidentKey:false,hasUserVerification:true,
+  isUserVerified:true,automaticPresenceSimulation:true
+ }});
+ try{
+  await signInPageForSecurity(page);
+  await page.locator("#security-step-next").click();
+  await page.locator("#security-step-next").click();
+  await expect(page.locator("#security-stage-credential")).toBeVisible();
+  await page.locator("#security-onboarding-biometric").check();
+  await expect(page.locator("#security-onboarding-biometric")).toBeChecked();
+  await pressPin(page,"security-pin-keypad","4829");
+  await pressPin(page,"security-pin-keypad","4829");
+  await page.locator("#security-step-next").click();
+  await expect(page.locator("#security-stage-review")).toBeVisible();
+  await page.locator("#security-step-next").click();
+  await expectFinanceHomeReady(page);
+  await page.reload();
+  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+  await expect(page.locator("#security-lock-overlay")).toBeVisible();
+  await expect(page.locator("#security-unlock-biometric")).toBeVisible();
+  await expect(page.locator("#security-unlock-biometric")).toBeEnabled();
+  await expect(page.locator("#security-unlock-biometric-placeholder")).toBeHidden();
+  return {cdp,authenticatorId};
+ }catch(error){
+  await cdp.send("WebAuthn.removeVirtualAuthenticator",{authenticatorId}).catch(()=>{});
+  await cdp.detach().catch(()=>{});
+  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}}).catch(()=>{});
+  throw error;
+ }
+}
 
 test("change PIN rejects a wrong current PIN and temporarily locks after five failed attempts",async({request})=>{
  await newUser(request,"change-pin-lock");
@@ -553,73 +587,68 @@ test("security status failure never opens the authenticated home",async({page},t
 });
 
 test("successful biometric approval leaves the lock screen and opens the authenticated app",async({page},testInfo)=>{
- await signInPageForSecurity(page);
- const pinSetup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
- expect(pinSetup.status()).toBe(200);
- await page.reload();
- await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.evaluate(()=>window.setAppScreen("locked"));
- await expect(page.locator("#security-lock-overlay")).toBeVisible();
- await page.route("**/api/auth/security",async route=>{
-  const body=route.request().postDataJSON()||{};
-  if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
-  if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
-  return route.continue();
- });
- await page.evaluate(()=>{
-  window.PublicKeyCredential=window.PublicKeyCredential||function(){};
-  Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>({rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}})}});
-  window.setAppScreen("locked");
-  document.querySelector("#security-unlock-biometric").classList.remove("hidden");
-  document.querySelector("#security-unlock-biometric").disabled=false;
-  document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
- });
- await page.locator("#security-unlock-biometric").click();
- await expect(page.locator("#security-lock-overlay")).toBeHidden();
- await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
- await expectFinanceHomeReady(page);
+ const fixture=await enrollBiometricForUnlock(page);
+ try{
+  await page.route("**/api/auth/security",async route=>{
+   const body=route.request().postDataJSON()||{};
+   if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
+   if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
+   return route.continue();
+  });
+  await page.evaluate(()=>{
+   window.PublicKeyCredential=window.PublicKeyCredential||function(){};
+   Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>({rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}})}});
+  });
+  const button=page.locator("#security-unlock-biometric");
+  await expect(button).toBeVisible();
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
+  await expectFinanceHomeReady(page);
+ }finally{
+  await fixture.cdp.send("WebAuthn.removeVirtualAuthenticator",{authenticatorId:fixture.authenticatorId}).catch(()=>{});
+  await fixture.cdp.detach().catch(()=>{});
+  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}}).catch(()=>{});
+ }
 });
 
 test("cancelled biometric prompt keeps the keypad fingerprint button visible and retryable",async({page},testInfo)=>{
- await signInPageForSecurity(page);
- const pinSetup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
- expect(pinSetup.status()).toBe(200);
- await page.reload();
- await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.evaluate(()=>window.setAppScreen("locked"));
- await expect(page.locator("#security-lock-overlay")).toBeVisible();
- let attempts=0;
- await page.route("**/api/auth/security",async route=>{
-  const body=route.request().postDataJSON()||{};
-  if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
-  if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
-  return route.continue();
- });
- await page.evaluate(()=>{
-  window.PublicKeyCredential=window.PublicKeyCredential||function(){};
-  Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>{
-   window.__biometricAttempts=(window.__biometricAttempts||0)+1;
-   if(window.__biometricAttempts===1)throw new DOMException("User cancelled","NotAllowedError");
-   return {rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}};
-  }}});
-  window.setAppScreen("locked");
-  document.querySelector("#account-dashboard").classList.remove("hidden");
-  document.querySelector("#security-unlock-biometric").disabled=false;
-  document.querySelector("#security-unlock-biometric").classList.remove("hidden");
-  document.querySelector("#security-unlock-biometric-placeholder").classList.add("hidden");
- });
- const button=page.locator("#security-unlock-biometric");
- await button.click();
- await expect(page.locator("#security-unlock-error")).not.toBeEmpty();
- await expect(button).toBeVisible();
- await expect(button).toBeEnabled();
- await button.click();
- await expect(page.locator("#security-lock-overlay")).toBeHidden();
- await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
- await expectFinanceHomeReady(page);
- await expect.poll(()=>page.evaluate(()=>window.__biometricAttempts)).toBe(2);
+ const fixture=await enrollBiometricForUnlock(page);
+ try{
+  let attempts=0;
+  await page.route("**/api/auth/security",async route=>{
+   const body=route.request().postDataJSON()||{};
+   if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
+   if(body.action==="biometric-auth-verify")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({unlocked:true,biometricVerified:true})});
+   return route.continue();
+  });
+  await page.evaluate(()=>{
+   window.PublicKeyCredential=window.PublicKeyCredential||function(){};
+   Object.defineProperty(navigator,"credentials",{configurable:true,value:{get:async()=>{
+    window.__biometricAttempts=(window.__biometricAttempts||0)+1;
+    if(window.__biometricAttempts===1)throw new DOMException("User cancelled","NotAllowedError");
+    return {rawId:new Uint8Array([1,2,3]).buffer,response:{clientDataJSON:new Uint8Array([123,125]).buffer,authenticatorData:new Uint8Array([1,2,3]).buffer,signature:new Uint8Array([4,5,6]).buffer}};
+   }}});
+  });
+  const button=page.locator("#security-unlock-biometric");
+  await expect(button).toBeVisible();
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator("#security-unlock-error")).not.toBeEmpty();
+  await expect(button).toBeVisible();
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.locator("#security-lock-overlay")).toBeHidden();
+  await expect(page.locator("body")).toHaveAttribute("data-app-state","app");
+  await expectFinanceHomeReady(page);
+  await expect.poll(()=>page.evaluate(()=>window.__biometricAttempts)).toBe(2);
+ }finally{
+  await fixture.cdp.send("WebAuthn.removeVirtualAuthenticator",{authenticatorId:fixture.authenticatorId}).catch(()=>{});
+  await fixture.cdp.detach().catch(()=>{});
+  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}}).catch(()=>{});
+ }
 });
-
 
 test("PIN validation normalizes Persian, Arabic and Latin digits in UI and API, and rejects non-four-digit values",async({request,page})=>{
  await newUser(request,"pin-digit-normalization");
