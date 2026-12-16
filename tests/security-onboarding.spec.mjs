@@ -126,7 +126,6 @@ async function signInPageForSecurity(page){
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await expect(page.locator("#welcome")).toBeVisible();
  await expect(page.locator("#onboarding-security")).toBeVisible();
- await page.evaluate(async()=>{await window.HomaI18n.apply("en");document.documentElement.lang="en";document.documentElement.dir="ltr"});
  return email;
 }
 async function pressPin(page,id,value){
@@ -671,8 +670,8 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator("#security-lock-symbol")).toBeHidden();
  await expect(page.locator("#security-reset-title")).toBeVisible();
  await expect(page.locator("#security-lock-overlay")).toHaveAttribute("aria-labelledby","security-reset-title");
- await expect(page.locator(".security-reset-title")).toHaveText("Set a new passcode");
- await expect(page.locator(".security-reset-description")).toHaveText("To change your passcode, enter your account password first.");
+ await expect(page.locator(".security-reset-title")).toHaveText("تعیین رمز عددی جدید");
+ await expect(page.locator(".security-reset-description")).toHaveText("برای تغییر رمز عددی، ابتدا رمز حساب خود را وارد کنید.");
  await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("inputmode","numeric");
  await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("pattern","[0-9]{4}");
  await expect(page.locator("#security-unlock-pin-wrap")).toBeHidden();
@@ -680,12 +679,12 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await page.locator("#security-forgot-pin-new").fill("5731");
  await page.locator("#security-forgot-pin-confirm").fill("5731");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
- await expect(page.locator("#security-forgot-pin-error")).toContainText("incorrect");
+ await expect(page.locator("#security-forgot-pin-error")).toContainText("نادرست");
  await page.locator("#security-forgot-pin-password").fill("SecurePass123");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeHidden();
  await expect(page.locator("#security-unlock-pin-wrap")).toBeVisible();
- await expect(page.locator("#security-unlock-error")).toContainText("Your new passcode is set");
+ await expect(page.locator("#security-unlock-error")).toContainText("رمز عددی جدید ثبت شد");
  await pressPin(page,"security-unlock-keypad","5731");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
