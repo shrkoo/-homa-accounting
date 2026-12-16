@@ -124,7 +124,13 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       avatar: rect(".homa-home-avatar"),
       header: rect(".homa-home-header"),
       feather: Boolean(root.querySelector(".homa-home-feather")),
-      background: style(".home-shell").backgroundImage
+      background: style(".home-shell").backgroundImage,
+      breakdown: rect(".homa-home-currency-breakdown"),
+      balance: rect(".homa-home-balance"),
+      amount: rect(".homa-home-balance-amount"),
+      change: rect(".homa-home-change"),
+      chartZ: style(".homa-home-chart").zIndex,
+      breakdownZ: style(".homa-home-currency-breakdown").zIndex
     };
   });
   expect(homeDesign.direction).toBe("rtl");
@@ -140,6 +146,11 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(homeDesign.header.height).toBeGreaterThanOrEqual(44);
   expect(homeDesign.feather).toBe(true);
   expect(homeDesign.background).toContain("207, 227, 242");
+  expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.amount.bottom - 1);
+  expect(homeDesign.breakdown.bottom).toBeLessThanOrEqual(homeDesign.balance.bottom + 1);
+  expect(homeDesign.breakdownZ).toBe("2");
+  expect(homeDesign.chartZ).toBe("0");
+  expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.change.left + 1);
   await page.evaluate(async () => { document.documentElement.dir = "ltr"; await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "ltr");
   const ltrHeader = await home.evaluate(host => {
