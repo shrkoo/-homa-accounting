@@ -119,6 +119,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       amountFont: style(".homa-home-balance-amount").fontSize,
       monthlyFont: style(".homa-home-stat>b").fontSize,
       actionFont: style(".homa-home-actions button>span:last-child").fontSize,
+      taglineFont: style(".homa-home-tagline").fontSize,
+      navLabelFont: style(".homa-personal-nav button").fontSize,
       avatar: rect(".homa-home-avatar"),
       header: rect(".homa-home-header"),
       feather: Boolean(root.querySelector(".homa-home-feather")),
@@ -131,6 +133,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(homeDesign.amountFont).toBe("28px");
   expect(homeDesign.monthlyFont).toBe("18px");
   expect(homeDesign.actionFont).toBe("14px");
+  expect(homeDesign.taglineFont).toBe("12px");
+  expect(homeDesign.navLabelFont).toBe("11px");
   expect(homeDesign.avatar.width).toBe(44);
   expect(homeDesign.avatar.height).toBe(44);
   expect(homeDesign.header.height).toBeGreaterThanOrEqual(44);
@@ -238,6 +242,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(expense.locator(".homa-home-change")).toHaveClass(/is-negative/);
   await expect(income.locator(".homa-home-change")).toContainText("۵۰٪");
   await expect(income.locator(".homa-home-change")).toHaveClass(/is-positive/);
+  expect(await expense.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect(await income.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
 
   const chart = home.locator("svg.homa-home-chart");
   await expect(chart).toBeVisible();
