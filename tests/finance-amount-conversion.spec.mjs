@@ -76,6 +76,7 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   await expect(editLargeExpense.locator('[name="amount"]')).toHaveValue("۱۰,۰۰۰,۰۰۰,۰۰۰,۰۰۰");
   await expect(editLargeExpense.locator("[data-amount-unit]")).toBeHidden();
   await page.locator("#finance-sheet-root .sheet-x").click();
+  await page.getByTestId("finance-tab-home").click();
 
   const income = await openForm(page, "income");
   await expect(income.locator("[data-amount-unit]")).toBeHidden();
