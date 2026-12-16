@@ -210,7 +210,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  const expenseSubmit=expense.locator("[data-form-submit]");await expenseSubmit.click();await expect(expense).toHaveCount(0);
  const expenseRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="expense"),source.id);
  expect(expenseRecord.amount_minor).toBe(500000);
- await home.locator('[data-action="receive"]').click();
+ await home.locator('[data-action="income"]').click();
  const income=page.locator("#finance-transaction-form");await expect(income).toBeVisible();await income.locator('[name="account_id"]').selectOption(source.id);
  await income.locator("[data-amount-unit]").selectOption("rial");await income.locator('[name="amount"]').fill("50000");await income.locator("[data-form-submit]").click();await expect(income).toHaveCount(0);
  const incomeRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="income"),source.id);
