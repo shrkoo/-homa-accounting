@@ -233,22 +233,35 @@ function inferredReceiptCountryConfidence(fields,code){
 function syncTransferAccountOptions(form,changed){
  const from=form.elements.namedItem("from_account_id"),to=form.elements.namedItem("to_account_id");
  if(!from||!to)return;
- let a=account(from.value),b=account(to.value);
- if(changed==="from"&&a&&(!b||a.id===b.id||a.currency!==b.currency)){
+ const previousAccount=account(from.value),previousCurrency=String(previousAccount?.currency||"").toUpperCase(),unit=form.querySelector("[data-amount-unit]"),previousUnit=unit?.value||"";
+ let a=previousAccount,b=account(to.value);
+ // Only replace an opposite account when the user has already selected an incompatible one.
+ // An empty opposite field must stay empty; auto-selecting an arbitrary account is unsafe.
+ if(changed==="from"&&a&&b&&(a.id===b.id||a.currency!==b.currency)){
   const replacement=S.accounts.find(x=>x.id!==a.id&&x.currency===a.currency);
   to.value=replacement?.id||"";b=replacement||null;
  }
- if(changed==="to"&&b&&(!a||a.id===b.id||a.currency!==b.currency)){
+ if(changed==="to"&&b&&a&&(a.id===b.id||a.currency!==b.currency)){
   const replacement=S.accounts.find(x=>x.id!==b.id&&x.currency===b.currency);
-  if(replacement){from.value=replacement.id;a=replacement}
+  if(replacement){from.value=replacement.id;a=replacement}else{from.value="";a=null}
  }
  a=account(from.value);b=account(to.value);
  for(const option of to.options){const item=account(option.value);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||item.currency!==a.currency)}
  for(const option of from.options){const item=account(option.value);option.disabled=!!option.value&&!!b&&(!item||item.id===b.id||item.currency!==b.currency)}
- const amount=form.elements.namedItem("amount"),label=form.querySelector("[data-transfer-currency]"),unit=form.querySelector("[data-amount-unit]");
+ const amount=form.elements.namedItem("amount"),label=form.querySelector("[data-transfer-currency]");
  if(label)label.textContent=a?.currency||"";
- if(unit){unit.hidden=String(a?.currency||"").toUpperCase()!=="IRR";unit.value=prefersToman(a?.currency)?"toman":"rial"}
- if(amount&&a&&changed==="from"){const previousExponent=Number(amount.dataset.amountExponent||0),previousMinor=minor(amount.value,previousExponent),nextExponent=amountEntryExponent(a.currency,a.currency_exponent??exp(a.currency));amount.dataset.amountExponent=String(nextExponent);if(previousMinor!==null)amount.value=amountInputDisplay(previousMinor,nextExponent);amount.dispatchEvent(new Event("input",{bubbles:true}))}
+ if(unit){
+  const nextCurrency=String(a?.currency||"").toUpperCase();
+  unit.hidden=nextCurrency!=="IRR";
+  if(nextCurrency==="IRR")unit.value=previousCurrency==="IRR"&&(previousUnit==="toman"||previousUnit==="rial")?previousUnit:(prefersToman(a?.currency)?"toman":"rial");
+ }
+ if(amount&&a&&changed==="from"){
+  const previousExponent=Number(amount.dataset.amountExponent||0),previousMinor=minor(amount.value,previousExponent);
+  const nextExponent=String(a.currency||"").toUpperCase()==="IRR"?(unit?.value==="toman"?1:0):amountEntryExponent(a.currency,a.currency_exponent??exp(a.currency));
+  amount.dataset.amountExponent=String(nextExponent);
+  if(previousMinor!==null)amount.value=amountInputDisplay(previousMinor,nextExponent);
+  amount.dispatchEvent(new Event("input",{bubbles:true}));
+ }
 }
 document.body.addEventListener("change",event=>{
  const form=event.target.closest?.("#finance-transfer-form");if(!form)return;
