@@ -219,8 +219,8 @@
  if(buildInfo){
   fetch("/sw.js?build=27",{cache:"no-store"}).then(r=>r.arrayBuffer()).then(bytes=>crypto.subtle.digest("SHA-256",bytes)).then(hash=>{
    const sha=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16);
-   buildInfo.textContent="Cache: homa-shell-v43-home-dashboard-polish\\nSHA-256 (served sw.js): "+sha;
-  }).catch(()=>{buildInfo.textContent="Cache: homa-shell-v43-home-dashboard-polish\\nSHA-256: unavailable"});
+   buildInfo.textContent="Cache: homa-shell-v43-home-dashboard-polish\nSHA-256 (served sw.js): "+sha;
+  }).catch(()=>{buildInfo.textContent="Cache: homa-shell-v43-home-dashboard-polish\nSHA-256: unavailable"});
  }
 }</script>
 </body></html>
