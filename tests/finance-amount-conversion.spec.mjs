@@ -75,7 +75,14 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   await expect(editLargeExpense).toBeVisible();
   await expect(editLargeExpense.locator('[name="amount"]')).toHaveValue("۱۰,۰۰۰,۰۰۰,۰۰۰,۰۰۰");
   await expect(editLargeExpense.locator("[data-amount-unit]")).toBeHidden();
-  await page.locator("#finance-sheet-root .sheet-x").click();
+  await editLargeExpense.locator("[data-form-submit]").click();
+  await expect(editLargeExpense).toHaveCount(0);
+  const editedTenTrillion = await page.evaluate(async id => {
+    const r = await fetch("/api/finance/transactions?limit=100", { credentials: "include", cache: "no-store" });
+    return (await r.json()).items.find(x => x.id === id) ?? null;
+  }, tenTrillion.id);
+  expect(editedTenTrillion?.currency).toBe("IRR");
+  expect(editedTenTrillion?.amount_minor).toBe(10000000000000);
   await page.getByTestId("finance-tab-home").click();
 
   const income = await openForm(page, "income");
@@ -99,6 +106,14 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   await expect(editIncome).toBeVisible();
   await expect(editIncome.locator('[name="amount"]')).toHaveValue("۵۰,۰۰۰");
   await expect(editIncome.locator("[data-amount-unit]")).toBeHidden();
+  await editIncome.locator("[data-form-submit]").click();
+  await expect(editIncome).toHaveCount(0);
+  const editedFiftyThousand = await page.evaluate(async id => {
+    const r = await fetch("/api/finance/transactions?limit=100", { credentials: "include", cache: "no-store" });
+    return (await r.json()).items.find(x => x.id === id) ?? null;
+  }, fiftyThousand.id);
+  expect(editedFiftyThousand?.currency).toBe("IRR");
+  expect(editedFiftyThousand?.amount_minor).toBe(50000);
 });
 
 test("IRR selector opt-in: enabled key keeps the selector and toman conversion", async ({ page }) => {
