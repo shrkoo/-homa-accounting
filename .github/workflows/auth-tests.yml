@@ -79,6 +79,20 @@ jobs:
           test -s /tmp/sw.js
           grep -q 'const CACHE=' /tmp/sw.js
           echo "Local /sw.js is served successfully with JavaScript content."
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const source=fs.readFileSync('sw.js','utf8');
+          const match=source.match(/const ASSETS=(\\[[\\s\\S]*?\\]);/);
+          if(!match) throw new Error('Could not parse Service Worker precache manifest');
+          const assets=Function('return '+match[1])();
+          let failed=false;
+          for(const asset of [...new Set(assets)]) {
+            const response=await fetch('http://127.0.0.1:8788'+asset,{redirect:'manual'});
+            console.log('SW precache',response.status,asset,'type='+response.headers.get('content-type'));
+            if(!response.ok) failed=true;
+          }
+          if(failed) process.exit(1);
+          NODE
       - name: Verify local health contract
         run: |
           curl -fsS http://127.0.0.1:8788/api/health -o /tmp/health.json
