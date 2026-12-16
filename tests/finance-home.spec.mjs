@@ -330,12 +330,14 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     const style = getComputedStyle(el);
     const filterButton = el.querySelector(".finance-activity-head .finance-tool-button");
     const filterControl = el.querySelector(".finance-filter select,.finance-filter input");
-    return { width: rect.width, radius: style.borderTopLeftRadius, buttonHeight: filterButton?.getBoundingClientRect().height, controlHeight: filterControl?.getBoundingClientRect().height };
+    const filterLabel = el.querySelector(".finance-filter label");
+    return { width: rect.width, radius: style.borderTopLeftRadius, buttonHeight: filterButton?.getBoundingClientRect().height, controlHeight: filterControl?.getBoundingClientRect().height, labelFont: filterLabel ? getComputedStyle(filterLabel).fontSize : null };
   });
   expect(Math.abs(activitySheetGeometry.width - 360)).toBeLessThanOrEqual(1);
   expect(activitySheetGeometry.radius).toBe("28px");
   expect(activitySheetGeometry.buttonHeight).toBe(36);
   expect(activitySheetGeometry.controlHeight).toBe(36);
+  expect(activitySheetGeometry.labelFont).toBe("11px");
   // The preceding Home shortcut intentionally leaves the activity kind filter on income; this saved transaction is an expense.
   await page.locator("#finance-filter-type").selectOption("expense");
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
@@ -346,6 +348,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(expenseActivityRow).toContainText("تومان");
   expect(await expenseActivityRow.locator(".tx-value.expense").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
   expect(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).fontSize)).toBe("11px");
   await expectCommaDecimalContract(page);
   await page.getByTestId("finance-tab-home").click();
 
