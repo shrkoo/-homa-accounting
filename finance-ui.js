@@ -246,8 +246,9 @@ function syncTransferAccountOptions(form,changed){
   from.value="";a=null;
  }
  a=account(from.value)||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null);b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
- for(const option of to.options){const item=account(option.value)||((option.dataset.currency)?{id:option.value,currency:option.dataset.currency}:null);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||String(item.currency).toUpperCase()!==String(a.currency).toUpperCase())}
- for(const option of from.options){const item=account(option.value)||((option.dataset.currency)?{id:option.value,currency:option.dataset.currency}:null);option.disabled=!!option.value&&!!b&&(!item||item.id===b.id||String(item.currency).toUpperCase()!==String(b.currency).toUpperCase())}
+ // Keep choices available so users can swap accounts; conflicting opposite selections are cleared above.
+ for(const option of to.options)option.disabled=false;
+ for(const option of from.options)option.disabled=false;
  const label=form.querySelector("[data-transfer-currency]");
  if(label)label.textContent=a?.currency||"";
  if(unit){
