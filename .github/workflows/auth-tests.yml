@@ -277,7 +277,7 @@ jobs:
             const sw = await page.request.get(base + "/sw.js?build=26", { headers: { "cache-control": "no-cache" } });
             const swText = await sw.text();
             const swState = await page.evaluate(async () => {
-              const registration = await navigator.serviceWorker.ready;
+              const registration = await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error("Service Worker activation timed out after 15 seconds")), 15000))]);
               return { activeScriptPath: registration.active?.scriptURL ? new URL(registration.active.scriptURL).pathname : "", cacheNames: await caches.keys() };
             });
             const layout = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
