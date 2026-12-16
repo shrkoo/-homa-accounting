@@ -44,7 +44,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   });
   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
   await page.getByTestId("finance-tab-activity").click();
-  await expect(page.locator("#finance-app-root")).toBeVisible();
+  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect(page.locator("#finance-app-root")).toBeHidden();
   await expect(page.getByTestId("finance-transactions-sheet")).toBeVisible();
   await expect(page.getByTestId("finance-add-account")).toBeVisible();
 
@@ -174,7 +175,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   });
   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
   await page.getByTestId("finance-tab-activity").click();
-  await expect(page.locator("#finance-app-root")).toBeVisible();
+  await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await expect(page.locator("#finance-app-root")).toBeHidden();
   await expect(page.getByTestId("finance-transaction-row").first()).toBeVisible();
 
   for (const viewport of viewports) await measure("transactions", viewport);
@@ -183,7 +185,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   const pageMetrics = await page.evaluate(() => ({
     documentHeight: document.documentElement.scrollHeight,
     viewportHeight: window.innerHeight,
-    rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom)
+    rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#homa-personal-shadow-host").shadowRoot.querySelector(".home-shell")).paddingBottom)
   }));
   expect(pageMetrics.documentHeight).toBeGreaterThan(pageMetrics.viewportHeight);
   expect(pageMetrics.rootPaddingBottom).toBeGreaterThanOrEqual(72);
