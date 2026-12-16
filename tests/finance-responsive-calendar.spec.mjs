@@ -159,6 +159,8 @@ test("360x740 finance scrolling, visible form actions, account card and Persian 
   await home.getByTestId("finance-tab-activity").click();
   const activity = page.getByTestId("finance-transactions-sheet");
   await expect(activity).toBeVisible();
+  await expect(page.getByTestId("finance-transaction-row")).toHaveCount(20);
+  await page.getByTestId("finance-load-more").click();
   await expect(page.getByTestId("finance-transaction-row")).toHaveCount(32);
   await page.locator("[data-action=toggle-filters]").click();
   const activityBody = activity.locator(".finance-activity-content");
