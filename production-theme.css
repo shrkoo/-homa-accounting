@@ -81,3 +81,8 @@ html,body{
 @keyframes google-button-spin{to{transform:rotate(360deg)}}@media(min-width:700px){}
 @media(max-width:390px){}body .finance-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:11000!important;width:100%!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid #ffffff24!important;border-radius:0!important;background:#06281f!important;box-shadow:0 -8px 26px #00150f55!important}body .finance-nav button{display:flex;min-width:0;min-height:48px!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 1px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#a9cdbb!important;font:600 9px Vazirmatn,sans-serif!important}body .finance-nav button.active{background:#e2f5e9!important;color:#07583f!important}body .finance-nav button.active span{color:#07583f!important}.finance-more-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.finance-more-actions button{min-height:46px!important;text-align:start!important}
 @media(max-width:699px){}body.finance-sheet-open .finance-nav{display:none!important}
+
+/* Preserve the financial ledger's semantic colors and the existing 11px transaction-kind label contract. */
+body .tx-value.expense,body .tx-value.expense .tx-kind-label,body .tx-kind-label.expense,body .tx-symbol.expense{color:#D63A41!important}
+body .tx-value.income,body .tx-value.income .tx-kind-label,body .tx-kind-label.income,body .tx-symbol.income{color:rgb(26 143 94)!important}
+body .tx-value .tx-kind-label{font-size:11px!important}
