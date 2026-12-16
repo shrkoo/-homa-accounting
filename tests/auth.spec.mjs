@@ -430,6 +430,23 @@ test("installable PWA shell is declared and service worker activates",async({pag
 });
 
 
+test("local Pages service worker installs and activates the expected offline shell",async({page})=>{
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true,{timeout:45000});
+ let state;
+ try {
+  state=await page.evaluate(async()=>{
+   const registration=await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(new Error("Service Worker activation timed out after 15 seconds")),15000))]);
+   return {activeScriptPath:registration.active?.scriptURL?new URL(registration.active.scriptURL).pathname:"",cacheNames:await caches.keys(),registration:window.HomaSwRegistrationStatus||null};
+  });
+ } catch(error) {
+  const diagnostics=await page.evaluate(async()=>({registration:window.HomaSwRegistrationStatus||null,registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state||null,installing:r.installing?.state||null,waiting:r.waiting?.state||null,scriptURL:r.installing?.scriptURL||r.active?.scriptURL||r.waiting?.scriptURL||null})),cacheNames:await caches.keys()}));
+  throw new Error("Local Service Worker failed to activate: "+String(error?.message||error)+"; diagnostics="+JSON.stringify(diagnostics));
+ }
+ expect(state.activeScriptPath).toBe("/sw.js");
+ expect(state.cacheNames).toContain("homa-shell-v42-home-dashboard-polish");
+});
+
 test("canonical Production serves the current authentication UI and PWA assets",async({page},testInfo)=>{
  await page.goto("https://homa-accounting-4as.pages.dev/");
  await expect(page.locator("#login")).toBeVisible();
