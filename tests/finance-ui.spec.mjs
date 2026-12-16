@@ -108,6 +108,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
 
  await page.getByTestId("finance-tab-activity").click();
  await expect(page.getByTestId("finance-transaction-row")).toHaveCount(3);
+ await page.locator("[data-action=toggle-filters]").click();
  await page.locator("#finance-filter-account").selectOption(primary.id);
  await expect(page.getByTestId("finance-transaction-row")).toHaveCount(2);
  await page.locator("#finance-activity-search").fill("Lunch expense");
