@@ -681,7 +681,7 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-receipt-preview-wrap [data-action="remove-receipt"]{flex:0 0 auto;min-height:36px;padding:5px 9px;border:1px solid #e6bfc2;border-radius:9px;background:#fff;color:#b43e48;font:600 10px Vazirmatn,sans-serif}
 .finance-transaction-fields>[data-receipt-field="direction"]{order:1}.finance-transaction-fields>.finance-amount-field{order:2}.finance-transaction-fields>.finance-account-field{order:3}.finance-transaction-fields>[data-receipt-field="date"]{order:4}.finance-transaction-fields>[data-receipt-field="category"]{order:5}.finance-transaction-fields>.finance-merchant-field{order:6}.finance-transaction-fields>.finance-note-details{order:7}.finance-transaction-fields>.finance-receipt-attach-control{order:8}
 .finance-amount-field{display:flex;flex-direction:column;gap:8px;min-width:0;overflow:visible}.finance-amount-input-wrap{display:flex;align-items:center;gap:7px;min-width:0;width:100%}.finance-amount-input-wrap input{flex:1 1 auto;min-width:0;width:1%;max-width:100%}
-.finance-amount-words{display:block!important;position:static!important;inset:auto!important;transform:none!important;clear:both;width:100%;min-height:22px;margin:0;padding:3px 0 0;color:var(--homa-green)!important;font:700 11px/1.9 Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;visibility:visible!important;opacity:1!important}
+.finance-amount-words{display:block!important;position:static!important;inset:auto!important;transform:none!important;clear:both;width:100%;min-height:22px;margin:0;padding:3px 0 0;color:#16834b!important;font:700 11px/1.9 Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;visibility:visible!important;opacity:1!important}
 .finance-amount-words:empty:before{content:"مبلغ را وارد کنید تا به حروف نمایش داده شود.";color:#8a98a5;font-weight:400}
 .finance-date-presets{display:flex;flex-wrap:wrap;gap:7px;width:100%;min-width:0}.finance-date-presets button{flex:1 1 72px;min-width:0;min-height:38px;white-space:normal}
 .finance-category-choices{display:flex!important;flex-wrap:wrap!important;gap:7px!important;width:100%;min-width:0;max-width:100%;overflow:visible!important}.finance-category-choices button{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
@@ -693,16 +693,3 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 @media(max-width:359px){.finance-sheet.finance-transaction-sheet,.finance-sheet.finance-transfer-sheet{padding-inline:11px}}
 
 .finance-transaction-fields>.finance-account-field{order:2}.finance-transaction-fields>.finance-amount-field{order:3}.finance-receipt-preview-wrap>[data-action="remove-receipt"]{display:block;flex:0 0 auto;min-height:34px;margin-inline-start:auto;padding:5px 9px;border:1px solid #e6bfc2;border-radius:9px;background:#fff;color:#b43e48;font:600 10px Vazirmatn,sans-serif}
-
-.finance-transaction-fields>[data-receipt-field="direction"]{order:1!important}
-.finance-transaction-fields>.finance-account-field{order:2!important}
-.finance-transaction-fields>.finance-amount-field{order:3!important}
-.finance-transaction-fields>[data-receipt-field="date"]{order:4!important}
-.finance-transaction-fields>[data-receipt-field="category"]{order:5!important}
-.finance-transaction-fields>.finance-merchant-field{order:6!important}
-.finance-transaction-fields>.finance-note-details{order:7!important}
-.finance-transaction-fields>.finance-receipt-attach-control{order:8!important}
-.finance-amount-input-wrap .finance-amount-unit-select{flex:0 0 auto;min-width:76px;max-width:92px;height:38px;border:1px solid var(--homa-green-line);border-radius:10px;background:#fff;color:var(--homa-green-dark);padding:0 6px;font:600 11px Vazirmatn,sans-serif}
-.finance-amount-equivalent{display:block;min-height:18px;margin:0;color:#718579;font:500 10px/1.8 Vazirmatn,sans-serif}
-.finance-amount-words{display:block!important;position:static!important;min-height:22px;margin:0;padding:3px 0 0;color:var(--homa-green)!important;font:700 11px/1.9 Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;visibility:visible!important;opacity:1!important}
-.finance-date-persian,.finance-date-gregorian{display:block;min-height:17px;margin-top:3px;color:#718579;font:500 10px/1.8 Vazirmatn,sans-serif}
