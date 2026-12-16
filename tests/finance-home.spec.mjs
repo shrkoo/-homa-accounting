@@ -108,9 +108,59 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home).toBeVisible();
   await expect(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
   await expect(home.locator(".homa-personal-home")).toBeVisible();
+  const homeDesign = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    const style = selector => getComputedStyle(root.querySelector(selector));
+    const rect = selector => root.querySelector(selector).getBoundingClientRect();
+    return {
+      direction: style(".homa-personal-home").direction,
+      titleFont: style(".homa-home-intro h1").fontSize,
+      balanceRadius: style(".homa-home-balance").borderTopLeftRadius,
+      amountFont: style(".homa-home-balance-amount").fontSize,
+      monthlyFont: style(".homa-home-stat>b").fontSize,
+      actionFont: style(".homa-home-actions button>span:last-child").fontSize,
+      avatar: rect(".homa-home-avatar"),
+      header: rect(".homa-home-header"),
+      feather: Boolean(root.querySelector(".homa-home-feather")),
+      background: style(".home-shell").backgroundImage
+    };
+  });
+  expect(homeDesign.direction).toBe("rtl");
+  expect(homeDesign.titleFont).toBe("30px");
+  expect(homeDesign.balanceRadius).toBe("28px");
+  expect(homeDesign.amountFont).toBe("28px");
+  expect(homeDesign.monthlyFont).toBe("18px");
+  expect(homeDesign.actionFont).toBe("14px");
+  expect(homeDesign.avatar.width).toBe(44);
+  expect(homeDesign.avatar.height).toBe(44);
+  expect(homeDesign.header.height).toBeGreaterThanOrEqual(44);
+  expect(homeDesign.feather).toBe(true);
+  expect(homeDesign.background).toContain("207, 227, 242");
+  await page.evaluate(async () => { document.documentElement.dir = "ltr"; await window.HomaFinance.refresh(); });
+  await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "ltr");
+  const ltrHeader = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    return { brand: root.querySelector(".homa-home-brand").getBoundingClientRect(), profile: root.querySelector(".homa-home-profile").getBoundingClientRect() };
+  });
+  expect(ltrHeader.brand.left).toBeLessThan(ltrHeader.profile.left);
+  await page.evaluate(async () => { document.documentElement.dir = "rtl"; await window.HomaFinance.refresh(); });
+  await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "rtl");
+  const rtlHeader = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    return { brand: root.querySelector(".homa-home-brand").getBoundingClientRect(), profile: root.querySelector(".homa-home-profile").getBoundingClientRect() };
+  });
+  expect(rtlHeader.brand.left).toBeGreaterThan(rtlHeader.profile.left);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const bottomSafeArea = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    return { assistantBottom: root.querySelector(".homa-home-assistant").getBoundingClientRect().bottom, navTop: root.querySelector(".homa-personal-nav").getBoundingClientRect().top };
+  });
+  expect(bottomSafeArea.assistantBottom).toBeLessThanOrEqual(bottomSafeArea.navTop);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(page.locator('[data-testid="finance-market-section"]')).toHaveCount(0);
   await expect.poll(() => balanceHistoryRequests.length).toBeGreaterThan(0);
   expect(balanceHistoryRequests.some(item => item.from === dates.today.slice(0,8)+"01" && item.to === dates.today)).toBe(true);
-  await expect(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance");
+  await expect(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance Home");
   await expect(home.locator(".homa-home-unread")).toHaveCount(0);
   await expect(home.locator(".homa-home-stat .homa-home-change")).toHaveCount(2);
   const initialViewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, homeWidth: document.querySelector("#homa-personal-shadow-host")?.getBoundingClientRect().width || 0 }));
@@ -203,6 +253,14 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(page.locator("#finance-filter-type")).toHaveValue("income");
   await page.getByTestId("finance-tab-home").click();
   await page.getByTestId("finance-tab-stats").click();
+  const marketSection = page.getByTestId("finance-market-section");
+  await expect(marketSection).toBeVisible();
+  for (const symbol of ["USDT", "BTC", "ETH"]) {
+    const card = page.getByTestId("finance-market-" + symbol);
+    await expect(card).toBeVisible();
+    await expect(card).toContainText("منبع");
+    await expect(card).toContainText("زمان");
+  }
   const financeChart = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
   await expect(financeChart).toBeVisible();
   await expect(financeChart).toContainText("تومان");
@@ -250,6 +308,17 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
   await openActivityFilters();
+  const activitySheetGeometry = await page.locator(".finance-activity-sheet").evaluate(el => {
+    const rect = el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    const filterButton = el.querySelector(".finance-activity-head .finance-tool-button");
+    const filterControl = el.querySelector(".finance-filter select,.finance-filter input");
+    return { width: rect.width, radius: style.borderTopLeftRadius, buttonHeight: filterButton?.getBoundingClientRect().height, controlHeight: filterControl?.getBoundingClientRect().height };
+  });
+  expect(Math.abs(activitySheetGeometry.width - 360)).toBeLessThanOrEqual(1);
+  expect(activitySheetGeometry.radius).toBe("28px");
+  expect(activitySheetGeometry.buttonHeight).toBe(36);
+  expect(activitySheetGeometry.controlHeight).toBe(36);
   // The preceding Home shortcut intentionally leaves the activity kind filter on income; this saved transaction is an expense.
   await page.locator("#finance-filter-type").selectOption("expense");
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
