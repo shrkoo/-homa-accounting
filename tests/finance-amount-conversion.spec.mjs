@@ -64,9 +64,18 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   await expect(expense).toHaveCount(0);
   const tenTrillion = await page.evaluate(async () => {
     const r = await fetch("/api/finance/transactions?limit=100", { credentials: "include", cache: "no-store" });
-    return (await r.json()).items.find(x => x.merchant === "IRR default-off ten trillion")?.amount_minor ?? null;
+    return (await r.json()).items.find(x => x.merchant === "IRR default-off ten trillion") ?? null;
   });
-  expect(tenTrillion).toBe(10000000000000);
+  expect(tenTrillion?.currency).toBe("IRR");
+  expect(tenTrillion?.amount_minor).toBe(10000000000000);
+  await page.getByTestId("finance-tab-activity").click();
+  await page.locator('.finance-tx-row[data-id="' + tenTrillion.id + '"][data-action="view-tx"]').click();
+  await page.locator(".finance-detail-sheet [data-action=edit-tx]").click();
+  const editLargeExpense = page.locator("#finance-transaction-form");
+  await expect(editLargeExpense).toBeVisible();
+  await expect(editLargeExpense.locator('[name="amount"]')).toHaveValue("۱۰,۰۰۰,۰۰۰,۰۰۰,۰۰۰");
+  await expect(editLargeExpense.locator("[data-amount-unit]")).toBeHidden();
+  await page.locator("#finance-sheet-root .sheet-x").click();
 
   const income = await openForm(page, "income");
   await expect(income.locator("[data-amount-unit]")).toBeHidden();
