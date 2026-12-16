@@ -180,7 +180,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
-  const expenseActivityRow = page.getByTestId("finance-transaction-row").first();
+  const expenseActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${saved.id}"]`);
   await expect(expenseActivityRow).toContainText("تومان");
   await expect(expenseActivityRow).toContainText("۷٬۰۰۰");
   await page.getByTestId("finance-tab-home").click();
@@ -195,7 +195,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
   expect(savedIncome.amount_minor).toBe(30000);
   await page.getByTestId("finance-tab-activity").click();
-  const incomeActivityRow = page.getByTestId("finance-transaction-row").first();
+  const incomeActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${savedIncome.id}"]`);
   await expect(incomeActivityRow).toContainText("تومان");
   await expect(incomeActivityRow).toContainText("۳٬۰۰۰");
   await page.getByTestId("finance-tab-home").click();
