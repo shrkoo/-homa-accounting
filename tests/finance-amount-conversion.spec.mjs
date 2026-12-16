@@ -116,7 +116,7 @@ test("IRR selector default-off: hidden and saves account-unit values exactly", a
   expect(editedFiftyThousand?.amount_minor).toBe(50000);
 });
 
-test("IRR selector opt-in: enabled key keeps the selector and toman conversion", async ({ page }) => {
+test("IRR selector opt-in: enabled key keeps the selector and toman conversion @opt-in", async ({ page }) => {
   const account = await prepareIrrAccount(page, true);
   const expense = await openForm(page, "expense");
   const selector = expense.locator("[data-amount-unit]");
