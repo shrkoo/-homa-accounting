@@ -883,7 +883,7 @@ async function refresh(){
  if(!S.userId){try{const profile=await api("profile");S.userId=String(profile.user_id||"");S.avatar=profile.avatar||S.avatar}catch{}}
  if(S.userId&&!S.cacheLoaded){restoreFinanceCache();S.cacheLoaded=true}
  const hadSnapshot=S.accounts.length>0||S.transactions.length>0;
- S.loading=!hadSnapshot;S.error="";render();
+ S.loading=!hadSnapshot;S.error="";if(!S.sheet)render();
  try{
   const r=await Promise.all([api("accounts?limit=100"),api("categories?limit=100"),api("settings"),api("transfers?limit=100"),api("notifications?limit=100"),api("checks?limit=200")]);
   S.notifications=r[4].items||[];S.checks=r[5].items||[];S.unreadNotifications=Number(r[4].unreadCount||0);
@@ -896,18 +896,18 @@ async function refresh(){
   const first=await api("transactions?limit=100&offset=0");
   let all=Array.isArray(first.items)?first.items:[];
   const total=Math.min(10000,Number(first.total||0));
-  S.transactions=all;S.loading=false;S.error="";persistFinanceCache();render();
+  S.transactions=all;S.loading=false;S.error="";persistFinanceCache();if(!S.sheet)render();
   const historyPromise=loadBalanceHistory();
   const offsets=[];for(let off=100;off<total;off+=100)offsets.push(off);
   for(let i=0;i<offsets.length;i+=5){
    const pages=await Promise.all(offsets.slice(i,i+5).map(offset=>api("transactions?limit=100&offset="+offset)));
    for(const page of pages)all=all.concat(page.items||[]);
   }
-  S.transactions=all;await historyPromise;persistFinanceCache();render();
+  S.transactions=all;await historyPromise;persistFinanceCache();if(!S.sheet)render();
  }catch(error){
   S.loading=false;
   S.error=(S.accounts.length||S.transactions.length)?"اتصال برای به‌روزرسانی برقرار نشد؛ اطلاعات ذخیره‌شده نمایش داده می‌شود.":"بارگذاری اطلاعات مالی انجام نشد؛ اتصال را بررسی و دوباره تلاش کنید.";
-  render();
+  if(!S.sheet)render();
  }
 }
 function openSheet(kind,item){if(!S.accounts.length&&kind!=="assistant"&&kind!=="receipt-options"&&kind!=="notifications"&&kind!=="profile"&&kind!=="new-account"&&kind!=="rates"&&kind!=="more"){kind="new-account";item=null}S.sheet={kind:kind||"expense",item:item||null};render();const amount=$("#finance-transaction-form input[name=amount]");if(amount){amount.focus({preventScroll:true});amount.scrollIntoView({block:"center",behavior:"auto"})}}
