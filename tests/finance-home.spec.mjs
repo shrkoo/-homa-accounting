@@ -107,9 +107,16 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
   await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
+  await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("تومان");
+  await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("تومان");
+  const chartAmountsToman = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-home-balance-amount")).toContainText("﷼");
   await expect(home.locator(".homa-home-balance-amount")).toContainText("۵۰٬۰۰۰");
+  await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("﷼");
+  await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("﷼");
+  const chartAmountsRial = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  expect(chartAmountsRial).toEqual(chartAmountsToman);
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
   await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
@@ -128,6 +135,18 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   const chart = home.locator("svg.homa-home-chart");
   await expect(chart).toBeVisible();
+  await page.getByTestId("finance-tab-stats").click();
+  const financeChart = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
+  await expect(financeChart).toBeVisible();
+  await expect(financeChart).toContainText("تومان");
+  const statBarHeightsToman = await financeChart.locator(".finance-bar-col > span").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
+  const financeChartRial = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
+  await expect(financeChartRial).toContainText("﷼");
+  const statBarHeightsRial = await financeChartRial.locator(".finance-bar-col > span").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
+  expect(statBarHeightsRial).toEqual(statBarHeightsToman);
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
+  await page.getByTestId("finance-tab-home").click();
   const chartWidth = await chart.evaluate(node => node.getBoundingClientRect().width);
   const cardWidth = await home.locator(".homa-home-balance").evaluate(node => node.getBoundingClientRect().width);
   expect(chartWidth).toBeGreaterThan(cardWidth * 0.85);
