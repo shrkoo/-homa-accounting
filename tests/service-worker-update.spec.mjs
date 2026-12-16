@@ -50,6 +50,10 @@ test("first service worker installation never shows an update notice", async ({ 
   await installServiceWorkerFixture(page, false);
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true);
+  await page.waitForFunction(() => window.HomaSwRegistrationStatus?.hadActiveWorker === false);
+  const swResponse = await page.request.get("/sw.js?build=27");
+  expect(swResponse.ok()).toBeTruthy();
+  expect(await swResponse.text()).not.toContain("HOMA_UPDATE_READY");
   await page.evaluate(() => window.__triggerHomaServiceWorkerInstall());
   await expect(page.locator("#homa-update-notice")).toHaveCount(0);
 });
@@ -58,6 +62,7 @@ test("a real service worker update shows a flow notice that can be dismissed", a
   await installServiceWorkerFixture(page, true);
   await page.goto("/");
   await page.waitForFunction(() => window.HomaReady === true);
+  await page.waitForFunction(() => window.HomaSwRegistrationStatus?.hadActiveWorker === true);
   await page.evaluate(() => window.__triggerHomaServiceWorkerInstall());
   const notice = page.locator("#homa-update-notice");
   await expect(notice).toBeVisible();
@@ -68,11 +73,15 @@ test("a real service worker update shows a flow notice that can be dismissed", a
     const mainRect = main.getBoundingClientRect();
     return {
       position: getComputedStyle(banner).position,
+      zIndex: getComputedStyle(banner).zIndex,
+      reloadBottom: banner.querySelector("button.primary").getBoundingClientRect().bottom,
       noticeBottom: noticeRect.bottom,
       mainTop: mainRect.top
     };
   });
   expect(layout.position).toBe("relative");
+  expect(layout.zIndex).toBe("1");
+  expect(layout.reloadBottom).toBeLessThanOrEqual(layout.mainTop + 1);
   expect(layout.noticeBottom).toBeLessThanOrEqual(layout.mainTop + 1);
   await notice.getByRole("button", { name: "بستن اعلان به‌روزرسانی" }).click();
   await expect(notice).toHaveCount(0);
