@@ -180,7 +180,7 @@ body.finance-home-active #finance-app-root:before{content:"";position:absolute;i
 .finance-month-chip small{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:10px;color:#596773}
 .finance-month-chip strong{overflow-wrap:anywhere;font-size:12px;font-weight:750;color:#0B0B0C}
 .finance-month-chip.income small b{color:inherit}.finance-month-chip strong.tx-value{display:block;max-width:none;text-align:start}
-.finance-month-chip.expense small b,.finance-month-chip.expense strong{color:#E5484D}
+.finance-month-chip.expense small b,.finance-month-chip.expense strong{color:#D63A41}
 .finance-balance-card .balance-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;color:#697783!important;font-size:10px}
 .finance-balance-card .balance-bottom span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finance-balance-card .balance-bottom small{white-space:nowrap;color:#8A94A0!important}
@@ -493,8 +493,8 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-account-actions .danger,.text-action.danger{color:#687c6e!important}
 .finance-tx-row{border-color:#e7f0e9!important}
 .tx-symbol{background:var(--homa-green-soft)!important;color:var(--homa-green)!important}
-.tx-symbol.income,.tx-symbol.expense{background:var(--homa-green-soft)!important;color:var(--homa-green)!important}
-.tx-value.income,.tx-value.expense,.finance-detail-amount.income,.finance-detail-amount.expense{color:var(--homa-green)!important}
+.tx-symbol.income{background:var(--homa-green-soft)!important;color:var(--income)!important}.tx-symbol.expense{background:#fff0f0!important;color:#D63A41!important}
+.tx-value.income,.finance-detail-amount.income{color:var(--income)!important}.tx-value.expense,.finance-detail-amount.expense{color:#D63A41!important}.tx-value.income .tx-kind-label{color:var(--income)!important}.tx-value.expense .tx-kind-label{color:#D63A41!important}
 .finance-form input,.finance-form select,.finance-activity-search input,.finance-note-details textarea{border-color:var(--homa-green-line)!important;color:#214b35!important;background:#fff!important}
 .finance-form input:focus,.finance-form select:focus{border-color:#77a98a!important;box-shadow:0 0 0 3px rgb(38 115 79 / 0.110)!important}
 .finance-form .primary,.finance-form button[data-form-submit],#finance-sheet-root .finance-form button[data-form-submit],.finance-submit-sticky{background:var(--homa-green)!important;border-color:var(--homa-green)!important;color:#fff!important;box-shadow:none!important}
