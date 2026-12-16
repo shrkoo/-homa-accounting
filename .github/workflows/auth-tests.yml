@@ -163,6 +163,9 @@ jobs:
     name: Deploy exact fast-CI-tested commit to canonical Production
     needs: fast-ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
+    outputs:
+      rollback_deployment_id: ${{ steps.capture-rollback.outputs.id }}
+      rollback_commit_sha: ${{ steps.capture-rollback.outputs.sha }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -174,6 +177,15 @@ jobs:
           node-version: 22
       - name: Install Wrangler
         run: npm install --no-save --package-lock=false wrangler@4
+      - name: Capture current Production deployment for rollback
+        id: capture-rollback
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "59a14c21b0d6235ebe54a7974838c10c"
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          response="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments?env=production&per_page=1")"
+          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.id||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to capture current Production deployment: "+JSON.stringify(x.errors||x));console.log("Rollback deployment:",x.result[0].id);console.log("Rollback SHA:",x.result[0].deployment_trigger.metadata.commit_hash);process.stdout.write("id="+x.result[0].id+"\\nsha="+x.result[0].deployment_trigger.metadata.commit_hash+"\\n")' "$response" >> "$GITHUB_OUTPUT"
       - name: Refuse stale commit deployment
         run: |
           BRANCH_SHA="$(git ls-remote origin refs/heads/work/global-auth-redesign | cut -f1)"
@@ -256,12 +268,36 @@ jobs:
             }));
             const sw = await page.request.get(base + "/sw.js?build=26", { headers: { "cache-control": "no-cache" } });
             const swText = await sw.text();
+            const swState = await page.evaluate(async () => {
+              const registration = await navigator.serviceWorker.ready;
+              return { activeScript: registration.active?.scriptURL || "", cacheNames: await caches.keys() };
+            });
+            const layout = await page.evaluate(() => ({ viewport: innerWidth, document: document.documentElement.scrollWidth, body: document.body.scrollWidth }));
             if (!response?.ok()) throw new Error("Production document HTTP " + response?.status());
             if (!state.textLength || !state.authVisible || !state.loginFormVisible) throw new Error("Production login surface is blank or hidden: " + JSON.stringify(state));
-            if (!sw.ok() || !swText.includes("homa-shell-v42-home-dashboard-polish")) throw new Error("Production service worker cache version mismatch: HTTP " + sw.status());
+            if (!sw.ok() || !swText.includes("homa-shell-v42-home-dashboard-polish") || !swState.activeScript.endsWith("/sw.js") || !swState.cacheNames.includes("homa-shell-v42-home-dashboard-polish")) throw new Error("Production Service Worker is not active on expected cache: " + JSON.stringify({ swStatus: sw.status(), swState }));
+            if (layout.document > layout.viewport || layout.body > layout.viewport) throw new Error("Production 360px viewport overflows horizontally: " + JSON.stringify(layout));
             if (errors.length) throw new Error("Production browser console errors: " + JSON.stringify(errors));
-            console.log(JSON.stringify({ event: "production-browser-smoke-success", status: response.status(), viewport: 360, appState: state.appState, serviceWorkerStatus: sw.status(), consoleErrors: 0 }));
+            console.log(JSON.stringify({ event: "production-browser-smoke-success", status: response.status(), viewport: 360, appState: state.appState, serviceWorkerStatus: sw.status(), serviceWorker: swState, layout, consoleErrors: errors.length }));
           } finally {
             await browser.close();
           }
           NODE
+  rollback-production:
+    name: Immediately roll back Production if post-deploy smoke fails
+    needs: [deploy-production, production-smoke]
+    if: always() && needs.deploy-production.result == 'success' && needs.production-smoke.result == 'failure'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Roll back to captured previous Production deployment
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: "59a14c21b0d6235ebe54a7974838c10c"
+          ROLLBACK_DEPLOYMENT_ID: ${{ needs.deploy-production.outputs.rollback_deployment_id }}
+          ROLLBACK_COMMIT_SHA: ${{ needs.deploy-production.outputs.rollback_commit_sha }}
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$ROLLBACK_DEPLOYMENT_ID"
+          response="$(curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data '{}' "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments/$ROLLBACK_DEPLOYMENT_ID/rollback")"
+          printf "%s\\n" "$response"
+          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success)throw new Error("Cloudflare rollback failed: "+JSON.stringify(x.errors||x));console.log("Rolled back to deployment "+process.env.ROLLBACK_DEPLOYMENT_ID+" (SHA "+process.env.ROLLBACK_COMMIT_SHA+")")' "$response"
