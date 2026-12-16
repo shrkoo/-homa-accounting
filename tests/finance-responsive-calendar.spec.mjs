@@ -160,6 +160,7 @@ test("360x740 finance scrolling, visible form actions, account card and Persian 
   const activity = page.getByTestId("finance-transactions-sheet");
   await expect(activity).toBeVisible();
   await expect(page.getByTestId("finance-transaction-row")).toHaveCount(32);
+  await page.locator("[data-action=toggle-filters]").click();
   const activityBody = activity.locator(".finance-activity-content");
   const metrics = await activityBody.evaluate(el => ({
     height: el.clientHeight, scrollHeight: el.scrollHeight, overflowY: getComputedStyle(el).overflowY
