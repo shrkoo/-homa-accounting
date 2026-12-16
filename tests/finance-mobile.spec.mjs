@@ -213,6 +213,9 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expect(expenseAmount).toHaveValue("50000");
  await expenseAmount.evaluate(el=>el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
  await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expenseAmount.fill("۵۰۰۰۰");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expenseAmount.fill("٥٠٠٠٠");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expenseAmount.fill("5000");await expenseAmount.evaluate(el=>el.setSelectionRange(1,1));await page.keyboard.type("1");await expect(expenseAmount).toHaveValue("۵۱٬۰۰۰");
  await expense.locator('[name="account_id"]').selectOption(eurAccount.id);
  await expenseAmount.fill("50000.50");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰٫۵۰");
  await expense.locator('[name="account_id"]').selectOption(source.id);
