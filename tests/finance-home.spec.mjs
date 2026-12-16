@@ -108,10 +108,19 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home).toBeVisible();
   await expect(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
   await expect(home.locator(".homa-personal-home")).toBeVisible();
+  // The home can mount before the multi-currency account list finishes hydrating.
+  // Wait for the data-backed layout nodes before reading their computed geometry.
+  await expect(home.locator(".homa-home-currency-breakdown")).toBeVisible();
+  await expect(home.locator(".homa-home-change")).toBeVisible();
   const homeDesign = await home.evaluate(host => {
     const root = host.shadowRoot;
-    const style = selector => getComputedStyle(root.querySelector(selector));
-    const rect = selector => root.querySelector(selector).getBoundingClientRect();
+    const element = selector => {
+      const found = root.querySelector(selector);
+      if (!found) throw new Error("Missing Shadow Home layout element: " + selector);
+      return found;
+    };
+    const style = selector => getComputedStyle(element(selector));
+    const rect = selector => element(selector).getBoundingClientRect();
     return {
       direction: style(".homa-personal-home").direction,
       titleFont: style(".homa-home-intro h1").fontSize,
