@@ -46,7 +46,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   await page.getByTestId("finance-tab-activity").click();
   await expect(page.locator("#finance-app-root")).toBeVisible();
   await expect(page.getByTestId("finance-transactions-sheet")).toBeVisible();
-  await expect(page.getByTestId("finance-first-transaction")).toBeVisible();
+  await expect(page.getByTestId("finance-add-account")).toBeVisible();
 
   const measure = async (state, viewport) => {
     await page.setViewportSize(viewport);
@@ -96,7 +96,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
         emptyRect.bottom > sheet.getBoundingClientRect().bottom + 1 ||
         emptyElements.some(item => item.top < sheet.getBoundingClientRect().top - 1 || item.bottom > sheet.getBoundingClientRect().bottom + 1)
       );
-      const addButton = sheet.querySelector('[data-testid="finance-first-transaction"]');
+      const addButton = sheet.querySelector('[data-testid="finance-add-account"]');
       return {
         viewport: { width: window.innerWidth, height: window.innerHeight },
         sheet: {
