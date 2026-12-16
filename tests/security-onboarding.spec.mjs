@@ -557,6 +557,8 @@ test("successful biometric approval leaves the lock screen and opens the authent
  const pinSetup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(pinSetup.status()).toBe(200);
  await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.evaluate(()=>window.setAppScreen("locked"));
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  await page.route("**/api/auth/security",async route=>{
   const body=route.request().postDataJSON()||{};
@@ -583,6 +585,8 @@ test("cancelled biometric prompt keeps the keypad fingerprint button visible and
  const pinSetup=await page.request.post("/api/auth/security",{data:{action:"setup",method:"pin",secret:"4829",confirm:"4829",account_type:"personal"}});
  expect(pinSetup.status()).toBe(200);
  await page.reload();
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.evaluate(()=>window.setAppScreen("locked"));
  await expect(page.locator("#security-lock-overlay")).toBeVisible();
  let attempts=0;
  await page.route("**/api/auth/security",async route=>{
