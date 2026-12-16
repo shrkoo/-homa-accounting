@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - work/global-auth-redesign
+      - ci/baseline-c2e2812-comprehensive
   workflow_dispatch:
 concurrency:
   group: comprehensive-regression-${{ github.ref }}-${{ github.run_id }}
