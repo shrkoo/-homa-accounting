@@ -431,10 +431,11 @@ test("installable PWA shell is declared and service worker activates",async({pag
 
 
 test("local Pages service worker installs and activates the expected offline shell",async({page})=>{
- const browserDiagnostics={console:[],pageErrors:[],requestFailures:[],workerErrors:[]};
+ const browserDiagnostics={console:[],pageErrors:[],requestFailures:[],workerErrors:[],httpErrors:[]};
  page.on("console",message=>browserDiagnostics.console.push({type:message.type(),text:message.text()}));
  page.on("pageerror",error=>browserDiagnostics.pageErrors.push(String(error?.stack||error?.message||error)));
  page.on("requestfailed",request=>browserDiagnostics.requestFailures.push({url:request.url(),error:request.failure()?.errorText||"unknown"}));
+ page.on("response",response=>{if(response.status()>=400)browserDiagnostics.httpErrors.push({status:response.status(),url:response.url()})});
  page.context().on("serviceworker",worker=>worker.on("console",message=>browserDiagnostics.workerErrors.push(message.text())));
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true,{timeout:45000});
@@ -445,7 +446,7 @@ test("local Pages service worker installs and activates the expected offline she
    return {activeScriptPath:registration.active?.scriptURL?new URL(registration.active.scriptURL).pathname:"",cacheNames:await caches.keys(),registration:window.HomaSwRegistrationStatus||null};
   });
  } catch(error) {
-  const diagnostics=await page.evaluate(async()=>({registration:window.HomaSwRegistrationStatus||null,registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state||null,installing:r.installing?.state||null,waiting:r.waiting?.state||null,scriptURL:r.installing?.scriptURL||r.active?.scriptURL||r.waiting?.scriptURL||null})),cacheNames:await caches.keys(),lifecycleState:window.HomaSwRegistrationStatus||null}));
+  const diagnostics=await page.evaluate(async()=>({registration:window.HomaSwRegistrationStatus||null,registrations:(await navigator.serviceWorker.getRegistrations()).map(r=>({scope:r.scope,active:r.active?.state||null,installing:r.installing?.state||null,waiting:r.waiting?.state||null,scriptURL:r.installing?.scriptURL||r.active?.scriptURL||r.waiting?.scriptURL||null})),cacheNames:await caches.keys(),cacheEntries:await Promise.all((await caches.keys()).map(async name=>({name,keys:(await caches.open(name)).keys().then(keys=>keys.map(key=>key.url))}))),lifecycleState:window.HomaSwRegistrationStatus||null}));
   throw new Error("Local Service Worker failed to activate: "+String(error?.message||error)+"; diagnostics="+JSON.stringify({browserDiagnostics,serviceWorker:diagnostics}));
  }
  expect(state.activeScriptPath).toBe("/sw.js");
