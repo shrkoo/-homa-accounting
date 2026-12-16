@@ -77,7 +77,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       results.push({ status: response.status, body: await response.json() });
     }
     const currencyAccounts = [];
-    for (const [name, currency, opening_balance_minor] of [["حساب یورویی آزمایشی", "EUR", 123456], ["حساب دلاری آزمایشی", "USD", 78900]]) {
+    for (const [name, currency, opening_balance_minor] of [["حساب یورویی آزمایشی", "EUR", 123456], ["حساب دلاری آزمایشی", "USD", 78900], ["حساب تومانی واقعی آزمایشی", "IRT", 5000]]) {
       const response = await fetch("/api/finance/accounts", {
         method: "POST", credentials: "include", headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, account_type: "bank", currency, opening_balance_minor })
@@ -125,6 +125,14 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(currencyBreakdown).toContainText("EUR");
   await expect(currencyBreakdown).toContainText("USD");
   await expect(home.locator(".homa-home-balance-top")).toContainText("IRR");
+  expect(created.currencyAccounts.find(item => item.body.item.currency === "IRT")?.body.item.opening_balance_minor).toBe(5000);
+  await page.getByTestId("finance-tab-accounts").click();
+  const realTomanAccount = created.currencyAccounts.find(item => item.body.item.currency === "IRT").body.item;
+  const realTomanCard = page.locator(`[data-account-id="${realTomanAccount.id}"]`);
+  await expect(realTomanCard).toContainText("تومان");
+  await expect(realTomanCard).toContainText("۵٬۰۰۰");
+  await expect(realTomanCard).not.toContainText("۵۰۰ تومان");
+  await page.getByTestId("finance-tab-home").click();
 
   const expense = home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" });
   const income = home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" });
