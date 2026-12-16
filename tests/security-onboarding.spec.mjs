@@ -196,7 +196,8 @@ test("change PIN form rejects wrong old PIN and confirms a successful new PIN",a
  await expect(page.locator("#security-change-pin-error")).toContainText("The current passcode is incorrect.");
  await page.locator("#security-old-pin").fill("4829");
  await page.locator("#security-change-pin-form button[type=submit]").click();
- await expect(page.locator("#global-alert-message")).toContainText("Your new passcode is set. You can now unlock with it.");
+ const pinResetMessage=await page.evaluate(()=>window.HomaI18n.t("security.pinReset"));
+ await expect(page.locator("#global-alert-message")).toContainText(pinResetMessage);
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"4829"}})).status()).toBe(401);
  expect((await page.request.post("/api/auth/security",{data:{action:"verify",secret:"5731"}})).status()).toBe(200);
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
@@ -213,12 +214,13 @@ test("premium onboarding: personal PIN mismatch is rejected, confirmation succee
  await page.locator("#security-pin-keypad [data-key='4']").click();
  await page.locator("#security-pin-keypad [data-key='delete']").click();
  await pressPin(page,"security-pin-keypad","4829");
- await expect(page.locator("#security-pin-hint")).toContainText("Enter your passcode again.");
+ const pinCopy=await page.evaluate(()=>({repeat:window.HomaI18n.t("security.pinRepeat"),mismatch:window.HomaI18n.t("security.pinMismatchRestart"),confirmed:window.HomaI18n.t("security.pinConfirmed")}));
+ await expect(page.locator("#security-pin-hint")).toContainText(pinCopy.repeat);
  await pressPin(page,"security-pin-keypad","1111");
- await expect(page.locator("#security-credential-error")).toContainText("The passcodes did not match. Start again.");
+ await expect(page.locator("#security-credential-error")).toContainText(pinCopy.mismatch);
  await pressPin(page,"security-pin-keypad","4829");
  await pressPin(page,"security-pin-keypad","4829");
- await expect(page.locator("#security-pin-hint")).toContainText("Passcode confirmed successfully.");
+ await expect(page.locator("#security-pin-hint")).toContainText(pinCopy.confirmed);
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-review")).toBeVisible();
  await page.locator("#security-step-next").click();
@@ -238,7 +240,8 @@ test("premium onboarding: business name is required and business account complet
  await page.locator("#security-step-next").click();
  await expect(page.locator("#security-stage-business")).toBeVisible();
  await page.locator("#security-step-next").click();
- await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText("Enter the business name.");
+ const businessNameRequired=await page.evaluate(()=>window.HomaI18n.t("security.businessNameRequired"));
+ await expect(page.locator('[data-error-for="onboarding-business-name"]')).toContainText(businessNameRequired);
  await page.locator("#onboarding-business-name").fill("Homa Test Studio");
  await page.locator("#security-step-next").click();
  await page.locator("[data-security-method='pin']").click();
@@ -551,6 +554,7 @@ test("security status failure never opens the authenticated home",async({page},t
 
 test("successful biometric approval leaves the lock screen and opens the authenticated app",async({page},testInfo)=>{
  await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.route("**/api/auth/security",async route=>{
   const body=route.request().postDataJSON()||{};
   if(body.action==="biometric-auth-options")return route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({publicKey:{challenge:"AQIDBA",rpId:"127.0.0.1",timeout:60000,userVerification:"required",allowCredentials:[{type:"public-key",id:"AQIDBA"}]}})});
@@ -670,8 +674,9 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await expect(page.locator("#security-lock-symbol")).toBeHidden();
  await expect(page.locator("#security-reset-title")).toBeVisible();
  await expect(page.locator("#security-lock-overlay")).toHaveAttribute("aria-labelledby","security-reset-title");
- await expect(page.locator(".security-reset-title")).toHaveText("تعیین رمز عددی جدید");
- await expect(page.locator(".security-reset-description")).toHaveText("برای تغییر رمز عددی، ابتدا رمز حساب خود را وارد کنید.");
+ const resetCopy=await page.evaluate(()=>({title:window.HomaI18n.t("security.resetTitle"),description:window.HomaI18n.t("security.resetDescription"),passwordInvalid:window.HomaI18n.t("security.accountPasswordInvalid"),pinReset:window.HomaI18n.t("security.pinReset")}));
+ await expect(page.locator(".security-reset-title")).toHaveText(resetCopy.title);
+ await expect(page.locator(".security-reset-description")).toHaveText(resetCopy.description);
  await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("inputmode","numeric");
  await expect(page.locator("#security-forgot-pin-new")).toHaveAttribute("pattern","[0-9]{4}");
  await expect(page.locator("#security-unlock-pin-wrap")).toBeHidden();
@@ -679,12 +684,12 @@ test("lock keypad uses circular sky-glass keys and forgotten PIN requires accoun
  await page.locator("#security-forgot-pin-new").fill("5731");
  await page.locator("#security-forgot-pin-confirm").fill("5731");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
- await expect(page.locator("#security-forgot-pin-error")).toContainText("نادرست");
+ await expect(page.locator("#security-forgot-pin-error")).toContainText(resetCopy.passwordInvalid);
  await page.locator("#security-forgot-pin-password").fill("SecurePass123");
  await page.locator("#security-forgot-pin-form button[type=submit]").click();
  await expect(page.locator("#security-forgot-pin-form")).toBeHidden();
  await expect(page.locator("#security-unlock-pin-wrap")).toBeVisible();
- await expect(page.locator("#security-unlock-error")).toContainText("رمز عددی جدید ثبت شد");
+ await expect(page.locator("#security-unlock-error")).toContainText(resetCopy.pinReset);
  await pressPin(page,"security-unlock-keypad","5731");
  await expect(page.locator("#security-lock-overlay")).toBeHidden();
  await page.request.post("/api/auth/security",{data:{action:"test-cleanup"}});
