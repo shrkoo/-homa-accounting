@@ -254,47 +254,127 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
 
 
 test("finance home layout stays inside mobile viewport and follows the selected language",async({page},testInfo)=>{
- test.skip(testInfo.project.name.startsWith("finance-"),"The current shadow-home layout is covered by finance-home.spec on mobile.");
- await page.setViewportSize({width:360,height:640});await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.setViewportSize({width:360,height:640});
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const email="finance-home-"+randomUUID()+"@example.test",password="SecurePass123";
- const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,country:"US",language:"fa",date_locale:"fa",number_locale:"fa",numbering_system:"arabext",email,name:"Home Layout",password,confirm:password,account_type:"personal"});expect(created.status).toBe(200);
- const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});expect(security.status).toBe(200);
- await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await expect(page.locator("#finance-app-root")).toBeVisible();
- for(const locale of ["fa","en","fr"]){await page.evaluate(async value=>{await window.HomaI18n.apply(value);await window.HomaFinance.refresh()},locale);
-  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){await page.setViewportSize(viewport);await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo(0,document.documentElement.scrollHeight);resolve()}))));await expect(page.locator(".finance-view")).toHaveCount(1);await expect(page.locator(".finance-nav")).toBeVisible();await expect(page.getByTestId("finance-balance-card")).toHaveCount(1);await expect(page.getByTestId("finance-balance-amount")).toContainText(/0|۰|٠/);await expect(page.getByTestId("finance-action-pay")).toBeVisible();await expect(page.getByTestId("finance-action-receive")).toBeVisible();await expect(page.getByTestId("finance-action-more")).toBeVisible();await expect(page.getByTestId("finance-action-new-transaction")).toBeVisible();await expect(page.getByTestId("finance-first-transaction")).toHaveCount(1);
-   const state=await page.evaluate(()=>{const visible=el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity||1)>.01};const rect=el=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};const nav=document.querySelector(".finance-nav"),logo=document.querySelector(".finance-logo"),brand=document.querySelector(".finance-brand"),avatar=document.querySelector(".finance-avatar"),card=document.querySelector(".finance-balance-card");return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,bodyWidth:document.body.clientWidth,bodyScrollWidth:document.body.scrollWidth,dir:document.documentElement.dir,locale:document.documentElement.lang,navPosition:getComputedStyle(nav).position,nav:rect(nav),logo:rect(logo),brand:rect(brand),avatar:rect(avatar),card:rect(card),logoBg:getComputedStyle(logo).backgroundColor,logoColor:getComputedStyle(logo).color,otherPanels:["#app-settings-details","#security-biometric-settings",".security-change-pin",".security-auto-lock-field"].filter(s=>{const el=document.querySelector(s);return el&&visible(el)}),activePanels:document.querySelectorAll(".finance-view").length,addAccountButtons:[...document.querySelectorAll('#finance-app-root [data-testid="finance-first-transaction"]')].filter(visible).length}});
-   const visual=await page.evaluate(()=>{const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};const root=document.querySelector("#finance-app-root"),dashboard=document.querySelector("#account-dashboard"),card=document.querySelector("[data-testid=finance-balance-card]"),sheet=document.querySelector("[data-testid=finance-transactions-sheet]"),nav=document.querySelector("[data-testid=bottom-nav]");const view=document.querySelector(".finance-view"),sheetEl=document.querySelector("[data-testid=finance-transactions-sheet]"),actionsEl=document.querySelector("[data-testid=finance-quick-actions]");return {header:rect("[data-testid=finance-home-header]"),card:rect("[data-testid=finance-balance-card]"),actions:rect("[data-testid=finance-quick-actions]"),sheet:rect("[data-testid=finance-transactions-sheet]"),carousel:rect(".finance-balance-carousel"),view:rect(".finance-view"),layout:{viewDisplay:getComputedStyle(view).display,viewDirection:getComputedStyle(view).flexDirection,viewGap:getComputedStyle(view).gap,sheetPosition:getComputedStyle(sheetEl).position,sheetTop:getComputedStyle(sheetEl).top,sheetMarginTop:getComputedStyle(sheetEl).marginTop,sheetTransform:getComputedStyle(sheetEl).transform,sheetOrder:getComputedStyle(sheetEl).order,actionsPosition:getComputedStyle(actionsEl).position,actionsTop:getComputedStyle(actionsEl).top,actionsMarginTop:getComputedStyle(actionsEl).marginTop,actionsTransform:getComputedStyle(actionsEl).transform,actionsOrder:getComputedStyle(actionsEl).order},nav:rect("[data-testid=bottom-nav]"),cardHeight:card.getBoundingClientRect().height,rootBg:getComputedStyle(root).backgroundColor,rootPaddingBottom:parseFloat(getComputedStyle(root).paddingBottom),documentScrollHeight:document.documentElement.scrollHeight,bodyScrollHeight:document.body.scrollHeight,rootScrollHeight:root.scrollHeight,dashboardBg:getComputedStyle(dashboard).backgroundColor,dashboardBorder:getComputedStyle(dashboard).borderTopWidth,cardChildren:[...card.children].map(x=>x.className),sheetRows:sheet.querySelectorAll("[data-testid=finance-transaction-row]").length,emptyVisible:!!sheet.querySelector(".finance-empty")&&getComputedStyle(sheet.querySelector(".finance-empty")).display!=="none",sheetScroll:getComputedStyle(sheet).overflowY==="auto",addButtons:[...document.querySelectorAll('#finance-app-root [data-testid="finance-first-transaction"]')].filter(b=>b.getBoundingClientRect().height>0).length,navTop:nav.getBoundingClientRect().top,dir:document.documentElement.dir}});console.log("FINANCE_HOME_RECT",JSON.stringify({viewport,header:visual.header,card:visual.card,carousel:visual.carousel,actions:visual.actions,sheet:visual.sheet,view:visual.view,layout:visual.layout}));expect(Math.abs(visual.actions.left-visual.header.left),"quick actions aligned at inline-start").toBeLessThanOrEqual(1);expect(Math.abs(visual.actions.right-visual.header.right),"quick actions aligned at inline-end").toBeLessThanOrEqual(1);const inlineStart=visual.dir==="rtl"?"right":"left";expect(Math.abs(visual.card[inlineStart]-visual.header[inlineStart]),"balance card aligned at inline-start").toBeLessThanOrEqual(1);expect(Math.abs(visual.card.width-visual.carousel.width),"balance card matches the full content block width").toBeLessThanOrEqual(1);expect(Math.abs(visual.card.left-visual.carousel.left),"balance card inline-start matches carousel").toBeLessThanOrEqual(1);expect(Math.abs(visual.sheet.left), "full-width transaction sheet left edge").toBeLessThanOrEqual(1);expect(Math.abs(visual.sheet.right-viewport.width),"full-width transaction sheet right edge").toBeLessThanOrEqual(1);expect(visual.cardHeight).toBeGreaterThanOrEqual(220);expect(visual.actions.bottom).toBeLessThanOrEqual(visual.sheet.top+1);expect(visual.sheet.top).toBeLessThanOrEqual(visual.nav.top+1);expect(visual.rootPaddingBottom).toBeGreaterThanOrEqual(72);expect(Math.max(visual.documentScrollHeight,visual.bodyScrollHeight,visual.rootScrollHeight)).toBeGreaterThanOrEqual(visual.sheet.bottom+70);expect(visual.sheetRows>=1||visual.emptyVisible).toBeTruthy();expect(await page.getByTestId("finance-transactions-sheet").evaluate(el=>getComputedStyle(el).borderTopLeftRadius)).toBe("28px");expect(visual.documentScrollHeight,JSON.stringify(viewport)+" home page must scroll vertically").toBeGreaterThan(viewport.height);expect(visual.sheet.bottom,JSON.stringify(viewport)+" transaction content must clear the fixed navigation").toBeLessThanOrEqual(visual.nav.top+1);expect(visual.addButtons).toBe(1);expect(visual.cardChildren).toEqual(["balance-top","finance-balance-main","finance-balance-footer"]);expect(visual.rootBg).toBe("rgba(0, 0, 0, 0)");expect(visual.dashboardBg).toBe("rgba(0, 0, 0, 0)");expect(visual.dashboardBorder).toBe("0px");expect(state.scrollWidth,JSON.stringify(viewport)+" no horizontal document overflow").toBeLessThanOrEqual(state.width);expect(state.bodyScrollWidth,JSON.stringify(viewport)+" no horizontal body overflow").toBeLessThanOrEqual(state.bodyWidth);expect(state.navPosition).toBe("fixed");expect(state.nav.bottom).toBeGreaterThanOrEqual(viewport.height-2);expect(state.nav.bottom).toBeLessThanOrEqual(viewport.height+1);
-   for(const key of ["logo","brand","avatar","card"]){expect(state[key].left,key+" safe left margin").toBeGreaterThanOrEqual(15);expect(state[key].right,key+" safe right margin").toBeLessThanOrEqual(viewport.width-15)}
-   expect(state.otherPanels).toEqual([]);expect(state.activePanels).toBe(1);expect(state.addAccountButtons).toBe(1);expect(state.logoBg).toBe("rgb(215, 245, 232)");expect(state.logoColor).toBe("rgb(7, 84, 61)");
-   const expected=locale==="fa"?"نمای مالی شما":locale==="en"?"Your financial overview":"Aperçu financier";await expect(page.locator(".finance-eyebrow")).toHaveText(expected);
-   if(locale==="fa"){expect(state.dir).toBe("rtl");await expect(page.locator(".finance-heading h2")).toContainText("سلام،");await expect(page.locator("body")).not.toContainText("Bonjour");await expect(page.locator("body")).not.toContainText("Aperçu financier")}else{expect(state.dir).toBe("ltr");await expect(page.locator(".finance-heading h2")).toContainText(locale==="en"?"Hello,":"Bonjour,")}
+ const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,country:"US",language:"fa",date_locale:"fa",number_locale:"fa",numbering_system:"arabext",email,name:"Home Layout",password,confirm:password,account_type:"personal"});
+ expect(created.status).toBe(200);
+ const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return r.status});
+ expect(security).toBe(200);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ const home=page.locator("#homa-personal-shadow-host");
+ await expect(home).toBeVisible();
+ for(const locale of ["fa","en","fr"]){
+  await page.evaluate(async value=>{await window.HomaI18n.apply(value);document.documentElement.lang=value;document.documentElement.dir=value==="fa"?"rtl":"ltr";await window.HomaFinance.refresh()},locale);
+  for(const viewport of [{width:360,height:640},{width:390,height:844},{width:412,height:915}]){
+   await page.setViewportSize(viewport);
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await expect(home.locator(".homa-personal-home")).toBeVisible();
+   await expect(home.locator(".homa-home-balance")).toBeVisible();
+   await expect(home.locator(".homa-home-actions")).toBeVisible();
+   await expect(home.locator(".homa-personal-nav")).toBeVisible();
+   const layout=await home.evaluate(host=>{
+    const root=host.shadowRoot;
+    const rect=selector=>{const r=root.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
+    const nav=root.querySelector(".homa-personal-nav");
+    const targets=[...root.querySelectorAll(".homa-home-bell,.homa-home-avatar,.homa-home-balance-top button,.homa-home-actions button,.homa-personal-nav button")].map(el=>el.getBoundingClientRect().height);
+    return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,dir:root.querySelector(".homa-personal-home").getAttribute("dir"),header:rect(".homa-home-header"),brand:rect(".homa-home-brand"),profile:rect(".homa-home-profile"),balance:rect(".homa-home-balance"),actions:rect(".homa-home-actions"),assistant:rect(".homa-home-assistant"),nav:rect(".homa-personal-nav"),navPosition:getComputedStyle(nav).position,targets};
+   });
+   expect(layout.scrollWidth,JSON.stringify(viewport)+" no horizontal overflow").toBeLessThanOrEqual(layout.width);
+   expect(layout.header.left).toBeGreaterThanOrEqual(14);
+   expect(layout.header.right).toBeLessThanOrEqual(viewport.width-14);
+   expect(layout.balance.width).toBeGreaterThan(0);
+   expect(layout.balance.height).toBeGreaterThanOrEqual(160);
+   expect(Math.abs(layout.actions.left-layout.balance.left)).toBeLessThanOrEqual(1);
+   expect(Math.abs(layout.actions.right-layout.balance.right)).toBeLessThanOrEqual(1);
+   expect(layout.navPosition).toBe("fixed");
+   expect(layout.nav.bottom).toBeGreaterThanOrEqual(viewport.height-2);
+   expect(layout.nav.bottom).toBeLessThanOrEqual(viewport.height+1);
+   expect(layout.targets.every(height=>height>=44),JSON.stringify(layout.targets)).toBe(true);
+   if(locale==="fa"){expect(layout.dir).toBe("rtl");await expect(home.locator(".homa-home-intro h1")).toContainText("سلام،")}
+   else {expect(layout.dir).toBe("ltr");await expect(home.locator(".homa-home-intro h1")).toContainText(locale==="en"?"Hello,":"Bonjour,")}
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   const bottom=await home.evaluate(host=>({assistant:host.shadowRoot.querySelector(".homa-home-assistant").getBoundingClientRect().bottom,nav:host.shadowRoot.querySelector(".homa-personal-nav").getBoundingClientRect().top}));
+   expect(bottom.assistant).toBeLessThanOrEqual(bottom.nav);
    await page.screenshot({path:testInfo.outputPath("finance-home-"+locale+"-"+viewport.width+"x"+viewport.height+".png"),fullPage:true,animations:"disabled"});
   }
  }
- await page.getByTestId("finance-tab-more").click();await expect(page.getByTestId("finance-more-sheet")).toBeVisible();await page.getByTestId("more-settings").click();await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","settings");await expect(page.locator("#app-settings-details")).toBeVisible();await page.getByTestId("finance-tab-home").click();await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","home");await expect(page.locator("#app-settings-details")).toBeHidden();
- for(const action of ["finance-action-pay","finance-action-receive","finance-action-more","finance-action-new-transaction"]){await page.getByTestId(action).click();await expect(page.locator(".finance-sheet")).toContainText(/افزودن حساب|Add account|Ajouter un compte/);await page.locator(".finance-sheet [data-action=close-sheet]").first().click()}
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await home.getByTestId("finance-tab-more").click();
+ await expect(page.getByTestId("finance-more-sheet")).toBeVisible();
+ await page.getByTestId("more-settings").click();
+ await expect(page.locator(".finance-view")).toHaveAttribute("data-finance-panel","settings");
+ await expect(page.locator("#app-settings-details")).toBeVisible();
+ await page.getByTestId("finance-tab-home").click();
+ await expect(home.locator(".homa-personal-home")).toBeVisible();
 });
 
-
 test("transaction history sheet supports search, filters, day grouping and expansion",async({page})=>{
- await page.goto("/");await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ await page.goto("/");
+ await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const email="finance-history-"+randomUUID()+"@example.test",password="SecurePass123";
- const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Finance History",password,confirm:password,account_type:"personal"});expect(created.status).toBe(200);
- const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return {status:r.status,body:await r.json()}});expect(security.status).toBe(200);
- await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);await expect(page.getByTestId("finance-action-pay")).toBeVisible();await page.evaluate(async()=>{await window.HomaI18n.apply("fa");document.documentElement.lang="fa";document.documentElement.dir="rtl"});
- await page.getByTestId("finance-action-pay").click();await page.locator("#finance-account-form input[name=name]").fill("کیف پول آزمایشی");await page.locator("#finance-account-form input[name=currency]").fill("USD");await page.locator("#finance-account-form input[name=opening]").fill("100");await page.locator("#finance-account-form [data-form-submit]").click();await expect(page.getByTestId("finance-balance-card").filter({hasText:"کیف پول آزمایشی"})).toBeVisible();
- await page.getByTestId("finance-action-pay").click();await page.getByTestId("transaction-amount").fill("12.00");await page.locator("#finance-transaction-form details.finance-note-details summary").click();await page.locator("#finance-transaction-form textarea[name=note]").fill("خرید آزمایشی");await page.getByTestId("transaction-submit").click();
- await page.getByTestId("finance-tab-activity").click();const sheet=page.getByTestId("finance-transactions-sheet");await expect(sheet).toBeVisible();await expect(sheet).toContainText("تراکنش‌ها");await expect(sheet).toContainText("امروز");
- await page.getByTestId("finance-transactions-handle").click();await expect(sheet).toHaveClass(/is-expanded/);await page.getByTestId("finance-transactions-handle").click();await expect(sheet).not.toHaveClass(/is-expanded/);
- const handle=page.getByTestId("finance-transactions-handle");await handle.dispatchEvent("pointerdown",{pointerId:7,pointerType:"touch",clientY:110,button:0,buttons:1});await handle.dispatchEvent("pointerup",{pointerId:7,pointerType:"touch",clientY:55,button:0,buttons:0});await expect(sheet).toHaveClass(/is-expanded/);
- await handle.dispatchEvent("pointerdown",{pointerId:8,pointerType:"touch",clientY:55,button:0,buttons:1});await handle.dispatchEvent("pointerup",{pointerId:8,pointerType:"touch",clientY:110,button:0,buttons:0});await expect(sheet).not.toHaveClass(/is-expanded/);
- await page.getByTestId("finance-transactions-filter").click();await expect(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
- await page.getByTestId("finance-filter-type").selectOption("expense");await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
- await page.getByTestId("finance-filter-account").selectOption({label:"کیف پول آزمایشی"});await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
- await page.getByTestId("finance-transactions-search").fill("خرید آزمایشی");await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);await page.getByTestId("finance-search-clear").click();await expect(page.getByTestId("finance-transactions-search")).toHaveValue("");
- await page.getByTestId("finance-filter-clear").click();await expect(page.getByTestId("finance-filter-type")).toHaveValue("all");
- await expect(page.locator("body")).not.toContainText("Bonjour");await expect(page.locator("body")).not.toContainText("Aperçu financier");
- for(const viewport of [{width:360,height:640},{width:390,height:844}]){await page.setViewportSize(viewport);const dims=await page.evaluate(()=>({w:document.documentElement.clientWidth,s:document.documentElement.scrollWidth}));expect(dims.s).toBeLessThanOrEqual(dims.w);await expect(page.getByTestId("bottom-nav")).toBeVisible()}
+ const created=await page.evaluate(async data=>{const r=await fetch("/api/auth/register",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify(data)});return {status:r.status,body:await r.json()}},{...guard(),...regional,email,name:"Finance History",password,confirm:password,account_type:"personal"});
+ expect(created.status).toBe(200);
+ const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",headers:{"content-type":"application/json"},credentials:"include",body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return r.status});
+ expect(security).toBe(200);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
+ const home=page.locator("#homa-personal-shadow-host");
+ await expect(home).toBeVisible();
+ await page.evaluate(async()=>{await window.HomaI18n.apply("fa");document.documentElement.lang="fa";document.documentElement.dir="rtl"});
+ await home.locator('[data-action="expense"]').click();
+ await expect(page.getByTestId("finance-account-sheet")).toBeVisible();
+ await page.locator("#finance-account-form input[name=name]").fill("کیف پول آزمایشی");
+ await page.locator("#finance-account-form input[name=currency]").fill("USD");
+ await page.locator("#finance-account-form input[name=opening]").fill("100");
+ await page.locator("#finance-account-form [data-form-submit]").click();
+ await expect(page.getByTestId("finance-account-sheet")).toHaveCount(0);
+ const account=await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(item=>item.name==="کیف پول آزمایشی")||null});
+ expect(account).not.toBeNull();
+ await home.locator('[data-action="expense"]').click();
+ const form=page.locator("#finance-transaction-form");
+ await expect(form).toBeVisible();
+ await page.getByTestId("transaction-amount").fill("12.00");
+ await form.locator("details.finance-note-details summary").click();
+ await form.locator("textarea[name=note]").fill("خرید آزمایشی");
+ await page.getByTestId("transaction-submit").click();
+ await expect(form).toHaveCount(0);
+ await page.getByTestId("finance-tab-activity").click();
+ const sheet=page.getByTestId("finance-transactions-sheet");
+ await expect(sheet).toBeVisible();
+ await expect(sheet).toContainText("تراکنش‌ها");
+ await expect(sheet).toContainText("امروز");
+ await page.getByTestId("finance-transactions-handle").click();
+ await expect(sheet).toHaveClass(/is-expanded/);
+ await page.getByTestId("finance-transactions-handle").click();
+ await expect(sheet).not.toHaveClass(/is-expanded/);
+ const handle=page.getByTestId("finance-transactions-handle");
+ await handle.dispatchEvent("pointerdown",{pointerId:7,pointerType:"touch",clientY:110,button:0,buttons:1});
+ await handle.dispatchEvent("pointerup",{pointerId:7,pointerType:"touch",clientY:55,button:0,buttons:0});
+ await expect(sheet).toHaveClass(/is-expanded/);
+ await handle.dispatchEvent("pointerdown",{pointerId:8,pointerType:"touch",clientY:55,button:0,buttons:1});
+ await handle.dispatchEvent("pointerup",{pointerId:8,pointerType:"touch",clientY:110,button:0,buttons:0});
+ await expect(sheet).not.toHaveClass(/is-expanded/);
+ await page.getByTestId("finance-transactions-filter").click();
+ await expect(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
+ await page.getByTestId("finance-filter-type").selectOption("expense");
+ await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
+ await page.getByTestId("finance-filter-account").selectOption({label:"کیف پول آزمایشی"});
+ await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
+ await page.getByTestId("finance-transactions-search").fill("خرید آزمایشی");
+ await expect(page.getByTestId("finance-transaction-row")).toHaveCount(1);
+ await page.getByTestId("finance-search-clear").click();
+ await expect(page.getByTestId("finance-transactions-search")).toHaveValue("");
+ await page.getByTestId("finance-filter-clear").click();
+ await expect(page.getByTestId("finance-filter-type")).toHaveValue("all");
+ await expect(page.locator("body")).not.toContainText("Bonjour");
+ await expect(page.locator("body")).not.toContainText("Aperçu financier");
+ for(const viewport of [{width:360,height:640},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  const dims=await page.evaluate(()=>({width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth}));
+  expect(dims.scrollWidth).toBeLessThanOrEqual(dims.width);
+  await expect(page.getByTestId("bottom-nav")).toBeVisible();
+ }
 });
 
 test.afterEach(async ({page}) => {
