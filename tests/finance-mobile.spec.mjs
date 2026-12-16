@@ -224,6 +224,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expenseAmount.evaluate(el=>el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
  await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
  await expenseAmount.fill("۵۰۰۰۰");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expenseAmount.fill("00050000");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
  await expenseAmount.fill("٥٠٠٠٠");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
  await expenseAmount.fill("5000");await expenseAmount.evaluate(el=>el.setSelectionRange(1,1));await page.keyboard.type("1");await expect(expenseAmount).toHaveValue("۵۱٬۰۰۰");
  await expense.locator('[name="account_id"]').selectOption(eurAccount.id);
@@ -242,8 +243,9 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expenseAmount.fill("50000");
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
- await expect(expense.locator("[data-date-persian]")).toHaveText(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/);const jalaliBox=await expense.locator("[data-date-persian]").boundingBox(),dateBox=await expense.locator('[name="occurred_on"]').boundingBox(),gregorianBox=await expense.locator("[data-date-gregorian]").boundingBox();expect(jalaliBox.y).toBeLessThan(gregorianBox.y);expect(gregorianBox.y).toBeLessThan(dateBox.y);
+ await expect(expense.locator("[data-date-persian]")).toHaveText(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/);const jalaliBox=await expense.locator("[data-date-persian]").boundingBox(),dateBox=await expense.locator('[name="occurred_on"]').boundingBox(),gregorianBox=await expense.locator("[data-date-gregorian]").boundingBox();expect(jalaliBox.y).toBeLessThan(gregorianBox.y);expect(gregorianBox.y).toBeLessThan(dateBox.y);expect(dateBox.height).toBeLessThanOrEqual(1);expect(await expenseAmount.evaluate(el=>getComputedStyle(el).borderLeftWidth)).toBe("0px");
  await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");await expect(expense.locator("[data-date-gregorian]")).not.toContainText("—");
+ const previewRow=expense.locator(".finance-receipt-preview-wrap").first();await expect(previewRow).toBeVisible();await expect(previewRow.locator("button").nth(1)).toBeVisible();expect(await previewRow.evaluate(el=>getComputedStyle(el).display)).toBe("flex");expect((await previewRow.locator("img").boundingBox()).width).toBeLessThanOrEqual(64);
  const geometry=await expense.evaluate(form=>{
   const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
   const boxes=selectors.flatMap(sel=>Array.from(form.querySelectorAll(sel)).filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {selector:sel,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
@@ -256,7 +258,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  const expenseRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="expense"),source.id);
  expect(expenseRecord.amount_minor).toBe(500000);
  await home.locator('[data-action="income"]').click();
- const income=page.locator("#finance-transaction-form");await expect(income).toBeVisible();await income.locator('[name="account_id"]').selectOption(source.id);
+ const income=page.locator("#finance-transaction-form");await expect(income).toBeVisible();await expect(income.locator('[name="amount"]')).toHaveAttribute("inputmode","decimal");await income.locator('[name="account_id"]').selectOption(source.id);
  await income.locator("[data-amount-unit]").selectOption("rial");const incomeAmount=income.locator('[name="amount"]');await incomeAmount.fill("");await incomeAmount.focus();await page.keyboard.type("50000");await expect(incomeAmount).toHaveValue("۵۰٬۰۰۰");await income.locator("[data-form-submit]").click();await expect(income).toHaveCount(0);
  const incomeRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="income"),source.id);
  expect(incomeRecord.amount_minor).toBe(50000);
