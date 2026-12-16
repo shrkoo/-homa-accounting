@@ -166,6 +166,24 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
  expect(accounts.find(a=>a.id===transferTo.id).balance_minor).toBe(0);
 
  await page.getByTestId("finance-tab-home").click();
+ await expect(home.locator(".homa-home-balance-amount")).toContainText("993");
+ await page.getByTestId("finance-tab-activity").click();
+ await page.locator("#finance-filter-type").selectOption("all");
+ for(const note of ["Lunch expense","Euro lunch","Paycheck"]){
+  const row=page.getByTestId("finance-transaction-row").filter({hasText:note});
+  await expect(row).toBeVisible();
+  await row.click();
+  await expect(page.locator(".finance-detail-sheet")).toBeVisible();
+  page.once("dialog",dialog=>dialog.accept());
+  await page.locator(".finance-detail-sheet [data-action=delete-tx]").click();
+ }
+ await expect(page.getByTestId("finance-transaction-row")).toHaveCount(0);
+ await expect(page.locator(".finance-empty")).toBeVisible();
+ accounts=await page.evaluate(async()=>{const r=await fetch("/api/finance/accounts?limit=100",{cache:"no-store"});return (await r.json()).items});
+ expect(accounts.find(a=>a.name==="Primary wallet").balance_minor).toBe(100000);
+ expect(accounts.find(a=>a.name==="Euro wallet revised").balance_minor).toBe(10000);
+ await page.getByTestId("finance-tab-home").click();
+ await expect(home.locator(".homa-home-balance-amount")).toContainText("1,000");
  await home.getByTestId("finance-tab-more").click();
  const reportDownload=page.waitForEvent("download");
  await page.getByTestId("more-export-report").click();
