@@ -225,11 +225,13 @@ test("finance home layout stays inside mobile viewport and follows the selected 
     const rect=selector=>{const r=root.querySelector(selector).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}};
     const nav=root.querySelector(".homa-personal-nav");
     const targets=[...root.querySelectorAll(".homa-home-bell,.homa-home-avatar,.homa-home-balance-top button,.homa-home-actions button,.homa-personal-nav button")].map(el=>el.getBoundingClientRect().height);
-    return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,dir:root.querySelector(".homa-personal-home").getAttribute("dir"),header:rect(".homa-home-header"),brand:rect(".homa-home-brand"),profile:rect(".homa-home-profile"),balance:rect(".homa-home-balance"),actions:rect(".homa-home-actions"),assistant:rect(".homa-home-assistant"),nav:rect(".homa-personal-nav"),navPosition:getComputedStyle(nav).position,targets};
+    return {width:document.documentElement.clientWidth,scrollWidth:document.documentElement.scrollWidth,dir:root.querySelector(".homa-personal-home").getAttribute("dir"),header:rect(".homa-home-header"),brand:rect(".homa-home-brand"),avatar:rect(".homa-home-avatar"),balance:rect(".homa-home-balance"),actions:rect(".homa-home-actions"),assistant:rect(".homa-home-assistant"),nav:rect(".homa-personal-nav"),navPosition:getComputedStyle(nav).position,targets};
    });
    expect(layout.scrollWidth,JSON.stringify(viewport)+" no horizontal overflow").toBeLessThanOrEqual(layout.width);
    expect(layout.header.left).toBeGreaterThanOrEqual(14);
    expect(layout.header.right).toBeLessThanOrEqual(viewport.width-14);
+   expect(layout.avatar.left).toBeGreaterThanOrEqual(14);
+   expect(layout.avatar.right).toBeLessThanOrEqual(viewport.width-14);
    expect(layout.balance.width).toBeGreaterThan(0);
    expect(layout.balance.height).toBeGreaterThanOrEqual(160);
    expect(Math.abs(layout.actions.left-layout.balance.left)).toBeLessThanOrEqual(1);
