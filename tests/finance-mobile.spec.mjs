@@ -73,6 +73,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   expect(accounts).toHaveLength(2);
 
   await page.getByTestId("finance-tab-home").click();
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
   const homeAgain = page.locator("#homa-personal-shadow-host");
   await homeAgain.locator('[data-action="scan-receipt"]').click();
   const manualReceiptForm = page.locator("#finance-transaction-form");
@@ -134,7 +135,12 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
     }));
     return items;
   }, [accounts.find(a => a.name === firstName).id, accounts.find(a => a.name === secondName).id]);
-  expect(balances).toEqual([9930000000000, 70000000000]);
+  expect(balances).toEqual([9300000000000, 700000000000]);
+  const transferRecords = await page.evaluate(async () => { const response = await fetch("/api/finance/transfers?limit=20", { cache: "no-store" }); return (await response.json()).items; });
+  expect(transferRecords.some(item => item.amount_minor === 700000000000 && item.currency === "IRR")).toBe(true);
+  await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
+  const unchangedBalances = await page.evaluate(async ids => Promise.all(ids.map(async id => { const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" }); return (await response.json()).item.balance_minor; })), [accounts.find(a => a.name === firstName).id, accounts.find(a => a.name === secondName).id]);
+  expect(unchangedBalances).toEqual([9300000000000, 700000000000]);
 
   await page.getByTestId("finance-tab-activity").click();
   await expect(page.locator(".finance-view")).toBeVisible();
