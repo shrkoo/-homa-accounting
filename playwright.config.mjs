@@ -2,7 +2,8 @@ import { defineConfig } from "@playwright/test";
 
 const sharedMobileIgnore = [
   "**/theme-locale-audit.spec.mjs",
-  "**/production-ui-smoke.spec.mjs"
+  "**/production-ui-smoke.spec.mjs",
+  "**/service-worker-update.spec.mjs"
 ];
 const mobileSpecializedIgnore = [
   "**/auth-flow.spec.mjs",
@@ -73,6 +74,11 @@ export default defineConfig({
       testIgnore: [...mobileSpecializedIgnore, "**/security-onboarding.spec.mjs"],
       grepInvert: mobileKeyboardTitle
     }),
+    {
+      name: "service-worker-360",
+      testMatch: "**/service-worker-update.spec.mjs",
+      use: { viewport: { width: 360, height: 780 }, locale: "fa-IR", isMobile: true, hasTouch: true }
+    },
     {
       name: "desktop",
       testIgnore: [
