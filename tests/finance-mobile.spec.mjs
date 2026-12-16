@@ -198,7 +198,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
  await expect(expense.locator("[data-date-readable]")).toBeVisible();
- await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");
+ await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");await expect(expense.locator("[data-date-gregorian]")).not.toContainText("—");
  const geometry=await expense.evaluate(form=>{
   const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
   const boxes=selectors.flatMap(sel=>Array.from(form.querySelectorAll(sel)).filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {selector:sel,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
