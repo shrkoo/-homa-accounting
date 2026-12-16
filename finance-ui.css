@@ -706,3 +706,9 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-amount-equivalent{display:block;min-height:18px;margin:0;color:#718579;font:500 10px/1.8 Vazirmatn,sans-serif}
 .finance-amount-words{display:block!important;position:static!important;min-height:22px;margin:0;padding:3px 0 0;color:var(--homa-green)!important;font:700 11px/1.9 Vazirmatn,sans-serif;white-space:normal;overflow-wrap:anywhere;visibility:visible!important;opacity:1!important}
 .finance-date-persian,.finance-date-gregorian{display:block;min-height:17px;margin-top:3px;color:#718579;font:500 10px/1.8 Vazirmatn,sans-serif}
+
+/* Receipt preview must stay in the same normal-flow column as every form field. */
+#finance-transaction-form .finance-transaction-fields:has(#finance-receipt-preview){display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important}
+#finance-transaction-form .finance-receipt-preview-wrap{position:static!important;grid-column:auto!important;grid-row:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%!important;min-height:78px!important;height:auto!important;margin:0 0 2px!important;padding:7px 9px!important}
+#finance-transaction-form .finance-receipt-preview-wrap img{flex:0 0 64px!important;width:64px!important;height:64px!important;max-width:64px!important;object-fit:cover!important}
+#finance-transaction-form .finance-amount-field,#finance-transaction-form [data-receipt-field="date"],#finance-transaction-form [data-receipt-field="direction"],#finance-transaction-form .finance-field,#finance-transaction-form .finance-merchant-field,#finance-transaction-form .finance-note-details{grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important}
