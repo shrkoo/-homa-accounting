@@ -718,3 +718,9 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #finance-transfer-form .finance-transfer-receipt-thumb{position:static!important;flex:0 0 64px!important;width:64px!important;height:64px!important;min-width:64px!important;display:block!important}
 #finance-transfer-form .finance-transfer-receipt-thumb img{width:64px!important;height:64px!important;object-fit:cover!important}
 #finance-transfer-form label:has([name="amount"]),#finance-transfer-form label:has([name="occurred_on"]),#finance-transfer-form .finance-form-grid,#finance-transfer-form .finance-transfer-account-hint{grid-column:auto!important;grid-row:auto!important;min-width:0!important;width:100%!important}
+
+#finance-transaction-form input[name="occurred_on"],#finance-transfer-form input[name="occurred_on"]{color:transparent!important;text-shadow:none!important;-webkit-text-fill-color:transparent!important}
+#finance-transaction-form input[name="occurred_on"]::-webkit-datetime-edit,#finance-transfer-form input[name="occurred_on"]::-webkit-datetime-edit{color:transparent!important;-webkit-text-fill-color:transparent!important}
+#finance-transaction-form input[name="occurred_on"]::-webkit-calendar-picker-indicator,#finance-transfer-form input[name="occurred_on"]::-webkit-calendar-picker-indicator{opacity:1!important;cursor:pointer}
+.finance-date-persian{display:block;direction:ltr;text-align:right;font-weight:800;letter-spacing:.02em;color:var(--homa-green-dark)!important}
+.finance-date-gregorian{display:block;color:#718579!important}
