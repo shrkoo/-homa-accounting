@@ -151,6 +151,45 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(homeDesign.breakdownZ).toBe("2");
   expect(homeDesign.chartZ).toBe("0");
   expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.change.left + 1);
+  const stressLayout = await home.evaluate(host => {
+    const root = host.shadowRoot;
+    const card = root.querySelector(".homa-home-balance");
+    const amount = root.querySelector(".homa-home-balance-amount");
+    const breakdown = root.querySelector(".homa-home-currency-breakdown");
+    breakdown.replaceChildren();
+    const rows = [
+      ["USD", "-999999999999999999999999999999999.99"],
+      ["EUR", "123456789012345678901234567890.1234"],
+      ["IRR", "-999999999999999999999999999999999999"]
+    ];
+    for (const [code, value] of rows) {
+      const item = document.createElement("span");
+      const label = document.createElement("b");
+      label.textContent = code;
+      item.append(label, document.createTextNode(" " + value));
+      breakdown.append(item);
+    }
+    const rect = element => {
+      const r = element.getBoundingClientRect();
+      return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width};
+    };
+    return {
+      card:rect(card),amount:rect(amount),breakdown:rect(breakdown),
+      overflow:breakdown.scrollWidth-breakdown.clientWidth,
+      rows:[...breakdown.children].map(rect),
+      position:getComputedStyle(breakdown).position
+    };
+  });
+  expect(stressLayout.position).toBe("relative");
+  expect(stressLayout.breakdown.top).toBeGreaterThan(stressLayout.amount.bottom);
+  expect(stressLayout.breakdown.bottom).toBeLessThanOrEqual(stressLayout.card.bottom + 1);
+  expect(stressLayout.breakdown.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
+  expect(stressLayout.breakdown.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
+  expect(stressLayout.overflow).toBeLessThanOrEqual(1);
+  for (const row of stressLayout.rows) {
+    expect(row.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
+    expect(row.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
+  }
   await page.evaluate(async () => { document.documentElement.dir = "ltr"; await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "ltr");
   const ltrHeader = await home.evaluate(host => {
