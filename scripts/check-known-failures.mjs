@@ -1,11 +1,14 @@
 import fs from "node:fs";
-import path from "node:path";
-
 const baselinePath = "tests/known-failures.baseline.json";
 const activePath = "tests/known-failures.json";
 const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
 const active = JSON.parse(fs.readFileSync(activePath, "utf8"));
-const key = x => [x.project, x.file.replaceAll("\\\\", "/"), x.title].join(" :: ");
+const normalizeFile = value => {
+  const file = String(value || "").replaceAll("\\\\", "/");
+  const marker = file.lastIndexOf("/tests/");
+  return marker >= 0 ? file.slice(marker + 1) : file;
+};
+const key = x => [x.project, normalizeFile(x.file), x.title].join(" :: ");
 const baselineMap = new Map(baseline.failures.map(x => [key(x), x]));
 const activeMap = new Map(active.failures.map(x => [key(x), x]));
 const errors = [];
@@ -14,12 +17,14 @@ const files = process.argv.slice(2);
 if (!files.length) throw new Error("No Playwright JSON reports supplied.");
 const observed = new Map();
 function visit(suite, inheritedFile = "") {
-  const file = (suite.file || inheritedFile).replaceAll("\\\\", "/");
+  const file = normalizeFile(suite.file || inheritedFile);
   for (const spec of suite.specs || []) {
-    const specFile = (spec.file || file).replaceAll("\\\\", "/");
+    const specFile = normalizeFile(spec.file || file);
     for (const test of spec.tests || []) {
       const project = test.projectName || test.project || "";
-      const status = test.status || (test.results?.at(-1)?.status === "passed" ? "expected" : "unexpected");
+      const rawStatus = test.status || test.results?.at(-1)?.status || "unknown";
+      const status = rawStatus === "failed" || rawStatus === "timedOut" || rawStatus === "interrupted" ? "unexpected"
+        : rawStatus === "passed" ? "expected" : rawStatus;
       const item = { project, file: specFile, title: spec.title || "", status, results: (test.results || []).map(r => r.status) };
       const k = key(item);
       const previous = observed.get(k) || [];
