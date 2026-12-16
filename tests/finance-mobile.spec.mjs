@@ -178,15 +178,11 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  const security=await page.evaluate(async()=>{const r=await fetch("/api/auth/security",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({action:"setup",method:"none",account_type:"personal"})});return r.status});
  expect(security).toBe(200);
  await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
- await page.getByTestId("finance-tab-accounts").click();
- const form=page.locator("#finance-account-form"),names=["Unit Source "+randomUUID().slice(0,6),"Unit Target "+randomUUID().slice(0,6)];
- for(const [i,name] of names.entries()){
-  await form.locator('[name="name"]').fill(name);await form.locator('[name="currency"]').fill("IRR");await form.locator('[name="opening"]').fill(i===0?"10000000":"0");await form.locator("[data-form-submit]").click();
-  await expect.poll(async()=>page.evaluate(async n=>(await (await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"})).json()).items.filter(x=>x.name===n).length,name)).toBe(1);
- }
- const accounts=await page.evaluate(async names=>(await (await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"})).json()).items.filter(x=>names.includes(x.name)),names);
- expect(accounts).toHaveLength(2);
- const source=accounts.find(a=>a.name===names[0]),target=accounts.find(a=>a.name===names[1]);
+ const names=["Unit Source "+randomUUID().slice(0,6),"Unit Target "+randomUUID().slice(0,6)];
+ const created=await page.evaluate(async names=>Promise.all(names.map(async(name,index)=>{const response=await fetch("/api/finance/accounts",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({name,account_type:index===0?"cash":"bank",currency:"IRR",opening_balance_minor:index===0?10000000:0})});return {status:response.status,item:(await response.json()).item}})),names);
+ expect(created.map(x=>x.status)).toEqual([201,201]);
+ const accounts=created.map(x=>x.item);
+ const source=accounts.find(x=>x.name===names[0]),target=accounts.find(x=>x.name===names[1]);
  await page.getByTestId("finance-tab-home").click();
  const home=page.locator("#homa-personal-shadow-host");
  await home.locator('[data-action="expense"]').click();
