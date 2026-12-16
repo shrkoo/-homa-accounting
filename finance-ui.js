@@ -23,7 +23,7 @@ function formatAmountInput(input){
  const start=input.selectionStart??raw.length,end=input.selectionEnd??start,before=raw.slice(0,start),beforeDigits=(before.match(/\d/g)||[]).length,afterDigits=(raw.slice(0,end).match(/\d/g)||[]).length;
  const compact=raw.replace(/[\s\u00a0\u202f\u2009\u066c'’]/g,""),comma=compact.lastIndexOf(","),dot=compact.lastIndexOf("."),last=Math.max(comma,dot),mark=last>=0?compact[last]:"",tail=last>=0?compact.slice(last+1):"",typedDecimal=input.dataset.amountDecimalTyped==="true";
  if(mark==="."&&last===dot&&exponent>0&&(tail.length===0||tail.length<=exponent))input.dataset.amountDecimalTyped="true";
- const decimalMark=typedDecimal&&mark==="."&&last===dot&&exponent>0||exponent>0&&last>=0&&tail.length>0&&tail.length<=exponent&&(mark===","||mark==="."&&(comma<0||comma<dot));
+ if(dot<0)input.dataset.amountDecimalTyped="false";\n const decimalMark=typedDecimal&&mark==="."&&last===dot&&exponent>0||exponent>0&&last>=0&&tail.length>0&&tail.length<=exponent&&(mark===","||mark==="."&&(comma<0||comma<dot));
  let wholeRaw=compact,fraction="";
  if(decimalMark){wholeRaw=compact.slice(0,last).replace(/[.,]/g,"");fraction=tail.replace(/\D/g,"").slice(0,exponent)}
  else wholeRaw=compact.replace(/[.,]/g,"");
