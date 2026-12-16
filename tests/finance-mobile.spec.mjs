@@ -123,7 +123,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   await expect(transferForm.locator('select[name="to_account_id"]')).toHaveValue(accounts.find(a => a.name === secondName).id);
   await transferForm.locator('input[name="amount"]').fill("70000000000");
   await expect(transferForm.locator('input[name="amount"]')).toHaveValue("70000000000");
-  await expect(transferForm.locator("[data-amount-words]")).toContainText("میلیارد");
+  await expect(transferForm.locator("[data-amount-words]")).toContainText("میلیارد تومان");
   await transferForm.locator('input[name="occurred_on"]').fill(new Date().toISOString().slice(0, 10));
   await transferForm.locator("[data-form-submit]").click();
   await expect(page.getByTestId("finance-transfer-sheet")).toHaveCount(0);
@@ -138,7 +138,18 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   expect(balances).toEqual([9300000000000, 700000000000]);
   const transferRecords = await page.evaluate(async () => { const response = await fetch("/api/finance/transfers?limit=20", { cache: "no-store" }); return (await response.json()).items; });
   expect(transferRecords.some(item => item.amount_minor === 700000000000 && item.currency === "IRR")).toBe(true);
+  await page.getByTestId("finance-tab-home").click();
+  const transferHome = page.locator("#homa-personal-shadow-host");
+  await expect(transferHome.locator(".homa-home-balance-amount")).toContainText("تومان");
+  const transferChartToman = await transferHome.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
+  await expect(transferHome.locator(".homa-home-balance-amount")).toContainText("﷼");
+  const transferChartRial = await transferHome.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
+  expect(transferChartRial).toEqual(transferChartToman);
+  await page.getByTestId("finance-tab-stats").click();
+  const transferOnlyStats = page.locator('.finance-currency-stats[data-currency="IRR"]');
+  await expect(transferOnlyStats.locator(".finance-stat.income b")).toContainText("۰");
+  await expect(transferOnlyStats.locator(".finance-stat.expense b")).toContainText("۰");
   const unchangedBalances = await page.evaluate(async ids => Promise.all(ids.map(async id => { const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" }); return (await response.json()).item.balance_minor; })), [accounts.find(a => a.name === firstName).id, accounts.find(a => a.name === secondName).id]);
   expect(unchangedBalances).toEqual([9300000000000, 700000000000]);
 
