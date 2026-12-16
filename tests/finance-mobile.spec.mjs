@@ -124,7 +124,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   await expect(transferForm.locator('select[name="from_account_id"]')).toHaveValue(accounts.find(a => a.name === firstName).id);
   await expect(transferForm.locator('select[name="to_account_id"]')).toHaveValue(accounts.find(a => a.name === secondName).id);
   await transferForm.locator('input[name="amount"]').fill("70000000000");
-  await expect(transferForm.locator('input[name="amount"]')).toHaveValue("70000000000");
+  await expect(transferForm.locator('input[name="amount"]')).toHaveValue("۷۰٬۰۰۰٬۰۰۰٬۰۰۰");
   await expect(transferForm.locator("[data-amount-words]")).toContainText("میلیارد تومان");
   await transferForm.locator('input[name="occurred_on"]').fill(new Date().toISOString().slice(0, 10));
   await transferForm.locator("[data-form-submit]").click();
@@ -194,6 +194,8 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  const home=page.locator("#homa-personal-shadow-host");
  await home.locator('[data-action="expense"]').click();
  const expense=page.locator("#finance-transaction-form");await expect(expense).toBeVisible();
+ await expect(expense.locator("[data-amount-words]")).toHaveText("");
+ await expect(expense.locator("[data-amount-equivalent]")).toHaveText("");
  await expect(expense.locator('[data-action="receipt-attach"]')).toBeVisible();
  await expect(expense.locator('[name="amount"]')).toHaveAttribute("inputmode","decimal");
  const attachBox=await expense.locator('[data-action="receipt-attach"]').boundingBox(),amountBox=await expense.locator('[name="amount"]').boundingBox();
@@ -203,8 +205,6 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img id="finance-receipt-preview" alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
  const expenseAmount=expense.locator('[name="amount"]');
  await expect(expenseAmount).toHaveAttribute("inputmode","decimal");
- await expect(expense.locator("[data-amount-words]")).toHaveText("");
- await expect(expense.locator("[data-amount-equivalent]")).toHaveText("");
  await expenseAmount.fill("");await expenseAmount.focus();await page.keyboard.type("50000");
  await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
  await page.keyboard.press("Backspace");await expect(expenseAmount).toHaveValue("۵٬۰۰۰");
