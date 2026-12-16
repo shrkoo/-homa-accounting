@@ -243,7 +243,7 @@ jobs:
           let response;
           try {
             response = await page.goto(base, { waitUntil: "domcontentloaded", timeout: 45000 });
-            await page.waitForFunction(() => window.HomaReady === true, { timeout: 45000 });
+            await page.waitForFunction(() => window.HomaReady === true, null, { timeout: 45000 });
             await page.waitForTimeout(5000);
             const state = await page.evaluate(() => ({
               title: document.title,
