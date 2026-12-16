@@ -15,6 +15,8 @@ jobs:
   fast-ci:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    outputs:
+      playwright_version: ${{ steps.playwright-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,8 +41,16 @@ jobs:
           node --check playwright.production.config.mjs
       - name: Install isolated test tools
         run: npm install --no-save wrangler@4 @playwright/test@1 cldr-core@49.0.0
+      - name: Capture Playwright version for post-deploy browser reuse
+        id: playwright-version
+        run: echo "version=$(node -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
       - name: Install Chromium
         run: npx playwright install chromium
+      - name: Cache Chromium for post-deploy smoke
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: homa-playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
       - name: Locale and country integrity
         run: |
           node scripts/check-locales.mjs
@@ -192,7 +202,7 @@ jobs:
           npx wrangler pages deploy . --project-name homa-accounting --branch work/global-auth-redesign --commit-hash "$GITHUB_SHA" --commit-message "Fast CI verified $GITHUB_SHA"
   production-smoke:
     name: Canonical Production smoke (read-only health and version)
-    needs: deploy-production
+    needs: [deploy-production, fast-ci]
     if: github.event_name == 'push' && github.ref == 'refs/heads/work/global-auth-redesign'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -231,9 +241,16 @@ jobs:
           }
           throw new Error("Production health/version did not report the exact deployed SHA within 10 minutes: " + JSON.stringify(last));
           NODE
+      - name: Restore Chromium cached by fast CI
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: homa-playwright-${{ runner.os }}-${{ needs.fast-ci.outputs.playwright_version }}
       - name: Browser smoke and console-error audit on canonical Production
+        env:
+          PLAYWRIGHT_VERSION: ${{ needs.fast-ci.outputs.playwright_version }}
         run: |
-          npm install --no-save --package-lock=false playwright@1
+          npm install --no-save --package-lock=false "playwright@$PLAYWRIGHT_VERSION"
           npx playwright install chromium
           node --input-type=module <<'NODE'
           import { chromium } from "playwright";
@@ -277,7 +294,7 @@ jobs:
   rollback-production:
     name: Immediately roll back Production if post-deploy smoke fails
     needs: [deploy-production, production-smoke]
-    if: always() && needs.deploy-production.result == 'success' && needs.production-smoke.result == 'failure'
+    if: always() && needs.deploy-production.result == 'success' && (needs.production-smoke.result == 'failure' || needs.production-smoke.result == 'cancelled')
     runs-on: ubuntu-24.04
     steps:
       - name: Roll back to captured previous Production deployment
@@ -286,9 +303,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: "59a14c21b0d6235ebe54a7974838c10c"
           ROLLBACK_DEPLOYMENT_ID: ${{ needs.deploy-production.outputs.rollback_deployment_id }}
           ROLLBACK_COMMIT_SHA: ${{ needs.deploy-production.outputs.rollback_commit_sha }}
+          DEPLOYED_COMMIT_SHA: ${{ github.sha }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$ROLLBACK_DEPLOYMENT_ID"
+          current="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments?env=production&per_page=1")"
+          current_sha="$(node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to verify current Production SHA: "+JSON.stringify(x.errors||x));process.stdout.write(x.result[0].deployment_trigger.metadata.commit_hash)' "$current")"
+          if [ "$current_sha" != "$DEPLOYED_COMMIT_SHA" ]; then echo "Skipping stale rollback; current Production SHA is $current_sha, failed deployment SHA was $DEPLOYED_COMMIT_SHA"; exit 0; fi
           response="$(curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data '{}' "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments/$ROLLBACK_DEPLOYMENT_ID/rollback")"
           printf "%s\n" "$response"
           node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success)throw new Error("Cloudflare rollback failed: "+JSON.stringify(x.errors||x));console.log("Rolled back to deployment "+process.env.ROLLBACK_DEPLOYMENT_ID+" (SHA "+process.env.ROLLBACK_COMMIT_SHA+")")' "$response"
