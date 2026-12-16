@@ -74,7 +74,7 @@ jobs:
           exit 1
       - name: Verify local ServiceWorker asset
         run: |
-          curl -fsS -D /tmp/sw-headers 'http://127.0.0.1:8788/sw.js?build=26' -o /tmp/sw.js
+          curl -fsS -D /tmp/sw-headers 'http://127.0.0.1:8788/sw.js?build=27' -o /tmp/sw.js
           grep -qi 'javascript' /tmp/sw-headers
           test -s /tmp/sw.js
           grep -q 'const CACHE=' /tmp/sw.js
@@ -290,7 +290,7 @@ jobs:
               serviceWorkerSupported: "serviceWorker" in navigator,
               cacheVersion: document.querySelector("#homa-build-info")?.textContent || ""
             }));
-            const sw = await page.request.get(base + "/sw.js?build=26", { headers: { "cache-control": "no-cache" } });
+            const sw = await page.request.get(base + "/sw.js?build=27", { headers: { "cache-control": "no-cache" } });
             const swText = await sw.text();
             const swState = await page.evaluate(async () => {
               const registration = await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error("Service Worker activation timed out after 15 seconds")), 15000))]);
