@@ -242,6 +242,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
+  // The preceding Home shortcut intentionally leaves the activity kind filter on income; this saved transaction is an expense.
+  await page.locator("#finance-filter-type").selectOption("expense");
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
   await page.getByTestId("finance-filter-from").fill(dates.previous);
   await page.getByTestId("finance-filter-to").fill(dates.previous);
@@ -261,6 +263,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
   expect(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
+  await page.locator("#finance-filter-type").selectOption("income");
   const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
   await expect(incomeActivityRow).toHaveCount(1);
   await expect(incomeActivityRow).toContainText("تومان");
