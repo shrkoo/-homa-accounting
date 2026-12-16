@@ -234,4 +234,17 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     return data.items.find(item => item.merchant === "آزمایش مبلغ بزرگ");
   });
   expect(largeSaved.amount_minor).toBe(700000000000);
+
+  await home.locator('[data-action="expense"]').click();
+  const fractionalForm = page.locator("#finance-transaction-form");
+  await fractionalForm.locator('[name="amount"]').fill("0.5");
+  await expect(fractionalForm.locator("[data-amount-words]")).toContainText("صفر تومان و پنج ریال");
+  await fractionalForm.locator('[name="merchant"]').fill("نیم تومان آزمایشی");
+  await fractionalForm.locator("[data-form-submit]").click();
+  const fractionalSaved = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "نیم تومان آزمایشی"); });
+  expect(fractionalSaved.amount_minor).toBe(5);
+  await page.getByTestId("finance-tab-activity").click();
+  const fractionalRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۰٫۵" });
+  await expect(fractionalRow).toHaveCount(1);
+  await expect(fractionalRow).toContainText("تومان");
 });
