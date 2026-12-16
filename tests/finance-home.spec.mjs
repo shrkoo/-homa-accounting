@@ -344,6 +344,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const expenseActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${saved.id}"]`);
   await expect(expenseActivityRow).toHaveCount(1);
   await expect(expenseActivityRow).toContainText("تومان");
+  expect(await expenseActivityRow.locator(".tx-value.expense").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
   await expectCommaDecimalContract(page);
   await page.getByTestId("finance-tab-home").click();
 
@@ -363,6 +365,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
   await expect(incomeActivityRow).toHaveCount(1);
   await expect(incomeActivityRow).toContainText("تومان");
+  expect(await incomeActivityRow.locator(".tx-value.income").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
+  expect(await incomeActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="expense"]').click();
