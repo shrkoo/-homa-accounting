@@ -264,6 +264,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
   expect(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
+  await page.getByTestId("finance-filter-clear").click();
   await page.locator("#finance-filter-type").selectOption("income");
   const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
   await expect(incomeActivityRow).toHaveCount(1);
