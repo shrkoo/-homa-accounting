@@ -71,8 +71,8 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.getByTestId("transaction-submit").click();
   await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
   await expect.poll(async () => page.evaluate(async id => {
-    const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
-    return (await response.json()).item.balance_minor;
+    const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
+    return (await response.json()).items.find(item => item.id === id)?.balance_minor;
   }, accountId)).toBe(97500);
   await expect(home.locator('[data-action="notifications"]').locator(".finance-unread-dot")).toHaveText("1");
   await home.locator('[data-action="notifications"]').click();
@@ -88,8 +88,8 @@ test("finance action sheets handle no-account, expense, income, transfer and val
   await page.getByTestId("transaction-submit").click();
   await expect(page.getByTestId("finance-transaction-form")).toHaveCount(0);
   await expect.poll(async () => page.evaluate(async id => {
-    const response = await fetch("/api/finance/accounts/" + encodeURIComponent(id), { cache: "no-store" });
-    return (await response.json()).item.balance_minor;
+    const response = await fetch("/api/finance/accounts?limit=100", { cache: "no-store" });
+    return (await response.json()).items.find(item => item.id === id)?.balance_minor;
   }, accountId)).toBe(98500);
 
   await home.getByTestId("finance-tab-more").click();
