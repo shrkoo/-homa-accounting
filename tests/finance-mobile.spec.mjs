@@ -207,6 +207,10 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img id="finance-receipt-preview" alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
  const expenseAmount=expense.locator('[name="amount"]');
  await expect(expenseAmount).toHaveAttribute("inputmode","decimal");
+ await expenseAmount.focus();await expenseAmount.blur();
+ await expect(expense.locator("[data-amount-words]")).toHaveText("مبلغ را وارد کنید.");
+ await expect(expense.getByText("مبلغ را وارد کنید.",{exact:true})).toHaveCount(1);
+ await expenseAmount.focus();
  await expenseAmount.fill("");await expenseAmount.focus();await page.keyboard.type("50000");
  await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
  await page.keyboard.press("Backspace");await expect(expenseAmount).toHaveValue("۵٬۰۰۰");
