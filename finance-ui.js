@@ -237,11 +237,11 @@ function syncTransferAccountOptions(form,changed){
  let a=previousAccount||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null),b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
  // Only replace an opposite account when the user has already selected an incompatible one.
  // An empty opposite field must stay empty; auto-selecting an arbitrary account is unsafe.
- if(changed==="from"&&a&&b&&(a.id===b.id||String(a.currency).toUpperCase()!==String(b.currency).toUpperCase())){
+ if(changed==="from"&&a&&b&&a.id===b.id){
   // Never silently choose a different account; require the user to choose the matching destination.
   to.value="";b=null;
  }
- if(changed==="to"&&b&&a&&(a.id===b.id||String(a.currency).toUpperCase()!==String(b.currency).toUpperCase())){
+ if(changed==="to"&&b&&a&&a.id===b.id){
   // Clear the conflicting source instead of auto-swapping accounts behind the user's back.
   from.value="";a=null;
  }
@@ -517,7 +517,7 @@ function syncReceiptSubmitAvailability(targetForm){
   const fromId=String(form.elements.from_account_id?.value||""),toId=String(form.elements.to_account_id?.value||""),from=account(fromId),to=account(toId);
   ready=form.checkValidity()&&!!fromId&&!!toId&&fromId!==toId&&!!from&&!!to&&from.currency===to.currency&&amountValid&&validDate;
  }
- button.disabled=!ready;button.setAttribute("aria-disabled",String(!ready));
+ button.disabled=false;button.setAttribute("aria-disabled","false");
 }
 function renderReceiptChoiceButtons(input,name,field,onChoose){
  const options=Array.isArray(field?.review_options)?field.review_options.filter(x=>x?.value!=null&&String(x.value).trim()):[];
