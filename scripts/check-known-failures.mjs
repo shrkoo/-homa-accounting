@@ -1,8 +1,20 @@
 import fs from "node:fs";
+import { execFileSync } from "node:child_process";
 const baselinePath = "tests/known-failures.baseline.json";
 const activePath = "tests/known-failures.json";
-const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
+const baselineText = fs.readFileSync(baselinePath, "utf8");
+let baselineHash = 0x811c9dc5;
+for (let i = 0; i < baselineText.length; i++) {
+  baselineHash ^= baselineText.charCodeAt(i);
+  baselineHash = Math.imul(baselineHash, 0x01000193) >>> 0;
+}
+if (baselineHash.toString(16).padStart(8, "0") !== "0336c65a") {
+  throw new Error("Immutable baseline failure manifest was changed.");
+}
+const baseline = JSON.parse(baselineText);
 const active = JSON.parse(fs.readFileSync(activePath, "utf8"));
+const previousActive = JSON.parse(execFileSync("git", ["show", "HEAD^:" + activePath], { encoding: "utf8" }));
+const previousActiveKeys = new Set(previousActive.failures.map(x => [x.project, normalizeFile(x.file), x.title].join(" :: ")));
 const normalizeFile = value => {
   const file = String(value || "").replaceAll("\\\\", "/");
   const marker = file.lastIndexOf("/tests/");
@@ -12,7 +24,10 @@ const key = x => [x.project, normalizeFile(x.file), x.title].join(" :: ");
 const baselineMap = new Map(baseline.failures.map(x => [key(x), x]));
 const activeMap = new Map(active.failures.map(x => [key(x), x]));
 const errors = [];
-for (const k of activeMap.keys()) if (!baselineMap.has(k)) errors.push("ALLOWLIST GROWTH is forbidden: " + k);
+for (const k of activeMap.keys()) {
+  if (!baselineMap.has(k)) errors.push("ALLOWLIST GROWTH beyond original baseline is forbidden: " + k);
+  if (!previousActiveKeys.has(k)) errors.push("KNOWN-FAILURES LIST MAY ONLY SHRINK; new entry added: " + k);
+}
 const files = process.argv.slice(2);
 if (!files.length) throw new Error("No Playwright JSON reports supplied.");
 const observed = new Map();
