@@ -120,8 +120,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
 
   await transferForm.locator('select[name="from_account_id"]').selectOption(accounts.find(a => a.name === firstName).id);
   await transferForm.locator('select[name="to_account_id"]').selectOption(accounts.find(a => a.name === secondName).id);
-  await expect(transferForm.locator("[data-amount-unit]")).toBeVisible();
-  await transferForm.locator("[data-amount-unit]").selectOption("toman");
+  await expect(transferForm.locator("[data-amount-unit]")).toBeHidden();
   await expect(transferForm.locator('select[name="from_account_id"]')).toHaveValue(accounts.find(a => a.name === firstName).id);
   await expect(transferForm.locator('select[name="to_account_id"]')).toHaveValue(accounts.find(a => a.name === secondName).id);
   await transferForm.locator('input[name="amount"]').fill("70000000000");
