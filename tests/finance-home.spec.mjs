@@ -129,7 +129,6 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       balance: rect(".homa-home-balance"),
       amount: rect(".homa-home-balance-amount"),
       change: rect(".homa-home-change"),
-      chartZ: style(".homa-home-chart").zIndex,
       breakdownZ: style(".homa-home-currency-breakdown").zIndex
     };
   });
@@ -149,7 +148,6 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.amount.bottom - 1);
   expect(homeDesign.breakdown.bottom).toBeLessThanOrEqual(homeDesign.balance.bottom + 1);
   expect(homeDesign.breakdownZ).toBe("2");
-  expect(homeDesign.chartZ).toBe("0");
   expect(homeDesign.breakdown.left).toBeGreaterThanOrEqual(homeDesign.balance.left - 1);
   expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.balance.right + 1);
   expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.change.bottom - 1);
@@ -299,6 +297,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   const chart = home.locator("svg.homa-home-chart");
   await expect(chart).toBeVisible();
+  expect(await chart.evaluate(node => getComputedStyle(node).zIndex)).toBe("0");
   await expect(home.locator(".homa-home-assistant")).toContainText("تحلیل دخل و خرج شما");
   await home.locator(".homa-home-assistant").click();
   await expect(page.locator('[data-finance-panel="stats"]')).toBeVisible();
