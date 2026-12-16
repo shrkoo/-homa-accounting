@@ -14,12 +14,12 @@ if (baselineHash.toString(16).padStart(8, "0") !== "0336c65a") {
 const baseline = JSON.parse(baselineText);
 const active = JSON.parse(fs.readFileSync(activePath, "utf8"));
 const previousActive = JSON.parse(execFileSync("git", ["show", "HEAD^:" + activePath], { encoding: "utf8" }));
-const previousActiveKeys = new Set(previousActive.failures.map(x => [x.project, normalizeFile(x.file), x.title].join(" :: ")));
 const normalizeFile = value => {
   const file = String(value || "").replaceAll("\\\\", "/");
   const marker = file.lastIndexOf("/tests/");
   return marker >= 0 ? file.slice(marker + 1) : file;
 };
+const previousActiveKeys = new Set(previousActive.failures.map(x => [x.project, normalizeFile(x.file), x.title].join(" :: ")));
 const key = x => [x.project, normalizeFile(x.file), x.title].join(" :: ");
 const baselineMap = new Map(baseline.failures.map(x => [key(x), x]));
 const activeMap = new Map(active.failures.map(x => [key(x), x]));
