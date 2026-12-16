@@ -237,7 +237,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
 
   await home.locator('[data-action="expense"]').click();
   const fractionalForm = page.locator("#finance-transaction-form");
-  await fractionalForm.locator('[name="amount"]').fill("0.5");
+  await fractionalForm.locator("[data-amount-unit]").selectOption("toman");await fractionalForm.locator('[name="amount"]').fill("0.5");
   await expect(fractionalForm.locator("[data-amount-words]")).toContainText("صفر تومان و پنج ریال");
   await fractionalForm.locator('[name="merchant"]').fill("نیم تومان آزمایشی");
   await fractionalForm.locator("[data-form-submit]").click();
