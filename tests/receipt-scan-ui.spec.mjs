@@ -76,6 +76,8 @@ test("manual receipt attachment and expense/income/transfer ledger stay consiste
  expect(ledger.transactions.some(x=>x.kind==="income"&&Number(x.amount_minor)===2000)).toBeTruthy();
  expect(ledger.transactions.some(x=>x.kind==="transfer")).toBeFalsy();
  expect(ledger.transfers.some(x=>x.from_account_id===source&&x.to_account_id===destination&&Number(x.amount_minor)===500)).toBeTruthy();
+ // Remove the browser-only spy before checking the real server-side feature flag.
+ await page.unroute("**/api/finance/receipts/scan");
  // The server rejects OCR while the feature flag is absent/false.
  const disabled=await page.evaluate(async()=>{const body=new FormData();body.append("file",new Blob(["not-an-image"],{type:"image/png"}),"disabled.png");const r=await fetch("/api/finance/receipts/scan",{method:"POST",credentials:"include",body});return{status:r.status,body:await r.json()}}); 
  expect(disabled.status).toBe(409);expect(disabled.body.code).toBe("RECEIPT_AI_DISABLED");
