@@ -34,7 +34,8 @@ const mobile = (name, width, height, locale, extra = {}) => ({
 
 export default defineConfig({
   testDir: "./tests",
-  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
+  reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }], ["json"]],
+  grepInvert: /@opt-in/,
   outputDir: "test-results",
   timeout: 30000,
   expect: { timeout: 10000 },
