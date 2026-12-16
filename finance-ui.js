@@ -237,13 +237,13 @@ function syncTransferAccountOptions(form,changed){
  let a=previousAccount||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null),b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
  // Only replace an opposite account when the user has already selected an incompatible one.
  // An empty opposite field must stay empty; auto-selecting an arbitrary account is unsafe.
- if(changed==="from"&&a&&b&&(a.id===b.id||a.currency!==b.currency)){
-  const replacement=S.accounts.find(x=>x.id!==a.id&&x.currency===a.currency);
-  to.value=replacement?.id||"";b=replacement||null;
+ if(changed==="from"&&a&&b&&(a.id===b.id||String(a.currency).toUpperCase()!==String(b.currency).toUpperCase())){
+  // Never silently choose a different account; require the user to choose the matching destination.
+  to.value="";b=null;
  }
- if(changed==="to"&&b&&a&&(a.id===b.id||a.currency!==b.currency)){
-  const replacement=S.accounts.find(x=>x.id!==b.id&&x.currency===b.currency);
-  if(replacement){from.value=replacement.id;a=replacement}else{from.value="";a=null}
+ if(changed==="to"&&b&&a&&(a.id===b.id||String(a.currency).toUpperCase()!==String(b.currency).toUpperCase())){
+  // Clear the conflicting source instead of auto-swapping accounts behind the user's back.
+  from.value="";a=null;
  }
  a=account(from.value)||((from.selectedOptions[0]?.dataset.currency)?{id:from.value,currency:from.selectedOptions[0].dataset.currency}:null);b=account(to.value)||((to.selectedOptions[0]?.dataset.currency)?{id:to.value,currency:to.selectedOptions[0].dataset.currency}:null);
  for(const option of to.options){const item=account(option.value)||((option.dataset.currency)?{id:option.value,currency:option.dataset.currency}:null);option.disabled=!!option.value&&!!a&&(!item||item.id===a.id||String(item.currency).toUpperCase()!==String(a.currency).toUpperCase())}
