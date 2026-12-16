@@ -91,6 +91,7 @@ test("personal finance UI creates accounts and transactions and refreshes balanc
   await form.locator('select[name="account_id"]').selectOption(accountId);
   await form.locator('input[name="amount"]').fill(amount);
   await form.locator('input[name="merchant"]').fill(note);
+  await form.locator("details.finance-note-details summary").click();
   await form.locator('textarea[name="note"]').fill(note);
   await form.locator("[data-form-submit]").click();
   await expect(form).toHaveCount(0);
