@@ -69,11 +69,6 @@
     },
     {
       "project": "mobile-390-fa",
-      "file": "tests/finance-mobile.spec.mjs",
-      "title": "IRR unit selector, real local expense/income/transfer saves, and mobile form geometry"
-    },
-    {
-      "project": "mobile-390-fa",
       "file": "tests/finance-responsive-calendar.spec.mjs",
       "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
     },
@@ -116,11 +111,6 @@
       "project": "desktop",
       "file": "tests/finance-actions.spec.mjs",
       "title": "finance action sheets handle no-account, expense, income, transfer and validation"
-    },
-    {
-      "project": "desktop",
-      "file": "tests/finance-mobile.spec.mjs",
-      "title": "IRR unit selector, real local expense/income/transfer saves, and mobile form geometry"
     },
     {
       "project": "desktop",
