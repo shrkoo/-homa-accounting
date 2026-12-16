@@ -292,11 +292,10 @@ function syncTransferAccountOptions(form,changed){
   if(nextCurrency==="IRR")unit.value=previousCurrency==="IRR"&&(previousUnit==="toman"||previousUnit==="rial")?previousUnit:(prefersToman(a?.currency)?"toman":"rial");
  }
  if(amount&&a&&changed==="from"){
-  const previousExponent=Number(amount.dataset.amountExponent||0),previousMinor=minor(amount.value,previousExponent);
   const nextExponent=String(a.currency||"").toUpperCase()==="IRR"?(unit?.value==="toman"?1:0):amountEntryExponent(a.currency,a.currency_exponent??exp(a.currency));
   amount.dataset.amountExponent=String(nextExponent);
-  if(previousMinor!==null)amount.value=amountInputDisplay(previousMinor,nextExponent);
   amount.dataset.amountCurrency=String(a.currency||"").toUpperCase();
+  if(previousMinor!==null){amount.value=amountInputDisplay(previousMinor,nextExponent);amount.dataset.amountRaw=String(previousMinor/10n**BigInt(nextExponent));amount.dataset.amountModelValid="true"}
   if(previousMinor!==null||amount.value.trim())amount.dispatchEvent(new Event("input",{bubbles:true}));
  }
 }
