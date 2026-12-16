@@ -4,7 +4,7 @@ export default defineConfig({
  testDir:"./tests",
  testMatch:"**/production-ui-smoke.spec.mjs",
  outputDir:"production-test-results",
- reporter:[["list"],["html",{outputFolder:"production-playwright-report",open:"never"}]],
+ reporter:[["list"],["html",{outputFolder:"production-playwright-report",open:"never"}],["json"]],
  timeout:60000,
  expect:{timeout:10000},
  workers:1,
