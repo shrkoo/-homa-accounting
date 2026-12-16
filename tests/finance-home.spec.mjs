@@ -8,6 +8,7 @@ const regional = {
 };
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const iso = date => date.toISOString().slice(0, 10);
+const expectCommaDecimalContract = async page => expect(await page.evaluate(() => { const content = [document.body.innerText, ...Array.from(document.querySelectorAll("*"), el => el.shadowRoot?.textContent || "")].join("\n"); return content.includes("\\u066c"); })).toBe(false);
 
 test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
   const pageErrors = [];
@@ -107,6 +108,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
   await expect(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
+  await expectCommaDecimalContract(page);
   await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("تومان");
   await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("تومان");
   const chartAmountsToman = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
@@ -147,6 +149,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const financeChart = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
   await expect(financeChart).toBeVisible();
   await expect(financeChart).toContainText("تومان");
+  await expectCommaDecimalContract(page);
   const statBarHeightsToman = await financeChart.locator(".finance-bar-col > span").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
   const financeChartRial = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
@@ -191,6 +194,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const expenseActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۷,۰۰۰" });
   await expect(expenseActivityRow).toHaveCount(1);
   await expect(expenseActivityRow).toContainText("تومان");
+  await expectCommaDecimalContract(page);
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="income"]').click();
@@ -242,7 +246,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await fractionalForm.locator("[data-form-submit]").click();
   await expect.poll(async () => page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" }); const data = await response.json(); return data.items.find(item => item.merchant === "نیم تومان آزمایشی")?.amount_minor ?? null; }), { timeout: 10000 }).toBe(5);
   await page.getByTestId("finance-tab-activity").click();
-  const fractionalRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۰٫۵" });
+  const fractionalRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۰.۵" });
   await expect(fractionalRow).toHaveCount(1);
   await expect(fractionalRow).toContainText("تومان");
 });
