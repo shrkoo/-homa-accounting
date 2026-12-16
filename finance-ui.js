@@ -248,7 +248,7 @@ function syncTransferAccountOptions(form,changed){
  const amount=form.elements.namedItem("amount"),label=form.querySelector("[data-transfer-currency]"),unit=form.querySelector("[data-amount-unit]");
  if(label)label.textContent=a?.currency||"";
  if(unit){unit.hidden=String(a?.currency||"").toUpperCase()!=="IRR";unit.value=prefersToman(a?.currency)?"toman":"rial"}
- if(amount&&a&&changed==="from")amount.dataset.amountExponent=String(amountEntryExponent(a.currency,a.currency_exponent??exp(a.currency)));
+ if(amount&&a&&changed==="from"){const previousExponent=Number(amount.dataset.amountExponent||0),previousMinor=minor(amount.value,previousExponent),nextExponent=amountEntryExponent(a.currency,a.currency_exponent??exp(a.currency));amount.dataset.amountExponent=String(nextExponent);if(previousMinor!==null)amount.value=amountInputDisplay(previousMinor,nextExponent);amount.dispatchEvent(new Event("input",{bubbles:true}))}
 }
 document.body.addEventListener("change",event=>{
  const form=event.target.closest?.("#finance-transfer-form");if(!form)return;
