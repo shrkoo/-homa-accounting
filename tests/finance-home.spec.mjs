@@ -180,24 +180,24 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
-  const expenseActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${saved.id}"]`);
+  const expenseActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۷٬۰۰۰" });
+  await expect(expenseActivityRow).toHaveCount(1);
   await expect(expenseActivityRow).toContainText("تومان");
-  await expect(expenseActivityRow).toContainText("۷٬۰۰۰");
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="income"]').click();
   const incomeForm = page.locator("#finance-transaction-form");
   await expect(incomeForm).toBeVisible();
-  await incomeForm.locator('[name="amount"]').fill("3000");
-  await expect(incomeForm.locator("[data-amount-words]")).toContainText("سه هزار تومان");
+  await incomeForm.locator('[name="amount"]').fill("4000");
+  await expect(incomeForm.locator("[data-amount-words]")).toContainText("چهار هزار تومان");
   await incomeForm.locator('[name="merchant"]').fill("درآمد آزمایشی");
   await incomeForm.locator("[data-form-submit]").click();
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
-  expect(savedIncome.amount_minor).toBe(30000);
+  expect(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
-  const incomeActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${savedIncome.id}"]`);
+  const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴٬۰۰۰" });
+  await expect(incomeActivityRow).toHaveCount(1);
   await expect(incomeActivityRow).toContainText("تومان");
-  await expect(incomeActivityRow).toContainText("۳٬۰۰۰");
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="expense"]').click();
