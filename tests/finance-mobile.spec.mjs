@@ -186,7 +186,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  }
  const accounts=await page.evaluate(async names=>(await (await fetch("/api/finance/accounts?limit=100",{credentials:"include",cache:"no-store"})).json()).items.filter(x=>names.includes(x.name)),names);
  expect(accounts).toHaveLength(2);
- const [source,target]=accounts;
+ const source=accounts.find(a=>a.name===names[0]),target=accounts.find(a=>a.name===names[1]);
  await page.getByTestId("finance-tab-home").click();
  const home=page.locator("#homa-personal-shadow-host");
  await home.locator('[data-action="expense"]').click();
