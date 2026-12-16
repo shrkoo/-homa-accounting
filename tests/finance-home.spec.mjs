@@ -100,6 +100,11 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   }));
   expect(mountDebug.hostExists, JSON.stringify({ mountDebug, pageErrors })).toBe(true);
   const home = page.locator("#homa-personal-shadow-host");
+  const openActivityFilters = async () => {
+    const toggle = page.getByTestId("finance-transactions-filter");
+    if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+    await expect(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
+  };
   await expect(home).toBeVisible();
   await expect(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
   await expect(home.locator(".homa-personal-home")).toBeVisible();
@@ -244,6 +249,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
+  await openActivityFilters();
   // The preceding Home shortcut intentionally leaves the activity kind filter on income; this saved transaction is an expense.
   await page.locator("#finance-filter-type").selectOption("expense");
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
@@ -265,6 +271,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
   expect(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
+  await openActivityFilters();
   await page.getByTestId("finance-filter-clear").click();
   await page.locator("#finance-filter-type").selectOption("income");
   const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
@@ -312,6 +319,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await fractionalForm.locator("[data-form-submit]").click();
   await expect.poll(async () => page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" }); const data = await response.json(); return data.items.find(item => item.merchant === "نیم تومان آزمایشی")?.amount_minor ?? null; }), { timeout: 10000 }).toBe(5);
   await page.getByTestId("finance-tab-activity").click();
+  await openActivityFilters();
   await page.getByTestId("finance-filter-clear").click();
   await page.locator("#finance-filter-type").selectOption("expense");
   const fractionalRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۰.۵" });
