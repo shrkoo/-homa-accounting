@@ -194,7 +194,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator('[name="amount"]').fill("50000");
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
- await expect(expense.locator("[data-date-persian]")).toHaveText(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/);const jalaliBox=await expense.locator("[data-date-persian]").boundingBox(),dateBox=await expense.locator('[name="occurred_on"]').boundingBox(),gregorianBox=await expense.locator("[data-date-gregorian]").boundingBox();expect(jalaliBox.y).toBeLessThan(dateBox.y);expect(gregorianBox.y).toBeGreaterThan(dateBox.y);
+ await expect(expense.locator("[data-date-persian]")).toHaveText(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/);const jalaliBox=await expense.locator("[data-date-persian]").boundingBox(),dateBox=await expense.locator('[name="occurred_on"]').boundingBox(),gregorianBox=await expense.locator("[data-date-gregorian]").boundingBox();expect(jalaliBox.y).toBeLessThan(gregorianBox.y);expect(gregorianBox.y).toBeLessThan(dateBox.y);
  await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");await expect(expense.locator("[data-date-gregorian]")).not.toContainText("—");
  const geometry=await expense.evaluate(form=>{
   const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
