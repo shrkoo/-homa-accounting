@@ -81,7 +81,7 @@ function arNumberWords(value){
 }
 function amountWords(minorValue,currency,exponent,unitMode){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),value=BigInt(minorValue),locale=loc();
- const map={fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords},words=map[locale]||((v)=>new Intl.NumberFormat(numberLocale(),{maximumFractionDigits:0}).format(v));
+ const map={fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords},words=map[locale]||((v)=>formatNumber(v));
  if(unitMode==="toman"||(unitMode!=="rial"&&prefersToman(currency))){const absolute=value<0n?-value:value,whole=absolute/10n,remainder=absolute%10n;return (value<0n?"منفی ":"")+words(whole)+" تومان"+(remainder?" و "+words(remainder)+" ریال":"")}
  return words(value/10n**BigInt(digits))+" "+homeCurrencyName(currency);
 }
@@ -159,7 +159,7 @@ function home(){
  const previousIncome=previousRows.filter(isIncome),previousExpense=previousRows.filter(isExpense);
  const incomeTotal=sum(incomeRows),expenseTotal=sum(expenseRows);
  const percent=(now,before,hasNow,hasBefore)=>{if(!hasNow||!hasBefore||!Number.isFinite(Number(before))||Number(before)===0||Math.abs(Number(before))<=Math.abs(Number(now))*0.01)return null;const v=(now-before)/Math.abs(before)*100;return Number.isFinite(v)?v:null};
- const formatPercent=v=>Math.abs(v)>1000?(financeCountry()==="IR"?">۱۰۰۰٪":">1000%"):new Intl.NumberFormat(financeCountry()==="IR"?"fa-IR-u-nu-arabext":"en-US",{maximumFractionDigits:1,signDisplay:"never"}).format(Math.abs(v))+(financeCountry()==="IR"?"٪":"%");
+ const formatPercent=v=>Math.abs(v)>1000?(financeCountry()==="IR"?">۱۰۰۰٪":">1000%"):formatNumber(Math.abs(v),financeCountry()==="IR"?"fa-IR-u-nu-arabext":"en-US",{maximumFractionDigits:1,signDisplay:"never"})+(financeCountry()==="IR"?"٪":"%");
  const change=(v,reverse,delta,forceAmount=false,newly=false)=>{if(v===null)return newly?'<span class="homa-home-change is-positive"><b>↑</b> جدید</span>':"";const tone=v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=v>0?"↑":v<0?"↓":"→";return '<span class="homa-home-change '+tone+'"><b>'+arrow+'</b> '+formatPercent(v)+'</span>'};
  const expensePct=percent(expenseTotal,sum(previousExpense),true,previousExpense.length>0);
  const incomePct=percent(incomeTotal,sum(previousIncome),true,previousIncome.length>0);
