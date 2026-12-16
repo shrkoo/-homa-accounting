@@ -205,6 +205,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator('[name="account_id"]').selectOption(source.id);
  const unit=expense.locator("[data-amount-unit]");await expect(unit).toBeVisible();await expense.locator('[name="account_id"]').selectOption(usdAccount.id);await expect(unit).toBeHidden();await expense.locator('[name="account_id"]').selectOption(source.id);await expect(unit).toBeVisible();await expect(unit).toHaveValue("rial");await unit.selectOption("toman");
  await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img id="finance-receipt-preview" alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
+ const previewRow=expense.locator(".finance-receipt-preview-wrap").first();await expect(previewRow).toBeVisible();await expect(previewRow.locator("button").nth(1)).toBeVisible();expect(await previewRow.evaluate(el=>getComputedStyle(el).display)).toBe("flex");expect((await previewRow.locator("img").boundingBox()).width).toBeLessThanOrEqual(64);
  const expenseAmount=expense.locator('[name="amount"]');
  await expect(expenseAmount).toHaveAttribute("inputmode","decimal");
  await expenseAmount.focus();await expenseAmount.blur();
@@ -245,7 +246,6 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
  await expect(expense.locator("[data-date-persian]")).toHaveText(/^[۰-۹]{4}\/[۰-۹]{2}\/[۰-۹]{2}$/);const jalaliBox=await expense.locator("[data-date-persian]").boundingBox(),dateBox=await expense.locator('[name="occurred_on"]').boundingBox(),gregorianBox=await expense.locator("[data-date-gregorian]").boundingBox();expect(jalaliBox.y).toBeLessThan(gregorianBox.y);expect(gregorianBox.y).toBeLessThan(dateBox.y);expect(dateBox.height).toBeLessThanOrEqual(1);expect(await expenseAmount.evaluate(el=>getComputedStyle(el).borderLeftWidth)).toBe("0px");
  await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");await expect(expense.locator("[data-date-gregorian]")).not.toContainText("—");
- const previewRow=expense.locator(".finance-receipt-preview-wrap").first();await expect(previewRow).toBeVisible();await expect(previewRow.locator("button").nth(1)).toBeVisible();expect(await previewRow.evaluate(el=>getComputedStyle(el).display)).toBe("flex");expect((await previewRow.locator("img").boundingBox()).width).toBeLessThanOrEqual(64);
  const geometry=await expense.evaluate(form=>{
   const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
   const boxes=selectors.flatMap(sel=>Array.from(form.querySelectorAll(sel)).filter(el=>el.getClientRects().length).map(el=>{const r=el.getBoundingClientRect();return {selector:sel,x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height}}));
