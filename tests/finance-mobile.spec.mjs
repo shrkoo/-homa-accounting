@@ -213,23 +213,36 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expect(expense.getByText("مبلغ را وارد کنید.",{exact:true})).toHaveCount(1);
  await expenseAmount.focus();
  await expenseAmount.fill("");await expenseAmount.focus();await page.keyboard.type("50000");
- await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
- await page.keyboard.press("Backspace");await expect(expenseAmount).toHaveValue("۵٬۰۰۰");
- await page.keyboard.type("0");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
+ await page.keyboard.press("Backspace");await expect(expenseAmount).toHaveValue("۵,۰۰۰");
+ await page.keyboard.type("0");await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
  await page.context().grantPermissions(["clipboard-read","clipboard-write"]);
  await page.evaluate(()=>navigator.clipboard.writeText("50000"));
  await expenseAmount.fill("");await expenseAmount.focus();await page.keyboard.press("Control+V");
- await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
+ await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
  await expenseAmount.evaluate(el=>{el.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}));el.value="50000";el.dispatchEvent(new InputEvent("input",{bubbles:true,isComposing:true}));});
  await expect(expenseAmount).toHaveValue("50000");
  await expenseAmount.evaluate(el=>el.dispatchEvent(new CompositionEvent("compositionend",{bubbles:true})));
- await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
- await expenseAmount.fill("۵۰۰۰۰");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
- await expenseAmount.fill("00050000");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
- await expenseAmount.fill("٥٠٠٠٠");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰");
- await expenseAmount.fill("5000");await expenseAmount.evaluate(el=>el.setSelectionRange(1,1));await page.keyboard.type("1");await expect(expenseAmount).toHaveValue("۵۱٬۰۰۰");
+ await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
+ await expenseAmount.fill("۵۰۰۰۰");await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
+ await expenseAmount.fill("00050000");await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
+ await expenseAmount.fill("٥٠٠٠٠");await expect(expenseAmount).toHaveValue("۵۰,۰۰۰");
+ await expenseAmount.fill("5000");await expenseAmount.evaluate(el=>el.setSelectionRange(1,1));await page.keyboard.type("1");await expect(expenseAmount).toHaveValue("۵۱,۰۰۰");
  await expense.locator('[name="account_id"]').selectOption(eurAccount.id);
- await expenseAmount.fill("50000.50");await expect(expenseAmount).toHaveValue("۵۰٬۰۰۰٫۵۰");
+ for(const [raw,shown] of [["5","۵"],["50","۵۰"],["500","۵۰۰"],["5000","۵,۰۰۰"],["50000","۵۰,۰۰۰"],["500000","۵۰۰,۰۰۰"],["5000000000000","۵,۰۰۰,۰۰۰,۰۰۰,۰۰۰"]]){await expenseAmount.fill(raw);await expect(expenseAmount).toHaveValue(shown)}
+ await expenseAmount.fill("5.000");await expect(expenseAmount).toHaveValue("۵,۰۰۰");await expect(expense.locator("[data-amount-words]")).toContainText("پنج هزار");
+ await expenseAmount.fill("5000.50");await expect(expenseAmount).toHaveValue("۵,۰۰۰.۵۰");
+ await expenseAmount.fill("5000٫50");await expect(expenseAmount).toHaveValue("۵,۰۰۰.۵۰");
+ await expenseAmount.fill("50.000,50");await expect(expenseAmount).toHaveValue("۵۰,۰۰۰.۵۰");
+ await expenseAmount.fill("");await expenseAmount.focus();await page.keyboard.type("5000.500");await expect(expenseAmount).toHaveValue("۵,۰۰۰.۵۰");
+ await expenseAmount.fill("5000000000000");await expense.locator('[name="merchant"]').fill("EUR amount 5 trillion");await expense.locator("[data-form-submit]").click();await expect(expense).toHaveCount(0);
+ await expect.poll(async()=>page.evaluate(async()=>{const r=await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(x=>x.merchant==="EUR amount 5 trillion")?.amount_minor??null}),{timeout:10000}).toBe(500000000000000);
+ await home.locator('[data-action="expense"]').click();await expect(expense).toBeVisible();await expense.locator('[name="account_id"]').selectOption(usdAccount.id);
+ for(const [raw,shown] of [["5","۵"],["50","۵۰"],["500","۵۰۰"],["5000","۵,۰۰۰"],["50000","۵۰,۰۰۰"],["500000","۵۰۰,۰۰۰"],["5000000000000","۵,۰۰۰,۰۰۰,۰۰۰,۰۰۰"]]){await expenseAmount.fill(raw);await expect(expenseAmount).toHaveValue(shown)}
+ await expenseAmount.fill("5000000000000");await expense.locator('[name="merchant"]').fill("USD amount 5 trillion");await expense.locator("[data-form-submit]").click();await expect(expense).toHaveCount(0);
+ await expect.poll(async()=>page.evaluate(async()=>{const r=await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"});return (await r.json()).items.find(x=>x.merchant==="USD amount 5 trillion")?.amount_minor??null}),{timeout:10000}).toBe(500000000000000);
+ await home.locator('[data-action="expense"]').click();await expect(expense).toBeVisible();await expense.locator('[name="account_id"]').selectOption(source.id);await expense.locator("[data-amount-unit]").selectOption("rial");
+ for(const [raw,shown] of [["5","۵"],["50","۵۰"],["500","۵۰۰"],["5000","۵,۰۰۰"],["50000","۵۰,۰۰۰"],["500000","۵۰۰,۰۰۰"],["5000000000000","۵,۰۰۰,۰۰۰,۰۰۰,۰۰۰"]]){await expenseAmount.fill(raw);await expect(expenseAmount).toHaveValue(shown)}
  await expense.locator('[name="account_id"]').selectOption(source.id);
  await expense.locator('[name="account_id"]').selectOption(largeAccount.id);
  await expense.locator("[data-amount-unit]").selectOption("rial");
@@ -259,7 +272,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  expect(expenseRecord.amount_minor).toBe(500000);
  await home.locator('[data-action="income"]').click();
  const income=page.locator("#finance-transaction-form");await expect(income).toBeVisible();await expect(income.locator('[name="amount"]')).toHaveAttribute("inputmode","decimal");await income.locator('[name="account_id"]').selectOption(source.id);
- await income.locator("[data-amount-unit]").selectOption("rial");const incomeAmount=income.locator('[name="amount"]');await incomeAmount.fill("");await incomeAmount.focus();await page.keyboard.type("50000");await expect(incomeAmount).toHaveValue("۵۰٬۰۰۰");await income.locator("[data-form-submit]").click();await expect(income).toHaveCount(0);
+ await income.locator("[data-amount-unit]").selectOption("rial");const incomeAmount=income.locator('[name="amount"]');await incomeAmount.fill("");await incomeAmount.focus();await page.keyboard.type("50000");await expect(incomeAmount).toHaveValue("۵۰,۰۰۰");await income.locator("[data-form-submit]").click();await expect(income).toHaveCount(0);
  const incomeRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="income"),source.id);
  expect(incomeRecord.amount_minor).toBe(50000);
  await home.locator('[data-action="transfer"]').click();
