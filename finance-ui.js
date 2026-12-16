@@ -951,7 +951,7 @@ async function submit(e){
  f.dataset.submitting="true";if(button){button.disabled=true;button.setAttribute("aria-busy","true");button.textContent=financeText("در حال ثبت…")}
  try{const d=new FormData(f),amountRaw=d.getAll("amount").map(value=>String(value??"")).find(value=>value.trim())||"",formId=f.getAttribute("id");
  if(formId==="finance-transaction-form"){
-  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),amountContext=resolveAmountContext(f,f.elements.namedItem("amount")),transactionCurrency=String(a?.currency||amountContext.currency||"").toUpperCase(),amount=a?amountModel(amountRaw,{...amountContext,currency:transactionCurrency}).minor:null;let invalid=false;
+  const a=account(d.get("account_id")),kind=d.get("kind")||S.sheet?.kind||"expense",id=d.get("id"),amountContext=resolveAmountContext(f,f.elements.namedItem("amount")),transactionCurrency=String(a?.currency||amountContext.currency||"").toUpperCase(),amount=a?convertFinanceAmountToMinor(amountRaw,{...amountContext,currency:transactionCurrency}):null;let invalid=false;
   if(!amountRaw.trim()||!amount){const words=f.querySelector("[data-amount-words]");if(words)words.textContent="";setError("amount",financeText(amountRaw.trim()?"مبلغ معتبر نیست.":"مبلغ را وارد کنید."));invalid=true}
   if(!a){setError("account_id",financeText("یک حساب انتخاب کنید."));invalid=true}
   if(!String(d.get("occurred_on")||"").trim()){setError("occurred_on",financeText("تاریخ را انتخاب کنید."));invalid=true}
@@ -966,7 +966,7 @@ async function submit(e){
   let id=d.get("id"),c=String(d.get("currency")).toUpperCase(),e=exp(c),opening=minor(d.get("opening"),amountEntryExponent(c,e)),fromSheet=!!S.sheet;if(!/^[A-Z]{3}$/.test(c)||opening===null&&d.get("opening")!=="0")throw Error(financeText("ارز یا موجودی اولیه معتبر نیست."));
   await api("accounts"+(id?"/"+id:""),id?"PATCH":"POST",{name:d.get("name"),account_type:d.get("account_type"),currency:c,opening_balance_minor:Number(opening||0n)});S.newAccountCurrency="";if(fromSheet){S.sheet=null;S.tab="home"}await refresh();toast(financeText("حساب با موفقیت ذخیره شد."));
  }else if(formId==="finance-transfer-form"){
-  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),transferContext=resolveAmountContext(f,f.elements.namedItem("amount")),n=a?amountModel(amountRaw,{...transferContext,currency:a.currency}).minor:null,invalid=false;
+  let a=account(d.get("from_account_id")),b=account(d.get("to_account_id")),transferContext=resolveAmountContext(f,f.elements.namedItem("amount")),n=a?convertFinanceAmountToMinor(amountRaw,{...transferContext,currency:a.currency}):null,invalid=false;
   if(!a){setError("from_account_id",financeText("حساب مبدأ را انتخاب کنید."));invalid=true}
   if(!b){setError("to_account_id",financeText("حساب مقصد را انتخاب کنید."));invalid=true}
   if(a&&b&&a.id===b.id){setError("to_account_id","حساب مبدأ و مقصد نمی‌توانند یکی باشند؛ یک حساب دیگر انتخاب کنید.");invalid=true}
