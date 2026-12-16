@@ -100,6 +100,8 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const initialViewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, homeWidth: document.querySelector("#homa-personal-shadow-host")?.getBoundingClientRect().width || 0 }));
   expect(initialViewport.documentWidth).toBeLessThanOrEqual(initialViewport.width);
   expect(initialViewport.homeWidth).toBeLessThanOrEqual(initialViewport.width);
+  const touchTargets = await home.locator(".homa-home-bell,.homa-home-avatar,.homa-home-balance-top button,.homa-home-actions button,.homa-personal-nav button").evaluateAll(nodes => nodes.map(node => ({ selector:node.className || node.getAttribute("data-action") || node.tagName, height:node.getBoundingClientRect().height })));
+  expect(touchTargets.every(target => target.height >= 44), JSON.stringify(touchTargets)).toBe(true);
   await expect(home.locator(".homa-home-change")).toContainText("—");
   await expect(home.locator(".homa-home-change")).not.toContainText("جدید");
   await home.locator('[data-action="toggle-balance"]').click();
