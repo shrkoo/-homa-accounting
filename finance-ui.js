@@ -15,12 +15,15 @@ function resolveAmountContext(form,input){
 }
 function amountModel(rawValue,context={}){
  const raw=normalizeAmountDigits(rawValue).trim(),currency=String(context.currency||"").toUpperCase(),unit=context.unit||"standard",exponent=Number.isInteger(Number(context.exponent))?Math.max(0,Math.min(6,Number(context.exponent))):exp(currency);
- let compact=raw.replace(/[\s\u00a0\u202f\u2009'’]/g,"").replace(/,/g,"");
+ const compact=raw.replace(/[\s\u00a0\u202f\u2009'’]/g,"");
  if(!compact)return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};
- const last=compact.lastIndexOf("."),tail=last>=0?compact.slice(last+1):"",prefix=last>=0?compact.slice(0,last):compact,dotAsGrouping=last>=0&&tail.length===3&&/^\d{1,3}(?:\.\d{3})+$/.test(compact);
+ const comma=compact.lastIndexOf(","),dot=compact.lastIndexOf("."),last=Math.max(comma,dot),mark=last>=0?compact[last]:"",tail=last>=0?compact.slice(last+1):"",prefix=last>=0?compact.slice(0,last):compact;
+ const commaDecimal=comma>dot&&comma>=0&&tail.length>0&&tail.length<=exponent&&/^\d+$/.test(tail);
+ const dotGrouping=dot>=0&&comma<0&&tail.length===3&&/^\d{1,3}(?:\.\d{3})+$/.test(compact);
  let wholeText=compact,fraction="";
- if(last>=0&&!dotAsGrouping){if(exponent===0||tail.length>exponent||!/^\d*$/.test(tail))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};wholeText=prefix.replace(/\./g,"");fraction=tail}
- else if(last>=0)wholeText=compact.replace(/\./g,"");
+ if(commaDecimal){wholeText=prefix.replace(/[.,]/g,"");fraction=tail}
+ else if(dot>=0&&!dotGrouping&&dot>comma){wholeText=prefix.replace(/[.,]/g,"");if(exponent===0||!tail||!/^\d+$/.test(tail))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};fraction=tail.slice(0,exponent)}
+ else wholeText=compact.replace(/[.,]/g,"");
  wholeText=wholeText.replace(/^0+(?=\d)/,"");
  if(!/^\d+$/.test(wholeText)||fraction&&!/^\d+$/.test(fraction))return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};
  try{const value=BigInt(wholeText)*10n**BigInt(exponent)+BigInt((fraction||"").padEnd(exponent,"0")||"0");if(value<=0n)return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false};const grouped=wholeText.replace(/\B(?=(\d{3})+(?!\d))/g,","),locale=numberLocale(),localize=x=>x.replace(/\d/g,d=>new Intl.NumberFormat(locale,{useGrouping:false}).format(Number(d))),display=localize(grouped)+(fraction?"."+localize(fraction):"");return {raw,value,minor:value,display,currency,unit,exponent,valid:true}}catch{return {raw,value:null,minor:null,display:"",currency,unit,exponent,valid:false}}
