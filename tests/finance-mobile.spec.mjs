@@ -100,7 +100,7 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
 
   // Reopen and verify that the fixed submit button never covers the date field.
   await homeAgain.locator('[data-action="transfer"]').click();
-  transferForm = page.locator("#finance-transfer-form");
+  transferForm = page.locator(".finance-transfer-sheet #finance-transfer-form");
   await expect(transferForm).toBeVisible();
   const layout = await transferForm.evaluate(form => {
     const date = form.querySelector('input[name="occurred_on"]');
