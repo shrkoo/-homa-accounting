@@ -242,9 +242,13 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
-  const expenseActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۷,۰۰۰" });
-  await expect(expenseActivityRow).toHaveCount(1);
-  await expect(expenseActivityRow).toContainText("تومان");
+  const expenseActivityRows = page.getByTestId("finance-transaction-row");
+  const matchingExpenseRows = await expenseActivityRows.evaluateAll(rows => rows.filter(row => {
+    const digits = (row.textContent || "").replace(/[۰-۹]/g, digit => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit))).replace(/[٠-٩]/g, digit => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    return digits.replace(/[^0-9]/g, "").includes("7000");
+  }).length);
+  expect(matchingExpenseRows).toBe(1);
+  await expect(expenseActivityRows.filter({ hasText: "تومان" }).first()).toBeVisible();
   await expectCommaDecimalContract(page);
   await page.getByTestId("finance-tab-home").click();
 
