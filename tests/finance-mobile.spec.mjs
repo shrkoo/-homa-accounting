@@ -170,7 +170,6 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
 
 
 test("IRR unit selector, real local expense/income/transfer saves, and mobile form geometry",async({page},testInfo)=>{
- await page.setViewportSize({width:360,height:740});
  await page.goto("/");
  await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  const email="finance-unit-"+randomUUID()+"@example.test",password="SecurePass123";
@@ -198,7 +197,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  await expense.locator('[name="amount"]').fill("50000");
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
- await expect(expense.locator("[data-date-persian]")).toBeVisible();
+ await expect(expense.locator("[data-date-readable]")).toBeVisible();
  await expect(expense.locator("[data-date-gregorian]")).toContainText("میلادی");
  const geometry=await expense.evaluate(form=>{
   const selectors=[".finance-receipt-preview-wrap","#transaction-amount","[data-amount-words]","[data-date-preset]","[name=occurred_on]"];
@@ -207,6 +206,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
   return {boxes,overlaps,horizontalOverflow:document.documentElement.scrollWidth>document.documentElement.clientWidth};
  });
  expect(geometry.overlaps).toEqual([]);expect(geometry.horizontalOverflow).toBe(false);
+ await page.screenshot({path:testInfo.outputPath("mobile-finance-expense.png"),fullPage:true});
  const expenseSubmit=expense.locator("[data-form-submit]");await expenseSubmit.click();await expect(expense).toHaveCount(0);
  const expenseRecord=await page.evaluate(async id=>(await (await fetch("/api/finance/transactions?limit=100",{credentials:"include",cache:"no-store"})).json()).items.find(x=>x.account_id===id&&x.kind==="expense"),source.id);
  expect(expenseRecord.amount_minor).toBe(500000);
@@ -224,5 +224,4 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  expect(transferRecord.amount_minor).toBe(100000);
  const balances=await page.evaluate(async ids=>Promise.all(ids.map(async id=>(await (await fetch("/api/finance/accounts/"+encodeURIComponent(id),{credentials:"include",cache:"no-store"})).json()).item.balance_minor)),[source.id,target.id]);
  expect(balances).toEqual([9450000,100000]);
- await page.screenshot({path:testInfo.outputPath("mobile-finance-forms.png"),fullPage:true});
 });
