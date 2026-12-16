@@ -193,7 +193,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  const expense=page.locator("#finance-transaction-form");await expect(expense).toBeVisible();
  await expense.locator('[name="account_id"]').selectOption(source.id);
  const unit=expense.locator("[data-amount-unit]");await expect(unit).toBeVisible();await unit.selectOption("toman");
- await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
+ await expense.locator(".finance-transaction-fields").evaluate(el=>el.insertAdjacentHTML("afterbegin",'<div class="finance-receipt-preview-wrap"><button type="button"><img id="finance-receipt-preview" alt="رسید آزمایشی" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="><span>رسید پیوست شد · لمس برای بزرگ‌نمایی</span></button><button type="button">حذف پیوست</button></div>'));
  await expense.locator('[name="amount"]').fill("50000");
  await expect(expense.locator("[data-amount-words]")).toContainText("تومان");
  await expect(expense.locator("[data-amount-equivalent]")).toContainText("ریال");
