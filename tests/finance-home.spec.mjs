@@ -150,7 +150,9 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(homeDesign.breakdown.bottom).toBeLessThanOrEqual(homeDesign.balance.bottom + 1);
   expect(homeDesign.breakdownZ).toBe("2");
   expect(homeDesign.chartZ).toBe("0");
-  expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.change.left + 1);
+  expect(homeDesign.breakdown.left).toBeGreaterThanOrEqual(homeDesign.balance.left - 1);
+  expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.balance.right + 1);
+  expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.change.bottom - 1);
   const stressLayout = await home.evaluate(host => {
     const root = host.shadowRoot;
     const card = root.querySelector(".homa-home-balance");
