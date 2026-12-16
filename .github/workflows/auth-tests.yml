@@ -228,3 +228,40 @@ jobs:
           }
           throw new Error("Production health/version did not report the exact deployed SHA within 10 minutes: " + JSON.stringify(last));
           NODE
+      - name: Browser smoke and console-error audit on canonical Production
+        run: |
+          npm install --no-save --package-lock=false playwright@1
+          npx playwright install chromium
+          node --input-type=module <<'NODE'
+          import { chromium } from "playwright";
+          const base = "https://homa-accounting-4as.pages.dev";
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage({ viewport: { width: 360, height: 780 } });
+          const errors = [];
+          page.on("pageerror", error => errors.push("pageerror: " + (error?.stack || error?.message || error)));
+          page.on("console", message => { if (message.type() === "error") errors.push("console: " + message.text()); });
+          let response;
+          try {
+            response = await page.goto(base, { waitUntil: "domcontentloaded", timeout: 45000 });
+            await page.waitForFunction(() => window.HomaReady === true, { timeout: 45000 });
+            await page.waitForTimeout(5000);
+            const state = await page.evaluate(() => ({
+              title: document.title,
+              textLength: document.body.innerText.trim().length,
+              loginFormVisible: !!document.querySelector("#login") && getComputedStyle(document.querySelector("#login")).display !== "none",
+              authVisible: !!document.querySelector("#auth") && !document.querySelector("#auth").classList.contains("hidden"),
+              appState: document.body.dataset.appState || "",
+              serviceWorkerSupported: "serviceWorker" in navigator,
+              cacheVersion: document.querySelector("#homa-build-info")?.textContent || ""
+            }));
+            const sw = await page.request.get(base + "/sw.js?build=26", { headers: { "cache-control": "no-cache" } });
+            const swText = await sw.text();
+            if (!response?.ok()) throw new Error("Production document HTTP " + response?.status());
+            if (!state.textLength || !state.authVisible || !state.loginFormVisible) throw new Error("Production login surface is blank or hidden: " + JSON.stringify(state));
+            if (!sw.ok() || !swText.includes("homa-shell-v42-home-dashboard-polish")) throw new Error("Production service worker cache version mismatch: HTTP " + sw.status());
+            if (errors.length) throw new Error("Production browser console errors: " + JSON.stringify(errors));
+            console.log(JSON.stringify({ event: "production-browser-smoke-success", status: response.status(), viewport: 360, appState: state.appState, serviceWorkerStatus: sw.status(), consoleErrors: 0 }));
+          } finally {
+            await browser.close();
+          }
+          NODE
