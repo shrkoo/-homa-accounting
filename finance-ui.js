@@ -32,7 +32,7 @@ function formatAmountInput(input){
  if(!wholeRaw&&!fraction){input.value="";input.dataset.amountDecimalTyped="false";updateAmountReadouts(input,null,currency,exponent);return}
  const whole=wholeRaw||"0",digits=String(whole).replace(/\B(?=(\d{3})+(?!\d))/g,","),localizedWhole=digits.replace(/\d/g,d=>new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(Number(d))),localizedFraction=fraction.replace(/\d/g,d=>new Intl.NumberFormat(numberLocale(),{useGrouping:false}).format(Number(d))),formatted=localizedWhole+(decimalMark?"."+localizedFraction:"");
  const locate=count=>{let seen=0,pos=0;for(;pos<formatted.length;pos++){if(/[0-9۰-۹٠-٩]/.test(formatted[pos]))seen++;if(seen>=count&&count>0){pos++;break}}if(/[.,]/.test(before)&&decimalMark){const dp=formatted.indexOf(".");if(dp>=0&&pos<=dp)pos=dp+1}return Math.min(pos,formatted.length)};
- input.value=formatted;try{input.setSelectionRange(locate(beforeDigits),locate(afterDigits))}catch{}input.dataset.amountTouched="true";updateAmountReadouts(input,minor(formatted,exponent),currency,exponent);
+ input.value=formatted;try{input.setSelectionRange(locate(beforeDigits),locate(afterDigits))}catch{}input.dataset.amountTouched="true";updateAmountReadouts(input,minor(wholeRaw+(decimalMark?"."+fraction:""),exponent),currency,exponent);
 }
 function updateAmountReadouts(input,value,currency,exponent){
  const form=input.closest("form"),words=form?.querySelector("[data-amount-words]"),equivalent=form?.querySelector("[data-amount-equivalent]"),unit=formAmountUnitMode(form,currency);
