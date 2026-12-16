@@ -20,7 +20,7 @@ async function ready(page){
   await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true&&window.HomaI18n?.supported?.length===8&&document.documentElement.dataset.localeStatus==="ready",{timeout:30000});await page.evaluate(()=>window.HomaI18n.ready);
   const runtime=await page.evaluate(()=>({i18nScriptCount:[...document.scripts].filter(script=>{try{return new URL(script.src,location.href).pathname==="/i18n.js"}catch{return false}}).length}));
   expect(runtime.i18nScriptCount,"exactly one translation runtime instance").toBe(1);
-  const worker=await page.request.get("/sw.js?build=7");expect(worker.ok()).toBeTruthy();expect(await worker.text()).toContain('const CACHE="homa-shell-v29-toman-exact"');
+  const worker=await page.request.get("/sw.js?build=7");expect(worker.ok()).toBeTruthy();const workerSource=await worker.text();const cacheName=workerSource.match(/const CACHE="([^"]+)"/)?.[1];expect(cacheName,"Service Worker declares a cache version").toBeTruthy();const activeCache=await page.evaluate(async expected=>{const registration=await navigator.serviceWorker.ready;const activeUrl=registration.active?.scriptURL||"";const keys=await caches.keys();return {activeUrl,keys,active:keys.includes(expected)}},cacheName);expect(activeCache.active,"the cache declared by the current sw.js is active").toBeTruthy();expect(new URL(activeCache.activeUrl).pathname).toBe("/sw.js");
   await monitorTranslations(page);
 }
 async function setLocale(page,code){
