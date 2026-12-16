@@ -44,14 +44,10 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
   await expect(page.locator("#finance-account-form")).toBeVisible();
   await page.getByTestId("finance-account-sheet").locator(".sheet-x").click();
 
-  // Receipt scanning help is intentionally removed; this is now a manual transfer attachment flow.
+  // Without an account, receipt attachment correctly routes to account creation first.
   await home.locator('[data-action="scan-receipt"]').click();
-  const receiptOptions = page.getByTestId("finance-receipt-options");
-  await expect(receiptOptions).toBeVisible();
-  await expect(receiptOptions.locator(".finance-form-help")).toHaveCount(0);
-  await expect(receiptOptions).not.toContainText("راهنمای اسکن رسید");
-  await expect(receiptOptions).toContainText("فرم انتقال وجه");
-  await receiptOptions.locator(".sheet-x").click();
+  await expect(page.getByTestId("finance-account-sheet")).toBeVisible();
+  await page.getByTestId("finance-account-sheet").locator(".sheet-x").click();
 
   // Create two same-currency accounts so the transfer can be validated end-to-end.
   await page.getByTestId("finance-tab-accounts").click();
@@ -78,6 +74,12 @@ test("mobile home, manual receipt entry, transfer form and activity layout", asy
 
   await page.getByTestId("finance-tab-home").click();
   const homeAgain = page.locator("#homa-personal-shadow-host");
+  await homeAgain.locator('[data-action="scan-receipt"]').click();
+  const manualReceiptForm = page.locator("#finance-transaction-form");
+  await expect(manualReceiptForm).toBeVisible();
+  await expect(manualReceiptForm.locator('[data-action="receipt-attach"]')).toBeVisible();
+  await page.locator("#finance-sheet-root .sheet-x").click();
+  await expect(manualReceiptForm).toHaveCount(0);
   await expect(homeAgain.locator('[data-action="transfer"]')).toBeVisible();
   await homeAgain.locator('[data-action="transfer"]').click();
   let transferForm = page.locator(".finance-transfer-sheet #finance-transfer-form");
