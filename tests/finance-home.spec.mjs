@@ -92,6 +92,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(mountDebug.hostExists, JSON.stringify({ mountDebug, pageErrors })).toBe(true);
   const home = page.locator("#homa-personal-shadow-host");
   await expect(home).toBeVisible();
+  await expect(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance");
   await expect(home.locator(".homa-home-unread")).toHaveCount(0);
@@ -105,6 +106,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home.locator(".homa-home-balance-amount")).toHaveText("••••••");
   await page.reload();
   await page.waitForFunction(() => document.body.dataset.appState === "app" && !!document.querySelector("#homa-personal-shadow-host"));
+  await expect(page.locator("#homa-personal-shadow-host [data-testid=home-skeleton]")).toHaveCount(0);
   await expect(page.locator("#homa-personal-shadow-host .homa-home-balance-amount")).toHaveText("••••••");
   await page.locator("#homa-personal-shadow-host [data-action=toggle-balance]").click();
   const addTransactions = async transactions => page.evaluate(async ({ accountId, transactions }) => {
