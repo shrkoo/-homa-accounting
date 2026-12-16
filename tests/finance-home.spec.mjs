@@ -106,20 +106,20 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   await expect(home).toBeVisible();
   await expect(home.locator(".homa-personal-home")).toBeVisible();
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
   await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("تومان");
   await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("تومان");
   const chartAmountsToman = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-home-balance-amount")).toContainText("﷼");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵۰٬۰۰۰");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵۰,۰۰۰");
   await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("﷼");
   await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("﷼");
   const chartAmountsRial = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   expect(chartAmountsRial).toEqual(chartAmountsToman);
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
   await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵٬۰۰۰");
+  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
   const currencyBreakdown = home.locator('[data-testid="currency-balance-breakdown"]');
   await expect(currencyBreakdown).toContainText("IRR");
   await expect(currencyBreakdown).toContainText("EUR");
@@ -130,7 +130,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const realTomanAccount = created.currencyAccounts.find(item => item.body.item.currency === "IRT").body.item;
   const realTomanCard = page.locator(`[data-account-id="${realTomanAccount.id}"]`);
   await expect(realTomanCard).toContainText("تومان");
-  await expect(realTomanCard).toContainText("۵٬۰۰۰");
+  await expect(realTomanCard).toContainText("۵,۰۰۰");
   await expect(realTomanCard).not.toContainText("۵۰۰ تومان");
   await page.getByTestId("finance-tab-home").click();
 
@@ -188,7 +188,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(saved.amount_minor).toBe(70000);
   expect(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
-  const expenseActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۷٬۰۰۰" });
+  const expenseActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۷,۰۰۰" });
   await expect(expenseActivityRow).toHaveCount(1);
   await expect(expenseActivityRow).toContainText("تومان");
   await page.getByTestId("finance-tab-home").click();
@@ -203,7 +203,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
   expect(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
-  const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴٬۰۰۰" });
+  const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
   await expect(incomeActivityRow).toHaveCount(1);
   await expect(incomeActivityRow).toContainText("تومان");
   await page.getByTestId("finance-tab-home").click();
