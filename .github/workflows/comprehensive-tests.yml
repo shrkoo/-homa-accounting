@@ -1,4 +1,4 @@
-name: Comprehensive regression suite (manual)
+name: Comprehensive regression suite
 on:
   push:
     branches:
