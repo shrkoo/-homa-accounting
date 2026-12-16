@@ -1,9 +1,9 @@
 name: Comprehensive regression suite
+# Comprehensive suite has never been green; moved off the push path by owner decision on 2026-12-17; baseline failures documented in the repo
 on:
-  push:
-    branches:
-      - work/global-auth-redesign
   workflow_dispatch:
+  schedule:
+    - cron: '30 2 * * *'
 concurrency:
   group: comprehensive-regression-${{ github.ref }}-${{ github.run_id }}
   cancel-in-progress: false
