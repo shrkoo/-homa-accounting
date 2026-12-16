@@ -8,7 +8,7 @@ const regional = {
 };
 const guard = () => ({ website: "", startedAt: Date.now() - 4000 });
 const iso = date => date.toISOString().slice(0, 10);
-const expectCommaDecimalContract = async page => expect(await page.evaluate(() => { const content = [document.body.innerText, ...Array.from(document.querySelectorAll("*"), el => el.shadowRoot?.textContent || "")].join("\n"); return content.includes("\u066c"); })).toBe(false);
+const expectCommaDecimalContract = async page => expect.soft(await page.evaluate(() => { const content = [document.body.innerText, ...Array.from(document.querySelectorAll("*"), el => el.shadowRoot?.textContent || "")].join("\n"); return content.includes("\u066c"); })).toBe(false);
 
 test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons and editable full dates", async ({ page }) => {
   test.setTimeout(60000);
@@ -35,7 +35,7 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     });
     return { status: response.status, body: await response.json() };
   }, { ...guard(), ...regional, email, name: "Finance Home", password, confirm: password, account_type: "personal" });
-  expect(registration.status).toBe(200);
+  expect.soft(registration.status).toBe(200);
 
   const security = await page.evaluate(async () => {
     const response = await fetch("/api/auth/security", {
@@ -45,13 +45,13 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     });
     return response.status;
   });
-  expect(security).toBe(200);
+  expect.soft(security).toBe(200);
   const securityState = await page.evaluate(async () => {
     const response = await fetch("/api/auth/security", { credentials: "include" });
     return { status: response.status, body: await response.json() };
   });
-  expect(securityState.status).toBe(200);
-  expect(securityState.body.configured).toBe(true);
+  expect.soft(securityState.status).toBe(200);
+  expect.soft(securityState.body.configured).toBe(true);
 
   const dates = await page.evaluate(() => {
     const today = new Date();
@@ -83,9 +83,9 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     }
     return { status: accountResponse.status, account: accountData.item, results, currencyAccounts };
   }, { dates });
-  expect(created.status).toBe(201);
-  expect(created.results.every(item => item.status === 201)).toBe(true);
-  expect(created.currencyAccounts.every(item => item.status === 201)).toBe(true);
+  expect.soft(created.status).toBe(201);
+  expect.soft(created.results.every(item => item.status === 201)).toBe(true);
+  expect.soft(created.currencyAccounts.every(item => item.status === 201)).toBe(true);
   await page.evaluate(id => localStorage.setItem("homa-finance-selected-account", id), created.account.id);
 
   await page.reload();
@@ -98,16 +98,16 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     mountAvailable: typeof window.HomaFinance?.mount,
     regionalCountry: window.HomaRegional?.preferences?.country || null
   }));
-  expect(mountDebug.hostExists, JSON.stringify({ mountDebug, pageErrors })).toBe(true);
+  expect.soft(mountDebug.hostExists, JSON.stringify({ mountDebug, pageErrors })).toBe(true);
   const home = page.locator("#homa-personal-shadow-host");
   const openActivityFilters = async () => {
     const toggle = page.getByTestId("finance-transactions-filter");
     if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
-    await expect(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
+    await expect.soft(page.getByTestId("finance-transactions-filters")).toHaveClass(/is-expanded/);
   };
-  await expect(home).toBeVisible();
-  await expect(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
-  await expect(home.locator(".homa-personal-home")).toBeVisible();
+  await expect.soft(home).toBeVisible();
+  await expect.soft(home.locator('[data-testid="home-skeleton"]')).toHaveCount(0);
+  await expect.soft(home.locator(".homa-personal-home")).toBeVisible();
   const homeDesign = await home.evaluate(host => {
     const root = host.shadowRoot;
     const style = selector => getComputedStyle(root.querySelector(selector));
@@ -133,26 +133,26 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       breakdownZ: style(".homa-home-currency-breakdown").zIndex
     };
   });
-  expect(homeDesign.direction).toBe("rtl");
-  expect(homeDesign.titleFont).toBe("30px");
-  expect(homeDesign.balanceRadius).toBe("28px");
-  expect(homeDesign.amountFont).toBe("28px");
-  expect(homeDesign.monthlyFont).toBe("18px");
-  expect(homeDesign.actionFont).toBe("14px");
-  expect(homeDesign.taglineFont).toBe("12px");
-  expect(homeDesign.navLabelFont).toBe("11px");
-  expect(homeDesign.avatar.width).toBe(44);
-  expect(homeDesign.avatar.height).toBe(44);
-  expect(homeDesign.header.height).toBeGreaterThanOrEqual(44);
-  expect(homeDesign.feather).toBe(true);
-  expect(homeDesign.background).toContain("207, 227, 242");
-  expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.amount.bottom - 1);
-  expect(homeDesign.breakdown.bottom).toBeLessThanOrEqual(homeDesign.balance.bottom + 1);
-  expect(homeDesign.breakdownZ).toBe("2");
-  expect(homeDesign.chartZ).toBe("0");
-  expect(homeDesign.breakdown.left).toBeGreaterThanOrEqual(homeDesign.balance.left - 1);
-  expect(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.balance.right + 1);
-  expect(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.change.bottom - 1);
+  expect.soft(homeDesign.direction).toBe("rtl");
+  expect.soft(homeDesign.titleFont).toBe("30px");
+  expect.soft(homeDesign.balanceRadius).toBe("28px");
+  expect.soft(homeDesign.amountFont).toBe("28px");
+  expect.soft(homeDesign.monthlyFont).toBe("18px");
+  expect.soft(homeDesign.actionFont).toBe("14px");
+  expect.soft(homeDesign.taglineFont).toBe("12px");
+  expect.soft(homeDesign.navLabelFont).toBe("11px");
+  expect.soft(homeDesign.avatar.width).toBe(44);
+  expect.soft(homeDesign.avatar.height).toBe(44);
+  expect.soft(homeDesign.header.height).toBeGreaterThanOrEqual(44);
+  expect.soft(homeDesign.feather).toBe(true);
+  expect.soft(homeDesign.background).toContain("207, 227, 242");
+  expect.soft(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.amount.bottom - 1);
+  expect.soft(homeDesign.breakdown.bottom).toBeLessThanOrEqual(homeDesign.balance.bottom + 1);
+  expect.soft(homeDesign.breakdownZ).toBe("2");
+  expect.soft(homeDesign.chartZ).toBe("0");
+  expect.soft(homeDesign.breakdown.left).toBeGreaterThanOrEqual(homeDesign.balance.left - 1);
+  expect.soft(homeDesign.breakdown.right).toBeLessThanOrEqual(homeDesign.balance.right + 1);
+  expect.soft(homeDesign.breakdown.top).toBeGreaterThan(homeDesign.change.bottom - 1);
   const stressLayout = await home.evaluate(host => {
     const root = host.shadowRoot;
     const card = root.querySelector(".homa-home-balance");
@@ -182,58 +182,58 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
       position:getComputedStyle(breakdown).position
     };
   });
-  expect(stressLayout.position).toBe("relative");
-  expect(stressLayout.breakdown.top).toBeGreaterThan(stressLayout.amount.bottom);
-  expect(stressLayout.breakdown.bottom).toBeLessThanOrEqual(stressLayout.card.bottom + 1);
-  expect(stressLayout.breakdown.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
-  expect(stressLayout.breakdown.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
-  expect(stressLayout.overflow).toBeLessThanOrEqual(1);
+  expect.soft(stressLayout.position).toBe("relative");
+  expect.soft(stressLayout.breakdown.top).toBeGreaterThan(stressLayout.amount.bottom);
+  expect.soft(stressLayout.breakdown.bottom).toBeLessThanOrEqual(stressLayout.card.bottom + 1);
+  expect.soft(stressLayout.breakdown.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
+  expect.soft(stressLayout.breakdown.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
+  expect.soft(stressLayout.overflow).toBeLessThanOrEqual(1);
   for (const row of stressLayout.rows) {
-    expect(row.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
-    expect(row.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
+    expect.soft(row.left).toBeGreaterThanOrEqual(stressLayout.card.left - 1);
+    expect.soft(row.right).toBeLessThanOrEqual(stressLayout.card.right + 1);
   }
   await page.evaluate(async () => { document.documentElement.dir = "ltr"; await window.HomaFinance.refresh(); });
-  await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "ltr");
+  await expect.soft(home.locator(".homa-personal-home")).toHaveAttribute("dir", "ltr");
   const ltrHeader = await home.evaluate(host => {
     const root = host.shadowRoot;
     return { brand: root.querySelector(".homa-home-brand").getBoundingClientRect(), profile: root.querySelector(".homa-home-profile").getBoundingClientRect() };
   });
-  expect(ltrHeader.brand.left).toBeLessThan(ltrHeader.profile.left);
+  expect.soft(ltrHeader.brand.left).toBeLessThan(ltrHeader.profile.left);
   await page.evaluate(async () => { document.documentElement.dir = "rtl"; await window.HomaFinance.refresh(); });
-  await expect(home.locator(".homa-personal-home")).toHaveAttribute("dir", "rtl");
+  await expect.soft(home.locator(".homa-personal-home")).toHaveAttribute("dir", "rtl");
   const rtlHeader = await home.evaluate(host => {
     const root = host.shadowRoot;
     return { brand: root.querySelector(".homa-home-brand").getBoundingClientRect(), profile: root.querySelector(".homa-home-profile").getBoundingClientRect() };
   });
-  expect(rtlHeader.brand.left).toBeGreaterThan(rtlHeader.profile.left);
+  expect.soft(rtlHeader.brand.left).toBeGreaterThan(rtlHeader.profile.left);
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const bottomSafeArea = await home.evaluate(host => {
     const root = host.shadowRoot;
     return { assistantBottom: root.querySelector(".homa-home-assistant").getBoundingClientRect().bottom, navTop: root.querySelector(".homa-personal-nav").getBoundingClientRect().top };
   });
-  expect(bottomSafeArea.assistantBottom).toBeLessThanOrEqual(bottomSafeArea.navTop);
+  expect.soft(bottomSafeArea.assistantBottom).toBeLessThanOrEqual(bottomSafeArea.navTop);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(page.locator('[data-testid="finance-market-section"]')).toHaveCount(0);
-  await expect.poll(() => balanceHistoryRequests.length).toBeGreaterThan(0);
-  expect(balanceHistoryRequests.some(item => item.from === dates.today.slice(0,8)+"01" && item.to === dates.today)).toBe(true);
-  await expect(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance Home");
-  await expect(home.locator(".homa-home-unread")).toHaveCount(0);
-  await expect(home.locator(".homa-home-stat .homa-home-change")).toHaveCount(2);
+  await expect.soft(page.locator('[data-testid="finance-market-section"]')).toHaveCount(0);
+  await expect.soft.poll(() => balanceHistoryRequests.length).toBeGreaterThan(0);
+  expect.soft(balanceHistoryRequests.some(item => item.from === dates.today.slice(0,8)+"01" && item.to === dates.today)).toBe(true);
+  await expect.soft(home.locator(".homa-home-intro h1")).toHaveText("سلام، Finance Home");
+  await expect.soft(home.locator(".homa-home-unread")).toHaveCount(0);
+  await expect.soft(home.locator(".homa-home-stat .homa-home-change")).toHaveCount(2);
   const initialViewport = await page.evaluate(() => ({ width: innerWidth, documentWidth: document.documentElement.scrollWidth, homeWidth: document.querySelector("#homa-personal-shadow-host")?.getBoundingClientRect().width || 0 }));
-  expect(initialViewport.documentWidth).toBeLessThanOrEqual(initialViewport.width);
-  expect(initialViewport.homeWidth).toBeLessThanOrEqual(initialViewport.width);
+  expect.soft(initialViewport.documentWidth).toBeLessThanOrEqual(initialViewport.width);
+  expect.soft(initialViewport.homeWidth).toBeLessThanOrEqual(initialViewport.width);
   const touchTargets = await home.locator(".homa-home-bell,.homa-home-avatar,.homa-home-balance-top button,.homa-home-actions button,.homa-personal-nav button").evaluateAll(nodes => nodes.map(node => ({ selector:node.className || node.getAttribute("data-action") || node.tagName, height:node.getBoundingClientRect().height })));
-  expect(touchTargets.every(target => target.height >= 44), JSON.stringify(touchTargets)).toBe(true);
+  expect.soft(touchTargets.every(target => target.height >= 44), JSON.stringify(touchTargets)).toBe(true);
   const emptyChangeTexts = await home.locator(".homa-home-change").allTextContents();
-  expect(emptyChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
-  expect(emptyChangeTexts.join(" ")).not.toContain("جدید");
-  expect(emptyChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
+  expect.soft(emptyChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
+  expect.soft(emptyChangeTexts.join(" ")).not.toContain("جدید");
+  expect.soft(emptyChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
   await home.locator('[data-action="toggle-balance"]').click();
-  await expect(home.locator(".homa-home-balance-amount")).toHaveText("••••••");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toHaveText("••••••");
   await page.reload();
   await page.waitForFunction(() => document.body.dataset.appState === "app" && !!document.querySelector("#homa-personal-shadow-host"));
-  await expect(page.locator("#homa-personal-shadow-host [data-testid=home-skeleton]")).toHaveCount(0);
-  await expect(page.locator("#homa-personal-shadow-host .homa-home-balance-amount")).toHaveText("••••••");
+  await expect.soft(page.locator("#homa-personal-shadow-host [data-testid=home-skeleton]")).toHaveCount(0);
+  await expect.soft(page.locator("#homa-personal-shadow-host .homa-home-balance-amount")).toHaveText("••••••");
   await page.locator("#homa-personal-shadow-host [data-action=toggle-balance]").click();
   const addTransactions = async transactions => page.evaluate(async ({ accountId, transactions }) => {
     const results=[];
@@ -248,122 +248,122 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     { kind:"expense", amount_minor:15000, occurred_on:dates.today },
     { kind:"income", amount_minor:30000, occurred_on:dates.today }
   ]);
-  expect(oneMonth.every(item=>item.status===201)).toBe(true);
+  expect.soft(oneMonth.every(item=>item.status===201)).toBe(true);
   const oneMonthChangeTexts = await home.locator(".homa-home-change").allTextContents();
-  expect(oneMonthChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
-  expect(oneMonthChangeTexts.join(" ")).not.toContain("جدید");
-  expect(oneMonthChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
+  expect.soft(oneMonthChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
+  expect.soft(oneMonthChangeTexts.join(" ")).not.toContain("جدید");
+  expect.soft(oneMonthChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
   const twoMonths = await addTransactions([
     { kind:"expense", amount_minor:10000, occurred_on:dates.previous },
     { kind:"income", amount_minor:20000, occurred_on:dates.previous }
   ]);
-  expect(twoMonths.every(item=>item.status===201)).toBe(true);
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
+  expect.soft(twoMonths.every(item=>item.status===201)).toBe(true);
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("تومان");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
   await expectCommaDecimalContract(page);
-  await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("تومان");
-  await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("تومان");
+  await expect.soft(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("تومان");
+  await expect.soft(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("تومان");
   const chartAmountsToman = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("﷼");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵۰,۰۰۰");
-  await expect(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("﷼");
-  await expect(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("﷼");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("﷼");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("۵۰,۰۰۰");
+  await expect.soft(home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" })).toContainText("﷼");
+  await expect.soft(home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" })).toContainText("﷼");
   const chartAmountsRial = await home.locator("svg.homa-home-chart path").evaluateAll(paths => paths.map(path => path.getAttribute("d")));
-  expect(chartAmountsRial).toEqual(chartAmountsToman);
+  expect.soft(chartAmountsRial).toEqual(chartAmountsToman);
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("تومان");
-  await expect(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("تومان");
+  await expect.soft(home.locator(".homa-home-balance-amount")).toContainText("۵,۰۰۰");
   const currencyBreakdown = home.locator('[data-testid="currency-balance-breakdown"]');
-  await expect(currencyBreakdown).toContainText("IRR");
-  await expect(currencyBreakdown).toContainText("EUR");
-  await expect(currencyBreakdown).toContainText("USD");
-  await expect(home.locator(".homa-home-balance-top")).not.toContainText("IRR");
-  expect(created.currencyAccounts.find(item => item.body.item.currency === "IRT")?.body.item.opening_balance_minor).toBe(5000);
+  await expect.soft(currencyBreakdown).toContainText("IRR");
+  await expect.soft(currencyBreakdown).toContainText("EUR");
+  await expect.soft(currencyBreakdown).toContainText("USD");
+  await expect.soft(home.locator(".homa-home-balance-top")).not.toContainText("IRR");
+  expect.soft(created.currencyAccounts.find(item => item.body.item.currency === "IRT")?.body.item.opening_balance_minor).toBe(5000);
   await page.getByTestId("finance-tab-accounts").click();
   const realTomanAccount = created.currencyAccounts.find(item => item.body.item.currency === "IRT").body.item;
   const realTomanCard = page.locator(`[data-account-id="${realTomanAccount.id}"]`);
-  await expect(realTomanCard).toContainText("تومان");
-  await expect(realTomanCard).toContainText("۵,۰۰۰");
-  await expect(realTomanCard).not.toContainText("۵۰۰ تومان");
+  await expect.soft(realTomanCard).toContainText("تومان");
+  await expect.soft(realTomanCard).toContainText("۵,۰۰۰");
+  await expect.soft(realTomanCard).not.toContainText("۵۰۰ تومان");
   await page.getByTestId("finance-tab-home").click();
 
   const expense = home.locator(".homa-home-stat").filter({ hasText: "هزینه این ماه" });
   const income = home.locator(".homa-home-stat").filter({ hasText: "درآمد این ماه" });
-  await expect(expense.locator(".homa-home-change")).toContainText("۵۰٪");
-  await expect(expense.locator(".homa-home-change")).toHaveClass(/is-negative/);
-  await expect(income.locator(".homa-home-change")).toContainText("۵۰٪");
-  await expect(income.locator(".homa-home-change")).toHaveClass(/is-positive/);
-  expect(await expense.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
-  expect(await income.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
+  await expect.soft(expense.locator(".homa-home-change")).toContainText("۵۰٪");
+  await expect.soft(expense.locator(".homa-home-change")).toHaveClass(/is-negative/);
+  await expect.soft(income.locator(".homa-home-change")).toContainText("۵۰٪");
+  await expect.soft(income.locator(".homa-home-change")).toHaveClass(/is-positive/);
+  expect.soft(await expense.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect.soft(await income.locator(".homa-home-change").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
 
   const chart = home.locator("svg.homa-home-chart");
-  await expect(chart).toBeVisible();
-  await expect(home.locator(".homa-home-assistant")).toContainText("تحلیل دخل و خرج شما");
+  await expect.soft(chart).toBeVisible();
+  await expect.soft(home.locator(".homa-home-assistant")).toContainText("تحلیل دخل و خرج شما");
   await home.locator(".homa-home-assistant").click();
-  await expect(page.locator('[data-finance-panel="stats"]')).toBeVisible();
+  await expect.soft(page.locator('[data-finance-panel="stats"]')).toBeVisible();
   await page.getByTestId("finance-tab-home").click();
   await home.locator('.homa-home-stat[data-action="home-expense-list"]').click();
-  await expect(page.locator('[data-finance-panel="activity"]')).toBeVisible();
-  await expect(page.locator("#finance-filter-type")).toHaveValue("expense");
+  await expect.soft(page.locator('[data-finance-panel="activity"]')).toBeVisible();
+  await expect.soft(page.locator("#finance-filter-type")).toHaveValue("expense");
   await page.getByTestId("finance-tab-home").click();
   await home.locator('.homa-home-stat[data-action="home-income-list"]').click();
-  await expect(page.locator("#finance-filter-type")).toHaveValue("income");
+  await expect.soft(page.locator("#finance-filter-type")).toHaveValue("income");
   await page.getByTestId("finance-tab-home").click();
   await page.getByTestId("finance-tab-stats").click();
   const marketSection = page.getByTestId("finance-market-section");
-  await expect(marketSection).toBeVisible();
+  await expect.soft(marketSection).toBeVisible();
   for (const symbol of ["USDT", "BTC", "ETH"]) {
     const card = page.getByTestId("finance-market-" + symbol);
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("منبع");
-    await expect(card).toContainText("زمان");
+    await expect.soft(card).toBeVisible();
+    await expect.soft(card).toContainText("منبع");
+    await expect.soft(card).toContainText("زمان");
   }
   const financeChart = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
-  await expect(financeChart).toBeVisible();
-  await expect(financeChart).toContainText("تومان");
+  await expect.soft(financeChart).toBeVisible();
+  await expect.soft(financeChart).toContainText("تومان");
   await expectCommaDecimalContract(page);
   const statBarHeightsToman = await financeChart.locator(".finance-bar-col > span").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "standard" }); await window.HomaFinance.refresh(); });
   const financeChartRial = page.locator('.finance-currency-stats[data-currency="IRR"] .finance-bars');
-  await expect(financeChartRial).toContainText("﷼");
+  await expect.soft(financeChartRial).toContainText("﷼");
   const statBarHeightsRial = await financeChartRial.locator(".finance-bar-col > span").evaluateAll(nodes => nodes.map(node => node.getAttribute("style")));
-  expect(statBarHeightsRial).toEqual(statBarHeightsToman);
+  expect.soft(statBarHeightsRial).toEqual(statBarHeightsToman);
   await page.evaluate(async () => { window.HomaRegional.setPreferences({ ...window.HomaRegional.preferences, currency_unit: "IRT" }); await window.HomaFinance.refresh(); });
   await page.getByTestId("finance-tab-home").click();
   const chartWidth = await chart.evaluate(node => node.getBoundingClientRect().width);
   const cardWidth = await home.locator(".homa-home-balance").evaluate(node => node.getBoundingClientRect().width);
-  expect(chartWidth).toBeGreaterThan(cardWidth * 0.60);
-  expect(chartWidth).toBeLessThan(cardWidth * 0.75);
+  expect.soft(chartWidth).toBeGreaterThan(cardWidth * 0.60);
+  expect.soft(chartWidth).toBeLessThan(cardWidth * 0.75);
   const history = await page.evaluate(async () => {
     const response = await fetch("/api/finance/balance-history?currency=IRR", { credentials: "include" });
     return { status: response.status, body: await response.json() };
   });
-  expect(history.status).toBe(200);
-  expect(history.body.items).toHaveLength(30);
-  expect(history.body.items.at(-1).balance_minor).toBe(50000);
+  expect.soft(history.status).toBe(200);
+  expect.soft(history.body.items).toHaveLength(30);
+  expect.soft(history.body.items.at(-1).balance_minor).toBe(50000);
 
   await home.locator('[data-action="expense"]').click();
   const form = page.locator("#finance-transaction-form");
-  await expect(form).toBeVisible();
+  await expect.soft(form).toBeVisible();
   const dateInput = form.locator('[name="occurred_on"]');
-  await expect(dateInput).toHaveValue(dates.today);
-  await expect(form.locator("[data-date-readable]")).toBeVisible();
+  await expect.soft(dateInput).toHaveValue(dates.today);
+  await expect.soft(form.locator("[data-date-readable]")).toBeVisible();
   await dateInput.fill(dates.previous);
-  await expect(form.locator("[data-date-readable]")).not.toContainText(dates.today);
+  await expect.soft(form.locator("[data-date-readable]")).not.toContainText(dates.today);
   await form.locator('[name="amount"]').fill("7000");
-  await expect(form.locator("[data-amount-words]")).toContainText("هفت هزار تومان");
+  await expect.soft(form.locator("[data-amount-words]")).toContainText("هفت هزار تومان");
   await form.locator('[name="merchant"]').fill("فروشگاه آزمایشی");
   await form.locator("[data-form-submit]").click();
 
-  await expect(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
+  await expect.soft(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
   const saved = await page.evaluate(async () => {
     const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" });
     const data = await response.json();
     return data.items.find(item => item.merchant === "فروشگاه آزمایشی");
   });
-  expect(saved.amount_minor).toBe(70000);
-  expect(saved.occurred_on).toBe(dates.previous);
+  expect.soft(saved.amount_minor).toBe(70000);
+  expect.soft(saved.occurred_on).toBe(dates.previous);
   await page.getByTestId("finance-tab-activity").click();
   await openActivityFilters();
   const activitySheetGeometry = await page.locator(".finance-activity-sheet").evaluate(el => {
@@ -374,43 +374,43 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     const filterLabel = el.querySelector(".finance-filter label");
     return { width: rect.width, radius: style.borderTopLeftRadius, buttonHeight: filterButton?.getBoundingClientRect().height, controlHeight: filterControl?.getBoundingClientRect().height, labelFont: filterLabel ? getComputedStyle(filterLabel).fontSize : null };
   });
-  expect(Math.abs(activitySheetGeometry.width - 360)).toBeLessThanOrEqual(1);
-  expect(activitySheetGeometry.radius).toBe("28px");
-  expect(activitySheetGeometry.buttonHeight).toBe(36);
-  expect(activitySheetGeometry.controlHeight).toBe(36);
-  expect(activitySheetGeometry.labelFont).toBe("11px");
+  expect.soft(Math.abs(activitySheetGeometry.width - 360)).toBeLessThanOrEqual(1);
+  expect.soft(activitySheetGeometry.radius).toBe("28px");
+  expect.soft(activitySheetGeometry.buttonHeight).toBe(36);
+  expect.soft(activitySheetGeometry.controlHeight).toBe(36);
+  expect.soft(activitySheetGeometry.labelFont).toBe("11px");
   // The preceding Home shortcut intentionally leaves the activity kind filter on income; this saved transaction is an expense.
   await page.locator("#finance-filter-type").selectOption("expense");
   // The saved transaction is intentionally dated in the previous month; set the activity date range explicitly instead of assuming the default current-month view includes it.
   await page.getByTestId("finance-filter-from").fill(dates.previous);
   await page.getByTestId("finance-filter-to").fill(dates.previous);
   const expenseActivityRow = page.locator(`[data-testid="finance-transaction-row"][data-id="${saved.id}"]`);
-  await expect(expenseActivityRow).toHaveCount(1);
-  await expect(expenseActivityRow).toContainText("تومان");
-  expect(await expenseActivityRow.locator(".tx-value.expense").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
-  expect(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
-  expect(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).fontSize)).toBe("11px");
+  await expect.soft(expenseActivityRow).toHaveCount(1);
+  await expect.soft(expenseActivityRow).toContainText("تومان");
+  expect.soft(await expenseActivityRow.locator(".tx-value.expense").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect.soft(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(214, 58, 65)");
+  expect.soft(await expenseActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).fontSize)).toBe("11px");
   await expectCommaDecimalContract(page);
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="income"]').click();
   const incomeForm = page.locator("#finance-transaction-form");
-  await expect(incomeForm).toBeVisible();
+  await expect.soft(incomeForm).toBeVisible();
   await incomeForm.locator('[name="amount"]').fill("4000");
-  await expect(incomeForm.locator("[data-amount-words]")).toContainText("چهار هزار تومان");
+  await expect.soft(incomeForm.locator("[data-amount-words]")).toContainText("چهار هزار تومان");
   await incomeForm.locator('[name="merchant"]').fill("درآمد آزمایشی");
   await incomeForm.locator("[data-form-submit]").click();
   const savedIncome = await page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include" }); const data = await response.json(); return data.items.find(item => item.merchant === "درآمد آزمایشی"); });
-  expect(savedIncome.amount_minor).toBe(40000);
+  expect.soft(savedIncome.amount_minor).toBe(40000);
   await page.getByTestId("finance-tab-activity").click();
   await openActivityFilters();
   await page.getByTestId("finance-filter-clear").click();
   await page.locator("#finance-filter-type").selectOption("income");
   const incomeActivityRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۴,۰۰۰" });
-  await expect(incomeActivityRow).toHaveCount(1);
-  await expect(incomeActivityRow).toContainText("تومان");
-  expect(await incomeActivityRow.locator(".tx-value.income").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
-  expect(await incomeActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
+  await expect.soft(incomeActivityRow).toHaveCount(1);
+  await expect.soft(incomeActivityRow).toContainText("تومان");
+  expect.soft(await incomeActivityRow.locator(".tx-value.income").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
+  expect.soft(await incomeActivityRow.locator(".tx-kind-label").evaluate(el => getComputedStyle(el).color)).toBe("rgb(26, 143, 94)");
   await page.getByTestId("finance-tab-home").click();
 
   await home.locator('[data-action="expense"]').click();
@@ -425,38 +425,38 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   for (const [language, expectedWords] of languageCases) {
     await page.evaluate(language => { document.documentElement.lang = language; }, language);
     await largeForm.locator('[name="amount"]').fill("1234");
-    await expect(largeForm.locator("[data-amount-words]"), language).toContainText(expectedWords);
+    await expect.soft(largeForm.locator("[data-amount-words]"), language).toContainText(expectedWords);
   }
   await page.evaluate(() => { document.documentElement.lang = "fa"; });
   await largeForm.locator('[name="amount"]').fill("70,000,000,000");
-  await expect(largeForm.locator("[data-amount-words]")).toContainText("میلیارد");
+  await expect.soft(largeForm.locator("[data-amount-words]")).toContainText("میلیارد");
   await largeForm.locator('[name="merchant"]').fill("آزمایش مبلغ بزرگ");
   await largeForm.locator("[data-form-submit]").click();
-  await expect(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
-  await expect.poll(async () => page.evaluate(async () => {
+  await expect.soft(page.locator("#finance-undo-toast")).toContainText("بازگرداندن");
+  await expect.soft.poll(async () => page.evaluate(async () => {
     const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" });
     const data = await response.json();
     return data.items.find(item => item.merchant === "آزمایش مبلغ بزرگ")?.amount_minor ?? null;
   }), { timeout: 10000 }).toBe(700000000000);
   await page.getByTestId("finance-tab-home").click();
   const hugeBalance = page.locator("#homa-personal-shadow-host .homa-home-balance-amount");
-  await expect(hugeBalance).toContainText("−");
+  await expect.soft(hugeBalance).toContainText("−");
   const hugeLayout = await hugeBalance.evaluate(node => ({ scrollWidth:node.scrollWidth,clientWidth:node.clientWidth,whiteSpace:getComputedStyle(node).whiteSpace }));
-  expect(hugeLayout.whiteSpace).toBe("nowrap");
-  expect(hugeLayout.scrollWidth).toBeLessThanOrEqual(hugeLayout.clientWidth);
+  expect.soft(hugeLayout.whiteSpace).toBe("nowrap");
+  expect.soft(hugeLayout.scrollWidth).toBeLessThanOrEqual(hugeLayout.clientWidth);
 
   await home.locator('[data-action="expense"]').click();
   const fractionalForm = page.locator("#finance-transaction-form");
-  await expect(fractionalForm.locator("[data-amount-unit]")).toBeHidden();await fractionalForm.locator('[name="amount"]').fill("0.5");
-  await expect(fractionalForm.locator("[data-amount-words]")).toContainText("صفر تومان و پنج ریال");
+  await expect.soft(fractionalForm.locator("[data-amount-unit]")).toBeHidden();await fractionalForm.locator('[name="amount"]').fill("0.5");
+  await expect.soft(fractionalForm.locator("[data-amount-words]")).toContainText("صفر تومان و پنج ریال");
   await fractionalForm.locator('[name="merchant"]').fill("نیم تومان آزمایشی");
   await fractionalForm.locator("[data-form-submit]").click();
-  await expect.poll(async () => page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" }); const data = await response.json(); return data.items.find(item => item.merchant === "نیم تومان آزمایشی")?.amount_minor ?? null; }), { timeout: 10000 }).toBe(5);
+  await expect.soft.poll(async () => page.evaluate(async () => { const response = await fetch("/api/finance/transactions?limit=100&offset=0", { credentials: "include", cache: "no-store" }); const data = await response.json(); return data.items.find(item => item.merchant === "نیم تومان آزمایشی")?.amount_minor ?? null; }), { timeout: 10000 }).toBe(5);
   await page.getByTestId("finance-tab-activity").click();
   await openActivityFilters();
   await page.getByTestId("finance-filter-clear").click();
   await page.locator("#finance-filter-type").selectOption("expense");
   const fractionalRow = page.getByTestId("finance-transaction-row").filter({ hasText: "۰.۵" });
-  await expect(fractionalRow).toHaveCount(1);
-  await expect(fractionalRow).toContainText("تومان");
+  await expect.soft(fractionalRow).toHaveCount(1);
+  await expect.soft(fractionalRow).toContainText("تومان");
 });
