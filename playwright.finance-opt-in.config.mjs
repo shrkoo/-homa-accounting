@@ -3,6 +3,7 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "./tests",
   testMatch: ["**/finance-amount-conversion.spec.mjs"],
+  grep: /@opt-in/,
   outputDir: "finance-amount-opt-in-results",
   reporter: [["list"], ["html", { outputFolder: "finance-amount-opt-in-report", open: "never" }]],
   timeout: 60000,
