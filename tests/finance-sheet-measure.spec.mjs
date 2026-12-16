@@ -43,6 +43,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     document.documentElement.dir = "ltr";
   });
   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await page.getByTestId("finance-tab-activity").click();
+  await expect(page.locator("#finance-app-root")).toBeVisible();
   await expect(page.getByTestId("finance-transactions-sheet")).toBeVisible();
   await expect(page.getByTestId("finance-first-transaction")).toBeVisible();
 
@@ -53,8 +55,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const result = await page.evaluate(() => {
       const shadow = document.querySelector("#homa-personal-shadow-host")?.shadowRoot;
-      const sheet = shadow?.querySelector('[data-testid="finance-transactions-sheet"]');
-      const nav = shadow?.querySelector('[data-testid="bottom-nav"]');
+      const sheet = document.querySelector('[data-testid="finance-transactions-sheet"]') || shadow?.querySelector('[data-testid="finance-transactions-sheet"]');
+      const nav = document.querySelector('[data-testid="bottom-nav"]') || shadow?.querySelector('[data-testid="bottom-nav"]');
       if (!sheet || !nav) throw new Error("Finance sheet or bottom navigation is missing");
       const rect = element => {
         const r = element.getBoundingClientRect();
@@ -171,6 +173,8 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
     document.documentElement.dir = "ltr";
   });
   await expect(page.locator("#homa-personal-shadow-host")).toBeVisible();
+  await page.getByTestId("finance-tab-activity").click();
+  await expect(page.locator("#finance-app-root")).toBeVisible();
   await expect(page.getByTestId("finance-transaction-row").first()).toBeVisible();
 
   for (const viewport of viewports) await measure("transactions", viewport);
@@ -179,7 +183,7 @@ test("home transaction sheet scrolls internally and keeps bottom navigation clea
   const pageMetrics = await page.evaluate(() => ({
     documentHeight: document.documentElement.scrollHeight,
     viewportHeight: window.innerHeight,
-    rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#homa-personal-shadow-host")?.shadowRoot?.querySelector(".home-shell")).paddingBottom)
+    rootPaddingBottom: parseFloat(getComputedStyle(document.querySelector("#finance-app-root")).paddingBottom)
   }));
   expect(pageMetrics.documentHeight).toBeGreaterThan(pageMetrics.viewportHeight);
   expect(pageMetrics.rootPaddingBottom).toBeGreaterThanOrEqual(72);
