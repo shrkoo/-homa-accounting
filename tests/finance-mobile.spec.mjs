@@ -183,6 +183,7 @@ test("IRR unit selector, real local expense/income/transfer saves, and mobile fo
  expect(created.map(x=>x.status)).toEqual([201,201]);
  const accounts=created.map(x=>x.item);
  const source=accounts.find(x=>x.name===names[0]),target=accounts.find(x=>x.name===names[1]);
+ await page.reload();await page.waitForFunction(()=>window.HomaReady===true&&window.HomaRegionalReady===true);
  await page.getByTestId("finance-tab-home").click();
  const home=page.locator("#homa-personal-shadow-host");
  await home.locator('[data-action="expense"]').click();
