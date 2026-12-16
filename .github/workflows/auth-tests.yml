@@ -185,8 +185,8 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: "59a14c21b0d6235ebe54a7974838c10c"
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
-          response="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments?env=production&per_page=1")"
-          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.id||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to capture current Production deployment: "+JSON.stringify(x.errors||x));process.stdout.write("id="+x.result[0].id+"\nsha="+x.result[0].deployment_trigger.metadata.commit_hash+"\n")' "$response" >> "$GITHUB_OUTPUT"
+          response="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting")"
+          node --input-type=module -e 'const x=JSON.parse(process.argv[1]);const d=x.result?.canonical_deployment;if(!x.success||!d?.id||!d?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to capture canonical Production deployment: "+JSON.stringify(x.errors||x));process.stdout.write("id="+d.id+"\nsha="+d.deployment_trigger.metadata.commit_hash+"\n")' "$response" >> "$GITHUB_OUTPUT"
       - name: Refuse stale commit deployment
         run: |
           BRANCH_SHA="$(git ls-remote origin refs/heads/work/global-auth-redesign | cut -f1)"
@@ -307,8 +307,8 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$ROLLBACK_DEPLOYMENT_ID"
-          current="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments?env=production&per_page=1")"
-          current_sha="$(node --input-type=module -e 'const x=JSON.parse(process.argv[1]);if(!x.success||!x.result?.[0]?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to verify current Production SHA: "+JSON.stringify(x.errors||x));process.stdout.write(x.result[0].deployment_trigger.metadata.commit_hash)' "$current")"
+          current="$(curl -fsS --max-time 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting")"
+          current_sha="$(node --input-type=module -e 'const x=JSON.parse(process.argv[1]);const d=x.result?.canonical_deployment;if(!x.success||!d?.deployment_trigger?.metadata?.commit_hash)throw new Error("Unable to verify canonical Production SHA: "+JSON.stringify(x.errors||x));process.stdout.write(d.deployment_trigger.metadata.commit_hash)' "$current")"
           if [ "$current_sha" != "$DEPLOYED_COMMIT_SHA" ]; then echo "Skipping stale rollback; current Production SHA is $current_sha, failed deployment SHA was $DEPLOYED_COMMIT_SHA"; exit 0; fi
           response="$(curl -fsS --max-time 60 -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Accept: application/json" -H "Content-Type: application/json" --data '{}' "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/homa-accounting/deployments/$ROLLBACK_DEPLOYMENT_ID/rollback")"
           printf "%s\n" "$response"
