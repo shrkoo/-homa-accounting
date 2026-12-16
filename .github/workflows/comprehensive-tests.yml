@@ -98,9 +98,9 @@ jobs:
           set +e
           PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-api.json npx playwright test tests/finance.spec.mjs --project=desktop
           api_status=$?
-          PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-browser.json npx playwright test
+          PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-browser.json npx playwright test --grep-invert '@opt-in'
           browser_status=$?
-          PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-finance.json npx playwright test --config=playwright.finance.config.mjs
+          PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-finance.json npx playwright test --config=playwright.finance.config.mjs --grep-invert '@opt-in'
           finance_status=$?
           PLAYWRIGHT_JSON_OUTPUT_NAME=/tmp/comprehensive-production.json HOMA_PRODUCTION_URL=http://127.0.0.1:8788 npx playwright test --config=playwright.production.config.mjs
           production_status=$?
