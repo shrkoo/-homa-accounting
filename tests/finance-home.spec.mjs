@@ -102,8 +102,10 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
   expect(initialViewport.homeWidth).toBeLessThanOrEqual(initialViewport.width);
   const touchTargets = await home.locator(".homa-home-bell,.homa-home-avatar,.homa-home-balance-top button,.homa-home-actions button,.homa-personal-nav button").evaluateAll(nodes => nodes.map(node => ({ selector:node.className || node.getAttribute("data-action") || node.tagName, height:node.getBoundingClientRect().height })));
   expect(touchTargets.every(target => target.height >= 44), JSON.stringify(touchTargets)).toBe(true);
-  await expect(home.locator(".homa-home-change")).toContainText("—");
-  await expect(home.locator(".homa-home-change")).not.toContainText("جدید");
+  const emptyChangeTexts = await home.locator(".homa-home-change").allTextContents();
+  expect(emptyChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
+  expect(emptyChangeTexts.join(" ")).not.toContain("جدید");
+  expect(emptyChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
   await home.locator('[data-action="toggle-balance"]').click();
   await expect(home.locator(".homa-home-balance-amount")).toHaveText("••••••");
   await page.reload();
@@ -125,8 +127,10 @@ test("Iran home uses real 30-day balances, Toman formatting, monthly comparisons
     { kind:"income", amount_minor:30000, occurred_on:dates.today }
   ]);
   expect(oneMonth.every(item=>item.status===201)).toBe(true);
-  await expect(home.locator(".homa-home-change")).toContainText("—");
-  await expect(home.locator(".homa-home-change")).not.toContainText("جدید");
+  const oneMonthChangeTexts = await home.locator(".homa-home-change").allTextContents();
+  expect(oneMonthChangeTexts.filter(value => value.includes("—"))).toHaveLength(2);
+  expect(oneMonthChangeTexts.join(" ")).not.toContain("جدید");
+  expect(oneMonthChangeTexts.join(" ")).not.toMatch(/Infinity|NaN/);
   const twoMonths = await addTransactions([
     { kind:"expense", amount_minor:10000, occurred_on:dates.previous },
     { kind:"income", amount_minor:20000, occurred_on:dates.previous }
