@@ -163,42 +163,42 @@ function home(){
  const incomeRows=monthRows.filter(isIncome),expenseRows=monthRows.filter(isExpense);
  const previousIncome=previousRows.filter(isIncome),previousExpense=previousRows.filter(isExpense);
  const incomeTotal=sum(incomeRows),expenseTotal=sum(expenseRows);
- const percent=(now,before,hasNow=true,hasBefore=true,requirePositiveBase=false)=>{if(!hasNow||!hasBefore||!Number.isFinite(Number(now))||!Number.isFinite(Number(before))||Number(before)===0||(requirePositiveBase&&Number(before)<0))return null;const v=(Number(now)-Number(before))/Math.abs(Number(before))*100;return Number.isFinite(v)?v:null};
  const formatPercent=v=>Math.abs(v)>999?(financeCountry()==="IR"?">۹۹۹٪":">999%"):formatNumber(Math.round(Math.abs(v)),financeCountry()==="IR"?"fa-IR-u-nu-arabext":"en-US",{maximumFractionDigits:0,signDisplay:"never"})+(financeCountry()==="IR"?"٪":"%");
- const change=(v,reverse,newLabel=false)=>{if(v===null)return newLabel?'<span class="homa-home-change is-neutral">جدید</span>':"";const extreme=Math.abs(v)>999,tone=extreme||v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=v>0?"↑":v<0?"↓":"→";return '<span class="homa-home-change '+tone+'"><b>'+arrow+'</b> '+formatPercent(v)+'</span>'};
+ const change=(v,reverse,arrowOnly=false)=>{const tone=v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=v>0?"↑":v<0?"↓":"→";return '<span class="homa-home-change '+tone+'"><b>'+arrow+'</b>'+(!arrowOnly?' '+formatPercent(v):"")+'</span>'};
  const previousIncomeTotal=sum(previousIncome),previousExpenseTotal=sum(previousExpense);
- const expensePct=percent(expenseTotal,previousExpenseTotal,true,true);
- const incomePct=percent(incomeTotal,previousIncomeTotal,true,true);
- const expenseChangeMarkup=change(expensePct,true,previousExpenseTotal===0&&expenseTotal>0);
- const incomeChangeMarkup=change(incomePct,false,previousIncomeTotal===0&&incomeTotal>0);
- const monthIncomeAll=sum(monthRows.filter(isIncome)),monthExpenseAll=sum(monthRows.filter(isExpense));
- const settledChecks=S.checks.filter(c=>currencyOf(c)===currency&&((c.direction==="incoming"&&c.status==="collected")||(c.direction==="outgoing"&&c.status==="paid"))&&String(c.settled_on||"")<=todayISO&&String(c.due_date||"")<=todayISO);
- const currentMonthCheckImpact=settledChecks.filter(c=>String(c.settled_on)>=month.start&&String(c.settled_on)<=todayISO).reduce((n,c)=>n+(c.direction==="incoming"?1:-1)*Number(c.amount_minor||0),0);
- const balanceBeforeMonth=(balance??0)-(monthIncomeAll-monthExpenseAll)-currentMonthCheckImpact;
- const balancePct=percent(balance,balanceBeforeMonth,balance!==null,true,true);
- const balanceChangeMarkup=balancePct===null?"":change(balancePct,false);
+ const incomeChangeMarkup=incomeTotal===0||previousIncomeTotal<0?"":previousIncomeTotal>0?change((incomeTotal-previousIncomeTotal)/previousIncomeTotal*100,false):previousIncomeTotal===0?change(1,false,true):"";
+ const expenseChangeMarkup=expenseTotal===0||previousExpenseTotal<0?"":previousExpenseTotal>0?change((expenseTotal-previousExpenseTotal)/previousExpenseTotal*100,true):previousExpenseTotal===0?change(1,true,true):"";
+ const monthlyNet=incomeTotal-expenseTotal;
+ const balanceBeforeMonth=balance===null?null:balance-monthlyNet;
  const tomanPromptKey=selected?"homa-toman-confirm:"+selected.id:"";let askToman=false;try{askToman=financeCountry()==="IR"&&currency!=="IRR"&&!!selected&&!localStorage.getItem(tomanPromptKey)}catch{}
  const moneyText=(n,c)=>homeMoney(n,c,selected?.currency_exponent??exp(c),true);
+ const balanceChangeMarkup=monthlyNet===0?"":'<span class="homa-home-change '+(monthlyNet>0?"is-positive":"is-negative")+'"><b>'+(monthlyNet>0?"↑":"↓")+'</b> '+(balanceBeforeMonth>0?formatPercent(monthlyNet/balanceBeforeMonth*100):'<bdi dir="ltr">'+esc(moneyText(Math.abs(monthlyNet),currency))+'</bdi>')+'</span>';
  const money=(n,c)=>'<bdi dir="ltr">'+esc(moneyText(n,c))+'</bdi>';
  const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':esc(Array.from(profile||"H")[0]||"H");
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
- const history=S.balanceHistory?.currency===currency?(S.balanceHistory.items||[]).filter(x=>{const day=String(x.date||x.day||x.occurred_on||"");return /^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=month.start&&day<=todayISO&&Number.isFinite(Number(x.balance_minor))}):[];
+ const chartStartDate=Number(todayISO.slice(8,10))<7?(()=>{const d=new Date(todayISO+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-13);return d.toISOString().slice(0,10)})():month.start;
+ const history=S.balanceHistory?.currency===currency?(S.balanceHistory.items||[]).filter(x=>{const day=String(x.date||x.day||x.occurred_on||"");return /^\\d{4}-\\d{2}-\\d{2}$/.test(day)&&day>=chartStartDate&&day<=todayISO&&Number.isFinite(Number(x.balance_minor))}):[];
  let chart="";
  if(currency){
-  const daily=[...new Map(history.map(x=>[String(x.date||x.day||x.occurred_on),{day:String(x.date||x.day||x.occurred_on),balance:Number(x.balance_minor)}])).values()].sort((a,b)=>a.day.localeCompare(b.day));
-  if(daily.length){
-  const values=daily.map(x=>x.balance),low=values.length?Math.min(...values):0,high=values.length?Math.max(...values):0,span=high-low;
-  const startTime=Date.parse(month.start+"T00:00:00Z"),endTime=Date.parse(todayISO+"T00:00:00Z"),totalTime=Math.max(1,endTime-startTime);
-  const points=daily.length===1?[[0,48],[260,48]]:daily.map(item=>{const x=Math.max(0,Math.min(260,(Date.parse(item.day+"T00:00:00Z")-startTime)/totalTime*260)),y=span===0?48:72-(item.balance-low)/span*52;return [Number(x.toFixed(2)),Number(y.toFixed(2))]});
-  const widths=points.slice(0,-1).map((p,i)=>points[i+1][0]-p[0]),secants=points.slice(0,-1).map((p,i)=>(points[i+1][1]-p[1])/widths[i]),tangents=new Array(points.length);
-  tangents[0]=secants[0];tangents[tangents.length-1]=secants[secants.length-1];
-  for(let i=1;i<points.length-1;i++){const before=secants[i-1],after=secants[i];if(before===0||after===0||before*after<0){tangents[i]=0;continue}const w1=2*widths[i]+widths[i-1],w2=widths[i]+2*widths[i-1];tangents[i]=(w1+w2)/(w1/before+w2/after)}
-  for(let i=0;i<secants.length;i++){if(secants[i]===0){tangents[i]=0;tangents[i+1]=0;continue}let alpha=tangents[i]/secants[i],beta=tangents[i+1]/secants[i];if(alpha<0){tangents[i]=0;alpha=0}if(beta<0){tangents[i+1]=0;beta=0}const q=alpha*alpha+beta*beta;if(q>9){const scale=3/Math.sqrt(q);tangents[i]=scale*alpha*secants[i];tangents[i+1]=scale*beta*secants[i]}}
-  let curve="M "+points[0][0]+" "+points[0][1];
-  for(let i=0;i<points.length-1;i++){const p1=points[i],p2=points[i+1],step=widths[i],c1x=p1[0]+step/3,c1y=p1[1]+tangents[i]*step/3,c2x=p2[0]-step/3,c2y=p2[1]-tangents[i+1]*step/3;curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1]}
-  const area=curve+" L"+points[points.length-1][0]+" 92 L"+points[0][0]+" 92 Z";
-  chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی ماه جاری")+'"><defs><linearGradient id="homa-home-wave-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(19 138 94)" stop-opacity=".20"/><stop offset="1" stop-color="rgb(19 138 94)" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#homa-home-wave-fill)"/><path d="'+curve+'" fill="none" stroke="rgb(19 138 94)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  const observed=[...new Map(history.map(x=>[String(x.date||x.day||x.occurred_on),{day:String(x.date||x.day||x.occurred_on),balance:Number(x.balance_minor)}])).values()].sort((a,b)=>a.day.localeCompare(b.day));
+  if(!observed.length){
+   chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'"><path d="M0 48 L260 48" fill="none" stroke="rgb(126 148 137)" stroke-width="2" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }else{
+   const byDay=new Map(observed.map(item=>[item.day,item.balance]));
+   const dates=[];for(let d=new Date(chartStartDate+"T00:00:00Z"),end=new Date(todayISO+"T00:00:00Z");d<=end;d.setUTCDate(d.getUTCDate()+1))dates.push(d.toISOString().slice(0,10));
+   let carry=observed[0].balance;
+   const series=dates.map(day=>{if(byDay.has(day))carry=byDay.get(day);return {day,balance:carry}});
+   const values=series.map(item=>item.balance),low=Math.min(...values),high=Math.max(...values),span=high-low;
+   const points=series.length===1?[[0,48],[260,48]]:series.map((item,i)=>[Number((i/(series.length-1)*260).toFixed(2)),Number((span===0?48:72-(item.balance-low)/span*52).toFixed(2))]);
+   const widths=points.slice(0,-1).map((p,i)=>points[i+1][0]-p[0]),secants=points.slice(0,-1).map((p,i)=>(points[i+1][1]-p[1])/widths[i]),tangents=new Array(points.length);
+   tangents[0]=secants[0];tangents[tangents.length-1]=secants[secants.length-1];
+   for(let i=1;i<points.length-1;i++){const before=secants[i-1],after=secants[i];if(before===0||after===0||before*after<0){tangents[i]=0;continue}const w1=2*widths[i]+widths[i-1],w2=widths[i]+2*widths[i-1];tangents[i]=(w1+w2)/(w1/before+w2/after)}
+   for(let i=0;i<secants.length;i++){if(secants[i]===0){tangents[i]=0;tangents[i+1]=0;continue}let alpha=tangents[i]/secants[i],beta=tangents[i+1]/secants[i];if(alpha<0){tangents[i]=0;alpha=0}if(beta<0){tangents[i+1]=0;beta=0}const q=alpha*alpha+beta*beta;if(q>9){const scale=3/Math.sqrt(q);tangents[i]=scale*alpha*secants[i];tangents[i+1]=scale*beta*secants[i]}}
+   let curve="M "+points[0][0]+" "+points[0][1],segments="";
+   for(let i=0;i<points.length-1;i++){const p1=points[i],p2=points[i+1],step=widths[i],c1x=p1[0]+step/3,c1y=p1[1]+tangents[i]*step/3,c2x=p2[0]-step/3,c2y=p2[1]-tangents[i+1]*step/3,command="M "+p1[0]+" "+p1[1]+" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1],delta=series[i+1].balance-series[i].balance,color=delta>0?"rgb(19 138 94)":delta<0?"rgb(214 58 65)":"rgb(126 148 137)";curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1];segments+='<path d="'+command+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>'}
+   const area=curve+" L260 92 L0 92 Z",trendColor=series[series.length-1].balance>=series[0].balance?"rgb(19 138 94)":"rgb(214 58 65)";
+   chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'"><defs><linearGradient id="homa-home-wave-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+trendColor+'" stop-opacity=".20"/><stop offset="1" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path d="'+area+'" fill="url(#homa-home-wave-fill)"/>'+segments+'</svg>';
   }
  }
  const header='<header class="homa-home-header"><div class="homa-home-brand"><span class="homa-home-logo">H</span><span>HomaAi</span></div><div class="homa-home-profile"><button class="homa-home-bell" type="button" aria-label="'+homeText("اعلان‌ها")+'" data-action="notifications">'+bell+(Number(S.unreadNotifications)>0?'<i class="homa-home-unread"></i>':"")+'</button><button class="homa-home-avatar" type="button" aria-label="'+homeText("پروفایل")+'" data-action="choose-avatar" data-bind="avatar">'+avatar+'</button></div></header>';
