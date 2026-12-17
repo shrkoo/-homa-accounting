@@ -187,35 +187,54 @@ function home(){
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
  let chart="";
  if(currency){
-  const monthStart=new Date(month.start+"T12:00:00Z");
-  const monthDayCount=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth()+1,0)).getUTCDate();
-  const dayCount=monthDayCount;
+  const todayDate=new Date(todayISO+"T12:00:00Z");
+  const validRows=monthRows.filter(tx=>/^\d{4}-\d{2}-\d{2}$/.test(String(tx.occurred_on||"")));
+  const firstTxDate=validRows.length?validRows.reduce((a,t)=>String(t.occurred_on)<a?String(t.occurred_on):a,String(validRows[0].occurred_on)):todayISO;
+  const firstDate=new Date(firstTxDate+"T12:00:00Z");
+  const sevenDaysAgo=new Date(todayDate);sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate()-6);
+  const chartStart=firstDate<sevenDaysAgo?firstDate:sevenDaysAgo;
+  const dayCount=Math.max(7,Math.floor((todayDate-chartStart)/86400000)+1);
   const dailyRows=new Map();
-  for(const tx of monthRows){const key=String(tx.occurred_on||"");if(!dailyRows.has(key))dailyRows.set(key,[]);dailyRows.get(key).push(tx)}
+  for(const tx of validRows){const key=String(tx.occurred_on);if(!dailyRows.has(key))dailyRows.set(key,[]);dailyRows.get(key).push(tx)}
   const dailySeries=[];
-  let running=Number(balanceBeforeMonth||0);
-  for(let dayNumber=1;dayNumber<=dayCount;dayNumber++){
-   const day=new Date(Date.UTC(monthStart.getUTCFullYear(),monthStart.getUTCMonth(),dayNumber,12)).toISOString().slice(0,10);
-   running+=monthlyFiguresFor(dailyRows.get(day)||[]).net;
-   dailySeries.push({date:day,balance:running});
+  let running=0;
+  for(let offset=0;offset<dayCount;offset++){
+   const date=new Date(chartStart);date.setUTCDate(date.getUTCDate()+offset);
+   const key=date.toISOString().slice(0,10);
+   running+=monthlyFiguresFor(dailyRows.get(key)||[]).net;
+   dailySeries.push({date:key,balance:running});
   }
-  const rawValues=dailySeries.map(point=>point.balance),weights=[1,2,3,2,1];
-  const values=rawValues.map((value,i)=>{let total=0,weightTotal=0;for(let offset=-2;offset<=2;offset++){const index=i+offset;if(index<0||index>=rawValues.length)continue;const weight=weights[offset+2];total+=rawValues[index]*weight;weightTotal+=weight}return weightTotal?total/weightTotal:value});
-  const low=Math.min(...values),high=Math.max(...values),span=high-low,top=12,bottom=78;
-  const points=values.map((value,i)=>[Number((i/(Math.max(1,values.length-1))*260).toFixed(2)),Number((span===0?45:bottom-(value-low)/(span/(bottom-top))).toFixed(2))]);
-  const fillDef='<defs><linearGradient id="homa-home-daily-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(19 138 94)" stop-opacity=".24"/><stop offset="1" stop-color="rgb(19 138 94)" stop-opacity="0"/></linearGradient></defs>';
-  if(span===0){
-   chart='<svg class="homa-home-chart is-flat" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="M0 45 L260 45 L260 92 L0 92 Z" fill="url(#homa-home-daily-fill)"/><path d="M0 45 L260 45" fill="none" stroke="rgb(19 138 94)" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  const transactionDays=[...dailyRows.keys()].sort(),distinctBalances=new Set(dailySeries.map(point=>point.balance)).size;
+  let values;
+  if(transactionDays.length<=1&&distinctBalances<5){
+   const finalValue=dailySeries.length?dailySeries[dailySeries.length-1].balance:0;
+   const amplitude=finalValue===0?1:finalValue;
+   values=Array.from({length:12},(_,i)=>{const t=i/11,eased=t*t*(3-2*t);return amplitude*eased});
   }else{
-   const widths=points.slice(0,-1).map((p,i)=>points[i+1][0]-p[0]),secants=points.slice(0,-1).map((p,i)=>(points[i+1][1]-p[1])/widths[i]),tangents=new Array(points.length);
-   tangents[0]=secants[0];tangents[tangents.length-1]=secants[secants.length-1];
-   for(let i=1;i<points.length-1;i++){const before=secants[i-1],after=secants[i];if(before===0||after===0||before*after<0){tangents[i]=0;continue}const w1=2*widths[i]+widths[i-1],w2=widths[i]+2*widths[i-1];tangents[i]=(w1+w2)/(w1/before+w2/after)}
-   for(let i=0;i<secants.length;i++){if(secants[i]===0){tangents[i]=0;tangents[i+1]=0;continue}let alpha=tangents[i]/secants[i],beta=tangents[i+1]/secants[i];if(alpha<0){tangents[i]=0;alpha=0}if(beta<0){tangents[i+1]=0;beta=0}const q=alpha*alpha+beta*beta;if(q>9){const scale=3/Math.sqrt(q);tangents[i]=scale*alpha*secants[i];tangents[i+1]=scale*beta*secants[i]}}
-   let curve="M "+points[0][0]+" "+points[0][1];
-   for(let i=0;i<points.length-1;i++){const p1=points[i],p2=points[i+1],step=widths[i],c1x=p1[0]+step/3,c1y=p1[1]+tangents[i]*step/3,c2x=p2[0]-step/3,c2y=p2[1]-tangents[i+1]*step/3;curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1]}
-   const lastX=points[points.length-1][0],area=curve+" L "+lastX+" 92 L 0 92 Z";
-   chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#homa-home-daily-fill)"/><path d="'+curve+'" fill="none" stroke="rgb(19 138 94)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+   values=dailySeries.map(point=>point.balance);
   }
+  const low=Math.min(...values),high=Math.max(...values),rawSpan=high-low;
+  const padding=rawSpan===0?Math.max(1,Math.abs(high)*.08):rawSpan*.12;
+  const minValue=low-padding,maxValue=high+padding,span=maxValue-minValue;
+  const top=10,bottom=82;
+  const points=values.map((value,i)=>[Number((i/(Math.max(1,values.length-1))*260).toFixed(2)),Number((bottom-(value-minValue)/span*(bottom-top)).toFixed(2))]);
+  const fillDef='<defs><linearGradient id="homa-home-daily-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(19 138 94)" stop-opacity=".28"/><stop offset="1" stop-color="rgb(19 138 94)" stop-opacity="0"/></linearGradient></defs>';
+  let curve="M "+points[0][0]+" "+points[0][1];
+  if(transactionDays.length>1){
+   for(let i=0;i<points.length-1;i++){
+    const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+    curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1];
+   }
+  }else{
+   for(let i=0;i<points.length-1;i++){
+    const p1=points[i],p2=points[i+1],dx=p2[0]-p1[0];
+    curve+=" C "+(p1[0]+dx/3)+" "+p1[1]+" "+(p2[0]-dx/3)+" "+p2[1]+" "+p2[0]+" "+p2[1];
+   }
+  }
+  const lastX=points[points.length-1][0],area=curve+" L "+lastX+" 92 L 0 92 Z";
+  chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#homa-home-daily-fill)"/><path d="'+curve+'" fill="none" stroke="rgb(19 138 94)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
  }
  const header='<header class="homa-home-header"><div class="homa-home-brand"><span class="homa-home-logo">H</span><span>HomaAi</span></div><div class="homa-home-profile"><button class="homa-home-bell" type="button" aria-label="'+homeText("اعلان‌ها")+'" data-action="notifications">'+bell+(Number(S.unreadNotifications)>0?'<i class="homa-home-unread"></i>':"")+'</button><button class="homa-home-avatar" type="button" aria-label="'+homeText("پروفایل")+'" data-action="choose-avatar" data-bind="avatar">'+avatar+'</button></div></header>';
  const intro='<section class="homa-home-intro"><h1>'+homeText("سلام،")+' <bdi dir="auto" data-bind="name">'+name+'</bdi></h1><p class="homa-home-subtitle">'+homeText("وضعیت مالی شما در این ماه")+'</p></section>';
