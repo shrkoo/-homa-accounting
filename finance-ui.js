@@ -187,7 +187,7 @@ function home(){
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
  let chart="";
  if(currency&&matching.length){
-  const validRows=matching.filter(tx=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(tx.occurred_on||""))&&String(tx.occurred_on)<=todayISO);
+  const validRows=matching.filter(tx=>/^\d{4}-\d{2}-\d{2}$/.test(String(tx.occurred_on||""))&&String(tx.occurred_on)<=todayISO);
   if(validRows.length){
    const dailyNet=new Map();
    for(const tx of validRows){
