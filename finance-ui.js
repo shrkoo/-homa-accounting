@@ -835,7 +835,7 @@ const EXPENSE_CATEGORY_DEFS=[
 function expenseCategoryRecord(def){return S.categories.find(c=>c.kind==="expense"&&(String(c.category_key||"").toLowerCase()===def.key||def.match(c)))}
 function expenseCategoryId(key){const def=EXPENSE_CATEGORY_DEFS.find(x=>x.key===key)||EXPENSE_CATEGORY_DEFS[4];return String(expenseCategoryRecord(def)?.id||"")}
 function expenseCategoryChoicesMarkup(selectedId){return EXPENSE_CATEGORY_DEFS.map(def=>{const c=expenseCategoryRecord(def);return c?'<button type="button" data-category-choice="'+esc(c.id)+'" class="'+(String(selectedId)===String(c.id)?"active":"")+'">'+def.label+'</button>':""}).join("")}
-async function ensureExpenseCategories(){for(const def of EXPENSE_CATEGORY_DEFS){if(expenseCategoryRecord(def))continue;const result=await api("categories","POST",{kind:"expense",name_fa:def.name_fa,name_en:def.name_en,name_ku:def.name_ku,name_ar:def.name_ar,name_tr:def.name_tr,name_es:def.name_es,name_fr:def.name_fr,name_de:def.name_de});if(result?.item)S.categories.push(result.item)}}
+async function ensureExpenseCategories(){for(const def of EXPENSE_CATEGORY_DEFS){if(expenseCategoryRecord(def))continue;const result=await api("categories","POST",{kind:"expense",category_key:def.key,name_fa:def.name_fa,name_en:def.name_en,name_ku:def.name_ku,name_ar:def.name_ar,name_tr:def.name_tr,name_es:def.name_es,name_fr:def.name_fr,name_de:def.name_de});if(result?.item)S.categories.push(result.item)}}
 
 function categoryIcon(c){const key=String(c?.category_key||c?.key||"").toLowerCase();const icons={food:"🍴",housing:"🏠",transport:"🚗",health:"🩺",shopping:"🛍️",bills:"🧾",education:"📚",other_expense:"📦",salary:"💼",business:"🏢",gift:"🎁",other_income:"💰"};return c?.icon||icons[key]||"📌"}
 function transactionForm(kind,t){
