@@ -615,7 +615,7 @@ body.finance-sheet-open .finance-nav{display:none!important}
 .finance-help-sheet header strong{min-width:0;font-size:15px;line-height:1.6}
 .finance-help-close{flex:0 0 40px;width:40px;height:40px;border:0;border-radius:50%;background:#e8f0ea;color:#254d39;font-size:25px}
 .finance-help-sheet>p{margin:12px 0 4px;color:#62776a;font-size:12px}
-.finance-help-sheet ol{margin:6px 0 12px;padding-inline-start:24px;font-size:13px;line-height:2}
+.finance-help-sheet ol{margin:6px 0 12px;padding-inline-start:24px;font-size:13px;line-height:2;list-style-type:persian}
 .finance-help-sheet li{padding-inline-start:3px;margin:4px 0}
 .finance-help-sheet .finance-ai-guide{width:100%;min-height:46px;margin-top:8px}
 
