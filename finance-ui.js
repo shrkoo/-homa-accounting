@@ -169,9 +169,10 @@ function home(){
  const percentUnit=loc()==="fa"?"٪":"%",formatPercent=v=>homeFormatNumber(Math.round(Math.abs(v)))+percentUnit,signedPercent=v=>(v>0?"+":v<0?"−":"")+formatPercent(v);
  const change=(v,reverse,arrowOnly=false)=>{const tone=v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=v>0?"↑":v<0?"↓":"→";return '<span class="homa-home-change '+tone+'"><b>'+arrow+'</b>'+(!arrowOnly?' '+signedPercent(v):"")+'</span>'};
  const previousIncomeTotal=sum(previousIncome),previousExpenseTotal=sum(previousExpense);
- const incomeChangeMarkup=previousIncome.length>0?(previousIncomeTotal>0?change((incomeTotal-previousIncomeTotal)/previousIncomeTotal*100,false):incomeTotal>0?change(1,false,true):""):(incomeTotal>0?change(1,false,true):"");
+ const incomeNoHistoryMarkup=incomeTotal<=0?(expenseTotal>0?change(-1,false,true):""):expenseTotal>incomeTotal?'<span class="homa-home-change is-negative"><b>↓</b> −'+formatPercent(Math.min(999,(expenseTotal-incomeTotal)/incomeTotal*100))+' کسری</span>':'<span class="homa-home-change is-positive"><b>↑</b> '+formatPercent((incomeTotal-expenseTotal)/incomeTotal*100)+' پس‌انداز</span>';
+ const incomeChangeMarkup=previousIncome.length>0?(previousIncomeTotal>0?change((incomeTotal-previousIncomeTotal)/previousIncomeTotal*100,false):incomeTotal>0?change(1,false,true):""):incomeNoHistoryMarkup;
  const expenseRatio=incomeTotal>0?expenseTotal/incomeTotal*100:null;
- const expenseNoHistoryMarkup=incomeTotal<=0?change(-1,false,true):'<span class="homa-home-change is-neutral homa-home-expense-ratio">'+(expenseRatio<1?"کمتر از ۱٪":homeFormatNumber(Math.round(expenseRatio))+"٪ از درآمد")+"</span>";
+ const expenseNoHistoryMarkup=incomeTotal<=0?(expenseTotal>0?change(-1,false,true):""):'<span class="homa-home-change '+(expenseRatio>100?"is-negative":"is-neutral")+' homa-home-expense-ratio">'+(expenseRatio<1?"کمتر از ۱٪":homeFormatNumber(Math.round(expenseRatio))+"٪ از درآمد")+"</span>";
  const expenseChangeMarkup=previousExpense.length>0?(previousExpenseTotal>0?change((expenseTotal-previousExpenseTotal)/previousExpenseTotal*100,true):expenseTotal>0?change(1,true,true):""):expenseNoHistoryMarkup;
  const monthlyNet=incomeTotal-expenseTotal;
  const balanceBeforeMonth=balance===null?null:balance-monthlyNet;
@@ -180,7 +181,7 @@ function home(){
  const balancePct=balanceBeforeMonth>0?monthlyNet/balanceBeforeMonth*100:null;
  const balanceChipAmount=homeMoney(Math.abs(monthlyNet),currency,selected?.currency_exponent??exp(currency),true).replace(/^(تومان|ریال)\s*/,"");
  const balanceChipText=balancePct!==null&&Math.abs(balancePct)<=999?signedPercent(balancePct):(monthlyNet>0?"+":"−")+balanceChipAmount+((currency==="IRT"||prefersToman(currency))?" تومان":"");
- const balanceChangeMarkup=monthlyNet===0?"":'<span class="homa-home-change '+(monthlyNet>0?"is-positive":"is-negative")+'"><b>'+(monthlyNet>0?"↑":"↓")+'</b> '+balanceChipText+'</span>';
+ const balanceChangeMarkup=monthlyNet===0?"":'<span class="homa-home-change '+(monthlyNet>0?"is-positive":"is-negative")+'"><b>'+(monthlyNet>0?"↑":"↓")+'</b> '+balanceChipText+' <small class="homa-home-change-period" style="font-size:10px;font-weight:400;color:#8b9690">این ماه</small></span>';
  const money=(n,c)=>'<bdi dir="ltr">'+esc(moneyText(n,c))+'</bdi>';
  const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':avatarInitial;
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
