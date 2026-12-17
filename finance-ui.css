@@ -803,3 +803,19 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #homa-transfer-bottom-sheet .finance-transfer-account-label{display:block;color:inherit;font:inherit}
 #homa-transfer-bottom-sheet .finance-transfer-account-trigger{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #homa-transfer-bottom-sheet .finance-transfer-native-account-select{pointer-events:none!important}
+
+
+/* Transfer sheet: keep the full form scrollable above a non-overlapping submit action. */
+#homa-transfer-bottom-sheet{position:fixed!important;inset:0!important;z-index:10000!important;pointer-events:none!important}
+#homa-transfer-bottom-sheet .homa-transfer-sheet-backdrop{position:fixed!important;inset:0!important;z-index:0!important;width:100%!important;height:100%!important;border:0!important;background:rgba(13,31,22,.48)!important;backdrop-filter:blur(3px)}
+#homa-transfer-bottom-sheet .homa-transfer-bottom-panel{position:fixed!important;z-index:1!important;inset:auto 0 0!important;width:min(100%,600px)!important;max-width:600px!important;height:var(--finance-visual-height,100dvh)!important;max-height:var(--finance-visual-height,100dvh)!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;box-sizing:border-box!important;padding:calc(10px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom))!important;border-radius:24px 24px 0 0!important}
+#homa-transfer-bottom-sheet .homa-transfer-sheet-heading{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:44px!important;margin:0 0 10px!important}
+#homa-transfer-bottom-sheet .homa-transfer-sheet-heading h2{margin:0!important;font-size:18px!important;font-weight:800!important}
+#homa-transfer-bottom-sheet .homa-transfer-sheet-content{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important;pointer-events:auto!important}
+#homa-transfer-bottom-sheet #finance-transfer-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#homa-transfer-bottom-sheet #finance-transfer-form .finance-transaction-fields{display:grid!important;grid-auto-rows:max-content!important;gap:12px!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:2px 2px 16px!important}
+#homa-transfer-bottom-sheet #finance-transfer-form>[data-form-submit]{position:static!important;inset:auto!important;z-index:auto!important;flex:0 0 auto!important;width:100%!important;min-height:52px!important;margin:8px 0 0!important;box-shadow:none!important}
+#homa-transfer-bottom-sheet .homa-transfer-sheet-heading,#homa-transfer-bottom-sheet .homa-transfer-sheet-content,#homa-transfer-bottom-sheet .homa-transfer-bottom-panel{pointer-events:auto!important}
+.finance-transfer-guide-overlay{position:fixed!important;z-index:10040!important;inset:0!important;align-items:center!important;justify-content:center!important;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain!important}
+.finance-transfer-guide-overlay .finance-help-backdrop{position:fixed!important;inset:0!important;touch-action:none!important}
+.finance-transfer-guide-overlay .finance-help-sheet{width:min(100%,520px)!important;max-height:min(82dvh,620px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;border:1px solid #d6e7dc!important;border-radius:22px!important;border-bottom:1px solid #d6e7dc!important;box-shadow:0 18px 50px rgba(17,52,32,.28)!important;touch-action:pan-y!important}
