@@ -1304,3 +1304,6 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 body.finance-stats-active{background:linear-gradient(180deg,#f5faf6 0%,#fbfdfb 100%)!important}
 #finance-stats-view .finance-stats-title-row{direction:ltr!important}
 #finance-stats-view .finance-stats-title-row h2{direction:rtl!important}
+
+body.finance-stats-active .auth-layout{display:block!important;width:100%!important;padding:0!important}
+body.finance-stats-active .form-side{display:block!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important}
