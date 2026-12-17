@@ -1732,12 +1732,12 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-legend-row>i{display:none!important}
 #finance-stats-view .finance-stats-legend-row>span{
  grid-column:1!important;color:#1B1F1D!important;
- font-size:17px!important;font-weight:700!important;opacity:1!important;
+ font-size:15px!important;font-weight:700!important;opacity:1!important;
  direction:rtl!important;text-align:right!important;
 }
 #finance-stats-view .finance-stats-legend-row>b{
  grid-column:2!important;min-width:42px!important;
- font-size:16px!important;font-weight:800!important;
+ font-size:15px!important;font-weight:800!important;
  opacity:1!important;text-align:right!important;
 }
 #finance-stats-view .finance-stats-legend-row:nth-child(1)>b{color:#E07B1A!important}
