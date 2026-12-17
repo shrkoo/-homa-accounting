@@ -178,7 +178,7 @@ function home(){
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
  const chartStartDate=Number(todayISO.slice(8,10))<7?(()=>{const d=new Date(todayISO+"T00:00:00Z");d.setUTCDate(d.getUTCDate()-13);return d.toISOString().slice(0,10)})():month.start;
- const history=S.balanceHistory?.currency===currency?(S.balanceHistory.items||[]).filter(x=>{const day=String(x.date||x.day||x.occurred_on||"");return /^\\d{4}-\\d{2}-\\d{2}$/.test(day)&&day>=chartStartDate&&day<=todayISO&&Number.isFinite(Number(x.balance_minor))}):[];
+ const history=S.balanceHistory?.currency===currency?(S.balanceHistory.items||[]).filter(x=>{const day=String(x.date||x.day||x.occurred_on||"");return /^\d{4}-\d{2}-\d{2}$/.test(day)&&day>=chartStartDate&&day<=todayISO&&Number.isFinite(Number(x.balance_minor))}):[];
  let chart="";
  if(currency){
   const observed=[...new Map(history.map(x=>[String(x.date||x.day||x.occurred_on),{day:String(x.date||x.day||x.occurred_on),balance:Number(x.balance_minor)}])).values()].sort((a,b)=>a.day.localeCompare(b.day));
