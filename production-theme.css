@@ -103,7 +103,7 @@ body.finance-transfer-page-active .auth-layout{
 body.finance-transfer-page-active .form-side{
   display:flex!important;position:relative!important;flex-direction:column!important;justify-content:flex-start!important;
   width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;
-  margin:0!important;padding:0 0 calc(82px + env(safe-area-inset-bottom))!important;
+  margin:0!important;padding:0!important;
   overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;
 }
 body.finance-transfer-page-active .auth-header{
