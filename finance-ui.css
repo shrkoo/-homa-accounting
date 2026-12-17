@@ -983,3 +983,9 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
  #finance-stats-view .finance-stats-legend-row>b{font-size:10px}
  #finance-stats-view .finance-stats-bar-pair{gap:1px}
 }
+
+/* Stats-only page canvas tint; no shared screen styling. */
+body.finance-stats-active #account-dashboard,
+body.finance-stats-active #finance-app-root{
+ background:linear-gradient(180deg,#f4faf5 0%,#fbfdfb 100%)!important;
+}
