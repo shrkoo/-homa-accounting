@@ -170,17 +170,17 @@ function home(){
  const currentFigures=monthlyFiguresFor(monthRows),previousFigures=monthlyFiguresFor(previousRows);
  const incomeTotal=currentFigures.income,expenseTotal=currentFigures.expense;
  const percentUnit=loc()==="fa"?"٪":"%",formatPercent=v=>homeFormatNumber(Math.round(Math.abs(v)))+percentUnit;
- const change=(v,reverse,forceUp=false)=>{const tone=v===0?"is-neutral":((reverse?v<0:v>0)?"is-positive":"is-negative"),arrow=forceUp?"↑":v>0?"↑":v<0?"↓":"→",style=tone==="is-positive"?"background:rgba(22,163,98,.13);color:#168653":tone==="is-negative"?"background:rgba(220,65,75,.12);color:#cf3947":"background:rgba(130,145,136,.13);color:#78877f";return '<span class="homa-home-change '+tone+'" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin-top:9px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;white-space:nowrap;'+style+'"><b>'+arrow+'</b> '+formatPercent(v)+'</span>'};
- const incomeChangeMarkup=previousFigures.income>0?change((currentFigures.income-previousFigures.income)/previousFigures.income*100,false):change(100,false,true);
- const expenseShare=incomeTotal>0?expenseTotal/incomeTotal*100:0;
- const expenseChangeMarkup=previousFigures.expense>0?change((currentFigures.expense-previousFigures.expense)/previousFigures.expense*100,true):change(expenseShare,true,true);
+ const change=v=>{const tone=v>0?"is-positive":v<0?"is-negative":"is-neutral",arrow=v>0?"↑":v<0?"↓":"→",style=tone==="is-positive"?"background:rgba(22,163,98,.13);color:#168653":tone==="is-negative"?"background:rgba(220,65,75,.12);color:#cf3947":"background:rgba(130,145,136,.13);color:#78877f";return '<span class="homa-home-change '+tone+'" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;gap:4px;width:max-content;max-width:100%;margin-top:9px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;line-height:1.7;white-space:nowrap;'+style+'"><b>'+arrow+'</b> '+formatPercent(v)+'</span>'};
+ const percentChange=(current,previous,hadPrevious)=>!hadPrevious?(current>0?100:0):previous>0?(current-previous)/previous*100:(current>0?100:0);
+ const incomeChangeMarkup=change(percentChange(currentFigures.income,previousFigures.income,previousIncome.length>0));
+ const expenseChangeMarkup=change(percentChange(currentFigures.expense,previousFigures.expense,previousExpense.length>0));
  const monthlyNet=currentFigures.net;
  const balanceBeforeMonth=balance===null?null:balance-monthlyNet;
  const tomanPromptKey=selected?"homa-toman-confirm:"+selected.id:"";let askToman=false;try{askToman=financeCountry()==="IR"&&currency!=="IRR"&&!!selected&&!localStorage.getItem(tomanPromptKey)}catch{}
  const moneyText=(n,c)=>homeMoney(n,c,selected?.currency_exponent??exp(c),true);
  const balanceChipAmount=homeMoney(Math.abs(monthlyNet),currency,selected?.currency_exponent??exp(currency),true).replace(/^(تومان|ریال)\s*/,"");
  const balanceChipText=(monthlyNet>0?"+":monthlyNet<0?"−":"")+balanceChipAmount+((currency==="IRT"||prefersToman(currency))?" تومان":"");
- const balanceChangeMarkup='<span class="homa-home-change '+(monthlyNet>0?"is-positive":monthlyNet<0?"is-negative":"is-neutral")+'"><b>'+(monthlyNet>0?"↑":monthlyNet<0?"↓":"→")+'</b> '+balanceChipText+' <small class="homa-home-change-period" style="font-size:10px;font-weight:400;color:#8b9690">این ماه</small></span>';
+ const balanceChangeMarkup='<span class="homa-home-change '+(monthlyNet>0?"is-positive":monthlyNet<0?"is-negative":"is-neutral")+'" style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:'+(monthlyNet>0?"rgba(22,163,98,.13)":monthlyNet<0?"rgba(220,65,75,.12)":"rgba(130,145,136,.13)")+';color:'+(monthlyNet>0?"#168653":monthlyNet<0?"#cf3947":"#78877f")+'"><b>'+(monthlyNet>0?"↑":monthlyNet<0?"↓":"→")+'</b> '+balanceChipText+' <small class="homa-home-change-period" style="font-size:10px;font-weight:400;color:inherit;opacity:.7">این ماه</small></span>';
  const money=(n,c)=>'<bdi dir="ltr">'+esc(moneyText(n,c))+'</bdi>';
  const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':avatarInitial;
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
