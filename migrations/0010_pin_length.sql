@@ -1,0 +1,1 @@
+ALTER TABLE user_security ADD COLUMN pin_length INTEGER NOT NULL DEFAULT 6;

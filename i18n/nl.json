@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "locale": "nl",
+    "direction": "ltr",
+    "status": "needs-review",
+    "needsReview": true
+  },
+  "brand": {
+    "tagline": "Inzicht bij elke financiële beslissing"
+  },
+  "login": {
+    "kicker": "WELKOM TERUG",
+    "title": "Log in op je account",
+    "description": "Vul je accountgegevens in om verder te gaan.",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "passwordPlaceholder": "Vul je wachtwoord in",
+    "remember": "Onthoud mij",
+    "forgot": "Wachtwoord vergeten?",
+    "submit": "Inloggen",
+    "noAccount": "Nog geen account?",
+    "create": "Account aanmaken"
+  },
+  "register": {
+    "kicker": "AAN DE SLAG",
+    "title": "Maak je account aan",
+    "description": "Vul je gegevens in om je Homa-account aan te maken.",
+    "name": "Volledige naam",
+    "namePlaceholder": "Voor- en achternaam",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "passwordPlaceholder": "Minimaal 10 tekens, met letters en cijfers",
+    "confirm": "Wachtwoord bevestigen",
+    "confirmPlaceholder": "Voer je wachtwoord opnieuw in",
+    "continue": "Verder naar landkeuze",
+    "already": "Heb je al een account?",
+    "signIn": "Inloggen",
+    "step1": "Stap 1 van 2",
+    "step2": "Stap 2 van 2"
+  },
+  "country": {
+    "kicker": "REGIONALE VOORKEUREN",
+    "title": "Kies je land",
+    "description": "Je regionale voorkeuren worden automatisch voorgesteld.",
+    "label": "Land",
+    "placeholder": "Landen zoeken",
+    "choose": "Kies een land",
+    "search": "Zoek op landnaam of code",
+    "suggested": "Aanbevolen voor je apparaat",
+    "all": "Alle landen",
+    "language": "App-taal",
+    "currency": "Valuta",
+    "calendar": "Kalender",
+    "timezone": "Tijdzone",
+    "numbering": "Cijfersysteem",
+    "back": "Terug",
+    "create": "Account aanmaken",
+    "close": "Sluiten",
+    "initialPrompt": "Kies een land om te beginnen."
+  },
+  "forgot": {
+    "kicker": "ACCOUNT HERSTELLEN",
+    "title": "Wachtwoord vergeten",
+    "description": "Er wordt een eenmalige herstelcode naar je e-mail gestuurd.",
+    "email": "E-mailadres",
+    "submit": "Herstelcode versturen",
+    "back": "Terug naar inloggen"
+  },
+  "verify": {
+    "kicker": "NOG ÉÉN STAP",
+    "title": "Bevestig je e-mailadres",
+    "description": "Voer de zescijferige code uit je e-mail in.",
+    "code": "Verificatiecode",
+    "submit": "E-mail bevestigen",
+    "resend": "Code opnieuw versturen"
+  },
+  "reset": {
+    "kicker": "ACCOUNTBEVEILIGING",
+    "title": "Kies een nieuw wachtwoord",
+    "description": "Voer de herstelcode en je nieuwe wachtwoord in.",
+    "code": "Herstelcode",
+    "password": "Nieuw wachtwoord",
+    "submit": "Nieuw wachtwoord opslaan"
+  },
+  "settings": {
+    "title": "Regionale voorkeuren",
+    "description": "Pas taal, valuta, kalender en cijfers afzonderlijk aan.",
+    "country": "Land",
+    "language": "Taal",
+    "currency": "Valuta",
+    "calendar": "Kalender",
+    "timezone": "Tijdzone",
+    "numbering": "Cijfersysteem",
+    "save": "Voorkeuren opslaan",
+    "confirmCountry": "Land bevestigen en standaardinstellingen toepassen",
+    "logout": "Uitloggen",
+    "welcome": "Welkom",
+    "ready": "Je account is klaar.",
+    "kicker": "ACCOUNTINSTELLINGEN",
+    "setupNotice": "Bevestig je land om de regionale standaardinstellingen op te slaan."
+  },
+  "general": {
+    "secure": "Beveiligde accountomgeving",
+    "privacy": "Je privacy en gegevensbeveiliging staan voorop",
+    "symbol": "Symbool",
+    "gregorian": "Gregoriaans",
+    "persian": "Perzisch",
+    "ummalqura": "Islamitisch (Umm al-Qura)",
+    "toman": "Iraanse toman",
+    "rial": "Iraanse rial (IRR)",
+    "privacyNote": "Je gegevens worden alleen gebruikt om accountdiensten te leveren.",
+    "showPassword": "Wachtwoord tonen",
+    "hidePassword": "Wachtwoord verbergen",
+    "currencyUnit": "Weergave-eenheid van valuta"
+  },
+  "errors": {
+    "required": "Dit veld is verplicht.",
+    "invalidEmail": "Voer een geldig e-mailadres in.",
+    "passwordPolicy": "Gebruik minstens 10 tekens, met een letter en een cijfer.",
+    "passwordMismatch": "De wachtwoorden komen niet overeen.",
+    "invalidCode": "Voer de zescijferige code in.",
+    "countryRequired": "Kies een geldig land.",
+    "emailConfig": "E-mailverzending is nog niet ingesteld.",
+    "emailFailed": "De e-mail kon niet worden verzonden. Probeer het later opnieuw.",
+    "generic": "Het verzoek kon niet worden voltooid. Probeer het opnieuw."
+  },
+  "messages": {
+    "emailSent": "Er is een verificatiecode naar je e-mailadres gestuurd.",
+    "verified": "Je e-mailadres is bevestigd.",
+    "resetSent": "Als er een bevestigd account met dit e-mailadres bestaat, is een herstelcode verzonden.",
+    "passwordChanged": "Je wachtwoord is gewijzigd. Je kunt nu inloggen.",
+    "saved": "Je voorkeuren zijn opgeslagen.",
+    "countryDefaults": "Als je van land verandert, worden de regionale voorkeuren teruggezet naar de standaardwaarden van het nieuwe land. Doorgaan?",
+    "retry": "Opnieuw proberen",
+    "privacy": "We respecteren je privacy.",
+    "loading": "Bezig…"
+  },
+  "regional": {
+    "dateFormat": "Datumnotatie",
+    "numberFormat": "Getalnotatie"
+  }
+}

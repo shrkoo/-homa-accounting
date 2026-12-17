@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "baseline": {
+    "workflow": "Comprehensive regression suite",
+    "run": 46,
+    "codeSha": "c2e2812d9877c2c816af221abe17cd41e5856e32",
+    "workflowHeadSha": "2d133aa22fec79c81b7dc6e6c6a0318f924bba2d",
+    "passed": 135,
+    "failed": 30,
+    "skipped": 0
+  },
+  "failures": [
+    {
+      "project": "mobile-360",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-360",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-360",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "mobile-360-en",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-360-en",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-360-en",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-ui.spec.mjs",
+      "title": "personal finance UI creates accounts and transactions and refreshes balance, activity and stats"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-ui.spec.mjs",
+      "title": "finance home layout stays inside mobile viewport and follows the selected language"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/finance-ui.spec.mjs",
+      "title": "transaction history sheet supports search, filters, day grouping and expansion"
+    },
+    {
+      "project": "mobile-390",
+      "file": "tests/receipt-scan-ui.spec.mjs",
+      "title": "manual receipt attachment and expense/income/transfer ledger stay consistent"
+    },
+    {
+      "project": "mobile-390-fa",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-390-fa",
+      "file": "tests/finance-mobile.spec.mjs",
+      "title": "IRR unit selector, real local expense/income/transfer saves, and mobile form geometry"
+    },
+    {
+      "project": "mobile-390-fa",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-390-fa",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "mobile-412",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-412",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-412",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "mobile-412",
+      "file": "tests/receipt-scan-ui.spec.mjs",
+      "title": "manual receipt attachment and expense/income/transfer ledger stay consistent"
+    },
+    {
+      "project": "mobile-412-en",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "mobile-412-en",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "mobile-412-en",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "desktop",
+      "file": "tests/finance-actions.spec.mjs",
+      "title": "finance action sheets handle no-account, expense, income, transfer and validation"
+    },
+    {
+      "project": "desktop",
+      "file": "tests/finance-mobile.spec.mjs",
+      "title": "IRR unit selector, real local expense/income/transfer saves, and mobile form geometry"
+    },
+    {
+      "project": "desktop",
+      "file": "tests/finance-responsive-calendar.spec.mjs",
+      "title": "360x740 finance scrolling, visible form actions, account card and Persian calendar"
+    },
+    {
+      "project": "desktop",
+      "file": "tests/finance-sheet-measure.spec.mjs",
+      "title": "home transaction sheet scrolls internally and keeps bottom navigation clear"
+    },
+    {
+      "project": "theme-360",
+      "file": "tests/theme-locale-audit.spec.mjs",
+      "title": "single light theme, readable forms, translated screens and alerts in all eight locales"
+    },
+    {
+      "project": "theme-390",
+      "file": "tests/theme-locale-audit.spec.mjs",
+      "title": "single light theme, readable forms, translated screens and alerts in all eight locales"
+    }
+  ]
+}

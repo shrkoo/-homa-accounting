@@ -1,0 +1,32 @@
+{
+  "source": "Initial authored interface translations; native-speaker review required before production.",
+  "needsReviewLocales": [
+    "prs",
+    "ckb",
+    "kmr",
+    "tr",
+    "az",
+    "ur",
+    "ps",
+    "he",
+    "ru",
+    "de",
+    "fr",
+    "es",
+    "pt",
+    "it",
+    "zh",
+    "ja",
+    "ko",
+    "hi",
+    "bn",
+    "id",
+    "ms",
+    "nl",
+    "pl",
+    "uk",
+    "sv",
+    "th",
+    "vi"
+  ]
+}

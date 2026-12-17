@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "locale": "ko",
+    "direction": "ltr",
+    "status": "needs-review",
+    "needsReview": true
+  },
+  "brand": {
+    "tagline": "모든 금융 결정에 지혜를"
+  },
+  "login": {
+    "kicker": "다시 만나 반갑습니다",
+    "title": "계정에 로그인",
+    "description": "계속하려면 계정 정보를 입력하세요.",
+    "email": "이메일 주소",
+    "password": "비밀번호",
+    "passwordPlaceholder": "비밀번호 입력",
+    "remember": "로그인 상태 유지",
+    "forgot": "비밀번호를 잊으셨나요?",
+    "submit": "로그인",
+    "noAccount": "계정이 없으신가요?",
+    "create": "계정 만들기"
+  },
+  "register": {
+    "kicker": "시작하기",
+    "title": "계정 만들기",
+    "description": "Homa 계정을 만들려면 정보를 입력하세요.",
+    "name": "이름",
+    "namePlaceholder": "이름과 성",
+    "email": "이메일 주소",
+    "password": "비밀번호",
+    "passwordPlaceholder": "영문자와 숫자를 포함해 10자 이상",
+    "confirm": "비밀번호 확인",
+    "confirmPlaceholder": "비밀번호를 다시 입력하세요",
+    "continue": "국가 선택으로 계속",
+    "already": "이미 계정이 있으신가요?",
+    "signIn": "로그인",
+    "step1": "1단계 / 2",
+    "step2": "2단계 / 2"
+  },
+  "country": {
+    "kicker": "지역 설정",
+    "title": "국가 선택",
+    "description": "지역 설정이 자동으로 추천됩니다.",
+    "label": "국가",
+    "placeholder": "국가 검색",
+    "choose": "국가를 선택하세요",
+    "search": "국가 이름 또는 코드로 검색",
+    "suggested": "기기에 맞는 추천",
+    "all": "모든 국가",
+    "language": "앱 언어",
+    "currency": "통화",
+    "calendar": "달력",
+    "timezone": "시간대",
+    "numbering": "숫자 체계",
+    "back": "뒤로",
+    "create": "계정 만들기",
+    "close": "닫기",
+    "initialPrompt": "시작하려면 국가를 선택하세요."
+  },
+  "forgot": {
+    "kicker": "계정 복구",
+    "title": "비밀번호를 잊으셨나요",
+    "description": "일회용 복구 코드를 이메일로 보내드립니다.",
+    "email": "이메일 주소",
+    "submit": "복구 코드 보내기",
+    "back": "로그인으로 돌아가기"
+  },
+  "verify": {
+    "kicker": "마지막 한 단계",
+    "title": "이메일 확인",
+    "description": "이메일로 전송된 6자리 코드를 입력하세요.",
+    "code": "인증 코드",
+    "submit": "이메일 인증",
+    "resend": "코드 다시 보내기"
+  },
+  "reset": {
+    "kicker": "계정 보안",
+    "title": "새 비밀번호 설정",
+    "description": "복구 코드와 새 비밀번호를 입력하세요.",
+    "code": "복구 코드",
+    "password": "새 비밀번호",
+    "submit": "새 비밀번호 저장"
+  },
+  "settings": {
+    "title": "지역 설정",
+    "description": "언어, 통화, 달력 및 숫자 형식을 각각 변경할 수 있습니다.",
+    "country": "국가",
+    "language": "언어",
+    "currency": "통화",
+    "calendar": "달력",
+    "timezone": "시간대",
+    "numbering": "숫자 체계",
+    "save": "설정 저장",
+    "confirmCountry": "국가를 확인하고 기본 지역 설정 적용",
+    "logout": "로그아웃",
+    "welcome": "환영합니다",
+    "ready": "계정이 준비되었습니다.",
+    "kicker": "계정 설정",
+    "setupNotice": "지역 기본 설정을 저장하려면 국가를 확인하세요."
+  },
+  "general": {
+    "secure": "안전한 계정 환경",
+    "privacy": "개인정보와 데이터 보안을 최우선으로 합니다",
+    "symbol": "기호",
+    "gregorian": "그레고리력",
+    "persian": "페르시아력",
+    "ummalqura": "이슬람력(움알쿠라)",
+    "toman": "토만",
+    "rial": "리알(IRR)",
+    "privacyNote": "정보는 계정 서비스를 제공하는 데에만 사용됩니다.",
+    "showPassword": "비밀번호 표시",
+    "hidePassword": "비밀번호 숨기기",
+    "currencyUnit": "통화 표시 단위"
+  },
+  "errors": {
+    "required": "필수 입력 항목입니다.",
+    "invalidEmail": "올바른 이메일 주소를 입력하세요.",
+    "passwordPolicy": "영문자와 숫자를 포함해 10자 이상 입력하세요.",
+    "passwordMismatch": "비밀번호가 일치하지 않습니다.",
+    "invalidCode": "6자리 코드를 입력하세요.",
+    "countryRequired": "올바른 국가를 선택하세요.",
+    "emailConfig": "이메일 전송이 아직 설정되지 않았습니다.",
+    "emailFailed": "이메일을 보내지 못했습니다. 잠시 후 다시 시도하세요.",
+    "generic": "요청을 완료하지 못했습니다. 다시 시도하세요."
+  },
+  "messages": {
+    "emailSent": "인증 코드를 이메일로 보냈습니다.",
+    "verified": "이메일 인증이 완료되었습니다.",
+    "resetSent": "이 이메일에 인증된 계정이 있으면 복구 코드를 보냈습니다.",
+    "passwordChanged": "비밀번호가 변경되었습니다. 이제 로그인할 수 있습니다.",
+    "saved": "설정이 저장되었습니다.",
+    "countryDefaults": "국가를 변경하면 지역 설정이 새 국가의 기본값으로 재설정됩니다. 계속할까요?",
+    "retry": "다시 시도",
+    "privacy": "개인정보를 존중합니다.",
+    "loading": "처리 중…"
+  },
+  "regional": {
+    "dateFormat": "날짜 형식",
+    "numberFormat": "숫자 형식"
+  }
+}
