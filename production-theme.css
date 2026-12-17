@@ -224,3 +224,27 @@ body.finance-screen-active .homa-personal-nav{
 }
 body.finance-screen-active .finance-transfer-page{min-height:0!important;align-content:start!important;padding-top:0!important}
 @media(max-width:390px){body.finance-screen-active #finance-app-root{padding-inline:12px!important}}
+
+
+/* Final transfer-page fix: remove the legacy welcome wrapper from layout entirely. */
+body.finance-transfer-page-active #welcome.form-card{
+  display:contents!important;
+}
+body.finance-transfer-page-active #welcome.form-card> :not(#account-dashboard){
+  display:none!important;
+}
+body.finance-transfer-page-active #welcome.form-card>#account-dashboard{
+  display:block!important;position:relative!important;flex:0 0 auto!important;
+  width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+}
+body.finance-transfer-page-active #account-dashboard>.form-heading,
+body.finance-transfer-page-active #finance-app-root,
+body.finance-transfer-page-active #finance-app-root>.finance-view,
+body.finance-transfer-page-active .finance-transfer-page{
+  margin-block-start:0!important;padding-block-start:0!important;min-height:0!important;
+}
+body.finance-transfer-page-active .finance-transfer-page{
+  align-content:start!important;gap:8px!important;
+}
