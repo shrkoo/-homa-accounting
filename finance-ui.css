@@ -1564,3 +1564,38 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
  #finance-stats-view .finance-stats-chart-section{padding:12px!important}
  #finance-stats-view .finance-stats-donut-center strong{width:74px!important;max-width:74px!important}
 }
+
+
+/* Follow-up: keep Stats charts frameless and remove the trend SVG entirely without a valid baseline. */
+#finance-stats-view .finance-stats-donut-section,
+#finance-stats-view .finance-stats-chart-section{
+ background:transparent!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+ padding:0!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline{
+ display:block!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:none!important;
+ background-color:transparent!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline,
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline *{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline path{
+ vector-effect:non-scaling-stroke;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline path:first-of-type{
+ stroke:none!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline path:last-of-type{
+ fill:none!important;
+}
