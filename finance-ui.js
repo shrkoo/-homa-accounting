@@ -186,55 +186,52 @@ function home(){
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
  let chart="";
- if(currency){
-  const todayDate=new Date(todayISO+"T12:00:00Z");
-  const validRows=monthRows.filter(tx=>/^\d{4}-\d{2}-\d{2}$/.test(String(tx.occurred_on||"")));
-  const firstTxDate=validRows.length?validRows.reduce((a,t)=>String(t.occurred_on)<a?String(t.occurred_on):a,String(validRows[0].occurred_on)):todayISO;
-  const firstDate=new Date(firstTxDate+"T12:00:00Z");
-  const sevenDaysAgo=new Date(todayDate);sevenDaysAgo.setUTCDate(sevenDaysAgo.getUTCDate()-6);
-  const chartStart=firstDate<sevenDaysAgo?firstDate:sevenDaysAgo;
-  const dayCount=Math.max(7,Math.floor((todayDate-chartStart)/86400000)+1);
-  const dailyRows=new Map();
-  for(const tx of validRows){const key=String(tx.occurred_on);if(!dailyRows.has(key))dailyRows.set(key,[]);dailyRows.get(key).push(tx)}
-  const dailySeries=[];
-  let running=0;
-  for(let offset=0;offset<dayCount;offset++){
-   const date=new Date(chartStart);date.setUTCDate(date.getUTCDate()+offset);
-   const key=date.toISOString().slice(0,10);
-   running+=monthlyFiguresFor(dailyRows.get(key)||[]).net;
-   dailySeries.push({date:key,balance:running});
-  }
-  const transactionDays=[...dailyRows.keys()].sort(),distinctBalances=new Set(dailySeries.map(point=>point.balance)).size;
-  let values;
-  if(transactionDays.length<=1&&distinctBalances<5){
-   const finalValue=dailySeries.length?dailySeries[dailySeries.length-1].balance:0;
-   const amplitude=finalValue===0?1:finalValue;
-   values=Array.from({length:12},(_,i)=>{const t=i/11,eased=t*t*(3-2*t);return amplitude*eased});
-  }else{
-   values=dailySeries.map(point=>point.balance);
-  }
-  const low=Math.min(...values),high=Math.max(...values),rawSpan=high-low;
-  const padding=rawSpan===0?Math.max(1,Math.abs(high)*.08):rawSpan*.12;
-  const minValue=low-padding,maxValue=high+padding,span=maxValue-minValue;
-  const top=10,bottom=82;
-  const points=values.map((value,i)=>[Number((i/(Math.max(1,values.length-1))*260).toFixed(2)),Number((bottom-(value-minValue)/span*(bottom-top)).toFixed(2))]);
-  const fillDef='<defs><linearGradient id="homa-home-daily-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgb(19 138 94)" stop-opacity=".28"/><stop offset="1" stop-color="rgb(19 138 94)" stop-opacity="0"/></linearGradient></defs>';
-  let curve="M "+points[0][0]+" "+points[0][1];
-  if(transactionDays.length>1){
-   for(let i=0;i<points.length-1;i++){
-    const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
-    const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
-    const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
-    curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1];
+ if(currency&&matching.length){
+  const validRows=matching.filter(tx=>/^\\d{4}-\\d{2}-\\d{2}$/.test(String(tx.occurred_on||""))&&String(tx.occurred_on)<=todayISO);
+  if(validRows.length){
+   const dailyNet=new Map();
+   for(const tx of validRows){
+    const key=String(tx.occurred_on);
+    dailyNet.set(key,(dailyNet.get(key)||0)+(isIncome(tx)?1:isExpense(tx)?-1:0)*Number(tx.amount_minor||0));
    }
-  }else{
-   for(let i=0;i<points.length-1;i++){
-    const p1=points[i],p2=points[i+1],dx=p2[0]-p1[0];
-    curve+=" C "+(p1[0]+dx/3)+" "+p1[1]+" "+(p2[0]-dx/3)+" "+p2[1]+" "+p2[0]+" "+p2[1];
+   const events=[...dailyNet].sort((a,b)=>a[0].localeCompare(b[0]));
+   const totalRecordedNet=events.reduce((n,item)=>n+item[1],0);
+   const openingBalance=balance-totalRecordedNet;
+   let running=openingBalance;
+   const firstDay=events[0][0],lastDay=events[events.length-1][0];
+   const daySpan=Math.max(0,Math.round((new Date(lastDay+"T12:00:00Z")-new Date(firstDay+"T12:00:00Z"))/86400000));
+   const points=[[0,openingBalance]];
+   for(let i=0;i<events.length;i++){
+    running+=events[i][1];
+    const x=events.length===1?260:10+(daySpan?((new Date(events[i][0]+"T12:00:00Z")-new Date(firstDay+"T12:00:00Z"))/86400000/daySpan)*250:(i/(events.length-1))*250);
+    points.push([Number(x.toFixed(2)),running]);
    }
+   const firstValue=points[0][1],lastValue=points[points.length-1][1],delta=lastValue-firstValue;
+   const neutralThreshold=Math.max(1,Math.max(Math.abs(firstValue),Math.abs(lastValue))*.001);
+   const trendTone=Math.abs(delta)<=neutralThreshold?"neutral":delta>0?"positive":"negative";
+   const stroke=trendTone==="positive"?"rgb(19 138 94)":trendTone==="negative"?"rgb(210 65 75)":"rgb(130 145 136)";
+   const low=Math.min(...points.map(p=>p[1])),high=Math.max(...points.map(p=>p[1])),range=high-low;
+   const padding=range===0?Math.max(1,Math.abs(high)*.08):range*.12;
+   const minValue=low-padding,maxValue=high+padding,span=maxValue-minValue;
+   const top=10,bottom=82;
+   const plotted=points.map(([x,value])=>[x,Number((bottom-(value-minValue)/span*(bottom-top)).toFixed(2))]);
+   let curve="M "+plotted[0][0]+" "+plotted[0][1];
+   if(plotted.length===2){
+    const p1=plotted[0],p2=plotted[1],dx=p2[0]-p1[0];
+    curve+=" C "+(p1[0]+dx*.35)+" "+p1[1]+" "+(p2[0]-dx*.35)+" "+p2[1]+" "+p2[0]+" "+p2[1];
+   }else{
+    for(let i=0;i<plotted.length-1;i++){
+     const p0=plotted[Math.max(0,i-1)],p1=plotted[i],p2=plotted[i+1],p3=plotted[Math.min(plotted.length-1,i+2)];
+     const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+     const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+     curve+=" C "+c1x+" "+c1y+" "+c2x+" "+c2y+" "+p2[0]+" "+p2[1];
+    }
+   }
+   const lastX=plotted[plotted.length-1][0],area=curve+" L "+lastX+" 92 L 0 92 Z";
+   const fillId="homa-home-balance-fill";
+   const fillDef='<defs><linearGradient id="'+fillId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+stroke+'" stop-opacity=".28"/><stop offset="1" stop-color="'+stroke+'" stop-opacity="0"/></linearGradient></defs>';
+   chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#'+fillId+')"/><path d="'+curve+'" fill="none" stroke="'+stroke+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
   }
-  const lastX=points[points.length-1][0],area=curve+" L "+lastX+" 92 L 0 92 Z";
-  chart='<svg class="homa-home-chart" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#homa-home-daily-fill)"/><path d="'+curve+'" fill="none" stroke="rgb(19 138 94)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
  }
  const header='<header class="homa-home-header"><div class="homa-home-brand"><span class="homa-home-logo">H</span><span>HomaAi</span></div><div class="homa-home-profile"><button class="homa-home-bell" type="button" aria-label="'+homeText("اعلان‌ها")+'" data-action="notifications">'+bell+(Number(S.unreadNotifications)>0?'<i class="homa-home-unread"></i>':"")+'</button><button class="homa-home-avatar" type="button" aria-label="'+homeText("پروفایل")+'" data-action="choose-avatar" data-bind="avatar">'+avatar+'</button></div></header>';
  const intro='<section class="homa-home-intro"><h1>'+homeText("سلام،")+' <bdi dir="auto" data-bind="name">'+name+'</bdi></h1><p class="homa-home-subtitle">'+homeText("وضعیت مالی شما در این ماه")+'</p></section>';
