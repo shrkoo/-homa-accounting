@@ -768,3 +768,9 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-chat-error button{min-height:38px;padding:6px 13px;border:0;border-radius:10px;background:#a83232;color:#fff;font:700 11px Vazirmatn,sans-serif}
 @keyframes homa-chat-pulse{from{opacity:.55}to{opacity:1}}
 @media(max-width:420px){.finance-assistant-sheet{border-radius:18px 18px 0 0!important}.finance-assistant-sheet .finance-chat-prompts{max-width:100%;overflow-x:auto!important}.finance-assistant-sheet .finance-chat-form input{font-size:13px!important}}
+
+.finance-promissory-reminders{padding:12px 14px;margin:10px 0;border:1px solid rgba(90,210,140,.2);border-radius:14px;background:rgba(30,130,80,.09)}
+.finance-promissory-reminders p{margin:7px 0;font-size:13px}
+.finance-due-overdue{color:#ff7777!important}.finance-due-reminder{color:#e8c56c!important}
+.finance-check-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+@media(max-width:420px){.finance-checks-sheet{max-height:calc(var(--finance-visual-height,100dvh) - 12px);overflow-y:auto}}

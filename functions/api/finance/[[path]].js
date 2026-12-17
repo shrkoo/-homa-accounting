@@ -389,12 +389,13 @@ async function route(req,env,path){
   const from=String(url.searchParams.get("from")||fromDefault.toISOString().slice(0,10));
   if(!isoDate(from)||from>to||Math.floor((endDate-new Date(from+"T12:00:00Z"))/86400000)>29)return fail("بازه نمودار باید ۳۰ روز باشد.",400,"BALANCE_HISTORY_RANGE_INVALID");
   const active=(await listAccounts(env,user.id,100,0)).filter(a=>String(a.currency||"").toUpperCase()===currency),current=active.reduce((n,a)=>n+Number(a.balance_minor||0),0);
-  const [tx,checks,transfers]=await Promise.all([
+  const [tx,checks,transfers,promissory]=await Promise.all([
    env.DB.prepare("SELECT t.occurred_on AS day,SUM(CASE WHEN t.kind='income' THEN t.amount_minor ELSE -t.amount_minor END) AS delta FROM financial_transactions t JOIN financial_accounts a ON a.id=t.account_id AND a.user_id=t.user_id AND a.archived_at IS NULL WHERE t.user_id=? AND t.currency=? AND t.deleted_at IS NULL AND t.occurred_on>=? AND t.occurred_on<=? GROUP BY t.occurred_on").bind(user.id,currency,from,to).all(),
    env.DB.prepare("SELECT c.settled_on AS day,SUM(CASE WHEN c.direction='incoming' THEN c.amount_minor ELSE -c.amount_minor END) AS delta FROM financial_checks c JOIN financial_accounts a ON a.id=c.account_id AND a.user_id=c.user_id AND a.archived_at IS NULL WHERE c.user_id=? AND c.currency=? AND c.deleted_at IS NULL AND c.settled_on>=? AND c.settled_on<=? AND ((c.direction='incoming' AND c.status='collected') OR (c.direction='outgoing' AND c.status='paid')) GROUP BY c.settled_on").bind(user.id,currency,from,to).all(),
-   env.DB.prepare("SELECT x.occurred_on AS day,SUM((CASE WHEN to_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)-(CASE WHEN from_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)) AS delta FROM financial_transfers x LEFT JOIN financial_accounts from_a ON from_a.id=x.from_account_id AND from_a.user_id=x.user_id AND from_a.archived_at IS NULL AND from_a.currency=? LEFT JOIN financial_accounts to_a ON to_a.id=x.to_account_id AND to_a.user_id=x.user_id AND to_a.archived_at IS NULL AND to_a.currency=? WHERE x.user_id=? AND x.currency=? AND x.deleted_at IS NULL AND x.occurred_on>=? AND x.occurred_on<=? GROUP BY x.occurred_on").bind(currency,currency,user.id,currency,from,to).all()
+   env.DB.prepare("SELECT x.occurred_on AS day,SUM((CASE WHEN to_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)-(CASE WHEN from_a.id IS NOT NULL THEN x.amount_minor ELSE 0 END)) AS delta FROM financial_transfers x LEFT JOIN financial_accounts from_a ON from_a.id=x.from_account_id AND from_a.user_id=x.user_id AND from_a.archived_at IS NULL AND from_a.currency=? LEFT JOIN financial_accounts to_a ON to_a.id=x.to_account_id AND to_a.user_id=x.user_id AND to_a.archived_at IS NULL AND to_a.currency=? WHERE x.user_id=? AND x.currency=? AND x.deleted_at IS NULL AND x.occurred_on>=? AND x.occurred_on<=? GROUP BY x.occurred_on").bind(currency,currency,user.id,currency,from,to).all(),
+   env.DB.prepare("SELECT p.settled_on AS day,SUM(CASE WHEN p.direction='incoming' THEN p.amount_minor ELSE -p.amount_minor END) AS delta FROM financial_promissory_notes p JOIN financial_accounts a ON a.id=p.account_id AND a.user_id=p.user_id AND a.archived_at IS NULL WHERE p.user_id=? AND p.currency=? AND p.deleted_at IS NULL AND p.status='settled' AND p.settled_on>=? AND p.settled_on<=? GROUP BY p.settled_on").bind(user.id,currency,from,to).all()
   ]);
-  const deltas=new Map();for(const group of [tx.results||[],checks.results||[],transfers.results||[]])for(const item of group){const day=String(item.day||"");if(day)deltas.set(day,(deltas.get(day)||0)+Number(item.delta||0))}
+  const deltas=new Map();for(const group of [tx.results||[],checks.results||[],transfers.results||[],promissory.results||[]])for(const item of group){const day=String(item.day||"");if(day)deltas.set(day,(deltas.get(day)||0)+Number(item.delta||0))}
   let running=current-[...deltas.values()].reduce((n,v)=>n+v,0),items=[];const cursor=new Date(from+"T12:00:00Z"),last=new Date(to+"T12:00:00Z");
   while(cursor<=last){const day=cursor.toISOString().slice(0,10);running+=deltas.get(day)||0;items.push({date:day,balance_minor:running});cursor.setUTCDate(cursor.getUTCDate()+1)}
   return json({currency,from,to,items});
@@ -659,6 +660,30 @@ async function route(req,env,path){
    return json({item:await env.DB.prepare("SELECT * FROM financial_checks WHERE id=? AND user_id=?").bind(id,user.id).first()});
   }
   if(method==="DELETE"){await env.DB.prepare("UPDATE financial_checks SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+ }
+ if(resource==="promissory-notes"){
+  if(method==="GET"){
+   const day=new Date(t).toISOString().slice(0,10);
+   const items=await rows(env,"SELECT p.*,CASE WHEN p.status='pending' AND p.due_date<? THEN 'overdue' WHEN p.status='pending' AND p.due_date<=date(?, '+'||p.reminder_days_before||' days') THEN 'reminder' ELSE 'normal' END AS due_state FROM financial_promissory_notes p WHERE p.user_id=? AND p.deleted_at IS NULL ORDER BY CASE WHEN p.status='pending' THEN 0 ELSE 1 END,p.due_date ASC,p.created_at DESC",[day,day,user.id]);
+   return json({items,reminders:items.filter(x=>x.due_state==='overdue'||x.due_state==='reminder')});
+  }
+  if(method==="POST"){
+   const accountId=String(body.account_id||""),a=await validAccountRef(env,user.id,accountId),direction=String(body.direction||""),amount=body.amount_minor,issueDate=String(body.issue_date||""),dueDate=String(body.due_date||""),number=typeof body.note_number==="string"?body.note_number.trim().slice(0,100):null,counterparty=typeof body.counterparty==="string"?body.counterparty.trim().slice(0,120):null,note=typeof body.note==="string"?body.note.trim().slice(0,1000):null,reminder=Number(body.reminder_days_before??3);
+   if(!int(amount,1,Number.MAX_SAFE_INTEGER))return fail("مبلغ سفته باید مثبت باشد.",400,"PROMISSORY_AMOUNT_INVALID");
+   if(!a||!["incoming","outgoing"].includes(direction)||!isoDate(issueDate)||!isoDate(dueDate)||dueDate<issueDate||!Number.isInteger(reminder)||reminder<0||reminder>30)return fail("اطلاعات حساب، جهت، تاریخ یا یادآوری سفته معتبر نیست.",400,"PROMISSORY_INVALID");
+   const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO financial_promissory_notes(id,user_id,account_id,direction,amount_minor,currency,note_number,counterparty,issue_date,due_date,status,settled_on,reminder_days_before,note,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,'pending',NULL,?,?,?,?)").bind(id,user.id,accountId,direction,amount,a.currency,number,counterparty,issueDate,dueDate,reminder,note,t,t).run();
+   return json({item:await env.DB.prepare("SELECT * FROM financial_promissory_notes WHERE id=? AND user_id=?").bind(id,user.id).first()},201);
+  }
+  if(!id)return fail("شناسه سفته لازم است.",400,"PROMISSORY_ID_REQUIRED");
+  const old=await env.DB.prepare("SELECT * FROM financial_promissory_notes WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("سفته پیدا نشد.",404,"PROMISSORY_NOT_FOUND");
+  if(method==="PATCH"||method==="PUT"){
+   const status=String(body.status??old.status),settledOn=status==="settled"?String(body.settled_on||new Date(t).toISOString().slice(0,10)):null;
+   if(!["pending","settled","bounced","cancelled"].includes(status))return fail("وضعیت سفته معتبر نیست.");
+   if(settledOn&&!isoDate(settledOn))return fail("تاریخ تسویه معتبر نیست.");
+   await env.DB.prepare("UPDATE financial_promissory_notes SET status=?,settled_on=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(status,settledOn,t,id,user.id).run();
+   return json({item:await env.DB.prepare("SELECT * FROM financial_promissory_notes WHERE id=? AND user_id=?").bind(id,user.id).first()});
+  }
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_promissory_notes SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
  }
  if(resource==="profile"){
   if(method==="GET"){const item=await env.DB.prepare("SELECT avatar_data FROM users WHERE id=?").bind(user.id).first();return json({user_id:user.id,avatar:item?.avatar_data||null})}
