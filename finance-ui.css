@@ -1532,3 +1532,35 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-trend-card .finance-stats-sparkline rect,
 #finance-stats-view .finance-stats-trend-card .finance-stats-sparkline line,
 #finance-stats-view .finance-stats-trend-card .finance-stats-sparkline .axis{display:none!important;stroke:none!important}
+
+
+/* Stats reference restyle: soft cards, currency fit, and directional trend presentation. */
+#finance-stats-view .finance-stats-donut-section,
+#finance-stats-view .finance-stats-chart-section{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:0 0 12px!important;padding:13px!important;
+ border:1px solid #e8eee9!important;border-radius:22px!important;
+ background:#fff!important;box-shadow:0 6px 20px rgba(23,61,42,.06)!important;
+ overflow:hidden!important;
+}
+#finance-stats-view .finance-stats-donut-section{padding:11px!important}
+#finance-stats-view .finance-stats-chart-section{padding:14px!important}
+#finance-stats-view .finance-stats-trend-card{
+ min-width:0!important;background:#fff!important;border:1px solid #e8eee9!important;
+ border-radius:22px!important;box-shadow:0 6px 20px rgba(23,61,42,.06)!important;
+}
+#finance-stats-view .finance-stats-donut-center strong{
+ width:78px!important;max-width:78px!important;white-space:nowrap!important;
+ overflow:hidden!important;overflow-wrap:normal!important;text-overflow:clip!important;
+}
+#finance-stats-view .finance-stats-donut-center .finance-stats-currency{font-size:10px!important}
+#finance-stats-view .finance-stats-donut-center>span{max-width:84px!important}
+#finance-stats-view .finance-stats-legend-row>b{color:var(--stats-category-color)!important}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline{
+ border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+}
+@media(max-width:390px){
+ #finance-stats-view .finance-stats-donut-section{padding:9px!important}
+ #finance-stats-view .finance-stats-chart-section{padding:12px!important}
+ #finance-stats-view .finance-stats-donut-center strong{width:74px!important;max-width:74px!important}
+}
