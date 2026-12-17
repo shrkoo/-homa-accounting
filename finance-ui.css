@@ -1801,3 +1801,5 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-donut-center>strong{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;box-sizing:border-box!important;}
 #finance-stats-view .finance-stats-donut-center>span{max-width:100%!important;overflow:hidden!important;}
 #finance-stats-view .finance-stats-trend-card>.finance-stats-change.no-baseline{color:#8A918E!important;font-size:11px!important;font-weight:600!important;white-space:nowrap!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
+
+#finance-stats-view .finance-stats-donut-center>.finance-stats-compact-unit{display:block!important;max-width:100%!important;margin:-2px 0 0!important;color:#64746A!important;font-size:9px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;}
