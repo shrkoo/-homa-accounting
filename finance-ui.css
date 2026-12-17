@@ -1712,3 +1712,11 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
  #finance-stats-view .finance-stats-bars-svg{height:90px!important;min-height:90px!important;max-height:90px!important}
  #finance-stats-view .finance-stats-trend-card{grid-template-columns:minmax(0,1fr) minmax(96px,40%)!important;gap:3px 10px!important}
 }
+
+/* Empty Stats comparison: neutral dash and muted baseline, never a button. */
+#finance-stats-view .finance-stats-trend-card>.finance-stats-change.neutral{
+ color:#8A918E!important;font-size:14px!important;font-weight:600!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline.is-baseline path:last-child{
+ stroke:#E9EDEB!important;stroke-width:2!important;fill:none!important;
+}
