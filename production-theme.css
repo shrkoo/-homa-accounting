@@ -248,3 +248,10 @@ body.finance-transfer-page-active .finance-transfer-page{
 body.finance-transfer-page-active .finance-transfer-page{
   align-content:start!important;gap:8px!important;
 }
+
+/* The empty legacy back-button row also reserved 46px above the transfer screen. */
+body.finance-transfer-page-active .form-top{
+  display:none!important;flex:0 0 0!important;width:0!important;height:0!important;
+  min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
+body.finance-transfer-page-active .auth-header{margin:0!important}
