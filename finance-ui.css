@@ -912,3 +912,5 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #finance-stats-view .finance-stats-fx-row b{color:#52675a}
 #finance-stats-view .finance-stats-fx-row span{color:#6d7d73;direction:ltr;text-align:left}
 @media(max-width:390px){#finance-stats-view{padding-inline:12px}#finance-stats-view .finance-stats-card{padding:13px;border-radius:21px}#finance-stats-view .finance-stats-donut-wrap{flex-basis:136px;width:136px;height:136px}#finance-stats-view .finance-stats-legend{gap:9px}#finance-stats-view .finance-stats-legend-row{gap:5px;font-size:10px}#finance-stats-view .finance-stats-legend-row>b{font-size:10px}#finance-stats-view .finance-stats-donut-center strong{max-width:112px;font-size:12px}#finance-stats-view .finance-stats-donut-center .finance-amount-words-line{max-width:108px;font-size:9px!important}#finance-stats-view .finance-stats-bars{gap:3px}#finance-stats-view .finance-stats-bar-pair{gap:2px}#finance-stats-view .finance-stats-bar-pair i{flex-basis:8px;width:8px}}
+
+#finance-stats-view .finance-stats-bar-pair i.income.peak{background:#176b49}#finance-stats-view .finance-stats-bar-pair i.expense.peak{background:#d97843}
