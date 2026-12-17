@@ -1794,3 +1794,10 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
  #finance-stats-view .finance-stats-legend-row>b{font-size:15px!important}
  #finance-stats-view .finance-stats-donut-wrap{width:150px!important;height:150px!important;flex-basis:150px!important}
 }
+
+
+/* Stats-only: keep donut center within the ring and clarify no-baseline trend. */
+#finance-stats-view .finance-stats-donut-center{width:88px!important;max-width:88px!important;min-width:0!important;left:50%!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translate(-50%,-50%)!important;overflow:hidden!important;padding:3px!important;box-sizing:border-box!important;}
+#finance-stats-view .finance-stats-donut-center>strong{width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;box-sizing:border-box!important;}
+#finance-stats-view .finance-stats-donut-center>span{max-width:100%!important;overflow:hidden!important;}
+#finance-stats-view .finance-stats-trend-card>.finance-stats-change.no-baseline{color:#8A918E!important;font-size:11px!important;font-weight:600!important;white-space:nowrap!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;}
