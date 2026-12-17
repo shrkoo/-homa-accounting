@@ -796,3 +796,10 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 #homa-transfer-bottom-sheet .finance-transfer-account-trigger:focus-visible{outline:2px solid #8bb5d3;outline-offset:2px}
 #homa-transfer-bottom-sheet .finance-transfer-account-trigger [data-account-picker-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .finance-help-ask-assistant{width:100%;min-height:44px;margin-top:12px;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+
+
+/* Keep account field captions visually identical after detaching native select from label activation. */
+#homa-transfer-bottom-sheet .finance-transfer-account-field{display:grid;gap:5px;min-width:0;color:inherit;font:inherit}
+#homa-transfer-bottom-sheet .finance-transfer-account-label{display:block;color:inherit;font:inherit}
+#homa-transfer-bottom-sheet .finance-transfer-account-trigger{touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#homa-transfer-bottom-sheet .finance-transfer-native-account-select{pointer-events:none!important}

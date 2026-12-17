@@ -377,7 +377,7 @@ document.body.addEventListener("change",event=>{
 });
 function transferAccountFieldMarkup(name,label,selectedId){
  const selected=S.accounts.find(item=>String(item.id)===String(selectedId||"")),shown=selected?selected.name+" · "+selected.currency:financeText("انتخاب حساب");
- return '<label>'+financeText(label)+'<select class="finance-transfer-native-account-select" name="'+name+'" data-testid="'+(name==="from_account_id"?"transfer-from":"transfer-to")+'" aria-hidden="true" aria-required="true" tabindex="-1"><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(item=>'<option value="'+esc(item.id)+'" data-currency="'+esc(item.currency)+'" '+(String(item.id)===String(selectedId||"")?"selected":"")+'>'+esc(item.name)+' · '+esc(item.currency)+'</option>').join("")+'</select><button type="button" class="finance-transfer-account-trigger" data-action="transfer-account-open" data-field="'+name+'" aria-haspopup="dialog" aria-label="'+financeText(label)+': '+esc(shown)+'"><span data-account-picker-label>'+esc(shown)+'</span><span aria-hidden="true">▾</span></button><small class="finance-field-error" data-error-for="'+name+'"></small></label>';
+ return '<div class="finance-transfer-account-field"><span class="finance-transfer-account-label">'+financeText(label)+'</span><select class="finance-transfer-native-account-select" name="'+name+'" data-testid="'+(name==="from_account_id"?"transfer-from":"transfer-to")+'" aria-label="'+financeText(label)+'" aria-hidden="true" aria-required="true" tabindex="-1"><option value="">'+financeText("انتخاب حساب")+'</option>'+S.accounts.map(item=>'<option value="'+esc(item.id)+'" data-currency="'+esc(item.currency)+'" '+(String(item.id)===String(selectedId||"")?"selected":"")+'>'+esc(item.name)+' · '+esc(item.currency)+'</option>').join("")+'</select><button type="button" class="finance-transfer-account-trigger" data-action="transfer-account-open" data-field="'+name+'" aria-haspopup="dialog" aria-label="'+financeText(label)+': '+esc(shown)+'"><span data-account-picker-label>'+esc(shown)+'</span><span aria-hidden="true">▾</span></button><small class="finance-field-error" data-error-for="'+name+'"></small></div>';
 }
 function updateTransferAccountPickerLabels(form){
  if(!form)return;
@@ -986,7 +986,16 @@ function clearTransferSheetReceipt(){
 let transferAccountPointer=null,transferAccountSuppressClickUntil=0;
 function resetTransferAccountPointer(suppressClick=false){transferAccountPointer=null;if(suppressClick)transferAccountSuppressClickUntil=Date.now()+1000}
 function closeTransferSheet(useHistory=true){if(!transferSheetOpen)return;transferSheetOpen=false;resetTransferAccountPointer();const hadHistory=Boolean(history.state?.homaTransferSheet);closeTransferAccountPicker();if(transferReceiptViewer)closeTransferReceiptViewer(false,true);document.getElementById("homa-transfer-bottom-sheet")?.remove();document.body.style.overflow=transferSheetPreviousOverflow;transferSheetPreviousOverflow="";clearTransferSheetReceipt();if(useHistory&&hadHistory)history.back()}
-function closeTransferAccountPicker(){resetTransferAccountPointer();document.getElementById("homa-transfer-account-picker")?.remove();if(transferSheetOpen&&document.getElementById("homa-transfer-bottom-sheet"))document.body.style.overflow="hidden"}
+function closeTransferAccountPicker(){
+ resetTransferAccountPointer();
+ document.getElementById("homa-transfer-account-picker")?.remove();
+ const sheet=document.getElementById("homa-transfer-bottom-sheet");
+ if(transferSheetOpen&&sheet){
+  sheet.hidden=false;
+  sheet.style.removeProperty("display");
+  document.body.style.overflow="hidden";
+ }
+}
 function openTransferAccountPicker(select){
  if(!select?.form||!transferSheetOpen||document.getElementById("homa-transfer-account-picker"))return;
  const overlay=document.createElement("div");overlay.id="homa-transfer-account-picker";overlay.dataset.field=select.name;overlay.dir=document.documentElement.dir||"rtl";
