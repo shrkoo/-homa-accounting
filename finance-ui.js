@@ -402,7 +402,7 @@ function transferForm(item){
  '</form>';
 }
 function accounts(){
- return '<section class="finance-account-entry" dir="'+(document.documentElement.dir||"rtl")+'"><div class="finance-account-entry-help">'+formHelpButton("راهنمای حساب‌ها")+'</div>'+accountForm(null)+'</section>';
+ return '<section class="finance-account-entry" dir="'+(document.documentElement.dir||"rtl")+'"><div class="finance-account-entry-help">'+formHelpButton("راهنمای افزودن حساب","account")+'</div>'+accountForm(null)+'</section>';
 }
 function stats(){
  const currencies=[...new Set([...S.accounts.map(a=>a.currency),...S.transactions.map(t=>t.currency)])];
@@ -877,8 +877,8 @@ window.FINANCE_TRANSLATIONS.push(["۱. تصویر واضح و کامل باشد.
 window.FINANCE_TRANSLATIONS.push(["۲. مبلغ، ارز و تاریخ استخراج‌شده را بررسی کنید.","2. Review the extracted amount, currency and date.","٢. بڕ، دراو و بەرواری دەرهێنراو بپشکنە.","٢. تحقق من المبلغ والعملة والتاريخ المستخرج.","2. Çıkarılan tutarı, para birimini ve tarihi kontrol edin.","2. Revisa el importe, la moneda y la fecha extraídos.","2. Vérifiez le montant, la devise et la date extraits.","2. Prüfen Sie Betrag, Währung und Datum."]);
 window.FINANCE_TRANSLATIONS.push(["۳. اگر نوع تراکنش نامطمئن است، پیش از ثبت آن را انتخاب کنید.","3. Choose the transaction type if it is uncertain before saving.","٣. ئەگەر جۆری مامەڵە دڵنیا نییە، پێش تۆمارکردن دیاری بکە.","٣. إذا كان نوع المعاملة غير مؤكد، حدده قبل الحفظ.","3. İşlem türü belirsizse kaydetmeden önce seçin.","3. Si el tipo de operación no está claro, selecciónalo antes de guardar.","3. Si le type d’opération est incertain, choisissez-le avant d’enregistrer.","3. Wählen Sie vor dem Speichern die Transaktionsart, falls sie unklar ist."]);
 function formHelpButton(label,key){
- const inferred=key||({"راهنمای افزودن حساب":"account","راهنمای حساب‌ها":"accounts","راهنمای انتقال":"transfer","راهنمای ثبت درآمد":"income","راهنمای ثبت هزینه":"expense","راهنمای چک‌ها":"checks","راهنمای تنظیمات":"settings","راهنمای صفحه خانه":"home","راهنمای صفحه":"home","راهنمای این صفحه":S.sheet?.kind||S.tab}[label]||S.sheet?.kind||S.tab||"general");
- if(!label||label==="راهنمای این صفحه"||label==="راهنمای صفحه")label=({account:"راهنمای افزودن حساب",accounts:"راهنمای حساب‌ها",transfer:"راهنمای انتقال",income:"راهنمای ثبت درآمد",expense:"راهنمای ثبت هزینه",checks:"راهنمای چک‌ها",settings:"راهنمای تنظیمات",home:"راهنمای صفحه خانه"}[inferred]||"راهنمای فرم مالی");
+ const sheetKey=S.sheet?.kind==="new-account"?"account":S.sheet?.kind==="quick"?"quick":S.sheet?.kind==="more"?"more":S.sheet?.kind==="notifications"?"notifications":S.sheet?.kind;const inferred=key||({"راهنمای افزودن حساب":"account","راهنمای حساب‌ها":"accounts","راهنمای انتقال":"transfer","راهنمای ثبت درآمد":"income","راهنمای ثبت هزینه":"expense","راهنمای چک‌ها":"checks","راهنمای تنظیمات":"settings","راهنمای صفحه خانه":"home","راهنمای این صفحه":sheetKey||S.tab}[label]||sheetKey||S.tab||"general");
+ if(!label||label==="راهنمای این صفحه"||label==="راهنمای صفحه")label=({account:"راهنمای افزودن حساب",accounts:"راهنمای حساب‌ها",transfer:"راهنمای انتقال",income:"راهنمای ثبت درآمد",expense:"راهنمای ثبت هزینه",checks:"راهنمای چک‌ها",settings:"راهنمای تنظیمات",quick:"راهنمای ثبت سریع",more:"راهنمای بیشتر",notifications:"راهنمای اعلان‌ها",home:"راهنمای صفحه خانه"}[inferred]||"راهنمای فرم مالی");
  return '<button type="button" class="finance-form-help" data-action="form-help" data-help-key="'+esc(inferred)+'" data-help-label="'+esc(label)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+esc(label)+'</button>';
 }
 const FINANCE_FORM_HELP={
@@ -889,7 +889,7 @@ const FINANCE_FORM_HELP={
  expense:{title:"راهنمای ثبت هزینه",steps:["حساب پرداخت‌کننده را انتخاب کنید.","مبلغ، تاریخ و دسته‌بندی هزینه را وارد کنید.","اطلاعات را بررسی و ثبت کنید."],question:"چطور هزینه را ثبت کنم؟"},
  checks:{title:"راهنمای چک‌ها",steps:["نوع چک و حساب مرتبط را انتخاب کنید.","مبلغ، تاریخ‌ها و اطلاعات چک را وارد کنید.","اطلاعات را بررسی و ثبت کنید."],question:"چطور اطلاعات چک را وارد کنم؟"},
  settings:{title:"راهنمای تنظیمات",steps:["تنظیمات موردنظر را انتخاب کنید.","مقادیر و واحدهای مالی را بررسی کنید.","تغییرات را ذخیره کنید."],question:"چطور تنظیمات مالی را تغییر بدهم؟"},
- quick:{title:"راهنمای ثبت سریع",steps:["نوع عملیات را انتخاب کنید.","فرم مربوط به همان عملیات را تکمیل کنید.","اطلاعات را بررسی و ثبت کنید."],question:"از ثبت سریع چطور استفاده کنم؟"},
+ quick:{title:"راهنمای ثبت سریع",steps:["نوع عملیات را انتخاب کنید.","فرم مربوط به همان عملیات را تکمیل کنید.","اطلاعات را بررسی و ثبت کنید."],question:"از ثبت سریع چطور استفاده کنم؟"},more:{title:"راهنمای بیشتر",steps:["بخش موردنظر را از فهرست انتخاب کنید.","برای هر عملیات، فرم مربوط به آن باز می‌شود.","پیش از ثبت اطلاعات، جزئیات را بررسی کنید."],question:"از بخش بیشتر چطور استفاده کنم؟"},notifications:{title:"راهنمای اعلان‌ها",steps:["اعلان‌های مالی را مرور کنید.","برای جزئیات، اعلان مربوط را انتخاب کنید.","در صورت نیاز، به بخش مرتبط بروید."],question:"این اعلان چه مفهومی دارد؟"},
  general:{title:"راهنمای این بخش",steps:["گزینه موردنظر را انتخاب کنید.","اطلاعات لازم را با دقت وارد کنید.","پیش از ثبت، اطلاعات را بررسی کنید."],question:"این بخش را چطور استفاده کنم؟"},
  home:{title:"راهنمای صفحه خانه",steps:["موجودی و خلاصه وضعیت حساب‌ها را مشاهده کنید.","برای ثبت عملیات، نوع تراکنش را انتخاب کنید.","جزئیات را بررسی و ثبت کنید."],question:"در صفحه خانه چه کاری می‌توانم انجام دهم؟"}
 };
