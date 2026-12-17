@@ -819,3 +819,6 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-transfer-guide-overlay{position:fixed!important;z-index:10040!important;inset:0!important;align-items:center!important;justify-content:center!important;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain!important}
 .finance-transfer-guide-overlay .finance-help-backdrop{position:fixed!important;inset:0!important;touch-action:none!important}
 .finance-transfer-guide-overlay .finance-help-sheet{width:min(100%,520px)!important;max-height:min(82dvh,620px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;border:1px solid #d6e7dc!important;border-radius:22px!important;border-bottom:1px solid #d6e7dc!important;box-shadow:0 18px 50px rgba(17,52,32,.28)!important;touch-action:pan-y!important}
+
+/* Preserve the existing bottom-sheet footprint while keeping the fields independently scrollable. */
+#homa-transfer-bottom-sheet .homa-transfer-bottom-panel{height:min(88dvh,var(--finance-visual-height,100dvh))!important;max-height:var(--finance-visual-height,100dvh)!important}
