@@ -110,7 +110,7 @@ body .tx-value .tx-kind-label{font-size:11px!important}
  display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;min-width:0!important;width:100%!important;
  color:#294a3a!important;font:700 12px/1.6 Vazirmatn,Tahoma,sans-serif!important;
 }
-#homa-transfer-bottom-sheet #finance-transfer-form input:not([type="hidden"]):not([type="file"]),
+#homa-transfer-bottom-sheet #finance-transfer-form input:not([type="hidden"]):not([type="file"]):not([name="occurred_on"]),
 #homa-transfer-bottom-sheet #finance-transfer-form select:not(.finance-amount-unit-select){
  box-sizing:border-box!important;width:100%!important;min-width:0!important;height:46px!important;min-height:46px!important;
  padding:0 12px!important;border:1px solid #d5e5db!important;border-radius:12px!important;
@@ -160,7 +160,7 @@ body .tx-value .tx-kind-label{font-size:11px!important}
  min-height:40px!important;border-color:#d6e7dc!important;border-radius:11px!important;background:#edf6f0!important;
  color:#0b4d36!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important;
 }
-#homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-account-hint{
+#homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-account-hint:not(.hidden){
  display:grid!important;gap:7px!important;width:100%!important;min-width:0!important;
 }
 #homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-account-hint p{margin:0!important}
