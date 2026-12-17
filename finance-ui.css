@@ -789,3 +789,10 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+
+
+#homa-transfer-bottom-sheet .finance-transfer-native-account-select{position:absolute!important;width:1px!important;height:1px!important;min-width:1px!important;min-height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;opacity:0!important;pointer-events:none!important}
+#homa-transfer-bottom-sheet .finance-transfer-account-trigger{width:100%;min-width:0;height:47px;padding:0 12px;border:1px solid #dfe8ef;border-radius:14px;background:#fff;color:#1b2936;font:500 12px Vazirmatn,Inter,sans-serif;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:start;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#homa-transfer-bottom-sheet .finance-transfer-account-trigger:focus-visible{outline:2px solid #8bb5d3;outline-offset:2px}
+#homa-transfer-bottom-sheet .finance-transfer-account-trigger [data-account-picker-label]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.finance-help-ask-assistant{width:100%;min-height:44px;margin-top:12px;touch-action:manipulation;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
