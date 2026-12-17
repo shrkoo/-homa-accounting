@@ -156,3 +156,24 @@ body.finance-transfer-page-active .homa-personal-nav{
 @media(max-width:390px){
   body.finance-transfer-page-active #finance-app-root{padding-inline:12px!important}
 }
+
+
+/* Transfer page: collapse the welcome card wrapper that otherwise keeps a full-height blank panel above the finance form. */
+body.finance-transfer-page-active #welcome.form-card{
+  display:block!important;position:relative!important;flex:0 0 auto!important;
+  width:100%!important;max-width:none!important;min-width:0!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;gap:0!important;
+  overflow:visible!important;isolation:auto!important;
+  border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;transform:none!important;
+}
+body.finance-transfer-page-active #welcome.form-card:before,
+body.finance-transfer-page-active #welcome.form-card:after{
+  display:none!important;content:none!important;opacity:0!important;
+}
+body.finance-transfer-page-active #welcome.form-card>#account-dashboard{
+  display:block!important;flex:0 0 auto!important;width:100%!important;
+  height:auto!important;min-height:0!important;max-height:none!important;
+  margin:0!important;padding:0!important;overflow:visible!important;
+}
