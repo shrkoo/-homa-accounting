@@ -1517,3 +1517,7 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
  #security-lock-overlay{overflow-y:hidden!important;align-items:center!important;padding-top:max(8px,env(safe-area-inset-top))!important;padding-bottom:max(8px,env(safe-area-inset-bottom))!important}
  #security-lock-overlay .security-lock-card{margin:auto!important}
 }
+
+/* Home dashboard: keep monthly change pills comfortably inside their cards. */
+.homa-personal-home .homa-home-stat{padding-bottom:14px!important;min-height:0;height:auto;overflow:hidden}
+.homa-personal-home .homa-home-stat .homa-home-change{margin-bottom:0!important}
