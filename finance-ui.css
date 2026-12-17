@@ -1300,3 +1300,7 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
  #finance-stats-view .finance-stats-bar-pair i{flex-basis:9px!important;width:9px!important}
  #finance-stats-view .finance-stats-trend-card{gap:5px 8px!important;padding:12px!important}
 }
+
+body.finance-stats-active{background:linear-gradient(180deg,#f5faf6 0%,#fbfdfb 100%)!important}
+#finance-stats-view .finance-stats-title-row{direction:ltr!important}
+#finance-stats-view .finance-stats-title-row h2{direction:rtl!important}
