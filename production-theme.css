@@ -255,3 +255,20 @@ body.finance-transfer-page-active .form-top{
   min-height:0!important;max-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
 }
 body.finance-transfer-page-active .auth-header{margin:0!important}
+
+/* Transfer screen is mounted beside the header, never inside the legacy welcome card. */
+body.finance-transfer-page-active #welcome,
+body.finance-transfer-page-active #account-dashboard{display:none!important}
+body.finance-transfer-page-active .form-side>#finance-app-root{
+ display:block!important;position:relative!important;flex:1 1 auto!important;
+ width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0 12px calc(88px + env(safe-area-inset-bottom))!important;
+ overflow-x:hidden!important;overflow-y:auto!important;box-sizing:border-box!important;
+ background:#f2f7f4!important;color:#173b2b!important;
+}
+body.finance-transfer-page-active .form-side>#finance-app-root>.finance-view{
+ display:block!important;height:auto!important;min-height:0!important;overflow:visible!important;
+}
+body.finance-transfer-page-active .form-side>#finance-app-root .finance-transfer-page{
+ margin:0 auto!important;padding-top:0!important;
+}
