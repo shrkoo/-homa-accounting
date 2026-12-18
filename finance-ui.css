@@ -2857,3 +2857,13 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
   word-break:normal!important;line-height:1.4!important;overflow:visible!important;
   text-overflow:clip!important;
 }
+
+/* Stats-only: single combined green bar per bucket. */
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars{height:auto!important;min-height:0!important;max-height:none!important;display:block!important;overflow:hidden!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg{display:block!important;width:100%!important;height:100px!important;min-height:100px!important;max-height:100px!important;overflow:hidden!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg rect.finance-stats-bar-item{width:18px!important;max-width:18px!important;stroke:none!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg rect.finance-stats-bar-item.is-empty{width:18px!important;height:6px!important;rx:3px!important;fill:#DCEFE5!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg rect.finance-stats-bar-item.is-filled{rx:5px!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels{display:flex!important;direction:rtl!important;justify-content:space-between!important;align-items:center!important;height:12px!important;min-height:12px!important;max-height:12px!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-caption{display:block!important;margin:6px 0 0!important;font-size:10px!important;line-height:12px!important;text-align:center!important}
+#finance-stats-view .finance-stats-chart-legend{display:none!important}
