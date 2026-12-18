@@ -2604,12 +2604,3 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-chart-section .finance-stats-bars{
   letter-spacing:0!important;
 }
-@media(max-width:390px){
-  #finance-stats-view .finance-stats-donut-layout{gap:10px!important}
-  #finance-stats-view .finance-stats-donut-wrap,
-  #finance-stats-view .finance-stats-donut{
-    flex-basis:142px!important;width:142px!important;min-width:142px!important;
-    max-width:142px!important;height:142px!important;min-height:142px!important;
-    max-height:142px!important;
-  }
-}
