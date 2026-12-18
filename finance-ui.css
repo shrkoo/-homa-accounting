@@ -1887,3 +1887,5 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-transaction-form .finance-amount-field+[data-receipt-field="date"]{margin-top:2px!important}
 #finance-transaction-form .finance-date-presets{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:100%!important;overflow-x:auto!important;white-space:nowrap!important}
 #finance-transaction-form .finance-date-presets button{flex:0 0 auto!important;min-width:0!important;white-space:nowrap!important;padding-inline:11px!important}
+
+#finance-stats-view .finance-stats-legend-row>.finance-stats-legend-name::before{content:none!important;display:none!important}
