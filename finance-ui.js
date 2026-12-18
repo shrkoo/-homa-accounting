@@ -487,7 +487,7 @@ function stats(){
   const trendDirection=trendDelta===null?"neutral":trendDelta>0?"up":trendDelta<0?"down":"neutral";
   const trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#929B96";
   const trendMagnitude=trendDelta===null?null:Math.abs(trendDelta),trendDigits=trendMagnitude===null||!Number.isFinite(trendMagnitude)?"—":formatNumber(trendMagnitude,numberLocale(),{minimumFractionDigits:trendMagnitude<10?1:0,maximumFractionDigits:trendMagnitude<10?1:0});
-  const trendLabel=trendDelta===null?"—":trendMagnitude>999?(trendDelta>0?"↑ جهش":"↓ افت"):(trendDelta>0?"↑ ":trendDelta<0?"↓ ":"")+trendDigits+"٪";
+  const trendLabel=trendDelta===null?"—":trendDelta>999?"↑ +"+formatNumber(999,numberLocale())+"٪":trendDelta< -999?"↓ −"+formatNumber(999,numberLocale())+"٪":(trendDelta>0?"↑ ":trendDelta<0?"↓ ":"")+trendDigits+"٪";
   const sampleCount=8,sampledValues=[];
   if(allCumulativePoints.length===1)sampledValues.push(allCumulativePoints[0]);
   else if(allCumulativePoints.length>1)for(let i=0;i<sampleCount;i++){const position=i*(allCumulativePoints.length-1)/(sampleCount-1),lower=Math.floor(position),upper=Math.min(allCumulativePoints.length-1,lower+1),fraction=position-lower,value=allCumulativePoints[lower]+(allCumulativePoints[upper]-allCumulativePoints[lower])*fraction;if(Number.isFinite(value))sampledValues.push(value)}
@@ -508,7 +508,7 @@ function stats(){
    segmentPaths.push('<path d="'+d+'" fill="none" stroke="'+segmentColor+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
   }
   const smoothPath=smoothCommands.join(" "),areaPath=sparkPoints.length>1?smoothPath+" L288 100 L12 100 Z":sparkPoints.length===1?"M150 50 L150 100 Z":"",gradientId="finance-stats-trend-fill";
-  const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".22"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs>'+(areaPath?'<path d="'+areaPath+'" fill="url(#'+gradientId+')" stroke="none"/>':"")+segmentPaths.join("")+'</svg>';
+  const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".24"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs>'+(areaPath?'<path class="finance-stats-spark-area" d="'+areaPath+'" fill="url(#'+gradientId+')" opacity="1" stroke="none"/>':"")+segmentPaths.join("")+'</svg>';
   trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
  }catch(trendRenderError){
   console.error("Homa trend card render failed",trendRenderError?.name||"Error",trendRenderError?.message||String(trendRenderError));
