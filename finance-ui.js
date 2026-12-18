@@ -450,7 +450,7 @@ function stats(){
  const maxValue=Math.max(0,...chartRows.map(t=>Math.abs(Number(t.amount_minor)||0)));
  const plotHeight=150,minBarHeight=plotHeight*.14,maxBarHeight=plotHeight;
  const barRects=Array.from({length:11},(_,i)=>{
-  const transaction=chartRows[i],x=3+i*(318/10);
+  const transaction=chartRows[i],x=3+i*(312/10);
   if(!transaction)return '<rect class="finance-stats-bar-item is-empty" x="'+x.toFixed(2)+'" y="147" width="12" height="3" rx="1.5" fill="#E5ECE8" stroke="none"/>';
   const value=Math.abs(Number(transaction.amount_minor)||0);
   const ratio=maxValue>0&&value>0?Math.sqrt(value)/Math.sqrt(maxValue):0;
@@ -462,7 +462,7 @@ function stats(){
  }).join("");
  const chartCaption="۱۱ تراکنش اخیر";
  bars='<div class="finance-stats-bars" role="group" aria-label="۱۱ تراکنش اخیر"><svg class="finance-stats-bars-svg" viewBox="0 0 330 150" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="finance-stats-bar-gradient" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#55C995"/><stop offset="100%" stop-color="#21845D"/></linearGradient><linearGradient id="finance-stats-bar-max" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#247B57"/><stop offset="100%" stop-color="#104B36"/></linearGradient></defs>'+barRects+'<line class="finance-stats-bars-baseline" x1="0" y1="149.5" x2="330" y2="149.5" stroke="#e3ebe6" stroke-width="1"/>'+'</svg><small class="finance-stats-bars-caption">'+esc(chartCaption)+'</small></div>';
- }catch(chartError){console.error("Homa Stats chart render failed",chartError?.name||"Error",chartError?.message||String(chartError),chartError?.stack||"");const fallbackRects=Array.from({length:11},(_,i)=>'<rect class="finance-stats-bar-item is-empty" x="'+(3+i*(318/10)).toFixed(2)+'" y="147" width="12" height="3" rx="1.5" fill="#E5ECE8" stroke="none"/>').join("");bars='<div class="finance-stats-bars" role="group" aria-label="نمودار تراکنش‌ها؛ داده در دسترس نیست"><svg class="finance-stats-bars-svg" viewBox="0 0 330 150" preserveAspectRatio="none" aria-hidden="true">'+fallbackRects+'</svg><small class="finance-stats-bars-caption">۰ تراکنش اخیر</small></div>'}
+ }catch(chartError){console.error("Homa Stats chart render failed",chartError?.name||"Error",chartError?.message||String(chartError),chartError?.stack||"");const fallbackRects=Array.from({length:11},(_,i)=>'<rect class="finance-stats-bar-item is-empty" x="'+(3+i*(312/10)).toFixed(2)+'" y="147" width="12" height="3" rx="1.5" fill="#E5ECE8" stroke="none"/>').join("");bars='<div class="finance-stats-bars" role="group" aria-label="نمودار تراکنش‌ها؛ داده در دسترس نیست"><svg class="finance-stats-bars-svg" viewBox="0 0 330 150" preserveAspectRatio="none" aria-hidden="true">'+fallbackRects+'</svg><small class="finance-stats-bars-caption">۰ تراکنش اخیر</small></div>'}
  let trendCard="";
  try{
   const trendMonthFrom=monthRange.start,trendMonthTo=monthRange.end,trendPreviousTo=shift(trendMonthFrom,-1),trendPreviousRange=calendarMonthRange(trendPreviousTo);
