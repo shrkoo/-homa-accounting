@@ -486,8 +486,8 @@ function stats(){
   if(trendDelta!==null&&Number.isNaN(trendDelta))trendDelta=0;
   const trendDirection=trendDelta===null?"neutral":trendDelta>0?"up":trendDelta<0?"down":"neutral";
   const trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#929B96";
-  const trendMagnitude=trendDelta===null?null:Math.abs(trendDelta),trendDigits=trendMagnitude===null||!Number.isFinite(trendMagnitude)?"—":formatNumber(trendMagnitude,numberLocale(),{minimumFractionDigits:trendMagnitude<10?1:0,maximumFractionDigits:trendMagnitude<10?1:0});
-  const trendLabel=trendDelta===null?"—":trendDelta>999?"↑ +"+formatNumber(999,numberLocale())+"٪":trendDelta< -999?"↓ −"+formatNumber(999,numberLocale())+"٪":(trendDelta>0?"↑ ":trendDelta<0?"↓ ":"")+trendDigits+"٪";
+  const trendMagnitude=trendDelta===null?null:Math.abs(trendDelta),trendDigits=trendMagnitude===null||!Number.isFinite(trendMagnitude)?"—":formatNumber(trendMagnitude,"fa-IR-u-nu-arabext",{minimumFractionDigits:trendMagnitude<10?1:0,maximumFractionDigits:trendMagnitude<10?1:0});
+  const trendLabel=trendDelta===null?"—":trendDelta>999?"↑ +"+formatNumber(999,"fa-IR-u-nu-arabext")+"٪":trendDelta< -999?"↓ −"+formatNumber(999,"fa-IR-u-nu-arabext")+"٪":(trendDelta>0?"↑ ":trendDelta<0?"↓ ":"")+trendDigits+"٪";
   const sampleCount=8,sampledValues=[];
   if(allCumulativePoints.length===1)sampledValues.push(allCumulativePoints[0]);
   else if(allCumulativePoints.length>1)for(let i=0;i<sampleCount;i++){const position=i*(allCumulativePoints.length-1)/(sampleCount-1),lower=Math.floor(position),upper=Math.min(allCumulativePoints.length-1,lower+1),fraction=position-lower,value=allCumulativePoints[lower]+(allCumulativePoints[upper]-allCumulativePoints[lower])*fraction;if(Number.isFinite(value))sampledValues.push(value)}
