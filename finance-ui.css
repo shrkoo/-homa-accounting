@@ -1869,7 +1869,7 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-bar-item{cursor:pointer;outline-offset:3px}
 #finance-stats-view .finance-stats-bar-item:focus rect:first-of-type{stroke:#0B6B52!important;stroke-width:1.5!important}
 #finance-stats-view .finance-stats-bars-svg{overflow:visible!important}
-.finance-stats-bar-tooltip{position:fixed;z-index:10050;max-width:210px;padding:7px 10px;border:1px solid #D5E7DC;border-radius:9px;background:#FFFFFF;color:#173D2B;font-size:11px;font-weight:600;line-height:1.5;direction:rtl;box-shadow:0 5px 18px #183F2C22;pointer-events:none}
+#finance-stats-view .finance-stats-bar-tooltip{position:fixed;z-index:10050;max-width:210px;padding:7px 10px;border:1px solid #D5E7DC;border-radius:9px;background:#FFFFFF;color:#173D2B;font-size:11px;font-weight:600;line-height:1.5;direction:rtl;box-shadow:0 5px 18px #183F2C22;pointer-events:none}
 .finance-transaction-sheet .finance-expense-quick-categories{margin-top:4px!important;margin-bottom:12px!important}
 .finance-transaction-sheet .finance-expense-quick-categories .finance-category-choices{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
 .finance-transaction-sheet .finance-expense-quick-categories .finance-category-choices button{min-height:34px!important;padding:7px 11px!important;border:1px solid #DCE9E1!important;border-radius:18px!important;background:#F5F9F6!important;color:#294B39!important;font-size:12px!important;font-weight:600!important;white-space:nowrap!important}
