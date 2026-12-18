@@ -448,7 +448,7 @@ function stats(){
   .slice(0,11)
   .map(item=>item.transaction);
  const maxValue=Math.max(0,...chartRows.map(t=>Math.abs(Number(t.amount_minor)||0)));
- const plotHeight=160,minBarHeight=14,maxBarHeight=160;
+ const plotHeight=160,minBarHeight=plotHeight*.14,maxBarHeight=plotHeight;
  const barRects=Array.from({length:11},(_,i)=>{
   const transaction=chartRows[i],x=9+i*30;
   if(!transaction)return '<rect class="finance-stats-bar-item is-empty" x="'+x+'" y="154" width="12" height="6" rx="3" fill="#DCEFE5" stroke="none"/>';
