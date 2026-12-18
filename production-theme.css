@@ -190,3 +190,18 @@ body .tx-value .tx-kind-label{font-size:11px!important}
 #homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-receipt-values{display:grid!important;gap:2px!important;min-width:0!important;flex:1 1 100%!important;color:#173b2b!important;font:500 11px/1.6 Vazirmatn,Tahoma,sans-serif!important}
 #homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-receipt-review>button:not(.finance-transfer-receipt-thumb){min-height:34px!important;padding:0 10px!important;border:1px solid #d5e5db!important;border-radius:9px!important;background:#fff!important;color:#173b2b!important;font:600 11px Vazirmatn,Tahoma,sans-serif!important}
 #homa-transfer-bottom-sheet #finance-transfer-form .finance-transfer-receipt-review .finance-transfer-receipt-values:empty{display:none!important}
+
+/* Shared fixed navigation palette and native document scrolling for every finance screen. */
+html:has(body.finance-screen-active){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
+body.finance-screen-active{display:block!important;position:relative!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;align-items:stretch!important;justify-content:flex-start!important}
+body.finance-screen-active #account-dashboard,body.finance-screen-active #finance-app-root,body.finance-screen-active #finance-stats-view{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+body.finance-screen-active #finance-app-root{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
+body.finance-screen-active #finance-stats-view{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
+body.finance-screen-active .finance-stats-chart-section,body.finance-screen-active .finance-stats-donut-block,body.finance-screen-active .finance-stats-trend-section,body.finance-screen-active .finance-stats-market-section{overflow:visible!important;touch-action:pan-y!important}
+body.finance-screen-active .finance-stats-bars-svg,body.finance-screen-active .finance-stats-sparkline{pointer-events:none!important;touch-action:pan-y!important}
+body .finance-nav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:11000!important;width:100%!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:2px!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;border:0!important;border-top:1px solid rgba(0,0,0,.06)!important;border-radius:0!important;background:#FFFFFF!important;box-shadow:0 -4px 20px rgba(0,0,0,.06)!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important}
+body .finance-nav button{color:#7A8A83!important}
+body .finance-nav button.active{background:#E4F3EA!important;color:#1B6B4A!important}
+body .finance-nav button.active span,body .finance-nav button.active svg{color:#1B6B4A!important;stroke:currentColor!important}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change.up{color:#2E9E6F!important}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change.down{color:#D9534F!important}
