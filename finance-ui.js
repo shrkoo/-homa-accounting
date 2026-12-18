@@ -487,7 +487,7 @@ function stats(){
    const distinctValues=new Set(trendRawSeries.map(Number)),trendDelta=distinctValues.size>1?trendRawSeries[trendRawSeries.length-1]-trendRawSeries[0]:null;
    const trendBase=Math.abs(trendRawSeries[0]||0)+Math.abs(trendRawSeries[trendRawSeries.length-1]||0);
    const trendPercent=trendDelta===null||trendBase===0?null:trendDelta/trendBase*100;
-   const trendAbs=Math.abs(trendPercent||0),trendRounded=trendPercent===null?0:trendAbs<5?Math.max(1,Math.min(4,Math.round(trendAbs))):Math.min(100,Math.round(trendAbs/5)*5);
+   const trendAbs=Math.abs(trendPercent||0),trendRounded=trendPercent===null||trendAbs===0?0:trendAbs<5?Math.max(1,Math.min(4,Math.round(trendAbs))):Math.min(100,Math.round(trendAbs/5)*5);
    const trendDirection=trendPercent===null||trendRounded===0?"neutral":trendDelta>0?"up":"down",trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#929B96";
    const trendDigits=trendDirection==="neutral"?"—":formatNumber(trendRounded,"fa-IR-u-nu-arabext",{maximumFractionDigits:0});
    const trendLabel=trendDirection==="neutral"?"—":(trendDirection==="up"?"↑ ":"↓ ")+trendDigits+"٪";
