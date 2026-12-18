@@ -470,20 +470,35 @@ function stats(){
    const trendTodayRows=trendAllRows.filter(t=>String(t.occurred_on)<=todayISO),currentBalance=Number(selectedAccount?.balance_minor||0);
    const openingBalance=currentBalance-trendNet(trendTodayRows.filter(t=>String(t.occurred_on)>=trendMonthFrom));
    const previousEndBalance=currentBalance-trendNet(trendTodayRows.filter(t=>String(t.occurred_on)>trendPreviousTo));
-   const trendStart=trendPreviousRows.length?previousEndBalance:openingBalance,dailyNet=new Map();
-   trendRows.filter(t=>String(t.occurred_on)<=todayISO).forEach(t=>{const day=String(t.occurred_on),amount=trendNetOf(t);if(Number.isFinite(amount))dailyNet.set(day,(dailyNet.get(day)||0)+amount)});
-   const trendSeries=[trendStart];let runningBalance=trendStart;
-   for(let day=trendMonthFrom;day<=trendMonthTo;day=shift(day,1)){runningBalance+=dailyNet.get(day)||0;trendSeries.push(runningBalance)}
-   const distinctValues=new Set(trendSeries.map(Number)),trendDelta=distinctValues.size>1?trendSeries[trendSeries.length-1]-trendSeries[0]:null;
-   const trendBase=Math.max(Math.abs(trendSeries[0]||0),trendSeries.reduce((total,value)=>total+Math.abs(value),0)/Math.max(1,trendSeries.length));
-   const trendPercent=trendDelta===null?null:trendBase>0?trendDelta/trendBase*100:0,trendDirection=trendDelta===null?"neutral":trendDelta>0?"up":trendDelta<0?"down":"neutral",trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#929B96";
-   const trendAbs=Math.abs(trendPercent||0),trendCapped=trendAbs>200,trendDigits=trendPercent===null?"—":formatNumber(trendCapped?200:trendAbs,"fa-IR-u-nu-arabext",{minimumFractionDigits:!trendCapped&&trendAbs<10?1:0,maximumFractionDigits:!trendCapped&&trendAbs<10?1:0});
-   const trendLabel=trendPercent===null?"—":trendCapped?(trendPercent>0?"↑ +":"↓ −")+trendDigits+"٪+":trendPercent>0?"↑ +"+trendDigits+"٪":trendPercent<0?"↓ −"+trendDigits+"٪":trendDigits+"٪";
-   const trendPoints=trendSeries.map((value,index)=>[12+276*index/Math.max(1,trendSeries.length-1),value]),smoothBalance=financeSmoothBalancePoints(trendPoints,{top:20,bottom:80,precision:null}),plotted=smoothBalance.plotted,segmentPaths=[];
-   smoothBalance.segments.forEach((segment,index)=>{const change=trendSeries[index+1]-trendSeries[index],segmentColor=change>0?"#16A870":change<0?"#E5484D":"#929B96",p1=segment.p1;segmentPaths.push('<path d="M'+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+" "+segment.curve+'" fill="none" stroke="'+segmentColor+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')});
+   const trendStart=trendPreviousRows.length?previousEndBalance:openingBalance;
+   const trendEvents=trendRows.filter(t=>String(t.occurred_on)>=trendMonthFrom&&String(t.occurred_on)<=trendMonthTo&&String(t.occurred_on)<=todayISO&&Number.isFinite(trendNetOf(t))).slice().sort((a,b)=>String(a.occurred_on).localeCompare(String(b.occurred_on))||String(a.created_at||a.id||"").localeCompare(String(b.created_at||b.id||"")));
+   const trendEndDate=trendMonthTo<todayISO?trendMonthTo:todayISO;
+   const trendTimeline=[{date:shift(trendMonthFrom,-1),kind:-1,transaction:null}];
+   trendEvents.forEach(transaction=>trendTimeline.push({date:String(transaction.occurred_on),kind:0,transaction}));
+   if(trendEvents.length<6){
+    const eventDates=new Set(trendEvents.map(t=>String(t.occurred_on))),candidates=[];
+    for(let day=trendMonthFrom;day<=trendEndDate;day=shift(day,1))if(!eventDates.has(day))candidates.push(day);
+    const needed=Math.max(0,8-trendTimeline.length),count=Math.min(needed,candidates.length);
+    for(let i=0;i<count;i++){const index=count===1?Math.floor((candidates.length-1)/2):Math.round(i*(candidates.length-1)/(count-1));trendTimeline.push({date:candidates[index],kind:1,transaction:null})}
+   }
+   trendTimeline.sort((a,b)=>a.date.localeCompare(b.date)||a.kind-b.kind);
+   const trendRawSeries=[trendStart];let trendRunning=trendStart;
+   trendTimeline.forEach(point=>{if(point.transaction){const amount=trendNetOf(point.transaction);if(Number.isFinite(amount))trendRunning+=amount}trendRawSeries.push(trendRunning)});
+   const distinctValues=new Set(trendRawSeries.map(Number)),trendDelta=distinctValues.size>1?trendRawSeries[trendRawSeries.length-1]-trendRawSeries[0]:null;
+   const trendBase=Math.abs(trendRawSeries[0]||0)+Math.abs(trendRawSeries[trendRawSeries.length-1]||0);
+   const trendPercent=trendDelta===null||trendBase===0?null:trendDelta/trendBase*100;
+   const trendAbs=Math.abs(trendPercent||0),trendRounded=trendPercent===null?0:trendAbs<5?Math.max(1,Math.min(4,Math.round(trendAbs))):Math.min(100,Math.round(trendAbs/5)*5);
+   const trendDirection=trendPercent===null||trendRounded===0?"neutral":trendDelta>0?"up":"down",trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#929B96";
+   const trendDigits=trendDirection==="neutral"?"—":formatNumber(trendRounded,"fa-IR-u-nu-arabext",{maximumFractionDigits:0});
+   const trendLabel=trendDirection==="neutral"?"—":(trendDirection==="up"?"↑ ":"↓ ")+trendDigits+"٪";
+   const trendDrawSeries=[trendRawSeries[0]];
+   let compressedBalance=trendRawSeries[0];
+   for(let i=1;i<trendRawSeries.length;i++){const delta=trendRawSeries[i]-trendRawSeries[i-1];compressedBalance+=Math.sign(delta)*Math.sqrt(Math.abs(delta));trendDrawSeries.push(compressedBalance)}
+   const trendPoints=trendDrawSeries.map((value,index)=>[12+276*index/Math.max(1,trendDrawSeries.length-1),value]),smoothBalance=financeSmoothBalancePoints(trendPoints,{top:12,bottom:88,precision:null}),plotted=smoothBalance.plotted,segmentPaths=[];
+   smoothBalance.segments.forEach((segment,index)=>{const change=trendDrawSeries[index+1]-trendDrawSeries[index],segmentColor=change>0?"#16A870":change<0?"#E5484D":"#929B96",p1=segment.p1;segmentPaths.push('<path d="M'+p1[0].toFixed(2)+" "+p1[1].toFixed(2)+" "+segment.curve+'" fill="none" stroke="'+segmentColor+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')});
    const smoothPath=smoothBalance.curve,areaPath=plotted.length>1?smoothPath+" L288 100 L12 100 Z":"",gradientId="finance-stats-trend-fill";
-  const spark=plotted.length>1?'<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند موجودی روزانه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".24"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path class="finance-stats-spark-area" d="'+areaPath+'" fill="url(#'+gradientId+')" opacity="1" stroke="none"/>'+segmentPaths.join("")+'</svg>':"";
-  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'" style="color:'+trendColor+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
+   const spark=plotted.length>1?'<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند موجودی روزانه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".24"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path class="finance-stats-spark-area" d="'+areaPath+'" fill="url(#'+gradientId+')" opacity="1" stroke="none"/>'+segmentPaths.join("")+'</svg>':"";
+   trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'" style="color:'+trendColor+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
  }catch(trendRenderError){
   console.error("Homa trend card render failed",trendRenderError?.name||"Error",trendRenderError?.message||String(trendRenderError));
   trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">—</span></div></article></section>';
