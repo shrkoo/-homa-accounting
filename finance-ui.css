@@ -3269,3 +3269,37 @@ body.finance-screen-active #finance-stats-view .finance-stats-sparkline{
     max-height:calc(100vh - 64px)!important;
   }
 }
+
+
+/* Trend card only: compact reference layout, isolated from other Stats modules. */
+#finance-stats-view .finance-stats-trend-section{margin:0 0 16px}
+#finance-stats-view .finance-stats-trend-card{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+ gap:14px!important;min-height:160px!important;height:160px!important;padding:22px 24px!important;
+ direction:ltr!important;overflow:hidden!important;
+}
+#finance-stats-view .finance-stats-trend-copy{
+ display:flex!important;flex:0 0 38%!important;min-width:0!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:flex-start!important;gap:10px!important;
+ direction:rtl!important;text-align:left!important;
+}
+#finance-stats-view .finance-stats-trend-copy>b{
+ margin:0!important;color:#87938b!important;font-size:11px!important;font-weight:600!important;line-height:1.5!important;
+}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change{
+ display:block!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+ font-size:17px!important;font-weight:800!important;line-height:1.4!important;white-space:nowrap!important;
+}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change.up{color:#2E9E6F!important}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change.down{color:#D9534F!important}
+#finance-stats-view .finance-stats-trend-copy>.finance-stats-change.neutral{color:#8A9690!important}
+#finance-stats-view .finance-stats-trend-card .finance-stats-sparkline{
+ display:block!important;flex:0 0 58%!important;width:58%!important;max-width:58%!important;height:100px!important;
+ min-width:0!important;overflow:hidden!important;grid-column:auto!important;
+}
+#finance-stats-view .finance-stats-trend-fallback .finance-stats-trend-copy{flex-basis:100%!important}
+@media(max-width:390px){
+ #finance-stats-view .finance-stats-trend-card{min-height:152px!important;height:152px!important;padding:20px 18px!important;gap:8px!important}
+ #finance-stats-view .finance-stats-trend-copy{flex-basis:40%!important;gap:9px!important}
+ #finance-stats-view .finance-stats-trend-card .finance-stats-sparkline{flex-basis:56%!important;width:56%!important;max-width:56%!important;height:88px!important}
+}
