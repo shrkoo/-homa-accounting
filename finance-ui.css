@@ -2904,3 +2904,29 @@ body .finance-nav button.active span,body .finance-nav button.active svg{color:#
 #finance-stats-view .finance-stats-donut-svg-amount{font-size:18px!important;font-weight:800!important;fill:#173F2D!important}
 #finance-stats-view .finance-stats-donut-svg-currency{font-size:10px!important;font-weight:600!important;fill:#52675C!important}
 #finance-stats-view .finance-stats-donut-svg-label{font-size:9px!important;fill:#87938C!important}
+
+
+/* Stats Android: make the Stats main element the actual vertical touch scroller. */
+html:has(body.finance-screen-active){touch-action:pan-y!important}
+body.finance-screen-active{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important}
+body.finance-screen-active #account-dashboard,
+body.finance-screen-active #finance-app-root{
+  height:auto!important;min-height:0!important;max-height:none!important;
+  overflow:visible!important;overflow-y:visible!important;touch-action:pan-y!important;
+}
+body.finance-screen-active #finance-stats-view{
+  display:grid!important;grid-auto-rows:max-content!important;gap:14px!important;
+  position:relative!important;box-sizing:border-box!important;
+  height:100vh!important;height:100dvh!important;
+  min-height:0!important;max-height:100vh!important;max-height:100dvh!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;overscroll-behavior-y:contain!important;
+  padding-bottom:calc(env(safe-area-inset-bottom) + 120px)!important;
+  contain:none!important;
+}
+body.finance-screen-active #finance-stats-view .finance-stats-bars-svg,
+body.finance-screen-active #finance-stats-view .finance-stats-sparkline,
+body.finance-screen-active #finance-stats-view .finance-stats-donut-svg{
+  pointer-events:none!important;touch-action:pan-y!important;
+}
