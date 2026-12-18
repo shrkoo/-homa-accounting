@@ -435,7 +435,7 @@ function stats(){
  const categoryAmounts=fixed.map(()=>0),categoryIndex=t=>{const c=cat(t.category_id),key=String(c?.category_key||"").normalize("NFKC").trim().toLocaleLowerCase(),byKey={food:0,groceries:0,transport:1,transportation:1,entertainment:2,leisure:2,shopping:3,retail:3,other_expense:4,other:4};if(Object.prototype.hasOwnProperty.call(byKey,key))return byKey[key];const label=normalizeCategory([categoryName(c),t.category_name,t.category,t.category_label,t.category_name_fa].filter(Boolean).join(" "));if(!label)return 4;for(let i=0;i<fixed.length-1;i++)if(fixed[i].test.test(label))return i;return 4};
  rows.filter(isExpense).forEach(t=>{const i=categoryIndex(t);categoryAmounts[i]+=Number(t.amount_minor||0)});
  const totalCategory=categoryAmounts.reduce((n,v)=>n+v,0),rawPercents=categoryAmounts.map(v=>totalCategory>0?Math.max(0,v)/totalCategory*100:0),integerPercents=rawPercents.map(v=>Math.floor(v)),activePercentIndexes=rawPercents.map((v,i)=>v>0?i:-1).filter(i=>i>=0);let percentRemainder=100-integerPercents.reduce((n,v)=>n+v,0);activePercentIndexes.slice().sort((a,b)=>(rawPercents[b]-integerPercents[b])-(rawPercents[a]-integerPercents[a])).forEach(i=>{if(percentRemainder>0){integerPercents[i]++;percentRemainder--}});activePercentIndexes.forEach(i=>{if(integerPercents[i]===0){const donor=activePercentIndexes.filter(j=>integerPercents[j]>1).sort((a,b)=>integerPercents[b]-integerPercents[a])[0];if(donor!==undefined){integerPercents[donor]--;integerPercents[i]++}}});const percentText=rawPercents.map((v,i)=>categoryAmounts[i]===0?"۰٪":formatNumber(v>0&&v<1?1:integerPercents[i],numberLocale())+"٪");
- const circumference=2*Math.PI*64,activeCount=categoryAmounts.filter(value=>value>0).length;let dashOffset=0;const arcs=totalCategory>0?categoryAmounts.map((value,i)=>{if(!(value>0))return "";const length=value/totalCategory*circumference,gap=activeCount>1?2:0,visibleLength=Math.max(.05,length-gap),segment='<circle cx="84" cy="84" r="64" fill="none" stroke="'+fixed[i].color+'" stroke-width="20" stroke-linecap="butt" stroke-dasharray="'+visibleLength.toFixed(3)+" "+(circumference-visibleLength).toFixed(3)+'" stroke-dashoffset="'+(-dashOffset).toFixed(3)+'" transform="rotate(-90 84 84)"/>';dashOffset+=length;return segment}).join(""):fixed.map((item,i)=>{const length=circumference/5,gap=2,visibleLength=length-gap;return '<circle cx="84" cy="84" r="64" fill="none" stroke="'+item.color+'" stroke-width="20" stroke-linecap="butt" stroke-opacity=".25" stroke-dasharray="'+visibleLength.toFixed(3)+" "+(circumference-visibleLength).toFixed(3)+'" stroke-dashoffset="'+(-i*length).toFixed(3)+'" transform="rotate(-90 84 84)"/>'}).join("");
+ const circumference=2*Math.PI*64,activeCount=categoryAmounts.filter(value=>value>0).length,minArcShare=activeCount?Math.min(.035,1/activeCount):0,visualReserve=minArcShare*activeCount,visualRemainder=Math.max(0,1-visualReserve),visualWeightTotal=rawPercents.reduce((total,value)=>total+value,0),visualShares=rawPercents.map(value=>value>0?minArcShare+(visualWeightTotal>0?value/visualWeightTotal*visualRemainder:0):0);let dashOffset=0;const arcs=totalCategory>0?categoryAmounts.map((value,i)=>{if(!(value>0))return "";const length=visualShares[i]*circumference,gap=activeCount>1?2:0,visibleLength=Math.max(.05,length-gap),segment='<circle cx="84" cy="84" r="64" fill="none" stroke="'+fixed[i].color+'" stroke-width="20" stroke-linecap="butt" stroke-dasharray="'+visibleLength.toFixed(3)+" "+(circumference-visibleLength).toFixed(3)+'" stroke-dashoffset="'+(-dashOffset).toFixed(3)+'" transform="rotate(-90 84 84)"/>';dashOffset+=length;return segment}).join(""):fixed.map((item,i)=>{const length=circumference/5,gap=2,visibleLength=length-gap;return '<circle cx="84" cy="84" r="64" fill="none" stroke="'+item.color+'" stroke-width="20" stroke-opacity=".25" stroke-dasharray="'+visibleLength.toFixed(3)+" "+(circumference-visibleLength).toFixed(3)+'" stroke-dashoffset="'+(-i*length).toFixed(3)+'" transform="rotate(-90 84 84)"/>'}).join("");
  const legend=fixed.map((item,i)=>'<div class="finance-stats-legend-row" style="--stats-category-color:'+item.color+';opacity:'+(categoryAmounts[i]===0?".5":"1")+'"><i class="finance-stats-legend-dot" aria-hidden="true" style="background:'+item.color+';opacity:'+(categoryAmounts[i]===0?".5":"1")+'"></i><span class="finance-stats-legend-name">'+item.name+'</span><b style="color:'+item.color+';opacity:'+(categoryAmounts[i]===0?".5":"1")+'">'+esc(percentText[i])+'</b></div>').join("");
  const currencyExponent=["IRR","IRT"].includes(currency)?0:Math.max(0,Math.min(6,Number(selectedAccount?.currency_exponent??exp(currency))||0)),majorExpense=["IRR","IRT"].includes(currency)?expense/(currency==="IRR"?10:1):expense/Math.pow(10,currencyExponent),donutFull=S.hideBalance?"••••":formatNumber(majorExpense,numberLocale(),{minimumFractionDigits:currencyExponent,maximumFractionDigits:currencyExponent}),donutCurrency=currencySymbol(currency);
  const compactAmount=value=>{const abs=Math.abs(value),units=[{size:1e12,label:"هزار میلیارد"},{size:1e9,label:"میلیارد"},{size:1e6,label:"میلیون"},{size:1e3,label:"هزار"}],unit=units.find(x=>abs>=x.size);if(!unit)return {value:formatNumber(value,numberLocale(),{maximumFractionDigits:2,minimumFractionDigits:0}),unit:""};return {value:formatNumber(value/unit.size,numberLocale(),{maximumFractionDigits:2,minimumFractionDigits:0}),unit:unit.label}},donutDigitCount=Array.from(donutFull).length,donutAmount=S.hideBalance?"••••":donutFull,donutUnit="",donutFontSize=Math.min(16,Math.max(8,Math.floor(116/Math.max(1,donutDigitCount*.62))));
@@ -449,16 +449,16 @@ function stats(){
   .map(item=>item.transaction);
  const maxValue=Math.max(0,...chartRows.map(t=>Math.abs(Number(t.amount_minor)||0)));
  const barRects=Array.from({length:11},(_,i)=>{
-  const transaction=chartRows[i],x=6+i*30;
-  if(!transaction)return '<rect class="finance-stats-bar-item is-empty" x="'+x+'" y="94" width="18" height="6" rx="3" fill="#DCEFE5" stroke="none"/>';
+  const transaction=chartRows[i],x=9+i*30;
+  if(!transaction)return '<rect class="finance-stats-bar-item is-empty" x="'+x+'" y="94" width="12" height="6" rx="3" fill="#DCEFE5" stroke="none"/>';
   const value=Math.abs(Number(transaction.amount_minor)||0);
-  const ratio=maxValue>0?Math.log1p(value)/Math.log1p(maxValue):0;
-  const h=14+66*(Number.isFinite(ratio)?ratio:0),y=100-h;
+  const ratio=maxValue>0?value/maxValue:0;
+  const h=6+74*(Number.isFinite(ratio)?Math.max(0,Math.min(1,ratio)):0),y=100-h;
   const fill=value===maxValue?"#14573F":"#2E9E6F";
   const tip=(isIncome(transaction)?"درآمد":"هزینه")+" · "+formatNumber(value,numberLocale(),{maximumFractionDigits:0})+" "+donutCurrency;
-  return '<rect class="finance-stats-bar-item is-filled" x="'+x+'" y="'+y.toFixed(2)+'" width="18" height="'+h.toFixed(2)+'" rx="5" fill="'+fill+'" stroke="none" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"/>';
+  return '<rect class="finance-stats-bar-item is-filled" x="'+x+'" y="'+y.toFixed(2)+'" width="12" height="'+h.toFixed(2)+'" rx="4" fill="'+fill+'" stroke="none" aria-label="'+esc(tip)+'" title="'+esc(tip)+'"/>';
  }).join("");
- const chartCount=chartRows.length,chartCaption=formatNumber(chartCount,numberLocale())+" تراکنش اخیر";
+ const chartCaption="۱۱ تراکنش اخیر";
  bars='<div class="finance-stats-bars" role="group" aria-label="۱۱ تراکنش اخیر"><svg class="finance-stats-bars-svg" viewBox="0 0 330 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+barRects+'</svg><small class="finance-stats-bars-caption">'+esc(chartCaption)+'</small></div>';
  }catch(chartError){console.error("Homa Stats chart render failed",chartError?.name||"Error",chartError?.message||String(chartError),chartError?.stack||"");const fallbackRects=Array.from({length:11},(_,i)=>'<rect class="finance-stats-bar-item is-empty" x="'+(6+i*30)+'" y="94" width="18" height="6" rx="3" fill="#DCEFE5" stroke="none"/>').join("");bars='<div class="finance-stats-bars" role="group" aria-label="نمودار تراکنش‌ها؛ داده در دسترس نیست"><svg class="finance-stats-bars-svg" viewBox="0 0 330 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+fallbackRects+'</svg><small class="finance-stats-bars-caption">۰ تراکنش اخیر</small></div>'}
  let trendCard="";
@@ -469,15 +469,15 @@ function stats(){
   const trendSum=(list,fn)=>list.filter(fn).reduce((total,t)=>{const amount=Number(t.amount_minor);return total+(Number.isFinite(amount)?amount:0)},0);
   const trendNet=trendSum(trendRows,isIncome)-trendSum(trendRows,isExpense);
   const previousTrendNet=trendSum(trendPreviousRows,isIncome)-trendSum(trendPreviousRows,isExpense);
-  let trendDelta=(!trendPreviousRows.length||previousTrendNet===0)?(trendNet>0?100:trendNet<0?-100:0):(trendNet-previousTrendNet)/Math.abs(previousTrendNet)*100;
-  if(!Number.isFinite(trendDelta))trendDelta=0;
-  trendDelta=Math.round(trendDelta);
-  const trendDirection=trendDelta>0?"up":trendDelta<0?"down":"neutral";
-  const trendColor=trendDirection==="up"?"#2E9E6F":trendDirection==="down"?"#D9534F":"#8A9690";
-  const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":"→";
-  const trendMagnitude=Math.min(999,Math.abs(trendDelta));
-  const trendPercent=trendDelta===0?"۰٪":formatNumber(trendMagnitude,numberLocale(),{maximumFractionDigits:0})+"٪"+(Math.abs(trendDelta)>999?"+":"");
-  const trendLabel=trendArrow+" "+trendPercent;
+  const trendHasBaseline=trendPreviousRows.length>0&&previousTrendNet!==0;let trendDelta=trendHasBaseline?(trendNet-previousTrendNet)/Math.abs(previousTrendNet)*100:null;
+  if(trendHasBaseline&&!Number.isFinite(trendDelta))trendDelta=0;
+  if(trendHasBaseline)trendDelta=Math.round(trendDelta);
+  const trendDirection=!trendHasBaseline?"neutral":trendDelta>0?"up":trendDelta<0?"down":"neutral";
+  const trendColor="#2E9E6F";
+  const trendArrow=!trendHasBaseline?"":trendDirection==="up"?"↑":trendDirection==="down"?"↓":"→";
+  const trendMagnitude=trendHasBaseline?Math.min(999,Math.abs(trendDelta)):0;
+  const trendPercent=!trendHasBaseline?"—":trendDelta===0?"۰٪":formatNumber(trendMagnitude,numberLocale(),{maximumFractionDigits:0})+"٪"+(Math.abs(trendDelta)>999?"+":"");
+  const trendLabel=trendHasBaseline?trendArrow+" "+trendPercent:"—";
   const orderedTrendRows=trendRows.map((transaction,index)=>({transaction,index,sortKey:String(transaction.occurred_on||"")+" "+String(transaction.occurred_at||transaction.created_at||transaction.createdAt||"")}))
    .sort((left,right)=>left.sortKey.localeCompare(right.sortKey)||left.index-right.index);
   let runningNet=0;
@@ -533,15 +533,15 @@ function stats(){
    let direction=change>0?"up":change<0?"down":"neutral";
    if(overallChange>noiseThreshold)direction=change < -noiseThreshold?"down":"up";
    else if(overallChange < -noiseThreshold)direction=change > noiseThreshold?"up":"down";
-   const color=direction==="up"?"#2E9E6F":direction==="down"?"#D9534F":"#8A9690";
+   const color="#2E9E6F";
    segmentPaths.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
   }
   const smoothPath=smoothCommands.join(" "),areaPath=smoothPath+" L288 100 L12 100 Z",gradientId="finance-stats-trend-fill";
   const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".22"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path d="'+areaPath+'" fill="url(#'+gradientId+')" stroke="none"/>'+segmentPaths.join("")+'</svg>';
-  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
+  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+(!trendHasBaseline?'<p class="finance-stats-no-data">بدون دادهٔ قبلی</p>':"")+'</article></section>';
  }catch(trendRenderError){
   console.error("Homa trend card render failed",trendRenderError?.name||"Error",trendRenderError?.message||String(trendRenderError));
-  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">→ ۰٪</span></div></article></section>';
+  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">—</span></div><p class="finance-stats-no-data">بدون دادهٔ قبلی</p></article></section>';
  }
  const rates=new Map((S.cryptoRates||[]).filter(x=>Number(x.price_toman)>0).map(x=>[String(x.symbol).toUpperCase(),x])),time=S.rateUpdatedAt?new Intl.DateTimeFormat("fa-IR-u-nu-arabext",{hour:"2-digit",minute:"2-digit"}).format(new Date(S.rateUpdatedAt)):"—";
  const priceText=value=>formatNumber(Math.round(Number(value)),"fa-IR-u-nu-arabext",{maximumFractionDigits:0})+" تومان";
