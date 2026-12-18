@@ -3157,3 +3157,9 @@ body.finance-screen-active #finance-stats-view .finance-stats-trend-card>.financ
     grid-template-columns:minmax(0,47%) minmax(0,53%)!important;min-height:128px!important;
   }
 }
+
+/* Keep the viewport/body as the single propagated document scroller. */
+html:has(body.finance-screen-active){
+  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+  height:auto!important;max-height:none!important;touch-action:pan-y!important;
+}
