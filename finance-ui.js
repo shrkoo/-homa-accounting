@@ -497,8 +497,8 @@ function stats(){
    }
   }
   while(sampledValues.length<sampleCount)sampledValues.push(sampledValues.length?sampledValues[sampledValues.length-1]:0);
-  const rawMin=Math.min(...sampledValues),rawMax=Math.max(...sampledValues),rawSpan=rawMax-rawMin,compressionCenter=(rawMin+rawMax)/2;
-  const compressedValues=sampledValues.map(value=>rawSpan>0?compressionCenter+Math.sign(value-compressionCenter)*Math.sqrt(Math.abs(value-compressionCenter)*rawSpan):value);
+  const rawMin=sampledValues.length?Math.min(...sampledValues):0,rawMax=sampledValues.length?Math.max(...sampledValues):0,rawSpan=rawMax-rawMin,compressionBase=sampledValues[0]||0,compressionScale=Math.max(rawSpan/4,Number.EPSILON);
+  const compressedValues=sampledValues.map(value=>{const delta=value-compressionBase;return Math.sign(delta)*Math.log1p(Math.abs(delta)/compressionScale)}).filter(Number.isFinite);
   const smoothThree=(list)=>list.map((value,index)=>index===0||index===list.length-1?value:(list[index-1]+value+list[index+1])/3);
   const smoothedValues=smoothThree(smoothThree(compressedValues)).filter(Number.isFinite);
   const smoothMin=smoothedValues.length?Math.min(...smoothedValues):0,smoothMax=smoothedValues.length?Math.max(...smoothedValues):0,smoothSpan=smoothMax-smoothMin;
