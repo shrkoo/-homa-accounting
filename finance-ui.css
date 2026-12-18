@@ -257,9 +257,9 @@ body.finance-home-active #finance-app-root .finance-logo{
 
 /* Mobile finance: document scrolling and keyboard-safe form sheets. */
 html:has(body.finance-home-active),body.finance-home-active{height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
-body.finance-home-active .auth-layout,body.finance-home-active .form-side,body.finance-home-active #account-dashboard,#finance-app-root{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
-body.finance-home-active #finance-app-root,#finance-app-root{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
-body.finance-home-active #finance-app-root>.finance-view,#finance-app-root>.finance-view{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
+body.finance-home-active .auth-layout,body.finance-home-active .form-side,body.finance-home-active #account-dashboard{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
+body.finance-home-active #finance-app-root{padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+body.finance-home-active #finance-app-root>.finance-view{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
 body.finance-home-active .finance-home-header{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;flex:0 0 auto!important}
 body.finance-home-active .finance-home-header .finance-heading{max-height:none!important;overflow:visible!important}
 body.finance-home-active .finance-home-transactions{position:relative!important;inset:auto!important;z-index:0!important;flex:0 0 auto!important;height:auto!important;min-height:180px!important;max-height:none!important;overflow:visible!important;margin:0 -14px!important}
@@ -275,9 +275,9 @@ body.finance-sheet-open .finance-nav{display:none!important}
 #finance-sheet-root .finance-form button[data-form-submit]{position:sticky!important;bottom:0!important;z-index:5!important;display:block!important;width:100%!important;min-height:50px!important;margin-top:12px!important;background:#155fb8!important;color:#fff!important;box-shadow:0 -8px 18px rgba(255,255,255,.96)!important}
 #finance-sheet-root .finance-form label>span[data-amount-currency]{display:inline!important;white-space:nowrap!important}
 .finance-quick-actions{margin-bottom:10px!important}.finance-home-transactions{margin-top:0!important}
-html:has(#finance-app-root),body:has(#finance-app-root){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
-body:has(#finance-app-root) .auth-layout,body:has(#finance-app-root) .form-side,body:has(#finance-app-root) #account-dashboard{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
-body:has(#finance-app-root) #finance-app-root,body:has(#finance-app-root) #finance-app-root>.finance-view{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
+html:has(#finance-app-root):not(:has(body.finance-stats-active)),body:has(#finance-app-root):not(.finance-stats-active){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important}
+body:has(#finance-app-root):not(.finance-stats-active) .auth-layout,body:has(#finance-app-root):not(.finance-stats-active) .form-side,body:has(#finance-app-root):not(.finance-stats-active) #account-dashboard{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
+body:has(#finance-app-root):not(.finance-stats-active) #finance-app-root,body:has(#finance-app-root):not(.finance-stats-active) #finance-app-root>.finance-view{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow:visible!important}
 body:has(#finance-app-root) .finance-activity-sheet,body:has(#finance-app-root) .finance-activity-content{height:auto!important;max-height:none!important;overflow:visible!important}
 @media(max-width:699px){body.finance-home-active #finance-app-root,body.finance-home-active #finance-app-root>.finance-view,body.finance-home-active .finance-home-transactions{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}#finance-sheet-root .finance-sheet{width:100%!important;max-height:calc(var(--finance-visual-height,100dvh) - env(safe-area-inset-top) - 6px)!important}}
 

@@ -194,7 +194,7 @@ body .tx-value .tx-kind-label{font-size:11px!important}
 /* Shared fixed navigation palette and native document scrolling for every finance screen. */
 html:has(body.finance-screen-active){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
 body.finance-screen-active{display:block!important;position:relative!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;align-items:stretch!important;justify-content:flex-start!important}
-body.finance-screen-active #account-dashboard,body.finance-screen-active #finance-app-root,body.finance-screen-active #finance-stats-view{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,body.finance-screen-active:not(.finance-stats-active) #finance-app-root{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
 body.finance-screen-active #finance-app-root{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
 body.finance-screen-active #finance-stats-view{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
 body.finance-screen-active .finance-stats-chart-section,body.finance-screen-active .finance-stats-donut-block,body.finance-screen-active .finance-stats-trend-section,body.finance-screen-active .finance-stats-market-section{overflow:visible!important;touch-action:pan-y!important}
@@ -218,10 +218,8 @@ body.finance-screen-active #finance-stats-view{
   box-sizing:border-box!important;
   width:100%!important;
   max-width:100%!important;
-  height:calc(100vh - 64px)!important;
   height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
   min-height:0!important;
-  max-height:calc(100vh - 64px)!important;
   max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
   overflow-x:hidden!important;
   overflow-y:auto!important;
@@ -229,7 +227,7 @@ body.finance-screen-active #finance-stats-view{
   overscroll-behavior-y:contain!important;
   touch-action:pan-y!important;
   contain:none!important;
-  padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom) + 24px)!important;
 }
 body.finance-screen-active #finance-stats-view *{
   touch-action:pan-y!important;
@@ -277,16 +275,10 @@ body.finance-stats-active #finance-stats-view{
   position:relative!important;
   width:100%!important;
   max-width:100%!important;
-  height:auto!important;
   min-height:0!important;
   max-height:none!important;
   margin-top:0!important;
   margin-bottom:0!important;
-  overflow:visible!important;
-  overflow-x:visible!important;
-  overflow-y:visible!important;
-  -webkit-overflow-scrolling:auto!important;
-  overscroll-behavior:auto!important;
   contain:none!important;
   transform:none!important;
   touch-action:pan-y!important;
@@ -298,7 +290,7 @@ body.finance-stats-active .form-side{
   min-height:100dvh!important;
   justify-content:flex-start!important;
   padding-top:0!important;
-  padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom) + 24px)!important;
 }
 body.finance-stats-active #account-dashboard{
   padding-top:0!important;
@@ -306,8 +298,19 @@ body.finance-stats-active #account-dashboard{
 }
 body.finance-stats-active #finance-app-root{
   padding-top:8px!important;
-  padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;
+  padding-bottom:calc(88px + env(safe-area-inset-bottom))!important;
 }
 body.finance-stats-active #finance-stats-view{
   padding-bottom:calc(96px + env(safe-area-inset-bottom))!important;
+}
+
+body.finance-screen-active #finance-stats-view::after{
+  content:"v71-stats-scroll";
+  display:block;
+  justify-self:center;
+  margin:8px 0 2px;
+  color:#829087;
+  font:500 9px/1.5 Vazirmatn,Tahoma,sans-serif;
+  opacity:.65;
+  pointer-events:none;
 }
