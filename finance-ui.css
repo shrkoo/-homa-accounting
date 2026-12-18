@@ -2604,3 +2604,32 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 #finance-stats-view .finance-stats-chart-section .finance-stats-bars{
   letter-spacing:0!important;
 }
+
+/* Stats bar chart: 11 compact RTL bars, clear empty buckets */
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg{
+  width:100%!important;height:90px!important;min-height:90px!important;max-height:90px!important;
+  display:block!important;overflow:hidden!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg rect.finance-stats-bar-item{
+  width:14px!important;max-width:14px!important;stroke:none!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-item.is-empty{
+  fill:#E6EBE8!important;rx:0!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-item.is-filled{
+  rx:4px!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels{
+  height:12px!important;min-height:12px!important;max-height:12px!important;
+  margin:0!important;display:flex!important;justify-content:space-between!important;
+  align-items:center!important;direction:rtl!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels small,
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-caption{
+  color:#8A9690!important;font-size:10px!important;font-weight:400!important;
+  line-height:12px!important;
+}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-caption{
+  display:block!important;height:12px!important;margin:6px 0 0!important;
+  text-align:center!important;
+}
