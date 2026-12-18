@@ -1921,9 +1921,9 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 .finance-date-picker-handle{width:38px!important;height:4px!important;border-radius:9px!important;background:#d7e0da!important;margin:0 auto 10px!important}
 .finance-date-picker-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
 .finance-date-picker-head h3{margin:0!important;font-size:16px!important;font-weight:900!important;color:#183d2d!important}
-.finance-date-picker-close{width:42px!important;height:42px!important;border:0!important;border-radius:50%!important;background:#f2f6f3!important;color:#3d5147!important;font-size:24px!important}
+.finance-date-picker-close{width:44px!important;height:44px!important;border:0!important;border-radius:50%!important;background:#f2f6f3!important;color:#3d5147!important;font-size:24px!important}
 .finance-date-picker-calendars{display:flex!important;gap:7px!important;margin:10px 0!important}
-.finance-date-picker-calendars button,.finance-date-picker-quick button{min-height:40px!important;padding:0 13px!important;border:1px solid #dce7df!important;border-radius:999px!important;background:#fff!important;color:#53665b!important;font:700 11px Vazirmatn,sans-serif!important}
+.finance-date-picker-calendars button,.finance-date-picker-quick button{min-height:44px!important;padding:0 13px!important;border:1px solid #dce7df!important;border-radius:999px!important;background:#fff!important;color:#53665b!important;font:700 11px Vazirmatn,sans-serif!important}
 .finance-date-picker-calendars button.active,.finance-date-picker-month-grid button.active,.finance-date-picker-year-grid button.active{background:#e8f4ec!important;border-color:#1d8659!important;color:#12613e!important}
 .finance-date-picker-month-nav{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:6px 0 10px!important}
 .finance-date-picker-month-nav button{min-width:44px!important;min-height:44px!important;border:1px solid #e1e9e3!important;border-radius:12px!important;background:#f8faf8!important;color:#255a40!important;font-size:22px!important}
