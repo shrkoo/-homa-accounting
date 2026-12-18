@@ -246,8 +246,7 @@ body.finance-screen-active #finance-stats-view .finance-stats-sparkline{
    #finance-app-root. Earlier rules created a nested scrollport inside the
    app shell. On Stats only, restore natural document flow and let the
    browser viewport own vertical scrolling. */
-html:has(body.finance-stats-active),
-body:has(body.finance-stats-active){
+html:has(body.finance-stats-active){
   height:auto!important;
   min-height:100%!important;
   max-height:none!important;
