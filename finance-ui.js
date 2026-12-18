@@ -461,17 +461,62 @@ function stats(){
  const chartCount=chartRows.length,chartCaption=formatNumber(chartCount,numberLocale())+" تراکنش اخیر";
  bars='<div class="finance-stats-bars" role="group" aria-label="۱۱ تراکنش اخیر"><svg class="finance-stats-bars-svg" viewBox="0 0 330 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+barRects+'</svg><small class="finance-stats-bars-caption">'+esc(chartCaption)+'</small></div>';
  }catch(chartError){console.error("Homa Stats chart render failed",chartError?.name||"Error",chartError?.message||String(chartError),chartError?.stack||"");const fallbackRects=Array.from({length:11},(_,i)=>'<rect class="finance-stats-bar-item is-empty" x="'+(6+i*30)+'" y="94" width="18" height="6" rx="3" fill="#DCEFE5" stroke="none"/>').join("");bars='<div class="finance-stats-bars" role="group" aria-label="نمودار تراکنش‌ها؛ داده در دسترس نیست"><svg class="finance-stats-bars-svg" viewBox="0 0 330 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+fallbackRects+'</svg><small class="finance-stats-bars-caption">۰ تراکنش اخیر</small></div>'}
- const orderedTrendRows=rows.slice().sort((a,b)=>(String(a.occurred_on||"")+" "+String(a.occurred_at||a.created_at||"")).localeCompare(String(b.occurred_on||"")+" "+String(b.occurred_at||b.created_at||""))),trendByDay=new Map();orderedTrendRows.forEach(t=>{const day=String(t.occurred_on||"");trendByDay.set(day,(trendByDay.get(day)||0)+(isIncome(t)?1:-1)*Number(t.amount_minor||0))});
- const trendDays=Array.from(trendByDay.entries()),dailyTrend=[];let runningNet=0;for(let cursor=Date.parse(from+"T00:00:00Z"),last=Date.parse(to+"T00:00:00Z");cursor<=last;cursor+=86400000){const day=new Date(cursor).toISOString().slice(0,10);runningNet+=trendByDay.get(day)||0;dailyTrend.push({day,value:runningNet})}if(!dailyTrend.length)dailyTrend.push({day:from,value:0},{day:to,value:0});
- const trendHasBaseline=previousNet!==0,trendDelta=trendHasBaseline?(trendNet-previousNet)/previousNet*100:null,trendDirection=!trendHasBaseline?"neutral":trendDelta>0?"up":trendDelta<0?"down":"neutral",trendColor=trendDirection==="up"?"#16A870":trendDirection==="down"?"#E5484D":"#8A9690";
- const trendPercent=trendHasBaseline?(Math.abs(trendDelta)>999?(trendDelta>0?"+":"−")+"۹۹۹٪":formatNumber(Math.abs(trendDelta),numberLocale(),{minimumFractionDigits:Math.abs(trendDelta)<10&&Math.abs(trendDelta)%1>0?1:0,maximumFractionDigits:Math.abs(trendDelta)<10?1:0})+"٪"):"";
- const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":trendHasBaseline?"–":"";
- const trendLabel=!trendHasBaseline?"جدید":trendDirection==="neutral"?"–":trendArrow+" "+trendPercent;
- const sampled=[];if(trendDays.length<3){const finalValue=trendNet;sampled.push({x:0,value:0},{x:150,value:finalValue*.5},{x:300,value:finalValue})}else{const count=Math.min(25,dailyTrend.length);for(let i=0;i<count;i++){const pos=count===1?0:i/(count-1)*(dailyTrend.length-1),lo=Math.floor(pos),hi=Math.min(dailyTrend.length-1,lo+1),f=pos-lo;sampled.push({x:300*i/Math.max(1,count-1),value:dailyTrend[lo].value+(dailyTrend[hi].value-dailyTrend[lo].value)*f})}}
- const low=Math.min(0,...sampled.map(p=>p.value)),high=Math.max(0,...sampled.map(p=>p.value)),span=Math.max(1,high-low),sparkPoints=sampled.map(p=>({x:p.x,y:10+(1-(p.value-low)/span)*78}));
- const slopes=[];for(let i=0;i<sparkPoints.length-1;i++){const a=sparkPoints[i],b=sparkPoints[i+1];slopes.push((b.y-a.y)/Math.max(1,b.x-a.x))}
- const tangents=sparkPoints.map((p,i)=>{if(i===0)return slopes[0]||0;if(i===sparkPoints.length-1)return slopes[slopes.length-1]||0;const left=slopes[i-1]||0,right=slopes[i]||0;if(left===0||right===0||Math.sign(left)!==Math.sign(right))return 0;return 2*left*right/(left+right)});
- const sparkPath=sparkPoints.map((p,i)=>{if(i===0)return "M"+p.x.toFixed(2)+" "+p.y.toFixed(2);const a=sparkPoints[i-1],dx=p.x-a.x,m0=tangents[i-1],m1=tangents[i];return "C"+(a.x+dx/3).toFixed(2)+" "+(a.y+m0*dx/3).toFixed(2)+" "+(p.x-dx/3).toFixed(2)+" "+(p.y-m1*dx/3).toFixed(2)+" "+p.x.toFixed(2)+" "+p.y.toFixed(2)}).join(" "),sparkArea=sparkPath+" L300 100 L0 100 Z",spark='<svg class="finance-stats-sparkline '+trendDirection+'" style="--stats-trend-color:'+trendColor+'" viewBox="0 0 300 100" overflow="visible" preserveAspectRatio="none" aria-label="روند خالص تجمعی درآمد منهای هزینه" focusable="false"><defs><linearGradient id="finance-stats-spark-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".24"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path class="finance-stats-spark-area" d="'+sparkArea+'" fill="url(#finance-stats-spark-fill)" stroke="none"/><path class="finance-stats-spark-line" d="'+sparkPath+'" fill="none" stroke="'+trendColor+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',trendTitle="مقایسه با ماه قبل",trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>'+trendTitle+'</b><span class="finance-stats-change '+trendDirection+'" style="color:'+trendColor+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
+ let trendCard="";
+ try{
+  const trendMonthFrom=monthRange.start,trendMonthTo=monthRange.end,trendPreviousTo=shift(trendMonthFrom,-1),trendPreviousFrom=trendPreviousTo.slice(0,8)+"01";
+  const trendRows=S.transactions.filter(t=>inRange(t,trendMonthFrom,trendMonthTo)&&(isIncome(t)||isExpense(t)));
+  const trendPreviousRows=S.transactions.filter(t=>inRange(t,trendPreviousFrom,trendPreviousTo)&&(isIncome(t)||isExpense(t)));
+  const trendSum=(list,fn)=>list.filter(fn).reduce((total,t)=>{const amount=Number(t.amount_minor);return total+(Number.isFinite(amount)?amount:0)},0);
+  const trendIncome=trendSum(trendRows,isIncome),trendExpense=trendSum(trendRows,isExpense),trendNet=trendIncome-trendExpense;
+  const previousTrendNet=trendSum(trendPreviousRows,isIncome)-trendSum(trendPreviousRows,isExpense);
+  let trendDelta=0;
+  if(!trendPreviousRows.length||previousTrendNet===0)trendDelta=trendNet>0?100:trendNet<0?-100:0;
+  else trendDelta=Math.round((trendNet-previousTrendNet)/Math.abs(previousTrendNet)*100);
+  if(!Number.isFinite(trendDelta))trendDelta=0;
+  const trendDirection=trendDelta>0?"up":trendDelta<0?"down":"neutral";
+  const trendColor=trendDirection==="up"?"#2E9E6F":trendDirection==="down"?"#D9534F":"#8A9690";
+  const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":"";
+  const trendMagnitude=Math.min(999,Math.abs(trendDelta));
+  const trendPercent=trendDelta===0?"۰٪":formatNumber(trendMagnitude,numberLocale(),{maximumFractionDigits:0})+"٪"+(Math.abs(trendDelta)>999?"+":"");
+  const trendLabel=trendDelta===0?"۰٪":trendArrow+" "+trendPercent;
+  const orderedTrendRows=trendRows.map((transaction,index)=>({transaction,index,sortKey:String(transaction.occurred_on||"")+" "+String(transaction.occurred_at||transaction.created_at||transaction.createdAt||"")}))
+   .sort((left,right)=>left.sortKey.localeCompare(right.sortKey)||left.index-right.index)
+   .slice(-12);
+  let runningNet=0;
+  const transactionPoints=orderedTrendRows.map(item=>{
+   const transaction=item.transaction,amount=Number(transaction.amount_minor);
+   if(!Number.isFinite(amount))return null;
+   runningNet+=(isIncome(transaction)?1:-1)*amount;
+   return runningNet;
+  }).filter(Number.isFinite);
+  let values=transactionPoints.slice();
+  if(values.length<3){
+   if(values.length===2)values=[values[0],(values[0]+values[1])/2,values[1]];
+   else if(values.length===1)values=[0,values[0]/2,values[0]];
+   else values=[0,0,0];
+  }
+  const finiteValues=values.filter(Number.isFinite);
+  const low=finiteValues.length?Math.min(...finiteValues):0,high=finiteValues.length?Math.max(...finiteValues):0,span=high-low;
+  const sparkPoints=values.map((value,index)=>({x:12+276*index/Math.max(1,values.length-1),y:span>0?86-(value-low)/span*72:50})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y));
+  const segmentPaths=[];
+  for(let i=0;i<sparkPoints.length-1;i++){
+   const p0=sparkPoints[i],p1=sparkPoints[i+1],previous=sparkPoints[Math.max(0,i-1)],next=sparkPoints[Math.min(sparkPoints.length-1,i+2)];
+   const dx=p1.x-p0.x,cp1x=p0.x+dx/3,cp2x=p1.x-dx/3;
+   const cp1y=p0.y+(p1.y-previous.y)/6,cp2y=p1.y-(next.y-p0.y)/6;
+   const direction=values[i+1]>values[i]?"up":values[i+1]<values[i]?"down":"neutral";
+   const color=direction==="up"?"#2E9E6F":direction==="down"?"#D9534F":"#8A9690";
+   const coords=[p0.x,p0.y,cp1x,cp1y,cp2x,cp2y,p1.x,p1.y];
+   if(coords.every(Number.isFinite))segmentPaths.push('<path d="M'+p0.x.toFixed(2)+' '+p0.y.toFixed(2)+' C'+cp1x.toFixed(2)+' '+cp1y.toFixed(2)+' '+cp2x.toFixed(2)+' '+cp2y.toFixed(2)+' '+p1.x.toFixed(2)+' '+p1.y.toFixed(2)+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>');
+  }
+  const linePath=sparkPoints.map((point,index)=>(index?"L":"M")+point.x.toFixed(2)+" "+point.y.toFixed(2)).join(" ");
+  const areaPath=linePath+" L288 100 L12 100 Z";
+  const gradientId="finance-stats-trend-fill";
+  const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".22"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path d="'+areaPath+'" fill="url(#'+gradientId+')" stroke="none"/>'+segmentPaths.join("")+'</svg>';
+  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
+ }catch(trendRenderError){
+  console.error("Homa trend card render failed",trendRenderError?.name||"Error",trendRenderError?.message||String(trendRenderError));
+  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">۰٪</span></div></article></section>';
+ }
  const rates=new Map((S.cryptoRates||[]).filter(x=>Number(x.price_toman)>0).map(x=>[String(x.symbol).toUpperCase(),x])),time=S.rateUpdatedAt?new Intl.DateTimeFormat("fa-IR-u-nu-arabext",{hour:"2-digit",minute:"2-digit"}).format(new Date(S.rateUpdatedAt)):"—";
  const priceText=value=>formatNumber(Math.round(Number(value)),"fa-IR-u-nu-arabext",{maximumFractionDigits:0})+" تومان";
  const fiatMarkup=(S.fiatRates||[]).filter(x=>Number(x.price_toman)>0).map(x=>'<div class="finance-stats-market-row"><b><span class="finance-stats-market-flag">'+esc(x.flag||"")+'</span> '+esc(x.symbol)+' · '+esc(x.name)+'</b><strong>'+esc(priceText(x.price_toman))+'</strong></div>');
