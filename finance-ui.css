@@ -2776,3 +2776,11 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
   letter-spacing:0!important;
   font-variant-numeric:normal!important;
 }
+
+
+/* Stats bar chart: logarithmic buckets, fixed 16px bars and clipped 100px plot. */
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars{overflow:hidden!important;}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg{height:100px!important;min-height:100px!important;max-height:100px!important;overflow:hidden!important;}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg rect.finance-stats-bar-item{width:16px!important;max-width:16px!important;rx:5px!important;}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-item.is-empty{fill:#CFE9DC!important;rx:5px!important;}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-item.is-filled{rx:5px!important;}
