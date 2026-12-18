@@ -205,3 +205,37 @@ body .finance-nav button.active{background:#E4F3EA!important;color:#1B6B4A!impor
 body .finance-nav button.active span,body .finance-nav button.active svg{color:#1B6B4A!important;stroke:currentColor!important}
 #finance-stats-view .finance-stats-trend-copy>.finance-stats-change.up{color:#2E9E6F!important}
 #finance-stats-view .finance-stats-trend-copy>.finance-stats-change.down{color:#D9534F!important}
+
+
+/* Final override: production-theme.css loads after finance-ui.css.
+   Keep the Stats view itself as the touch scrollport; do not let the
+   later legacy height:auto / overflow:visible rule disable it. */
+body.finance-screen-active #finance-stats-view{
+  display:grid!important;
+  grid-auto-rows:max-content!important;
+  align-content:start!important;
+  position:relative!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  height:calc(100vh - 64px)!important;
+  height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;
+  max-height:calc(100vh - 64px)!important;
+  max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  contain:none!important;
+  padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important;
+}
+body.finance-screen-active #finance-stats-view *{
+  touch-action:pan-y!important;
+}
+body.finance-screen-active #finance-stats-view .finance-stats-bars-svg,
+body.finance-screen-active #finance-stats-view .finance-stats-donut-svg,
+body.finance-screen-active #finance-stats-view .finance-stats-sparkline{
+  pointer-events:none!important;
+}
