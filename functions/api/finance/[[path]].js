@@ -302,7 +302,7 @@ const FRANKFURTER_CRYPTO=new Set(["BTC","ETH","SOL","XRP","USDT","USDC"]);
 async function publicFrankfurterRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/frankfurter-rates",req.url).toString()),cache=globalThis.caches?.default;
  try{
-  if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<21600000)return cached}}
+  if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<900000)return cached}}
   const endpoint="https://api.frankfurter.dev/v2/rates?base=USD",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw new Error("HTTP_"+response.status);
   const data=await response.json();if(!Array.isArray(data))throw new Error("INVALID_FRANKFURTER_RESPONSE");
@@ -311,11 +311,11 @@ async function publicFrankfurterRates(req){
    return {symbol,name:symbol,category:metal?"metal":crypto?"crypto":"currency",display_base:asset?symbol:"USD",display_quote:asset?"USD":symbol,display_rate:asset?1/Number(row.rate):Number(row.rate),date:String(row.date||""),source:"Frankfurter"};
   });
   const payload={available:rates.length>0,rates,source:"Frankfurter",fetchedAt:Date.now()};
-  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=21600"}}))}catch{}}
+  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=900"}}))}catch{}}
   return payload;
  }catch(error){console.error("FRANKFURTER_RATES_UNAVAILABLE",String(error?.message||error));return {available:false,rates:[],source:"Frankfurter",fetchedAt:0,error:"FRANKFURTER_UNAVAILABLE"}}
 }
-async function withFrankfurterRates(payload,req){const global=await publicFrankfurterRates(req);return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available}}
+async function withFrankfurterRates(payload,req){const global=await publicFrankfurterRates(req),usdToman=Number((payload.rates||[]).find(rate=>String(rate.symbol).toUpperCase()==="USDT")?.price_toman)||0,fiatSpecs=[["USD","🇺🇸","دلار آمریکا"],["EUR","🇪🇺","یورو"],["GBP","🇬🇧","پوند بریتانیا"],["AED","🇦🇪","درهم امارات"],["TRY","🇹🇷","لیر ترکیه"],["CAD","🇨🇦","دلار کانادا"],["AUD","🇦🇺","دلار استرالیا"],["JPY","🇯🇵","ین ژاپن"],["CNY","🇨🇳","یوان چین"]],fiatRates=usdToman>0&&global.available?fiatSpecs.map(([symbol,flag,name])=>{const quote=global.rates.find(rate=>String(rate.category)==="currency"&&String(rate.display_base)==="USD"&&String(rate.display_quote).toUpperCase()===symbol),usdPerUnit=symbol==="USD"?1:1/Number(quote?.display_rate);return Number.isFinite(usdPerUnit)&&usdPerUnit>0?{symbol,flag,name,price_toman:usdToman*usdPerUnit,source:"Wallex + Frankfurter",fetchedAt:payload.fetchedAt}:null}).filter(Boolean):[];return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available,fiatRates}}
 
 async function publicCryptoRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/crypto-rates",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
