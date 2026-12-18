@@ -1322,10 +1322,9 @@ body.finance-stats-active .auth-layout,
 body.finance-stats-active .form-side,
 body.finance-stats-active #account-dashboard,
 body.finance-stats-active #finance-app-root,
-body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="stats"],
-body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="stats"] #finance-stats-view{
- height:auto!important;min-height:0!important;max-height:none!important;
- overflow:visible!important;overflow-y:visible!important;touch-action:pan-y!important;
+body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="stats"]{
+ min-height:0!important;max-height:none!important;
+ touch-action:pan-y!important;
 }
 body.finance-stats-active #finance-app-root{padding-bottom:calc(112px + env(safe-area-inset-bottom) + 24px)!important}
 body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="stats"]{display:block!important}
@@ -2881,10 +2880,10 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 
 
 /* Stats scrolling, shared white navigation, and final trend/donut geometry. */
-html:has(body.finance-screen-active){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
+html:has(body.finance-screen-active:not(.finance-stats-active)){height:auto!important;min-height:100%!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important}
 body.finance-screen-active{display:block!important;position:relative!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;align-items:stretch!important;justify-content:flex-start!important}
-body.finance-screen-active #account-dashboard,body.finance-screen-active #finance-app-root,body.finance-screen-active #finance-stats-view{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;overflow-y:visible!important;touch-action:pan-y!important}
-body.finance-screen-active #finance-app-root{padding-bottom:calc(var(--finance-nav-height,64px) + 32px + env(safe-area-inset-bottom))!important}
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,body.finance-screen-active:not(.finance-stats-active) #finance-app-root,body.finance-screen-active #finance-stats-view{position:relative!important;min-height:0!important;max-height:none!important;touch-action:pan-y!important}
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root{padding-bottom:calc(var(--finance-nav-height,64px) + 32px + env(safe-area-inset-bottom))!important}
 body.finance-screen-active #finance-stats-view{display:grid!important;grid-auto-rows:max-content!important;gap:14px!important;padding-bottom:calc(var(--finance-nav-height,64px) + 32px + env(safe-area-inset-bottom))!important}
 body.finance-screen-active .finance-stats-chart-section,body.finance-screen-active .finance-stats-donut-block,body.finance-screen-active .finance-stats-trend-section,body.finance-screen-active .finance-stats-market-section{position:relative!important;overflow:visible!important;touch-action:pan-y!important}
 body.finance-screen-active .finance-stats-bars-svg,body.finance-screen-active .finance-stats-sparkline{pointer-events:none!important;touch-action:pan-y!important}
@@ -2907,10 +2906,10 @@ body .finance-nav button.active span,body .finance-nav button.active svg{color:#
 
 
 /* Stats Android: make the Stats main element the actual vertical touch scroller. */
-html:has(body.finance-screen-active){touch-action:pan-y!important}
+html:has(body.finance-screen-active:not(.finance-stats-active)){touch-action:pan-y!important}
 body.finance-screen-active{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important}
-body.finance-screen-active #account-dashboard,
-body.finance-screen-active #finance-app-root{
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root{
   height:auto!important;min-height:0!important;max-height:none!important;
   overflow:visible!important;overflow-y:visible!important;touch-action:pan-y!important;
 }
@@ -3001,8 +3000,8 @@ body.finance-screen-active #finance-stats-view{
   padding-bottom:calc(var(--finance-nav-height,64px) + 110px + env(safe-area-inset-bottom))!important;
   scrollbar-width:thin!important;
 }
-body.finance-screen-active #account-dashboard,
-body.finance-screen-active #finance-app-root{
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root{
   height:auto!important;min-height:0!important;max-height:none!important;
   overflow:visible!important;overflow-y:visible!important;touch-action:pan-y!important;
 }
@@ -3036,7 +3035,7 @@ body.finance-screen-active #finance-app-root{
 
 
 /* 2026-12-18 Stats layout repair: document is the only vertical scroller. */
-html:has(body.finance-screen-active){
+html:has(body.finance-screen-active:not(.finance-stats-active)){
   height:auto!important;min-height:100%!important;max-height:none!important;
   overflow-x:hidden!important;overflow-y:auto!important;
   overscroll-behavior-y:auto!important;touch-action:pan-y!important;
@@ -3048,22 +3047,22 @@ body.finance-screen-active{
   overflow-x:hidden!important;overflow-y:auto!important;
   overscroll-behavior-y:auto!important;touch-action:pan-y!important;
 }
-body.finance-screen-active .auth-layout{
+body.finance-screen-active:not(.finance-stats-active) .auth-layout{
   display:block!important;position:relative!important;
   width:min(100%,560px)!important;max-width:560px!important;
   height:auto!important;min-height:100dvh!important;max-height:none!important;
   margin-inline:auto!important;padding:0!important;
   overflow:visible!important;transform:none!important;
 }
-body.finance-screen-active .auth-layout>.form-side{
+body.finance-screen-active:not(.finance-stats-active) .auth-layout>.form-side{
   display:block!important;position:relative!important;
   width:100%!important;min-width:0!important;
   height:auto!important;min-height:100dvh!important;max-height:none!important;
   margin:0!important;padding:12px 0 calc(120px + env(safe-area-inset-bottom))!important;
   overflow:visible!important;transform:none!important;
 }
-body.finance-screen-active #account-dashboard,
-body.finance-screen-active #finance-app-root{
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root{
   display:block!important;position:relative!important;
   width:100%!important;min-width:0!important;
   height:auto!important;min-height:0!important;max-height:none!important;
@@ -3072,11 +3071,11 @@ body.finance-screen-active #finance-app-root{
 body.finance-screen-active #finance-stats-view{
   display:grid!important;grid-auto-rows:max-content!important;gap:14px!important;
   position:relative!important;width:100%!important;max-width:100%!important;
-  height:auto!important;min-height:0!important;max-height:none!important;
+  min-height:0!important;max-height:none!important;
   margin:0 auto!important;box-sizing:border-box!important;
-  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
-  -webkit-overflow-scrolling:auto!important;touch-action:pan-y!important;
-  overscroll-behavior-y:auto!important;contain:none!important;
+  
+  touch-action:pan-y!important;
+  contain:none!important;
   padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;
 }
 body.finance-screen-active .finance-nav,
@@ -3148,7 +3147,7 @@ body.finance-screen-active #finance-stats-view .finance-stats-trend-card>.financ
   overflow:hidden!important;pointer-events:none!important;
 }
 @media(min-width:700px){
-  body.finance-screen-active .auth-layout{width:min(100%,560px)!important;max-width:560px!important}
+  body.finance-screen-active:not(.finance-stats-active) .auth-layout{width:min(100%,560px)!important;max-width:560px!important}
   body.finance-screen-active .finance-nav,
   body.finance-screen-active .homa-personal-nav{width:min(100%,560px)!important;max-width:560px!important}
 }
@@ -3159,14 +3158,14 @@ body.finance-screen-active #finance-stats-view .finance-stats-trend-card>.financ
 }
 
 /* Keep the viewport/body as the single propagated document scroller. */
-html:has(body.finance-screen-active){
+html:has(body.finance-screen-active:not(.finance-stats-active)){
   overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
   height:auto!important;max-height:none!important;touch-action:pan-y!important;
 }
 
 
 /* 2026-12-18: make every non-home finance screen use the same document scroll as Home. */
-html:has(body.finance-screen-active){
+html:has(body.finance-screen-active:not(.finance-stats-active)){
   display:block!important;width:100%!important;height:auto!important;
   min-height:100%!important;max-height:none!important;
   overflow-x:hidden!important;overflow-y:auto!important;
@@ -3178,14 +3177,14 @@ body.finance-screen-active{
   overflow-x:hidden!important;overflow-y:auto!important;
   overscroll-behavior-y:auto!important;touch-action:pan-y!important;
 }
-body.finance-screen-active .auth-layout,
-body.finance-screen-active .auth-layout>.form-side,
-body.finance-screen-active .form-side,
-body.finance-screen-active #account-dashboard,
-body.finance-screen-active #finance-app-root,
-body.finance-screen-active #finance-app-root>.finance-view,
-body.finance-screen-active .finance-view,
-body.finance-screen-active [data-finance-panel]{
+body.finance-screen-active:not(.finance-stats-active) .auth-layout,
+body.finance-screen-active:not(.finance-stats-active) .auth-layout>.form-side,
+body.finance-screen-active:not(.finance-stats-active) .form-side,
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root>.finance-view,
+body.finance-screen-active:not(.finance-stats-active) .finance-view,
+body.finance-screen-active:not(.finance-stats-active) [data-finance-panel]{
   display:block!important;position:static!important;
   width:100%!important;min-width:0!important;
   height:auto!important;min-height:0!important;max-height:none!important;
@@ -3195,21 +3194,21 @@ body.finance-screen-active [data-finance-panel]{
   overscroll-behavior: auto!important;touch-action:pan-y!important;
   contain:none!important;transform:none!important;filter:none!important;
 }
-body.finance-screen-active .auth-layout{
+body.finance-screen-active:not(.finance-stats-active) .auth-layout{
   width:min(100%,560px)!important;max-width:560px!important;
   min-height:100dvh!important;padding:0!important;
 }
-body.finance-screen-active .auth-layout>.form-side,
-body.finance-screen-active .form-side{
+body.finance-screen-active:not(.finance-stats-active) .auth-layout>.form-side,
+body.finance-screen-active:not(.finance-stats-active) .form-side{
   padding:12px 0 calc(130px + env(safe-area-inset-bottom))!important;
 }
-body.finance-screen-active #account-dashboard,
-body.finance-screen-active #finance-app-root{
+body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+body.finance-screen-active:not(.finance-stats-active) #finance-app-root{
   max-width:560px!important;padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;
 }
 body.finance-screen-active #finance-stats-view{
-  height:auto!important;min-height:0!important;max-height:none!important;
-  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+  min-height:0!important;max-height:none!important;
+  
   padding-bottom:calc(130px + env(safe-area-inset-bottom))!important;
 }
 body.finance-screen-active .finance-nav{
@@ -3220,13 +3219,13 @@ body.finance-screen-active .finance-nav{
 }
 body.finance-screen-active .finance-nav button{min-width:0!important;width:100%!important;overflow:hidden!important}
 @media(max-width:430px){
-  body.finance-screen-active .auth-layout,
-  body.finance-screen-active .auth-layout>.form-side,
-  body.finance-screen-active .form-side,
-  body.finance-screen-active #account-dashboard,
-  body.finance-screen-active #finance-app-root,
-  body.finance-screen-active .finance-view,
-  body.finance-screen-active [data-finance-panel]{max-width:100%!important}
+  body.finance-screen-active:not(.finance-stats-active) .auth-layout,
+  body.finance-screen-active:not(.finance-stats-active) .auth-layout>.form-side,
+  body.finance-screen-active:not(.finance-stats-active) .form-side,
+  body.finance-screen-active:not(.finance-stats-active) #account-dashboard,
+  body.finance-screen-active:not(.finance-stats-active) #finance-app-root,
+  body.finance-screen-active:not(.finance-stats-active) .finance-view,
+  body.finance-screen-active:not(.finance-stats-active) [data-finance-panel]{max-width:100%!important}
 }
 
 
