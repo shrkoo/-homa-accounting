@@ -469,7 +469,7 @@ function stats(){
   const trendSum=(list,fn)=>list.filter(fn).reduce((total,t)=>{const amount=Number(t.amount_minor);return total+(Number.isFinite(amount)?amount:0)},0);
   const trendNet=trendSum(trendRows,isIncome)-trendSum(trendRows,isExpense);
   const previousTrendNet=trendSum(trendPreviousRows,isIncome)-trendSum(trendPreviousRows,isExpense);
-  let trendDelta=previousTrendNet===0?(trendNet>0?100:trendNet<0?-100:0):(trendNet-previousTrendNet)/Math.abs(previousTrendNet)*100;
+  let trendDelta=(!trendPreviousRows.length||previousTrendNet===0)?(trendNet>0?100:trendNet<0?-100:0):(trendNet-previousTrendNet)/Math.abs(previousTrendNet)*100;
   if(!Number.isFinite(trendDelta))trendDelta=0;
   trendDelta=Math.round(trendDelta);
   const trendDirection=trendDelta>0?"up":trendDelta<0?"down":"neutral";
@@ -477,7 +477,7 @@ function stats(){
   const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":"→";
   const trendMagnitude=Math.min(999,Math.abs(trendDelta));
   const trendPercent=trendDelta===0?"۰٪":formatNumber(trendMagnitude,numberLocale(),{maximumFractionDigits:0})+"٪"+(Math.abs(trendDelta)>999?"+":"");
-  const trendLabel=trendDelta===0?"→ ۰٪":trendArrow+" "+trendPercent;
+  const trendLabel=trendArrow+" "+trendPercent;
   const orderedTrendRows=trendRows.map((transaction,index)=>({transaction,index,sortKey:String(transaction.occurred_on||"")+" "+String(transaction.occurred_at||transaction.created_at||transaction.createdAt||"")}))
    .sort((left,right)=>left.sortKey.localeCompare(right.sortKey)||left.index-right.index);
   let runningNet=0;
@@ -486,16 +486,23 @@ function stats(){
    if(!Number.isFinite(amount))return null;
    runningNet+=(isIncome(transaction)?1:-1)*amount;
    return runningNet;
-  }).filter(Number.isFinite);
-  let values=allCumulativePoints.slice(-12);
-  if(values.length<3){
-   if(values.length===2)values=[values[0],(values[0]+values[1])/2,values[1]];
-   else if(values.length===1)values=[0,values[0]/2,values[0]];
-   else values=[0,0,0];
+  }).filter(Number.isFinite).slice(-12);
+  const sampleCount=8,sampledValues=[];
+  if(allCumulativePoints.length){
+   for(let i=0;i<sampleCount;i++){
+    const position=allCumulativePoints.length===1?0:i*(allCumulativePoints.length-1)/(sampleCount-1);
+    const lower=Math.floor(position),upper=Math.min(allCumulativePoints.length-1,lower+1),fraction=position-lower;
+    const value=allCumulativePoints[lower]+(allCumulativePoints[upper]-allCumulativePoints[lower])*fraction;
+    if(Number.isFinite(value))sampledValues.push(value);
+   }
   }
-  const finiteValues=values.filter(Number.isFinite);
-  const low=finiteValues.length?Math.min(...finiteValues):0,high=finiteValues.length?Math.max(...finiteValues):0,span=high-low;
-  const sparkPoints=values.map((value,index)=>({x:12+276*index/Math.max(1,values.length-1),y:span>0?86-(value-low)/span*72:50})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y));
+  while(sampledValues.length<sampleCount)sampledValues.push(sampledValues.length?sampledValues[sampledValues.length-1]:0);
+  const rawMin=Math.min(...sampledValues),rawMax=Math.max(...sampledValues),rawSpan=rawMax-rawMin,compressionCenter=(rawMin+rawMax)/2;
+  const compressedValues=sampledValues.map(value=>rawSpan>0?compressionCenter+Math.sign(value-compressionCenter)*Math.sqrt(Math.abs(value-compressionCenter)*rawSpan):value);
+  const smoothThree=(list)=>list.map((value,index)=>index===0||index===list.length-1?value:(list[index-1]+value+list[index+1])/3);
+  const smoothedValues=smoothThree(smoothThree(compressedValues)).filter(Number.isFinite);
+  const smoothMin=smoothedValues.length?Math.min(...smoothedValues):0,smoothMax=smoothedValues.length?Math.max(...smoothedValues):0,smoothSpan=smoothMax-smoothMin;
+  const sparkPoints=smoothedValues.map((value,index)=>({x:12+276*index/Math.max(1,smoothedValues.length-1),y:smoothSpan>0?80-((value-smoothMin)/smoothSpan)*60:50})).filter(point=>Number.isFinite(point.x)&&Number.isFinite(point.y));
   const secants=[];
   for(let i=0;i<sparkPoints.length-1;i++){const dx=sparkPoints[i+1].x-sparkPoints[i].x;secants.push(dx>0?(sparkPoints[i+1].y-sparkPoints[i].y)/dx:0)}
   const tangents=sparkPoints.map((point,index)=>{
@@ -512,6 +519,8 @@ function stats(){
    if(magnitude>9){const scale=3/Math.sqrt(magnitude);tangents[i]=scale*alpha*slope;tangents[i+1]=scale*beta*slope}
   }
   const segmentPaths=[],smoothCommands=sparkPoints.length?["M"+sparkPoints[0].x.toFixed(2)+" "+sparkPoints[0].y.toFixed(2)]:[];
+  const overallChange=smoothedValues.length>1?smoothedValues[smoothedValues.length-1]-smoothedValues[0]:0;
+  const noiseThreshold=Math.max(smoothSpan*.045,Number.EPSILON);
   for(let i=0;i<sparkPoints.length-1;i++){
    const a=sparkPoints[i],b=sparkPoints[i+1],dx=b.x-a.x,m0=tangents[i]||0,m1=tangents[i+1]||0;
    const c1x=a.x+dx/3,c1y=a.y+m0*dx/3,c2x=b.x-dx/3,c2y=b.y-m1*dx/3;
@@ -520,16 +529,19 @@ function stats(){
    const curve="C"+c1x.toFixed(2)+" "+c1y.toFixed(2)+" "+c2x.toFixed(2)+" "+c2y.toFixed(2)+" "+b.x.toFixed(2)+" "+b.y.toFixed(2);
    smoothCommands.push(curve);
    const d="M"+a.x.toFixed(2)+" "+a.y.toFixed(2)+" "+curve;
-   const direction=values[i+1]>values[i]?"up":values[i+1]<values[i]?"down":"neutral";
+   const change=smoothedValues[i+1]-smoothedValues[i];
+   let direction=change>0?"up":change<0?"down":"neutral";
+   if(overallChange>noiseThreshold)direction=change < -noiseThreshold?"down":"up";
+   else if(overallChange < -noiseThreshold)direction=change > noiseThreshold?"up":"down";
    const color=direction==="up"?"#2E9E6F":direction==="down"?"#D9534F":"#8A9690";
-   segmentPaths.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>');
+   segmentPaths.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>');
   }
   const smoothPath=smoothCommands.join(" "),areaPath=smoothPath+" L288 100 L12 100 Z",gradientId="finance-stats-trend-fill";
   const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".22"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path d="'+areaPath+'" fill="url(#'+gradientId+')" stroke="none"/>'+segmentPaths.join("")+'</svg>';
   trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
  }catch(trendRenderError){
   console.error("Homa trend card render failed",trendRenderError?.name||"Error",trendRenderError?.message||String(trendRenderError));
-  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">۰٪</span></div></article></section>';
+  trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card finance-stats-trend-fallback"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change neutral">→ ۰٪</span></div></article></section>';
  }
  const rates=new Map((S.cryptoRates||[]).filter(x=>Number(x.price_toman)>0).map(x=>[String(x.symbol).toUpperCase(),x])),time=S.rateUpdatedAt?new Intl.DateTimeFormat("fa-IR-u-nu-arabext",{hour:"2-digit",minute:"2-digit"}).format(new Date(S.rateUpdatedAt)):"—";
  const priceText=value=>formatNumber(Math.round(Number(value)),"fa-IR-u-nu-arabext",{maximumFractionDigits:0})+" تومان";
