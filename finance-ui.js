@@ -473,12 +473,12 @@ function stats(){
    const trendStart=trendPreviousRows.length?previousEndBalance:openingBalance;
    const trendEvents=trendRows.filter(t=>String(t.occurred_on)>=trendMonthFrom&&String(t.occurred_on)<=trendMonthTo&&String(t.occurred_on)<=todayISO&&Number.isFinite(trendNetOf(t))).slice().sort((a,b)=>String(a.occurred_on).localeCompare(String(b.occurred_on))||String(a.created_at||a.id||"").localeCompare(String(b.created_at||b.id||"")));
    const trendEndDate=trendMonthTo<todayISO?trendMonthTo:todayISO;
-   const trendTimeline=[{date:shift(trendMonthFrom,-1),kind:-1,transaction:null}];
+   const trendTimeline=[];
    trendEvents.forEach(transaction=>trendTimeline.push({date:String(transaction.occurred_on),kind:0,transaction}));
    if(trendEvents.length<6){
     const eventDates=new Set(trendEvents.map(t=>String(t.occurred_on))),candidates=[];
     for(let day=trendMonthFrom;day<=trendEndDate;day=shift(day,1))if(!eventDates.has(day))candidates.push(day);
-    const needed=Math.max(0,8-trendTimeline.length),count=Math.min(needed,candidates.length);
+    const needed=Math.max(0,7-trendTimeline.length),count=Math.min(needed,candidates.length);
     for(let i=0;i<count;i++){const index=count===1?Math.floor((candidates.length-1)/2):Math.round(i*(candidates.length-1)/(count-1));trendTimeline.push({date:candidates[index],kind:1,transaction:null})}
    }
    trendTimeline.sort((a,b)=>a.date.localeCompare(b.date)||a.kind-b.kind);
