@@ -969,8 +969,6 @@ function openTransferGuide(){
  fields.style.overflowY="hidden";document.body.style.overflow="hidden";
  const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-transfer-guide-overlay";overlay.dir=document.documentElement.dir||"rtl";
  overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="بستن راهنمای انتقال"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="راهنمای انتقال"><header><strong>راهنمای انتقال</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="بستن">×</button></header><p>برای ثبت انتقال وجه این مراحل را انجام دهید:</p><ol><li>حساب مبدأ را انتخاب کنید.</li><li>حساب مقصدی متفاوت از حساب مبدأ انتخاب کنید.</li><li>مبلغ انتقال را وارد کنید.</li><li>در صورت نیاز، تصویر رسید و یادداشت را اضافه کنید.</li><li>در پایان، دکمهٔ «ثبت انتقال» را بزنید.</li></ol><button type="button" class="secondary finance-help-ask-assistant" data-action="transfer-guide-ask-assistant">راهنمای هوش مصنوعی</button></section>';
- overlay.addEventListener("wheel",event=>{if(!event.target.closest(".finance-help-sheet"))event.preventDefault()},{passive:false});
- overlay.addEventListener("touchmove",event=>{if(!event.target.closest(".finance-help-sheet"))event.preventDefault()},{passive:false});
  document.body.append(overlay);
  overlay.querySelector(".finance-help-close")?.focus({preventScroll:true});
 }
