@@ -474,10 +474,10 @@ function stats(){
   trendDelta=Math.round(trendDelta);
   const trendDirection=trendDelta>0?"up":trendDelta<0?"down":"neutral";
   const trendColor=trendDirection==="up"?"#2E9E6F":trendDirection==="down"?"#D9534F":"#8A9690";
-  const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":"";
+  const trendArrow=trendDirection==="up"?"↑":trendDirection==="down"?"↓":"→";
   const trendMagnitude=Math.min(999,Math.abs(trendDelta));
   const trendPercent=trendDelta===0?"۰٪":formatNumber(trendMagnitude,numberLocale(),{maximumFractionDigits:0})+"٪"+(Math.abs(trendDelta)>999?"+":"");
-  const trendLabel=trendDelta===0?"۰٪":trendArrow+" "+trendPercent;
+  const trendLabel=trendDelta===0?"→ ۰٪":trendArrow+" "+trendPercent;
   const orderedTrendRows=trendRows.map((transaction,index)=>({transaction,index,sortKey:String(transaction.occurred_on||"")+" "+String(transaction.occurred_at||transaction.created_at||transaction.createdAt||"")}))
    .sort((left,right)=>left.sortKey.localeCompare(right.sortKey)||left.index-right.index);
   let runningNet=0;
@@ -511,19 +511,20 @@ function stats(){
    const alpha=tangents[i]/slope,beta=tangents[i+1]/slope,magnitude=alpha*alpha+beta*beta;
    if(magnitude>9){const scale=3/Math.sqrt(magnitude);tangents[i]=scale*alpha*slope;tangents[i+1]=scale*beta*slope}
   }
-  const segmentPaths=[],smoothSegments=[];
+  const segmentPaths=[],smoothCommands=sparkPoints.length?["M"+sparkPoints[0].x.toFixed(2)+" "+sparkPoints[0].y.toFixed(2)]:[];
   for(let i=0;i<sparkPoints.length-1;i++){
    const a=sparkPoints[i],b=sparkPoints[i+1],dx=b.x-a.x,m0=tangents[i]||0,m1=tangents[i+1]||0;
    const c1x=a.x+dx/3,c1y=a.y+m0*dx/3,c2x=b.x-dx/3,c2y=b.y-m1*dx/3;
    const coordinates=[a.x,a.y,c1x,c1y,c2x,c2y,b.x,b.y];
    if(!coordinates.every(Number.isFinite))continue;
-   const d="M"+a.x.toFixed(2)+" "+a.y.toFixed(2)+" C"+c1x.toFixed(2)+" "+c1y.toFixed(2)+" "+c2x.toFixed(2)+" "+c2y.toFixed(2)+" "+b.x.toFixed(2)+" "+b.y.toFixed(2);
-   smoothSegments.push(d);
+   const curve="C"+c1x.toFixed(2)+" "+c1y.toFixed(2)+" "+c2x.toFixed(2)+" "+c2y.toFixed(2)+" "+b.x.toFixed(2)+" "+b.y.toFixed(2);
+   smoothCommands.push(curve);
+   const d="M"+a.x.toFixed(2)+" "+a.y.toFixed(2)+" "+curve;
    const direction=values[i+1]>values[i]?"up":values[i+1]<values[i]?"down":"neutral";
    const color=direction==="up"?"#2E9E6F":direction==="down"?"#D9534F":"#8A9690";
    segmentPaths.push('<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>');
   }
-  const smoothPath=smoothSegments.join(" "),areaPath=smoothPath+" L288 100 L12 100 Z",gradientId="finance-stats-trend-fill";
+  const smoothPath=smoothCommands.join(" "),areaPath=smoothPath+" L288 100 L12 100 Z",gradientId="finance-stats-trend-fill";
   const spark='<svg class="finance-stats-sparkline '+trendDirection+'" viewBox="0 0 300 100" role="img" aria-label="روند خالص تجمعی درآمد منهای هزینه" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="'+trendColor+'" stop-opacity=".22"/><stop offset="100%" stop-color="'+trendColor+'" stop-opacity="0"/></linearGradient></defs><path d="'+areaPath+'" fill="url(#'+gradientId+')" stroke="none"/>'+segmentPaths.join("")+'</svg>';
   trendCard='<section class="finance-stats-trend-section"><h3 class="finance-stats-section-title">روند مالی</h3><article class="finance-stats-card finance-stats-trend-card"><div class="finance-stats-trend-copy"><b>مقایسه با ماه قبل</b><span class="finance-stats-change '+trendDirection+'">'+esc(trendLabel)+'</span></div>'+spark+'</article></section>';
  }catch(trendRenderError){
