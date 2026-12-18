@@ -1932,7 +1932,7 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
 .finance-date-picker-weekdays{margin-bottom:5px!important;color:#89968e!important;font-size:11px!important;font-weight:700!important}
 .finance-date-picker-weekdays span{min-height:28px!important;display:flex!important;align-items:center!important;justify-content:center!important}
 .finance-date-picker-day,.finance-date-picker-empty{min-width:0!important;min-height:44px!important;height:44px!important;border:1px solid transparent!important;border-radius:12px!important;background:#fff!important;color:#263c30!important;font:700 13px Vazirmatn,sans-serif!important}
-.finance-date-picker-day.today{border-color:#21875c!important;color:#16734b!important}
+.finance-date-picker-day.today{border-color:#21875c!important;color:#16734b!important}.finance-date-picker-day.today.selected{box-shadow:0 0 0 2px #8acba5,0 2px 8px rgba(22,132,82,.2)!important}
 .finance-date-picker-day.selected{background:#168452!important;border-color:#168452!important;color:#fff!important;box-shadow:0 2px 8px rgba(22,132,82,.2)!important}
 .finance-date-picker-month-grid,.finance-date-picker-year-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:8px 0!important}
 .finance-date-picker-month-grid button,.finance-date-picker-year-grid button{min-height:44px!important;border:1px solid #e1e9e3!important;border-radius:12px!important;background:#fff!important;color:#30463a!important;font:700 12px Vazirmatn,sans-serif!important}
