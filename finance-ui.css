@@ -3401,4 +3401,5 @@ body.finance-screen-active #finance-stats-view .finance-stats-sparkline{
 #finance-stats-view .finance-stats-title-row h2,#finance-stats-view .finance-stats-section-title,#finance-stats-view .finance-stats-donut-svg-amount,#finance-stats-view .finance-stats-legend-percent,#finance-stats-view .finance-stats-trend-copy>.finance-stats-change{font-weight:700!important}
 body.finance-stats-active #finance-app-root>*:not(:has(#finance-stats-view)):not(.finance-nav):not([data-finance-panel="stats"]){display:none!important}
 body.finance-stats-active #account-dashboard:has(#finance-stats-view)>*:not(:has(#finance-stats-view)):not(.finance-nav){display:none!important}
+body.finance-stats-active #account-dashboard [class*="settings"],body.finance-stats-active #account-dashboard [id*="settings"]{display:none!important}
 @media(max-width:390px){#finance-stats-view .finance-stats-donut-layout{grid-template-columns:minmax(0,1fr) minmax(0,156px)!important;gap:5px!important}#finance-stats-view .finance-stats-trend-card{grid-template-columns:minmax(0,40%) minmax(0,60%)!important}}
