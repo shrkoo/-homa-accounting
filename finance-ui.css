@@ -2717,3 +2717,29 @@ body.finance-stats-active #finance-app-root>.finance-view[data-finance-panel="st
     width:120px!important;min-width:120px!important;max-width:120px!important;
   }
 }
+
+
+/* Stats-only final fixes: category percent color, visible sparkline stroke, compact donut typography. */
+#finance-stats-view .finance-stats-legend-row>b{
+  color:var(--stats-category-color)!important;
+}
+#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{
+  overflow:visible!important;
+}
+#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline path[fill^="url"]{
+  stroke:none!important;
+}
+#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline path[stroke]:not([stroke="none"]){
+  fill:none!important;
+  stroke:#2E9E6F!important;
+  stroke-width:2.5px!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  vector-effect:non-scaling-stroke;
+}
+#finance-stats-view .finance-stats-donut-svg-amount{
+  font-family:inherit!important;
+  font-weight:700!important;
+  letter-spacing:0!important;
+  font-variant-numeric:normal!important;
+}
