@@ -314,3 +314,82 @@ body.finance-screen-active #finance-stats-view::after{
   opacity:.65;
   pointer-events:none;
 }
+
+
+/* Stats-only UI polish; preserve existing tab order, navigation and sections. */
+#finance-stats-view{
+ padding-top:12px!important;
+}
+#finance-stats-view .finance-stats-title-row{
+ margin-top:0!important;
+ margin-bottom:14px!important;
+ min-height:44px!important;
+ overflow:visible!important;
+}
+#finance-stats-view .finance-stats-title-row h2{
+ line-height:1.45!important;
+ padding:2px 0!important;
+}
+#finance-stats-view .finance-stats-period{
+ margin-top:0!important;
+ margin-bottom:14px!important;
+ overflow:visible!important;
+}
+#finance-stats-view .finance-stats-card{
+ border:0!important;
+ border-radius:22px!important;
+ box-shadow:0 7px 22px rgba(13,54,34,.075)!important;
+}
+#finance-stats-view .finance-stats-donut-svg-amount{
+ font-size:15px!important;
+ font-weight:800!important;
+ fill:#173f2b!important;
+ font-variant-numeric:tabular-nums!important;
+}
+#finance-stats-view .finance-stats-donut-svg-currency{
+ font-size:10px!important;
+ font-weight:700!important;
+ fill:#355b45!important;
+}
+#finance-stats-view .finance-stats-bars-caption{
+ opacity:.58!important;
+ font-size:10px!important;
+}
+#finance-stats-view .finance-stats-bars-svg{
+ overflow:visible!important;
+}
+#finance-stats-view .finance-stats-trend-card{
+ grid-template-columns:minmax(0,1fr)!important;
+ gap:8px!important;
+}
+#finance-stats-view .finance-stats-trend-card>div:first-child{
+ display:flex!important;
+ flex-direction:row!important;
+ align-items:baseline!important;
+ justify-content:flex-start!important;
+ flex-wrap:wrap!important;
+ gap:8px!important;
+}
+#finance-stats-view .finance-stats-trend-copy .finance-stats-change{
+ display:inline!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ color:#23845b!important;
+ font-size:12px!important;
+ font-weight:800!important;
+}
+#finance-stats-view .finance-stats-trend-copy .finance-stats-change.down{
+ color:#23845b!important;
+}
+#finance-stats-view .finance-stats-sparkline{
+ grid-column:1!important;
+ width:100%!important;
+ height:52px!important;
+}
+#finance-stats-view .finance-stats-trend-card .finance-stats-no-data{
+ grid-column:1!important;
+ margin:0!important;
+ color:#89958e!important;
+}
