@@ -3228,3 +3228,45 @@ body.finance-screen-active .finance-nav button{min-width:0!important;width:100%!
   body.finance-screen-active .finance-view,
   body.finance-screen-active [data-finance-panel]{max-width:100%!important}
 }
+
+
+/* Stats-only native scroll container.
+   Earlier document-scroll overrides intentionally remain unchanged for other tabs. */
+body.finance-screen-active #finance-stats-view{
+  display:grid!important;
+  grid-auto-rows:max-content!important;
+  gap:14px!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;
+  max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  contain:none!important;
+  padding-bottom:calc(64px + 24px + env(safe-area-inset-bottom))!important;
+}
+body.finance-screen-active #finance-stats-view .finance-stats-chart-section,
+body.finance-screen-active #finance-stats-view .finance-stats-donut-block,
+body.finance-screen-active #finance-stats-view .finance-stats-trend-section,
+body.finance-screen-active #finance-stats-view .finance-stats-market-section{
+  overflow:visible!important;
+  touch-action:pan-y!important;
+}
+body.finance-screen-active #finance-stats-view .finance-stats-bars-svg,
+body.finance-screen-active #finance-stats-view .finance-stats-donut-svg,
+body.finance-screen-active #finance-stats-view .finance-stats-sparkline{
+  pointer-events:none!important;
+  touch-action:pan-y!important;
+}
+@supports not (height:100dvh){
+  body.finance-screen-active #finance-stats-view{
+    height:calc(100vh - 64px)!important;
+    max-height:calc(100vh - 64px)!important;
+  }
+}
