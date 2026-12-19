@@ -3486,3 +3486,37 @@ html body.finance-screen-active.finance-stats-active #finance-stats-view#finance
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-range-label{margin:-4px 0 12px!important;text-align:center!important;font-size:13px!important;font-weight:500!important;line-height:1.6!important;color:#78877F!important}
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-range-label{display:block!important;margin:-4px 0 12px!important;text-align:center!important;font-size:13px!important;font-weight:500!important;line-height:1.6!important;color:#78877F!important}
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-bars-svg text{font-family:inherit!important;font-size:8px!important;fill:#78877F!important}
+
+
+/* Home + Stats display corrections: keep percentage chips inside their cards. */
+body.homa-shadow-home-active .homa-home-stat .homa-home-change{
+  align-self:center!important;flex:0 0 auto!important;width:max-content!important;
+  max-width:calc(100% - 8px)!important;min-width:0!important;margin:auto 0 0!important;
+  padding:3px clamp(6px,2vw,9px)!important;box-sizing:border-box!important;
+  white-space:nowrap!important;overflow:visible!important;line-height:1.5!important;
+  font-size:clamp(10px,2.7vw,11px)!important;
+}
+#finance-stats-view .finance-stats-trend-card{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
+  align-items:center!important;gap:9px 12px!important;overflow:hidden!important;
+}
+#finance-stats-view .finance-stats-trend-copy{
+  display:flex!important;min-width:0!important;flex-direction:column!important;
+  align-items:flex-start!important;gap:4px!important;
+}
+#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{
+  display:block!important;grid-column:1/-1!important;width:100%!important;min-width:0!important;
+  height:43px!important;min-height:43px!important;max-height:43px!important;
+  margin:0!important;overflow:hidden!important;align-self:auto!important;
+}
+#finance-stats-view .finance-stats-trend-copy .finance-stats-no-data{
+  margin:0!important;font-size:10px!important;line-height:1.5!important;
+}
+#finance-stats-view .finance-stats-bars-svg text{
+  font-size:8px!important;paint-order:stroke!important;stroke:#fff!important;
+  stroke-width:1.5px!important;stroke-linejoin:round!important;
+}
+@media(max-width:390px){
+  body.homa-shadow-home-active .homa-home-stat .homa-home-change{font-size:10px!important;padding-inline:6px!important}
+  #finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{height:40px!important;min-height:40px!important;max-height:40px!important}
+}
