@@ -315,7 +315,51 @@ async function publicFrankfurterRates(req){
   return payload;
  }catch(error){console.error("FRANKFURTER_RATES_UNAVAILABLE",String(error?.message||error));return {available:false,rates:[],source:"Frankfurter",fetchedAt:0,error:"FRANKFURTER_UNAVAILABLE"}}
 }
-async function withFrankfurterRates(payload,req){const global=await publicFrankfurterRates(req),usdToman=Number((payload.rates||[]).find(rate=>String(rate.symbol).toUpperCase()==="USDT")?.price_toman)||0,fiatSpecs=[["USD","🇺🇸","دلار آمریکا"],["EUR","🇪🇺","یورو"],["GBP","🇬🇧","پوند بریتانیا"],["AED","🇦🇪","درهم امارات"],["TRY","🇹🇷","لیر ترکیه"],["CAD","🇨🇦","دلار کانادا"],["AUD","🇦🇺","دلار استرالیا"],["JPY","🇯🇵","ین ژاپن"],["CNY","🇨🇳","یوان چین"]],fiatRates=usdToman>0&&global.available?fiatSpecs.map(([symbol,flag,name])=>{const quote=global.rates.find(rate=>String(rate.category)==="currency"&&String(rate.display_base)==="USD"&&String(rate.display_quote).toUpperCase()===symbol),usdPerUnit=symbol==="USD"?1:1/Number(quote?.display_rate);return Number.isFinite(usdPerUnit)&&usdPerUnit>0?{symbol,flag,name,price_toman:usdToman*usdPerUnit,source:"Wallex + Frankfurter",fetchedAt:payload.fetchedAt}:null}).filter(Boolean):[];return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available,fiatRates}}
+const FREE_MARKET_USD_SOURCES=[
+ {source:"TGJU",url:"https://api.tgju.org/v1/data/price_dollar_rl/latest"},
+ {source:"Bonbast",url:"https://bonbast.com/api/price"},
+ {source:"AlanChand",url:"https://api.alanchand.com/v1/price"}
+];
+function parseFreeMarketUsd(data){
+ const keys=["price_dollar_rl","usd_irt","usd_toman","usd","dollar","sell","ask","price","value","last","rate","current"];
+ const normalize=value=>{if(typeof value==="string")value=value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٬,\s]/g,"");const n=Number(value);if(!Number.isFinite(n)||n<=0)return 0;const toman=n>1000000?n/10:n;return toman>=100000&&toman<=2000000?Math.round(toman):0};
+ const visit=value=>{if(value==null)return 0;if(typeof value==="number"||typeof value==="string")return normalize(value);if(Array.isArray(value)){for(const item of value){const found=visit(item);if(found)return found}return 0}if(typeof value==="object"){for(const key of keys){if(Object.prototype.hasOwnProperty.call(value,key)){const found=visit(value[key]);if(found)return found}}for(const child of Object.values(value)){if(child&&typeof child==="object"){const found=visit(child);if(found)return found}}}return 0};
+ return visit(data);
+}
+async function publicFreeMarketUsd(req){
+ const cacheKey=new Request(new URL("/_internal/cache/free-market-usd",req.url).toString()),cache=globalThis.caches?.default;
+ try{if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<30000&&Number(cached.price_toman)>0)return cached}}}catch{}
+ for(const candidate of FREE_MARKET_USD_SOURCES){
+  try{
+   const response=await fetch(candidate.url,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(4000)});
+   if(!response.ok)continue;
+   const contentType=String(response.headers.get("content-type")||"").toLowerCase();if(!contentType.includes("json"))continue;
+   const data=await response.json(),price=parseFreeMarketUsd(data);if(!(price>0))continue;
+   const result={available:true,source:candidate.source,url:candidate.url,price_toman:price,fetchedAt:Date.now()};
+   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(result),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
+   return result;
+  }catch{}
+ }
+ return {available:false,source:"",url:"",price_toman:0,fetchedAt:0};
+}
+async function withFrankfurterRates(payload,req){
+ const [global,freeUsd]=await Promise.all([publicFrankfurterRates(req),publicFreeMarketUsd(req)]);
+ const usdToman=Number((payload.rates||[]).find(rate=>String(rate.symbol).toUpperCase()==="USDT")?.price_toman)||0;
+ const fiatSpecs=[
+  ["USD","🇺🇸","دلار آمریکا"],["EUR","🇪🇺","یورو"],["GBP","🇬🇧","پوند بریتانیا"],["AED","🇦🇪","درهم امارات"],["TRY","🇹🇷","لیر ترکیه"],
+  ["CAD","🇨🇦","دلار کانادا"],["AUD","🇦🇺","دلار استرالیا"],["CNY","🇨🇳","یوان چین"],["JPY","🇯🇵","ین ژاپن"],["CHF","🇨🇭","فرانک سوئیس"],
+  ["SEK","🇸🇪","کرون سوئد"],["NOK","🇳🇴","کرون نروژ"],["RUB","🇷🇺","روبل روسیه"],["INR","🇮🇳","روپیه هند"],["SAR","🇸🇦","ریال عربستان"],
+  ["KWD","🇰🇼","دینار کویت"],["QAR","🇶🇦","ریال قطر"],["OMR","🇴🇲","ریال عمان"],["IQD","🇮🇶","دینار عراق"],["AFN","🇦🇫","افغانی"]
+ ];
+ const usdBase=freeUsd.available?Number(freeUsd.price_toman):usdToman;
+ const fiatRates=usdBase>0&&global.available?fiatSpecs.map(([symbol,flag,name])=>{
+  const quote=global.rates.find(rate=>String(rate.category)==="currency"&&String(rate.display_base)==="USD"&&String(rate.display_quote).toUpperCase()===symbol);
+  const usdPerUnit=symbol==="USD"?1:1/Number(quote?.display_rate);
+  const multiplier=symbol==="JPY"?100:symbol==="IQD"?1000:1;
+  return Number.isFinite(usdPerUnit)&&usdPerUnit>0?{symbol,flag,name,price_toman:usdBase*usdPerUnit*multiplier,source:freeUsd.available?"Free-market USD + Frankfurter":"USDT + Frankfurter",fetchedAt:payload.fetchedAt}:null;
+ }).filter(Boolean):[];
+ return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available,fiatRates,fiatRateBasis:freeUsd.available?"FREE_MARKET_USD":"USDT",fiatRateNote:freeUsd.available?"":"نرخ ارزها بر پایه قیمت تتر محاسبه می‌شود",freeMarketUsd:freeUsd};
+}
 
 async function publicCryptoRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/crypto-rates",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
