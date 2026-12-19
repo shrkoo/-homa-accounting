@@ -3639,3 +3639,18 @@ html body.finance-screen-active.finance-stats-active #finance-stats-view#finance
 .finance-stats-guide-direct small{display:block;margin-top:5px;color:#82919c;font-size:10px}
 .finance-stats-guide-sheet{max-height:min(82dvh,720px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 @media(max-width:390px){#finance-stats-view .finance-stats-help{width:34px;height:34px;flex-basis:34px}#finance-stats-view .finance-stats-market-row{gap:7px}#finance-stats-view .finance-stats-market-name b{overflow-wrap:anywhere}#finance-stats-view .finance-stats-market-value{min-width:0;text-align:left}#finance-stats-view .finance-stats-market-value strong{overflow-wrap:anywhere}}
+
+/* Stable stats market rows, local ISO flags, paging and assistant guide */
+#finance-stats-view .finance-stats-title-row{display:flex;align-items:center;gap:7px;min-width:0}
+#finance-stats-view .finance-stats-title-row h2{flex:1;min-width:0}
+#finance-stats-view .finance-stats-help{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:auto;min-width:64px;height:34px;flex:0 0 auto;padding:0 9px;border:1px solid #dce5eb;border-radius:11px;background:#fff;color:#243746;font:700 11px Vazirmatn,sans-serif}
+#finance-stats-view .finance-stats-market-row[hidden]{display:none}
+#finance-stats-view .finance-stats-market-flag{display:inline-flex;width:29px;height:21px;flex:0 0 29px;align-items:center;justify-content:center;overflow:hidden;border-radius:4px;background:#eef2f5}
+#finance-stats-view .finance-stats-market-flag img{display:block;width:100%;height:100%;object-fit:cover}
+#finance-stats-view .finance-stats-market-flag svg{display:block;width:100%;height:100%}
+#finance-stats-view .finance-stats-fx-list{max-height:300px;overflow:auto;overscroll-behavior:contain;contain:content}
+#finance-stats-view .finance-stats-more-currencies{display:block;width:100%;min-height:42px;margin-top:8px;border:1px solid #dce6ee;border-radius:11px;background:#f7fafc;color:#263f52;font:700 11px Vazirmatn,sans-serif}
+#finance-stats-view .finance-stats-more-currencies[hidden]{display:none}
+.finance-stats-guide-sheet{max-height:calc(var(--finance-visual-height,100dvh) - 12px - env(safe-area-inset-top));max-height:calc(100dvh - 12px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.finance-stats-guide-ai{display:block;width:100%;min-height:46px;margin:14px 0 0;border:0;border-radius:13px;background:#17212b;color:#fff;font:700 12px Vazirmatn,sans-serif}
+@media(max-width:390px){#finance-stats-view .finance-stats-title-row{gap:5px}#finance-stats-view .finance-stats-help{min-width:58px;padding-inline:7px}#finance-stats-view .finance-stats-market-identity{min-width:0}#finance-stats-view .finance-stats-market-name{min-width:0}#finance-stats-view .finance-stats-market-name b{overflow-wrap:anywhere}#finance-stats-view .finance-stats-market-value{min-width:0;text-align:left}#finance-stats-view .finance-stats-market-value strong{overflow-wrap:anywhere}}
