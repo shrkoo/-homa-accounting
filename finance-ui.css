@@ -3783,3 +3783,28 @@ body.homa-account-guide-open .finance-nav,body.homa-account-guide-open .homa-hom
 .finance-guide-modal-overlay .finance-guide-step-number{color:#168653;font-weight:800;font-variant-numeric:tabular-nums}
 .finance-guide-modal-overlay .finance-guide-ai-button{width:100%;min-height:46px;border:1px solid #168653;border-radius:999px;background:transparent;color:#168653;font-weight:800}
 .finance-guide-modal-overlay .finance-guide-ai-button:active{background:#e8f5ed}
+
+/* Accounts menu portal and balance-card overflow corrections */
+#finance-accounts-view .homa-account-menu-items[data-homa-menu-portal="true"]{
+ position:fixed!important;z-index:2147483000!important;box-sizing:border-box!important;
+ min-width:160px!important;width:160px;max-width:calc(100vw - 24px)!important;
+ padding:6px!important;gap:4px!important;overflow-y:auto!important;
+ inset:auto!important;direction:rtl!important;contain:none!important;
+}
+#finance-accounts-view .homa-account-menu-items button{
+ width:100%!important;min-height:48px!important;height:auto!important;
+ padding:10px 12px!important;white-space:nowrap!important;overflow:visible!important;
+ text-overflow:clip!important;font-size:13px!important;line-height:1.5!important;
+}
+#finance-accounts-view .homa-accounts-total-amount{
+ letter-spacing:0!important;white-space:nowrap!important;overflow:visible!important;
+ overflow-wrap:normal!important;word-spacing:normal!important;font-variant-numeric:tabular-nums;
+}
+#finance-accounts-view .homa-accounts-total{border-bottom:0!important;outline:0!important}
+#finance-accounts-view .homa-accounts-total::before,
+#finance-accounts-view .homa-accounts-total::after{content:none!important;display:none!important;border:0!important;box-shadow:none!important}
+#finance-accounts-view .homa-accounts-chart{
+ display:block!important;width:100%!important;max-width:100%!important;height:88px!important;
+ margin:2px 0 0!important;padding:0 12px!important;box-sizing:border-box!important;
+ overflow:hidden!important;border:0!important;border-bottom:0!important;outline:0!important;
+}
