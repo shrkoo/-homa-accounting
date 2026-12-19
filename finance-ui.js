@@ -1527,6 +1527,7 @@ function openAccountArchiveDialog(accountId){
  showAccountInAppDialog({title:"بایگانی حساب",message:"این حساب از فهرست مخفی می‌شود. هیچ تراکنشی حذف نمی‌شود.",confirmLabel:"بایگانی",onConfirm:async()=>{await api("accounts/"+encodeURIComponent(accountId),"DELETE");await refresh();toast("حساب بایگانی شد")}});
 }
 window.addEventListener("popstate",()=>{if(accountArchiveDialogHistory)closeAccountInAppDialog(true)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&accountArchiveDialogNode){event.preventDefault();closeAccountInAppDialog(false)}});
 let homaAccountMenuHistoryOpen=false;
 function positionHomaAccountMenu(details){
  const summary=details?.querySelector(":scope > summary"),panel=document.querySelector(".homa-account-menu-items[data-homa-menu-portal='true']")||details?.querySelector(":scope > .homa-account-menu-items");if(!summary||!panel)return;
@@ -1556,6 +1557,7 @@ document.addEventListener("toggle",event=>{
  }else{restoreHomaAccountMenuPanel(menu);if(homaAccountMenuHistoryOpen){homaAccountMenuHistoryOpen=false;try{history.back()}catch{}}}
 },true);
 document.addEventListener("pointerdown",event=>{
+ if(event.target?.closest?.(".homa-account-dialog-overlay"))return;
  const insideMenu=event.target?.closest?.("#finance-accounts-view .homa-account-menu"),insidePanel=event.target?.closest?.(".homa-account-menu-items[data-homa-menu-portal='true']");
  if(!insideMenu&&!insidePanel)closeHomaAccountMenus(false)
 },true);
