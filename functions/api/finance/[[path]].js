@@ -301,19 +301,24 @@ const FRANKFURTER_METALS=new Set(["XAU","XAG","XPT","XPD"]);
 const FRANKFURTER_CRYPTO=new Set(["BTC","ETH","SOL","XRP","USDT","USDC"]);
 async function publicFrankfurterRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/frankfurter-rates",req.url).toString()),cache=globalThis.caches?.default;
+ try{if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<900000)return cached}}}catch{}
+ let rates=[],source="",date="";
  try{
-  if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<900000)return cached}}
-  const endpoint="https://api.frankfurter.dev/v2/rates?base=USD",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});
+  const response=await fetch("https://open.er-api.com/v6/latest/USD",{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(3500)});
   if(!response.ok)throw new Error("HTTP_"+response.status);
-  const data=await response.json();if(!Array.isArray(data))throw new Error("INVALID_FRANKFURTER_RESPONSE");
-  const rates=data.filter(row=>row&&typeof row.quote==="string"&&Number.isFinite(Number(row.rate))&&Number(row.rate)>0).map(row=>{
-   const rawQuote=String(row.quote).toUpperCase(),base=String(row.base||"USD").toUpperCase(),symbol=rawQuote.endsWith(base)&&rawQuote.length>base.length?rawQuote.slice(0,-base.length):rawQuote,metal=FRANKFURTER_METALS.has(symbol),crypto=FRANKFURTER_CRYPTO.has(symbol),asset=metal||crypto;
-   return {symbol,name:symbol,category:metal?"metal":crypto?"crypto":"currency",display_base:asset?symbol:"USD",display_quote:asset?"USD":symbol,display_rate:asset?1/Number(row.rate):Number(row.rate),date:String(row.date||""),source:"Frankfurter"};
-  });
-  const payload={available:rates.length>0,rates,source:"Frankfurter",fetchedAt:Date.now()};
-  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=900"}}))}catch{}}
-  return payload;
- }catch(error){console.error("FRANKFURTER_RATES_UNAVAILABLE",String(error?.message||error));return {available:false,rates:[],source:"Frankfurter",fetchedAt:0,error:"FRANKFURTER_UNAVAILABLE"}}
+  const data=await response.json();if(data?.result!=="success"||!data?.rates||typeof data.rates!=="object")throw new Error("INVALID_PUBLIC_FX_RESPONSE");
+  rates=Object.entries(data.rates).filter(([code,value])=>/^[A-Z]{3}$/.test(code)&&Number.isFinite(Number(value))&&Number(value)>0).map(([quote,value])=>({symbol:quote,name:quote,category:"currency",display_base:"USD",display_quote:quote,display_rate:Number(value),date:String(data.time_last_update_utc||""),source:"Open Exchange Rates"}));
+  source="Open Exchange Rates";date=String(data.time_last_update_utc||"");
+ }catch(error){
+  const response=await fetch("https://api.frankfurter.dev/v2/rates?base=USD",{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(3000)});
+  if(!response.ok)throw error;
+  const data=await response.json();if(!Array.isArray(data))throw error;
+  rates=data.filter(row=>row&&typeof row.quote==="string"&&Number.isFinite(Number(row.rate))&&Number(row.rate)>0).map(row=>({symbol:String(row.quote).toUpperCase(),name:String(row.quote).toUpperCase(),category:"currency",display_base:"USD",display_quote:String(row.quote).toUpperCase(),display_rate:Number(row.rate),date:String(row.date||""),source:"Frankfurter"}));
+  source="Frankfurter";date=String(rates[0]?.date||"");
+ }
+ const payload={available:rates.length>0,rates,source,fetchedAt:Date.now(),date};
+ if(cache&&payload.available){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=900"}}))}catch{}}
+ return payload;
 }
 const FREE_MARKET_USD_SOURCES=[
  {source:"TGJU",url:"https://call1.tgju.org/ajax.json"},
@@ -359,9 +364,22 @@ async function publicTehranAverageRates(req){
  }catch(error){if(cached?.available&&Array.isArray(cached.fiatRates)&&cached.fiatRates.length)return{...cached,stale:true,reason:String(error?.message||"SOURCE_UNAVAILABLE")};return{available:false,fiatRates:[],source:"NerkhAra",fetchedAt:0,stale:true,reason:String(error?.message||"SOURCE_UNAVAILABLE")}}
 }
 async function withFrankfurterRates(payload,req){
- const settled=await Promise.allSettled([publicFrankfurterRates(req),publicTehranAverageRates(req),publicCryptoSpotRates()]);
- const global=settled[0].status==="fulfilled"?settled[0].value:{available:false,rates:[],source:"Frankfurter",fetchedAt:0},market=settled[1].status==="fulfilled"?settled[1].value:{available:false,fiatRates:[],source:"NerkhAra",fetchedAt:0,stale:true},cryptoUsdRates=settled[2].status==="fulfilled"?settled[2].value:[];
- return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:market.available,fiatRates:market.fiatRates||[],fiatRateBasis:market.available?"TEHRAN_FREE_MARKET_AVERAGE":"",fiatRateNote:market.available?(market.note||"میانگین بازار آزاد تهران · منبع: NerkhAra"):"",fiatRateSource:market.source||"NerkhAra",fiatRateSourceUrl:market.sourceUrl||"https://nerkhara.com",fiatRateSourceUpdatedAt:market.generatedAt||"",freeMarketUsd:null,cryptoUsdRates,sources:[{name:market.source||"NerkhAra",ok:Boolean(market.available),reason:market.reason||"OK"}],stale:Boolean(market.stale)};
+ const usdtToman=Number(payload.rates?.find(x=>x.symbol==="USDT")?.price_toman)||0;
+ const settled=await Promise.allSettled([publicFrankfurterRates(req),publicTehranAverageRates(req),publicCryptoSpotRates(),publicFreeMarketUsd(req,usdtToman)]);
+ const global=settled[0].status==="fulfilled"?settled[0].value:{available:false,rates:[],source:"",fetchedAt:0},market=settled[1].status==="fulfilled"?settled[1].value:{available:false,fiatRates:[],fetchedAt:0,stale:true},cryptoUsdRates=settled[2].status==="fulfilled"?settled[2].value:[],freeMarket=settled[3].status==="fulfilled"?settled[3].value:{available:false,price_toman:0};
+ const fx=new Map((global.rates||[]).filter(x=>x.category==="currency"&&x.display_base==="USD").map(x=>[String(x.display_quote||"").toUpperCase(),Number(x.display_rate)]));
+ const direct=new Map((market.fiatRates||[]).filter(x=>Number(x.price_toman)>0).map(x=>[String(x.symbol).toUpperCase(),x]));
+ const usdBase=Number(direct.get("USD")?.price_toman)||Number(freeMarket?.price_toman)||0,fiatRates=[...direct.values()];
+ if(usdBase>0){
+  for(const [code,perUsd] of fx){
+   if(code==="USD"||direct.has(code)||!(perUsd>0))continue;
+   const multiplier=code==="JPY"?100:code==="IQD"?1000:1;
+   fiatRates.push({symbol:code,flag:"",name:code,price_toman:Math.round(usdBase/perUsd*multiplier),unit_count:multiplier,method:"usd-market-fx",source:"USD×FX"});
+  }
+  if(!direct.has("USD"))fiatRates.unshift({symbol:"USD",flag:"🇺🇸",name:"دلار آمریکا",price_toman:Math.round(usdBase),unit_count:1,method:"usd-market",source:freeMarket?.available?"TGJU":"NerkhAra"});
+ }
+ const hasMarket=usdBase>0&&fiatRates.some(x=>Number(x.price_toman)>0);
+ return {...payload,globalRates:global.rates||[],globalSource:global.source||"",globalFetchedAt:global.fetchedAt||0,globalDate:global.date||global.rates?.[0]?.date||"",globalAvailable:hasMarket,fiatRates,fiatRateBasis:hasMarket?"TEHRAN_FREE_MARKET_AVERAGE":"",fiatRateNote:"",fiatRateSource:"",fiatRateSourceUrl:"",fiatRateSourceUpdatedAt:market.generatedAt||"",freeMarketUsd:freeMarket?.available?freeMarket:null,cryptoUsdRates,sources:[{name:"Tehran market",ok:hasMarket},{name:"Public FX",ok:Boolean(global.available)}],stale:Boolean(market.stale)||!hasMarket};
 }
 
 async function fetchWallexMarketRates(providers){const endpoint="https://api.wallex.ir/v1/markets",started=Date.now();let status=0;try{const response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});status=response.status;if(!response.ok)throw new Error("HTTP_"+response.status);const data=await response.json(),symbols=data?.result?.symbols,usdtMarket=symbols?.USDTTMN,usdtToman=Number(usdtMarket?.stats?.lastPrice);if(data?.success!==true||usdtMarket?.quoteAsset!=="TMN"||!Number.isFinite(usdtToman)||usdtToman<=0)throw new Error("INVALID_USDTTMN_RESPONSE");const rates=[{symbol:"USDT",name:"Tether",price_toman:usdtToman}];for(const asset of POPULAR_RATE_ASSETS){const direct=symbols?.[asset+"TMN"],pair=symbols?.[asset+"USDT"],directPrice=Number(direct?.stats?.lastPrice),pairPrice=Number(pair?.stats?.lastPrice),price=direct?.quoteAsset==="TMN"&&Number.isFinite(directPrice)&&directPrice>0?directPrice:pair?.quoteAsset==="USDT"&&Number.isFinite(pairPrice)&&pairPrice>0?pairPrice*usdtToman:null;if(Number.isFinite(price)&&price>0)rates.push({symbol:asset,name:pair?.faBaseAsset||direct?.faBaseAsset||asset,price_toman:price})}const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol)),ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);if(!ordered.some(rate=>rate.symbol==="USDT"&&Number.isFinite(rate.price_toman)&&rate.price_toman>0))throw new Error("WALLEX_MISSING_USDT_MARKET");providers.push({name:"Wallex",endpoint,status,reason:"OK",ms:Date.now()-started,ok:true});return {source:"Wallex",sourceUrl:endpoint,rates:ordered}}catch(error){providers.push({name:"Wallex",endpoint,status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||status,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100),ms:Date.now()-started,ok:false});throw error}}

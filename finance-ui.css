@@ -3618,3 +3618,24 @@ html body.finance-screen-active.finance-stats-active #finance-stats-view#finance
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline path.finance-stats-trend-segment.trend-up{stroke:#16A870!important}
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline path.finance-stats-trend-segment.trend-down{stroke:#E5484D!important}
 html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline path.finance-stats-trend-segment.trend-flat{stroke:#8A9690!important}
+
+/* Stats market expansion and unified guide */
+#finance-stats-view .finance-stats-title-row{display:flex;align-items:center;gap:8px;min-width:0}
+#finance-stats-view .finance-stats-title-row h2{flex:1;min-width:0}
+#finance-stats-view .finance-stats-help{width:36px;height:36px;flex:0 0 36px;border:1px solid #dce5eb;border-radius:50%;background:#fff;color:#243746;font-size:19px;font-weight:700}
+#finance-stats-view .finance-stats-all-toggle{display:block;width:100%;min-height:44px;margin-top:12px;border:1px solid #dce6ee;border-radius:12px;background:#f7fafc;color:#263f52;font:700 12px Vazirmatn,sans-serif}
+#finance-stats-view .finance-stats-all-panel{margin-top:10px;min-width:0}
+#finance-stats-view .finance-stats-all-panel[hidden]{display:none}
+#finance-stats-view #finance-stats-rate-search{display:block;width:100%;min-height:42px;padding:9px 12px;border:1px solid #dce5eb;border-radius:11px;background:#fff;color:#233746;font:12px Vazirmatn,sans-serif;outline:none}
+#finance-stats-view .finance-stats-fx-list{max-height:300px;overflow:auto;overscroll-behavior:contain}
+#finance-stats-view .finance-stats-all-currency-row[hidden]{display:none}
+.finance-stats-guide-sections{display:grid;gap:10px;margin-top:12px}
+.finance-stats-guide-sections section{padding:10px 12px;border:1px solid #e1e9ef;border-radius:12px;background:#fff}
+.finance-stats-guide-sections b{font-size:12px;color:#243d50}
+.finance-stats-guide-sections p{margin:4px 0 0;font-size:11px;line-height:1.9;color:#586b79}
+.finance-stats-guide-direct{margin-top:12px;padding:12px;border:1px solid #d9e5ed;border-radius:13px;background:#f4f8fb;cursor:pointer;overflow-wrap:anywhere}
+.finance-stats-guide-direct>b{font-size:12px}
+.finance-stats-guide-direct p{margin:6px 0 0;font-size:11px;line-height:2;color:#435767;white-space:normal}
+.finance-stats-guide-direct small{display:block;margin-top:5px;color:#82919c;font-size:10px}
+.finance-stats-guide-sheet{max-height:min(82dvh,720px);padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+@media(max-width:390px){#finance-stats-view .finance-stats-help{width:34px;height:34px;flex-basis:34px}#finance-stats-view .finance-stats-market-row{gap:7px}#finance-stats-view .finance-stats-market-name b{overflow-wrap:anywhere}#finance-stats-view .finance-stats-market-value{min-width:0;text-align:left}#finance-stats-view .finance-stats-market-value strong{overflow-wrap:anywhere}}
