@@ -175,7 +175,7 @@ function transferRow(t,homeSheet=false){const from=account(t.from_account_id),to
 function financeSmoothBalancePoints(points,options={}){
  const top=Number(options.top??10),bottom=Number(options.bottom??82),precision=options.precision===null?null:Number(options.precision??2);
  if(!points.length)return {plotted:[],curve:"",segments:[]};
- const values=points.map(point=>Number(point[1])),low=Math.min(...values),high=Math.max(...values),range=high-low,padding=range===0?Math.max(1,Math.abs(high)*.08):range*.12,minValue=low-padding,maxValue=high+padding,span=maxValue-minValue;
+ const values=points.map(point=>Number(point[1])),low=Math.min(...values),high=Math.max(...values),range=high-low,padding=range===0?Math.max(1,Math.abs(high)*.1):range*.1,minValue=low-padding,maxValue=high+padding,span=maxValue-minValue;
  const plotted=points.map(([x,value])=>{const y=bottom-((value-minValue)/span)*(bottom-top);return [Number(x),precision===null?y:Number(y.toFixed(precision))]});
  const segments=[],commands=["M "+plotted[0][0]+" "+plotted[0][1]];
  for(let i=0;i<plotted.length-1;i++){const p1=plotted[i],p2=plotted[i+1],dx=p2[0]-p1[0];let curve;
@@ -231,23 +231,22 @@ function home(){
  const eye='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
  const bell='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
  let chart="";
- const monthStart=todayISO.slice(0,8)+"01",accountIds=new Set(currencyAccounts.map(item=>String(item.id))),dailyDelta=new Map(),chartEvents=[];
- const addChartDelta=(day,delta)=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(day||""))||day<monthStart||day>todayISO||!Number.isFinite(delta)||!delta)return;dailyDelta.set(day,(dailyDelta.get(day)||0)+delta);chartEvents.push(day)};
- for(const item of S.transactions){const id=String(item.account_id||""),kind=String(item.kind||item.type||item.record_type||"expense").toLowerCase(),itemCurrency=String(item.currency||account(id)?.currency||"").toUpperCase();if(!accountIds.has(id)||itemCurrency!==currency)continue;const amount=Number(item.amount_minor||0);addChartDelta(item.occurred_on,kind==="income"?amount:-amount)}
- for(const item of S.transfers){const itemCurrency=String(item.currency||account(item.from_account_id)?.currency||account(item.to_account_id)?.currency||"").toUpperCase();if(itemCurrency!==currency)continue;const amount=Number(item.amount_minor||0),from=accountIds.has(String(item.from_account_id||"")),to=accountIds.has(String(item.to_account_id||""));addChartDelta(item.occurred_on,(to?amount:0)-(from?amount:0))}
- for(const item of S.checks){const direction=String(item.direction||"").toLowerCase(),status=String(item.status||"").toLowerCase();if(!accountIds.has(String(item.account_id||""))||String(item.currency||currency).toUpperCase()!==currency||!((direction==="incoming"&&status==="collected")||(direction==="outgoing"&&status==="paid")))continue;const amount=Number(item.amount_minor||0);addChartDelta(item.settled_on,direction==="incoming"?amount:-amount)}
- for(const item of S.promissoryNotes){const direction=String(item.direction||"").toLowerCase();if(!accountIds.has(String(item.account_id||""))||String(item.currency||currency).toUpperCase()!==currency||String(item.status||"").toLowerCase()!=="settled")continue;const amount=Number(item.amount_minor||0);addChartDelta(item.settled_on,direction==="incoming"?amount:-amount)}
- const totalDelta=[...dailyDelta.values()].reduce((sum,value)=>sum+value,0);
+ const history=S.balanceHistory&&String(S.balanceHistory.currency||"").toUpperCase()===currency?S.balanceHistory:null;
+ const historyEvents=Array.isArray(history?.events)?history.events:[];
+ const orderedEvents=historyEvents.filter(event=>Number.isFinite(Number(event.delta_minor))&&Number(event.delta_minor)!==0).slice().sort((x,y)=>String(x.day||"").localeCompare(String(y.day||""))||String(x.at||"").localeCompare(String(y.at||""))||String(x.id||"").localeCompare(String(y.id||"")));
+ const totalDelta=orderedEvents.reduce((sum,event)=>sum+Number(event.delta_minor||0),0);
+ const chartPoints=[];
  let runningBalance=Number(balance)-totalDelta;
- const chartPoints=[],chartCursor=new Date(monthStart+"T12:00:00Z"),chartEnd=new Date(todayISO+"T12:00:00Z"),chartDays=Math.max(1,Math.round((chartEnd-chartCursor)/86400000));
- while(chartCursor<=chartEnd){const day=chartCursor.toISOString().slice(0,10);runningBalance+=dailyDelta.get(day)||0;chartPoints.push([260*chartPoints.length/chartDays,runningBalance]);chartCursor.setUTCDate(chartCursor.getUTCDate()+1)}
- if(chartPoints.length===1)chartPoints.push([260,chartPoints[0][1]]);
+ chartPoints.push([0,runningBalance]);
+ orderedEvents.forEach((event,index)=>{runningBalance+=Number(event.delta_minor||0);chartPoints.push([260*(index+1)/Math.max(1,orderedEvents.length),runningBalance])});
+ if(chartPoints.length===1)chartPoints.push([260,Number(balance)]);
+ else chartPoints[chartPoints.length-1][1]=Number(balance);
  const stroke="rgb(19 138 94)";
  const smoothBalance=financeSmoothBalancePoints(chartPoints,{top:10,bottom:82,precision:2}),plotted=smoothBalance.plotted,curve=smoothBalance.curve;
  const area=curve+" L 260 92 L 0 92 Z";
  const fillId="homa-home-balance-fill";
  const fillDef='<defs><linearGradient id="'+fillId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+stroke+'" stop-opacity=".28"/><stop offset="1" stop-color="'+stroke+'" stop-opacity="0"/></linearGradient></defs>';
- chart='<svg class="homa-home-chart'+(chartEvents.length===0?" is-flat":"")+'" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#'+fillId+')"/><path d="'+curve+'" fill="none" stroke="'+stroke+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+ chart='<svg class="homa-home-chart'+(orderedEvents.length===0?" is-flat":"")+'" data-bind="chart" viewBox="0 0 260 92" preserveAspectRatio="none" aria-label="'+homeText("روند موجودی واقعی")+'">'+fillDef+'<path d="'+area+'" fill="url(#'+fillId+')"/><path d="'+curve+'" fill="none" stroke="'+stroke+'" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
  const header='<header class="homa-home-header"><div class="homa-home-brand"><span class="homa-home-logo">H</span><span>HomaAi</span></div><div class="homa-home-profile"><button class="homa-home-bell" type="button" aria-label="'+homeText("اعلان‌ها")+'" data-action="notifications">'+bell+(Number(S.unreadNotifications)>0?'<i class="homa-home-unread"></i>':"")+'</button><button class="homa-home-avatar" type="button" aria-label="'+homeText("پروفایل")+'" data-action="choose-avatar" data-bind="avatar">'+avatar+'</button></div></header>';
  const intro='<section class="homa-home-intro"><h1>'+homeText("سلام،")+' <bdi dir="auto" data-bind="name">'+name+'</bdi></h1><p class="homa-home-subtitle">'+homeText("وضعیت مالی شما در این ماه")+'</p></section>';
  const balanceDisplayText=masked?"••••••":moneyText(balance,currency);
@@ -1248,7 +1247,7 @@ function bindFormButtons(scope){
  });
  scope.querySelectorAll("[data-form-submit]").forEach(b=>{b.onclick=()=>{b.disabled=true;submit({preventDefault(){},target:b.closest("form")}).finally(()=>{if(b.isConnected)b.disabled=false})}});
 }
-async function loadBalanceHistory(){const currency=String((account(S.selected)||S.accounts[0])?.currency||financeDefaultCurrency()).toUpperCase();if(!currency){S.balanceHistory={currency,items:[]};return}try{const end=today(),from=end.slice(0,8)+"01",data=await api("balance-history?currency="+encodeURIComponent(currency)+"&from="+from+"&to="+end);S.balanceHistory={currency,items:data.items||[]}}catch{S.balanceHistory={currency,items:[]}}}
+async function loadBalanceHistory(){const currency=String((account(S.selected)||S.accounts[0])?.currency||financeDefaultCurrency()).toUpperCase();if(!currency){S.balanceHistory={currency,events:[]};return}try{const end=today(),fromDate=new Date(end+"T12:00:00Z");fromDate.setUTCDate(fromDate.getUTCDate()-89);const from=fromDate.toISOString().slice(0,10),data=await api("balance-history?currency="+encodeURIComponent(currency)+"&from="+from+"&to="+end);S.balanceHistory={currency,from,to:end,events:data.events||[]}}catch{S.balanceHistory={currency,events:[]}}}
 function restoreFinanceCache(){
  if(!S.userId)return false;
  try{
