@@ -316,27 +316,27 @@ async function publicFrankfurterRates(req){
  }catch(error){console.error("FRANKFURTER_RATES_UNAVAILABLE",String(error?.message||error));return {available:false,rates:[],source:"Frankfurter",fetchedAt:0,error:"FRANKFURTER_UNAVAILABLE"}}
 }
 const FREE_MARKET_USD_SOURCES=[
- {source:"TGJU AJAX",url:"https://call4.tgju.org/ajax.json"},
- {source:"TGJU",url:"https://api.tgju.org/v1/data/price_dollar_rl/latest"},
- {source:"Bonbast",url:"https://bonbast.com/api/price"},
- {source:"AlanChand",url:"https://api.alanchand.com/v1/price"}
+ {source:"TGJU",url:"https://call1.tgju.org/ajax.json"},
+ {source:"TGJU mirror",url:"https://call3.tgju.org/ajax.json"},
+ {source:"TGJU mirror 2",url:"https://call4.tgju.org/ajax.json"}
 ];
 function parseFreeMarketUsd(data){
- const direct=data?.current?.price_dollar_rl?.p;if(direct!=null){const n=Number(String(direct).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٬,\\s]/g,""));if(Number.isFinite(n)&&n>0)return Math.round(n>1000000?n/10:n)}
- const keys=["price_dollar_rl","usd_irt","usd_toman","usd","dollar","sell","ask","price","value","last","rate","current"];
- const normalize=value=>{if(typeof value==="string")value=value.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٬,\\s]/g,"");const n=Number(value);if(!Number.isFinite(n)||n<=0)return 0;return Math.round(n>1000000?n/10:n)};
- const visit=value=>{if(value==null)return 0;if(typeof value==="number"||typeof value==="string")return normalize(value);if(Array.isArray(value)){for(const item of value){const found=visit(item);if(found)return found}return 0}if(typeof value==="object"){for(const key of keys){if(Object.prototype.hasOwnProperty.call(value,key)){const found=visit(value[key]);if(found)return found}}for(const child of Object.values(value)){if(child&&typeof child==="object"){const found=visit(child);if(found)return found}}}return 0};return visit(data);
+ const raw=data?.current?.price_dollar_rl?.p??data?.current?.usd?.p??data?.price_dollar_rl?.p??data?.price_dollar_rl;
+ if(raw==null)return 0;
+ const text=String(raw).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٬,\s]/g,""),value=Number(text);
+ if(!Number.isFinite(value)||value<=0)return 0;
+ const toman=value>1000000?value/10:value;
+ return toman>=10000&&toman<=100000000?Math.round(toman):0;
 }
 async function publicFreeMarketUsd(req,usdtToman){
- const cacheKey=new Request(new URL("/_internal/cache/free-market-usd",req.url).toString()),cache=globalThis.caches?.default;
- try{if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<20000)return cached}}}catch{}
- const sources=[],probe=candidate=>(async()=>{const started=Date.now();let status=0,ok=false,price=0;try{const response=await fetch(candidate.url,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});status=response.status;if(!response.ok)throw Error("HTTP_"+response.status);const data=await response.json();price=parseFreeMarketUsd(data);if(!(price>0)||!(usdtToman>0)||Math.abs(price-usdtToman)/usdtToman>.08)throw Error("INVALID_OR_OUTSIDE_SANITY_GATE");ok=true;return {name:candidate.source,price}}finally{sources.push({name:candidate.source,status,ms:Date.now()-started,ok})}})();
- const settled=await Promise.allSettled(FREE_MARKET_USD_SOURCES.map(probe)),valid=settled.filter(x=>x.status==="fulfilled").map(x=>x.value).sort((a,b)=>a.price-b.price);
- const median=valid.length?(valid.length%2?valid[(valid.length-1)/2].price:(valid[valid.length/2-1].price+valid[valid.length/2].price)/2):0;
- const consistent=valid.length>=2&&median>0&&(valid[valid.length-1].price-valid[0].price)/median<=.015;
- const result=consistent?{available:true,source:valid.map(x=>x.name).join(" + "),url:"",price_toman:Math.round(median),fetchedAt:Date.now()}:{available:false,source:"",url:"",price_toman:0,fetchedAt:Date.now(),reason:valid.length<2?"INSUFFICIENT_SOURCES":"SOURCE_SPREAD_OVER_1_5_PERCENT"};
- result.sources=sources.sort((a,b)=>FREE_MARKET_USD_SOURCES.findIndex(x=>x.source===a.name)-FREE_MARKET_USD_SOURCES.findIndex(x=>x.source===b.name));
- if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(result),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=20"}}))}catch{}}
+ const cacheKey=new Request(new URL("/_internal/cache/free-market-usd",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
+ try{if(cache){const hit=await cache.match(cacheKey);if(hit){cached=await hit.json();if(cached.available&&Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<30000)return cached}}}catch{}
+ const sources=[],probe=async candidate=>{const started=Date.now();let status=0,ok=false;try{const response=await fetch(candidate.url+"?v="+Date.now(),{method:"GET",headers:{accept:"application/json","user-agent":"Mozilla/5.0 HomaMarket/1.0","referer":"https://www.tgju.org/"},cache:"no-store",signal:AbortSignal.timeout(3500)});status=response.status;if(!response.ok)throw Error("HTTP_"+status);const data=await response.json(),price=parseFreeMarketUsd(data);if(!(price>0)||usdtToman>0&&Math.abs(price-usdtToman)/usdtToman>.08)throw Error("INVALID_OR_OUTSIDE_SANITY_GATE");ok=true;return {name:candidate.source,price}}catch{return null}finally{sources.push({name:candidate.source,status,ms:Date.now()-started,ok})}};
+ const settled=await Promise.all(FREE_MARKET_USD_SOURCES.map(probe)),selected=settled.find(Boolean);
+ let result=selected?{available:true,source:selected.name,url:"",price_toman:selected.price,fetchedAt:Date.now()}:{available:false,source:"",url:"",price_toman:0,fetchedAt:0,reason:"NO_LIVE_TGJU_SOURCE"};
+ if(!selected&&cached?.available&&Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<=600000)result={...cached,stale:true};
+ result.sources=sources;
+ if(result.available&&cache){try{await cache.put(cacheKey,new Response(JSON.stringify(result),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
  return result;
 }
 async function publicCryptoSpotRates(){
@@ -352,7 +352,7 @@ async function withFrankfurterRates(payload,req){
   ["SEK","🇸🇪","کرون سوئد"],["NOK","🇳🇴","کرون نروژ"],["RUB","🇷🇺","روبل روسیه"],["INR","🇮🇳","روپیه هند"],["SAR","🇸🇦","ریال عربستان"],
   ["KWD","🇰🇼","دینار کویت"],["QAR","🇶🇦","ریال قطر"],["OMR","🇴🇲","ریال عمان"],["IQD","🇮🇶","دینار عراق"],["AFN","🇦🇫","افغانی"]
  ];
- const usdBase=freeUsd.available?Number(freeUsd.price_toman):0;
+ const usdBase=freeUsd.available?Number(freeUsd.price_toman):usdToman;
  const fiatRates=usdBase>0&&global.available?fiatSpecs.map(([symbol,flag,name])=>{const quote=global.rates.find(rate=>String(rate.category)==="currency"&&String(rate.display_base)==="USD"&&String(rate.display_quote).toUpperCase()===symbol),usdPerUnit=symbol==="USD"?1:1/Number(quote?.display_rate),multiplier=symbol==="JPY"?100:symbol==="IQD"?1000:1;return Number.isFinite(usdPerUnit)&&usdPerUnit>0?{symbol,flag,name,price_toman:usdBase*usdPerUnit*multiplier}:null}).filter(Boolean):[];
  return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available,fiatRates,fiatRateBasis:freeUsd.available?"FREE_MARKET_USD":"USDT",fiatRateNote:freeUsd.available?"":"نرخ‌ها بر پایه تتر",freeMarketUsd:freeUsd,cryptoUsdRates,sources:freeUsd.sources||[]};
 }
@@ -362,18 +362,27 @@ async function fetchNobitexMarketRates(providers){const endpoint="https://apiv2.
 async function publicCryptoRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/crypto-rates",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
  try{if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}}catch{}
- const current=Date.now();if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<20000)return json({...cached,stale:false});
+ const current=Date.now(),cacheAge=cached?current-Number(cached.fetchedAt||0):Infinity;
+ if(cached?.available&&cacheAge<20000)return json({...cached,stale:false});
  const providers=[],settled=await Promise.allSettled([fetchWallexMarketRates(providers),fetchNobitexMarketRates(providers)]);
- const wallex=settled[0].status==="fulfilled"?settled[0].value:null,nobitex=settled[1].status==="fulfilled"?settled[1].value:null;
- const rates=[],primary=wallex||nobitex,core=["USDT","BTC","ETH"];
- if(wallex&&nobitex){
-  for(const symbol of core){const a=Number(wallex.rates.find(x=>x.symbol===symbol)?.price_toman),b=Number(nobitex.rates.find(x=>x.symbol===symbol)?.price_toman);if(a>0&&b>0&&Math.abs(a-b)/((a+b)/2)<=.015)rates.push({symbol,name:symbol,price_toman:(a+b)/2,source:"Wallex + Nobitex"})}
+ const wallex=settled[0].status==="fulfilled"?settled[0].value:null,nobitex=settled[1].status==="fulfilled"?settled[1].value:null,core=["USDT","BTC","ETH"],rates=[],primary=wallex||nobitex;
+ for(const symbol of core){
+  const a=Number(wallex?.rates.find(x=>x.symbol===symbol)?.price_toman),b=Number(nobitex?.rates.find(x=>x.symbol===symbol)?.price_toman);
+  if(a>0&&b>0&&Math.abs(a-b)/((a+b)/2)<=.015)rates.push({symbol,name:symbol,price_toman:(a+b)/2,source:"Wallex + Nobitex"});
+  else if(a>0&&!b)rates.push({symbol,name:symbol,price_toman:a,source:"Wallex"});
+  else if(b>0&&!a)rates.push({symbol,name:symbol,price_toman:b,source:"Nobitex"});
+  else if(a>0&&b>0&&cacheAge<=600000){const old=cached.rates?.find(x=>x.symbol===symbol);if(Number(old?.price_toman)>0)rates.push(old)}
  }
  if(primary)rates.push(...primary.rates.filter(x=>!core.includes(x.symbol)));
  providers.sort((a,b)=>["Wallex","Nobitex"].indexOf(a.name)-["Wallex","Nobitex"].indexOf(b.name));
- const source=wallex&&nobitex?"Wallex + Nobitex":wallex?"Wallex":nobitex?"Nobitex":"";
- if(rates.length){const payload=await withFrankfurterRates({available:true,rates,source,sourceUrl:"",fetchedAt:Date.now(),stale:false,providers},req);if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=20"}}))}catch{}}return json(payload)}
- if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<120000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
+ const source=wallex&&nobitex?"Wallex + Nobitex":wallex?"Wallex":nobitex?"Nobitex":"",unique=[...new Map(rates.filter(x=>Number(x.price_toman)>0).map(x=>[x.symbol,x])).values()];
+ const freshCore=core.some(symbol=>unique.some(x=>x.symbol===symbol&&["Wallex","Nobitex","Wallex + Nobitex"].includes(x.source)));
+ const merged=unique.length?unique:cached?.available&&cacheAge<=600000?cached.rates||[]:[];
+ if(merged.length){
+  const payload=await withFrankfurterRates({available:true,rates:merged,source:source||cached?.source||"",sourceUrl:"",fetchedAt:freshCore?Date.now():Number(cached?.fetchedAt)||Date.now(),stale:!freshCore,providers},req);
+  if(freshCore&&cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
+  return json(payload);
+ }
  console.error("CRYPTO_RATES_UNAVAILABLE",JSON.stringify(providers));
  return json(await withFrankfurterRates({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},req),503);
 }
