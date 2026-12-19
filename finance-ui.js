@@ -1504,27 +1504,39 @@ function openAccountGuideAssistant(){
 }
 let homaAccountMenuHistoryOpen=false;
 function positionHomaAccountMenu(details){
- const summary=details?.querySelector(":scope > summary"),panel=details?.querySelector(":scope > .homa-account-menu-items");if(!summary||!panel)return;
- panel.style.position="fixed";panel.style.inset="auto";panel.style.visibility="hidden";panel.style.maxHeight="calc(100dvh - 16px)";
- const rect=summary.getBoundingClientRect(),width=Math.min(Math.max(panel.offsetWidth,112),Math.max(112,window.innerWidth-16)),height=panel.offsetHeight,rtl=(document.documentElement.dir||"rtl")==="rtl";
- let left=rtl?rect.right-width:rect.left;left=Math.max(8,Math.min(window.innerWidth-width-8,left));
- let top=rect.bottom+5;if(top+height>window.innerHeight-8)top=rect.top-height-5;top=Math.max(8,Math.min(window.innerHeight-height-8,top));
+ const summary=details?.querySelector(":scope > summary"),panel=document.querySelector(".homa-account-menu-items[data-homa-menu-portal='true']")||details?.querySelector(":scope > .homa-account-menu-items");if(!summary||!panel)return;
+ panel.style.position="fixed";panel.style.inset="auto";panel.style.visibility="hidden";panel.style.maxHeight="calc(100dvh - 24px)";panel.style.overflowY="auto";
+ const rect=summary.getBoundingClientRect(),width=Math.min(160,window.innerWidth-24),height=panel.offsetHeight;
+ let left=rect.left;left=Math.max(12,Math.min(window.innerWidth-width-12,left));
+ let top=rect.bottom+6;if(top+height>window.innerHeight-12)top=rect.top-height-6;top=Math.max(12,Math.min(window.innerHeight-height-12,top));
  panel.style.left=left+"px";panel.style.top=top+"px";panel.style.width=width+"px";panel.style.visibility="";
 }
+function restoreHomaAccountMenuPanel(menu){
+ const panel=document.querySelector(".homa-account-menu-items[data-homa-menu-portal='true']");
+ if(panel&&menu){panel.removeAttribute("data-homa-menu-portal");panel.style.removeProperty("left");panel.style.removeProperty("top");panel.style.removeProperty("width");panel.style.removeProperty("position");panel.style.removeProperty("inset");panel.style.removeProperty("visibility");panel.style.removeProperty("max-height");panel.style.removeProperty("overflow-y");menu.appendChild(panel)}
+}
 function closeHomaAccountMenus(fromPopstate=false){
- document.querySelectorAll("#finance-accounts-view .homa-account-menu[open]").forEach(menu=>{menu.open=false;const panel=menu.querySelector(".homa-account-menu-items");if(panel){panel.style.removeProperty("left");panel.style.removeProperty("top");panel.style.removeProperty("width");panel.style.removeProperty("position");panel.style.removeProperty("inset");panel.style.removeProperty("visibility")}});
+ const open=document.querySelector("#finance-accounts-view .homa-account-menu[open]");
+ if(open){restoreHomaAccountMenuPanel(open);open.open=false}
+ const orphan=document.querySelector(".homa-account-menu-items[data-homa-menu-portal='true']");if(orphan)orphan.remove();
  if(homaAccountMenuHistoryOpen){homaAccountMenuHistoryOpen=false;if(!fromPopstate){try{history.back()}catch{}}}
 }
 document.addEventListener("toggle",event=>{
  const menu=event.target;if(!menu?.matches?.("#finance-accounts-view .homa-account-menu"))return;
  if(menu.open){
-  document.querySelectorAll("#finance-accounts-view .homa-account-menu[open]").forEach(other=>{if(other!==menu)other.open=false});
+  document.querySelectorAll("#finance-accounts-view .homa-account-menu[open]").forEach(other=>{if(other!==menu){restoreHomaAccountMenuPanel(other);other.open=false}});
+  const panel=menu.querySelector(":scope > .homa-account-menu-items");if(panel){panel.setAttribute("data-homa-menu-portal","true");document.body.appendChild(panel)}
   if(!homaAccountMenuHistoryOpen){try{history.pushState({...history.state,homaAccountMenu:true},"",location.href);homaAccountMenuHistoryOpen=true}catch{}}
   requestAnimationFrame(()=>positionHomaAccountMenu(menu));
- }else if(homaAccountMenuHistoryOpen){homaAccountMenuHistoryOpen=false;try{history.back()}catch{}}
+ }else{restoreHomaAccountMenuPanel(menu);if(homaAccountMenuHistoryOpen){homaAccountMenuHistoryOpen=false;try{history.back()}catch{}}}
 },true);
-document.addEventListener("pointerdown",event=>{if(!event.target?.closest?.("#finance-accounts-view .homa-account-menu"))closeHomaAccountMenus(false)},true);
+document.addEventListener("pointerdown",event=>{
+ const insideMenu=event.target?.closest?.("#finance-accounts-view .homa-account-menu"),insidePanel=event.target?.closest?.(".homa-account-menu-items[data-homa-menu-portal='true']");
+ if(!insideMenu&&!insidePanel)closeHomaAccountMenus(false)
+},true);
 document.addEventListener("scroll",()=>closeHomaAccountMenus(false),true);
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.querySelector("#finance-accounts-view .homa-account-menu[open]"))closeHomaAccountMenus(false)});
+window.addEventListener("popstate",()=>{if(homaAccountMenuHistoryOpen)closeHomaAccountMenus(true)});
 window.addEventListener("resize",()=>{const open=document.querySelector("#finance-accounts-view .homa-account-menu[open]");if(open)positionHomaAccountMenu(open)});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.querySelector("#finance-accounts-view .homa-account-menu[open]")){event.preventDefault();closeHomaAccountMenus(false)}});
 window.addEventListener("popstate",()=>{if(homaAccountMenuHistoryOpen)closeHomaAccountMenus(true);if(document.getElementById("homa-account-guide-assistant"))closeAccountGuideAssistant(true)});
