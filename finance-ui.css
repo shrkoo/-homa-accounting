@@ -3842,3 +3842,12 @@ body.homa-account-guide-open .finance-nav,body.homa-account-guide-open .homa-hom
 #finance-accounts-view .homa-accounts-total-words{letter-spacing:0!important;word-spacing:0!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;overflow:hidden!important;text-wrap:balance!important;overflow-wrap:normal!important;word-break:normal!important;font-size:10px!important;line-height:1.55!important}
 #finance-accounts-view .homa-accounts-chart{width:100%!important;max-width:100%!important;margin:2px 0 0!important;padding:0!important;box-sizing:border-box!important;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;overflow:hidden!important;display:block!important}
 #finance-accounts-view .homa-accounts-chart path{stroke-dasharray:none}
+
+
+/* Accounts action menu: portal-safe sizing, labels and touch feedback. */
+#finance-accounts-view button,#finance-accounts-view summary{-webkit-tap-highlight-color:transparent!important;}
+#finance-accounts-view .homa-account-menu>summary{transition:background .12s ease,transform .12s ease;-webkit-tap-highlight-color:transparent!important;}
+#finance-accounts-view .homa-account-menu>summary:active{background:#e4f1e7!important;color:#285d3b!important;transform:scale(.94)!important;}
+.homa-account-menu-items[data-homa-menu-portal="true"]{width:176px!important;min-width:170px!important;max-width:calc(100vw - 24px)!important;animation:homaAccountMenuFade .12s ease-out both!important;}
+.homa-account-menu-items[data-homa-menu-portal="true"] .homa-account-menu-action svg{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;flex:0 0 20px!important;}
+@keyframes homaAccountMenuFade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
