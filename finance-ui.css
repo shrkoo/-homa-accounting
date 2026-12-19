@@ -3748,3 +3748,25 @@ body:has(#finance-accounts-view) .form-card{margin-top:0!important}
  #finance-accounts-view .homa-accounts-chart{width:calc(100% + 26px);margin-inline:-13px}
  #finance-accounts-view .homa-account-toman{font-size:10px;max-width:34vw}
 }
+
+/* Accounts menu and account guide assistant refinements */
+#finance-accounts-view .homa-account-menu>summary{width:44px;height:44px;min-width:44px;min-height:44px;touch-action:manipulation}
+#finance-accounts-view .homa-account-menu-items{position:fixed;inset:auto;inset-block:auto!important;inset-inline:auto!important;inset-block-start:auto!important;inset-inline-start:auto!important;z-index:10020;min-width:112px;max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;overscroll-behavior:contain}
+#finance-accounts-view .homa-account-row{min-height:64px;align-items:center}
+#finance-accounts-view .homa-account-type-icon.is-bank{background:#eaf4ff;color:#2673b8}
+#finance-accounts-view .homa-account-type-icon.is-cash{background:#eaf7ff;color:#63a7d8}
+#finance-accounts-view .homa-account-type-icon.is-other{background:#e5f7e9;color:#168447}
+#finance-accounts-view .homa-account-toman{max-width:38vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(9px,2.9vw,12px)}
+#finance-accounts-view .homa-accounts-total-amount{white-space:nowrap;overflow:hidden;text-overflow:clip;overflow-wrap:normal;max-width:100%;font-variant-numeric:tabular-nums}
+#finance-accounts-view .homa-accounts-add{width:100%;min-height:52px;justify-self:stretch;transition:transform .12s ease,filter .12s ease}
+#finance-accounts-view .homa-accounts-add:active{transform:scale(.985);filter:brightness(.96)}
+.homa-account-guide-assistant{position:fixed;z-index:120000;inset:0;width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--homa-bg,#f5f8f6);color:var(--homa-text,#173326);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+.homa-account-guide-header{flex:0 0 auto;min-height:58px;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid #dfe9e2;background:#fff}
+.homa-account-guide-header strong{font:800 15px Vazirmatn,sans-serif;text-align:center}
+.homa-account-guide-back{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:14px;background:#edf5ef;color:#245a3a;font-size:29px;line-height:1}
+.homa-account-guide-content{display:flex;align-items:flex-start;gap:10px;width:100%;max-width:620px;margin:0 auto;padding:24px 16px;overflow-y:auto}
+.homa-account-guide-avatar{flex:0 0 36px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#155f3c;color:#fff;font:800 16px Inter,sans-serif}
+.homa-account-guide-bubble{min-width:0;max-width:min(86%,520px);padding:15px 16px;border:1px solid #e1ebe4;border-radius:18px 18px 4px 18px;background:#fff;color:#203b2b;box-shadow:0 5px 18px #183d2810;font:500 14px/2 Vazirmatn,sans-serif;white-space:pre-line;overflow-wrap:anywhere;cursor:pointer;user-select:text}
+body.homa-account-guide-open{overflow:hidden!important}
+body.homa-account-guide-open .finance-nav,body.homa-account-guide-open .homa-home-nav,body.homa-account-guide-open .homa-personal-nav{display:none!important}
+@media(prefers-reduced-motion:reduce){#finance-accounts-view .homa-accounts-add{transition:none!important}}
