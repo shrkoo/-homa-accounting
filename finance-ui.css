@@ -3520,3 +3520,30 @@ body.homa-shadow-home-active .homa-home-stat .homa-home-change{
   body.homa-shadow-home-active .homa-home-stat .homa-home-change{font-size:10px!important;padding-inline:6px!important}
   #finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{height:40px!important;min-height:40px!important;max-height:40px!important}
 }
+
+
+/* v89: Stats trend chart spans the card and stays smoothly visible on mobile. */
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:auto minmax(0,1fr)!important;align-items:stretch!important;
+  justify-content:stretch!important;gap:4px!important;height:140px!important;
+  min-height:140px!important;max-height:140px!important;overflow:visible!important;
+}
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-copy{
+  grid-column:1!important;grid-row:1!important;display:flex!important;
+  flex:0 0 auto!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;align-items:flex-start!important;justify-content:center!important;
+  margin:0!important;padding:0!important;
+}
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{
+  display:block!important;grid-column:1!important;grid-row:2!important;
+  flex:0 0 100%!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;height:70px!important;min-height:70px!important;
+  max-height:70px!important;align-self:stretch!important;margin:0!important;
+  padding:0!important;overflow:visible!important;box-sizing:border-box!important;
+}
+@media(max-width:390px){
+  html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{
+    height:66px!important;min-height:66px!important;max-height:66px!important;
+  }
+}
