@@ -396,7 +396,7 @@ async function publicCryptoRates(req){
   if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
   return json(payload);
  }catch(error){providers.push({name:"Nobitex",endpoint:"https://apiv2.nobitex.ir/v3/orderbook/all",status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||0,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100)})}
-  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<300000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
+  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<120000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
   console.error("CRYPTO_RATES_UNAVAILABLE",JSON.stringify(providers));
   return json(await withFrankfurterRates({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},req),503);
 }
