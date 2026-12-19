@@ -353,44 +353,18 @@ async function withFrankfurterRates(payload,req){
  return {...payload,globalRates:global.rates,globalSource:global.source,globalFetchedAt:global.fetchedAt,globalDate:global.rates[0]?.date||"",globalAvailable:global.available,fiatRates,fiatRateBasis:freeUsd.available?"FREE_MARKET_USD":"USDT",fiatRateNote:freeUsd.available?"":"نرخ‌ها بر پایه تتر",freeMarketUsd:freeUsd,cryptoUsdRates,sources:freeUsd.sources||[]};
 }
 
+async function fetchWallexMarketRates(providers){const endpoint="https://api.wallex.ir/v1/markets",started=Date.now();let status=0;try{const response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});status=response.status;if(!response.ok)throw new Error("HTTP_"+response.status);const data=await response.json(),symbols=data?.result?.symbols,usdtMarket=symbols?.USDTTMN,usdtToman=Number(usdtMarket?.stats?.lastPrice);if(data?.success!==true||usdtMarket?.quoteAsset!=="TMN"||!Number.isFinite(usdtToman)||usdtToman<=0)throw new Error("INVALID_USDTTMN_RESPONSE");const rates=[{symbol:"USDT",name:"Tether",price_toman:usdtToman}];for(const asset of POPULAR_RATE_ASSETS){const direct=symbols?.[asset+"TMN"],pair=symbols?.[asset+"USDT"],directPrice=Number(direct?.stats?.lastPrice),pairPrice=Number(pair?.stats?.lastPrice),price=direct?.quoteAsset==="TMN"&&Number.isFinite(directPrice)&&directPrice>0?directPrice:pair?.quoteAsset==="USDT"&&Number.isFinite(pairPrice)&&pairPrice>0?pairPrice*usdtToman:null;if(Number.isFinite(price)&&price>0)rates.push({symbol:asset,name:pair?.faBaseAsset||direct?.faBaseAsset||asset,price_toman:price})}const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol)),ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);if(!ordered.some(rate=>rate.symbol==="USDT"&&Number.isFinite(rate.price_toman)&&rate.price_toman>0))throw new Error("WALLEX_MISSING_USDT_MARKET");providers.push({name:"Wallex",endpoint,status,reason:"OK",ms:Date.now()-started,ok:true});return {source:"Wallex",sourceUrl:endpoint,rates:ordered}}catch(error){providers.push({name:"Wallex",endpoint,status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||status,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100),ms:Date.now()-started,ok:false});throw error}}
+async function fetchNobitexMarketRates(providers){const endpoint="https://apiv2.nobitex.ir/v3/orderbook/all",started=Date.now();let status=0;try{const response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});status=response.status;if(!response.ok)throw new Error("HTTP_"+response.status);const data=await response.json();if(data?.status!=="ok")throw new Error("INVALID_ORDERBOOK_RESPONSE");const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const market=data?.[asset+"IRT"],rial=Number(market?.lastTradePrice),toman=rial/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}const order=["USDT","BTC","ETH"],ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...rates.filter(r=>!order.includes(r.symbol))].slice(0,50);if(!ordered.some(x=>x.symbol==="USDT"&&Number.isFinite(x.price_toman)&&x.price_toman>0))throw new Error("NOBITEX_MISSING_USDT_MARKET");providers.push({name:"Nobitex",endpoint,status,reason:"OK",ms:Date.now()-started,ok:true});return {source:"Nobitex",sourceUrl:endpoint,rates:ordered}}catch(error){providers.push({name:"Nobitex",endpoint,status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||status,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100),ms:Date.now()-started,ok:false});throw error}}
 async function publicCryptoRates(req){
  const cacheKey=new Request(new URL("/_internal/cache/crypto-rates",req.url).toString()),cache=globalThis.caches?.default;let cached=null;
  try{if(cache){const hit=await cache.match(cacheKey);if(hit)cached=await hit.json()}}catch{}
  const current=Date.now();if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<20000)return json({...cached,stale:false});
- const providers=[];
- try{
-  const endpoint="https://api.wallex.ir/v1/markets",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});
-  if(!response.ok)throw new Error("HTTP_"+response.status);
-  const data=await response.json(),symbols=data?.result?.symbols,usdtMarket=symbols?.USDTTMN,usdtToman=Number(usdtMarket?.stats?.lastPrice);
-  if(data?.success!==true||usdtMarket?.quoteAsset!=="TMN"||!Number.isFinite(usdtToman)||usdtToman<=0)throw new Error("INVALID_USDTTMN_RESPONSE");
-  const rates=[{symbol:"USDT",name:"Tether",price_toman:usdtToman}];
-  for(const asset of POPULAR_RATE_ASSETS){
-   const direct=symbols?.[asset+"TMN"],pair=symbols?.[asset+"USDT"],directPrice=Number(direct?.stats?.lastPrice),pairPrice=Number(pair?.stats?.lastPrice);
-   const price=direct?.quoteAsset==="TMN"&&Number.isFinite(directPrice)&&directPrice>0?directPrice:pair?.quoteAsset==="USDT"&&Number.isFinite(pairPrice)&&pairPrice>0?pairPrice*usdtToman:null;
-   if(Number.isFinite(price)&&price>0)rates.push({symbol:asset,name:pair?.faBaseAsset||direct?.faBaseAsset||asset,price_toman:price});
-  }
-  const order=["USDT","BTC","ETH"],ranked=rates.slice(1).sort((a,b)=>POPULAR_RATE_ASSETS.indexOf(a.symbol)-POPULAR_RATE_ASSETS.indexOf(b.symbol));
-  const ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...ranked.filter(r=>!order.includes(r.symbol))].slice(0,50);
-  if(!ordered.some(rate=>rate.symbol==="USDT"&&Number.isFinite(rate.price_toman)&&rate.price_toman>0))throw new Error("WALLEX_MISSING_USDT_MARKET");
-  const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Wallex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[{name:"Wallex",endpoint,status:response.status,reason:"OK"}]},req);
-  if(!payload.available)throw new Error("WALLEX_NO_VALID_RATES");
-  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=20"}}))}catch{}}
-  return json(payload);
- }catch(error){providers.push({name:"Wallex",endpoint:"https://api.wallex.ir/v1/markets",status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||0,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100)})}
- try{
-  const endpoint="https://apiv2.nobitex.ir/v3/orderbook/all",response=await fetch(endpoint,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(2500)});
-  if(!response.ok)throw new Error("HTTP_"+response.status);
-  const data=await response.json();if(data?.status!=="ok")throw new Error("INVALID_ORDERBOOK_RESPONSE");
-  const rates=[];for(const asset of ["USDT",...POPULAR_RATE_ASSETS]){const market=data?.[asset+"IRT"],rial=Number(market?.lastTradePrice),toman=rial/10;if(Number.isFinite(toman)&&toman>0)rates.push({symbol:asset,name:asset,price_toman:toman})}
-  const order=["USDT","BTC","ETH"],ordered=[...order.map(x=>rates.find(r=>r.symbol===x)).filter(Boolean),...rates.filter(r=>!order.includes(r.symbol))].slice(0,50);
-  if(!ordered.some(x=>x.symbol==="USDT"&&Number.isFinite(x.price_toman)&&x.price_toman>0))throw new Error("NOBITEX_MISSING_USDT_MARKET");
-  const payload=await withFrankfurterRates({available:true,rates:ordered,source:"Nobitex",sourceUrl:endpoint,fetchedAt:current,stale:false,providers:[...providers,{name:"Nobitex",endpoint,status:response.status,reason:"OK"}]},req);
-  if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=20"}}))}catch{}}
-  return json(payload);
- }catch(error){providers.push({name:"Nobitex",endpoint:"https://apiv2.nobitex.ir/v3/orderbook/all",status:Number(String(error?.message||"").match(/HTTP_(\d+)/)?.[1])||0,reason:String(error?.message||"UPSTREAM_ERROR").slice(0,100)})}
-  if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<120000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
-  console.error("CRYPTO_RATES_UNAVAILABLE",JSON.stringify(providers));
-  return json(await withFrankfurterRates({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},req),503);
+ const providers=[],tasks=[fetchWallexMarketRates(providers),fetchNobitexMarketRates(providers)],winnerPromise=Promise.any(tasks).catch(()=>null),payloadPromise=winnerPromise.then(winner=>winner?withFrankfurterRates({available:true,rates:winner.rates,source:winner.source,sourceUrl:winner.sourceUrl,fetchedAt:Date.now(),stale:false,providers},req):null);
+ await Promise.allSettled(tasks);const winner=await winnerPromise;providers.sort((a,b)=>["Wallex","Nobitex"].indexOf(a.name)-["Wallex","Nobitex"].indexOf(b.name));
+ if(winner){const payload=await payloadPromise;if(payload?.available){if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(payload),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=20"}}))}catch{}}return json(payload)}}
+ if(cached&&Number(cached.fetchedAt)>0&&current-Number(cached.fetchedAt)<120000)return json(await withFrankfurterRates({...cached,stale:true,providers},req));
+ console.error("CRYPTO_RATES_UNAVAILABLE",JSON.stringify(providers));
+ return json(await withFrankfurterRates({available:false,rates:[],source:"",fetchedAt:0,stale:false,error:"RATE_UNAVAILABLE",providers},req),503);
 }
 async function publicUsdtTomanRate(req){const response=await publicCryptoRates(req),data=await response.json(),usdt=(data.rates||[]).find(x=>x.symbol==="USDT");return json(data.available&&usdt?{available:true,symbol:"USDT",price_toman:usdt.price_toman,unit:"TMN",source:data.source,sourceUrl:data.sourceUrl,fetchedAt:data.fetchedAt,stale:data.stale,providers:data.providers,sources:data.sources}:data,response.status)}
 
