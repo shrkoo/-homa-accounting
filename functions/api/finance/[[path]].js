@@ -328,7 +328,7 @@ function parseFreeMarketUsd(data){
 }
 async function publicFreeMarketUsd(req){
  const cacheKey=new Request(new URL("/_internal/cache/free-market-usd",req.url).toString()),cache=globalThis.caches?.default;
- try{if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<30000&&Number(cached.price_toman)>0)return cached}}}catch{}
+ try{if(cache){const hit=await cache.match(cacheKey);if(hit){const cached=await hit.json();if(Number(cached.fetchedAt)>0&&Date.now()-Number(cached.fetchedAt)<30000)return cached}}}catch{}
  for(const candidate of FREE_MARKET_USD_SOURCES){
   try{
    const response=await fetch(candidate.url,{method:"GET",headers:{accept:"application/json"},cache:"no-store",signal:AbortSignal.timeout(4000)});
@@ -340,7 +340,9 @@ async function publicFreeMarketUsd(req){
    return result;
   }catch{}
  }
- return {available:false,source:"",url:"",price_toman:0,fetchedAt:0};
+ const unavailable={available:false,source:"",url:"",price_toman:0,fetchedAt:Date.now()};
+ if(cache){try{await cache.put(cacheKey,new Response(JSON.stringify(unavailable),{headers:{"content-type":"application/json; charset=utf-8","cache-control":"public, max-age=30"}}))}catch{}}
+ return unavailable;
 }
 async function withFrankfurterRates(payload,req){
  const [global,freeUsd]=await Promise.all([publicFrankfurterRates(req),publicFreeMarketUsd(req)]);
