@@ -3547,3 +3547,30 @@ html body.finance-screen-active.finance-stats-active #finance-stats-view#finance
     height:66px!important;min-height:66px!important;max-height:66px!important;
   }
 }
+
+/* v90: keep all home percentage chips visible and centered; give Stats comparison title breathing room. */
+body.homa-shadow-home-active .homa-home-stat .homa-home-change{
+  align-self:center!important;justify-self:center!important;margin:10px auto 0!important;
+  max-width:calc(100% - 12px)!important;overflow:visible!important;
+  white-space:nowrap!important;line-height:1.55!important;
+}
+body.homa-shadow-home-active .homa-home-balance>.homa-home-change{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:max-content!important;max-width:calc(100% - 24px)!important;
+  margin:12px auto 0!important;padding:4px 12px!important;
+  white-space:nowrap!important;overflow:visible!important;box-sizing:border-box!important;
+}
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card{
+  min-height:148px!important;height:148px!important;max-height:148px!important;
+  padding:15px 16px!important;gap:7px!important;overflow:visible!important;
+}
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-copy>b{
+  white-space:normal!important;overflow:visible!important;line-height:1.5!important;
+}
+html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{
+  height:90px!important;min-height:90px!important;max-height:90px!important;
+}
+@media(max-width:390px){
+  html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card{height:146px!important;min-height:146px!important;max-height:146px!important;padding:14px 12px!important}
+  html body.finance-screen-active.finance-stats-active #finance-stats-view#finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{height:86px!important;min-height:86px!important;max-height:86px!important}
+}
