@@ -3770,3 +3770,16 @@ body:has(#finance-accounts-view) .form-card{margin-top:0!important}
 body.homa-account-guide-open{overflow:hidden!important}
 body.homa-account-guide-open .finance-nav,body.homa-account-guide-open .homa-home-nav,body.homa-account-guide-open .homa-personal-nav{display:none!important}
 @media(prefers-reduced-motion:reduce){#finance-accounts-view .homa-accounts-add{transition:none!important}}
+
+/* Shared centered guide modal for Home and Accounts; transfer guide remains unchanged. */
+.finance-guide-modal-overlay{align-items:center!important;justify-content:center!important;padding:18px!important}
+.finance-guide-modal-overlay .finance-help-sheet{width:min(100%,520px);max-height:min(82dvh,680px);border:1px solid #dce9df;border-radius:24px;padding:20px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 18px 56px rgba(17,52,32,.24)}
+.finance-guide-modal-overlay .finance-help-sheet header{flex-direction:row;justify-content:space-between}
+.finance-guide-modal-overlay .finance-help-sheet header strong{order:0;text-align:right}
+.finance-guide-modal-overlay .finance-help-close{order:1}
+.finance-guide-modal-overlay .finance-help-sheet>p{margin:12px 0 8px}
+.finance-guide-modal-overlay .finance-guide-steps{display:grid;gap:5px;margin:8px 0 14px;padding:0;list-style:none}
+.finance-guide-modal-overlay .finance-guide-steps li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px;margin:0;padding:4px 0;font-size:13px;line-height:1.9}
+.finance-guide-modal-overlay .finance-guide-step-number{color:#168653;font-weight:800;font-variant-numeric:tabular-nums}
+.finance-guide-modal-overlay .finance-guide-ai-button{width:100%;min-height:46px;border:1px solid #168653;border-radius:999px;background:transparent;color:#168653;font-weight:800}
+.finance-guide-modal-overlay .finance-guide-ai-button:active{background:#e8f5ed}
