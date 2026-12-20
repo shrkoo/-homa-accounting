@@ -204,16 +204,17 @@ function legacyActivity(homeSheet=true){
 function safeTransactionTime(value){try{let stamp=typeof value==="number"?value:Number(value);if(!Number.isFinite(stamp)||stamp<=0)stamp=Date.parse(String(value||""));if(!Number.isFinite(stamp)||stamp<=0)return "";if(stamp<1e11)stamp*=1000;else if(stamp>1e14)stamp/=1000;const dateValue=new Date(stamp);if(!Number.isFinite(dateValue.getTime()))return "";const options={hour:"2-digit",minute:"2-digit"};try{return new Intl.DateTimeFormat(numberLocale(),{...options,timeZone:String(window.HomaRegional?.preferences?.timezone||"UTC")}).format(dateValue)}catch{return new Intl.DateTimeFormat(numberLocale(),options).format(dateValue)}}catch{return ""}}
 function unsafeTransactionRow(t,homeSheet=false){
  const a=account(t.account_id),c=cat(t.category_id),kind=String(t.kind||t.type||t.record_type||"expense").toLowerCase(),inc=["income","receivable"].includes(kind),category=catLabel(c);
- const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—");
- const title=String(t.title||"").trim()||categoryTitle||(inc?"درآمد":"هزینه"),dateLabel=activityDateTime(t);
+ const userTitle=[t.title,t.note,t.description,t.memo].map(v=>String(v||"").trim()).find(Boolean);
+ const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,c?.name_fa,c?.name,c?.label,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—"&&v!=="سایر هزینه‌ها"&&v!=="سایر درآمدها");
+ const title=userTitle||categoryTitle||(inc?"درآمد":"هزینه"),dateLabel=activityDateTime(t);
  return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="view-tx" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,kind,false)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,a,inc?"income":"expense")+'</article>';
 }
 function unsafeTransferRow(t,homeSheet=false){
- const from=account(t.from_account_id),title=String(t.title||"").trim()||"انتقال وجه",dateLabel=activityDateTime(t);
+ const from=account(t.from_account_id),title=[t.title,t.note,t.description,t.memo].map(v=>String(v||"").trim()).find(Boolean)||"انتقال وجه",dateLabel=activityDateTime(t);
  return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="edit-transfer" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,"transfer",true)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,from,"transfer")+'</article>';
 }
-function row(t,homeSheet=false){try{return unsafeTransactionRow(t,homeSheet)}catch(error){console.error("Homa transaction row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||"تراکنش")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
-function transferRow(t,homeSheet=false){try{return unsafeTransferRow(t,homeSheet)}catch(error){console.error("Homa transfer row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||"انتقال وجه")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
+function row(t,homeSheet=false){try{return unsafeTransactionRow(t,homeSheet)}catch(error){console.error("Homa transaction row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||t?.note||t?.description||t?.memo||"تراکنش")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
+function transferRow(t,homeSheet=false){try{return unsafeTransferRow(t,homeSheet)}catch(error){console.error("Homa transfer row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||t?.note||t?.description||t?.memo||"انتقال وجه")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
 function financeSmoothBalancePoints(points,options={}){
  const top=Number(options.top??10),bottom=Number(options.bottom??82),precision=options.precision===null?null:Number(options.precision??2);
  if(!points.length)return {plotted:[],curve:"",segments:[]};
@@ -330,20 +331,26 @@ function activityDateTime(t){
 }
 function activityCategoryIcon(t,kind,isTransfer=false){
  try{
-  const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\u200c\u200b\u200d_-]+/g,"");
-  const title=normalize(t?.title||""),category=normalize([c?.category_key,c?.key,c?.name_fa,c?.name_en,c?.name_ku,c?.name_ar,c?.name_tr,t?.category_name,t?.category_label,t?.category_name_fa].filter(Boolean).join(" "));
+  const c=cat(t?.category_id);
+  const normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase()
+   .replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/[\\s\\u200c\\u200b\\u200d_-]+/g,"");
+  const title=normalize([t?.title,t?.note,t?.description,t?.memo].filter(Boolean).join(" "));
+  const category=normalize([c?.category_key,c?.key,c?.name_fa,c?.name_en,c?.name_ku,c?.name_ar,c?.name_tr,t?.category_name,t?.category_label,t?.category_name_fa].filter(Boolean).join(" "));
   const groups=[
-   {key:"food",words:["رستوران","غذا","کافه","ناهار","شام","خوراک","restaurant","food","cafe","lunch","dinner"]},
-   {key:"cart",words:["سوپرمارکت","خرید","فروشگاه","supermarket","shopping","grocery","store"]},
-   {key:"salary",words:["حقوق","درآمد","پاداش","فروش","salary","income","bonus","sales"]},
+   {key:"food",words:["رستوران","غذا","کافه","ناهار","شام","صبحانه","خوراک","restaurant","food","cafe","lunch","dinner"]},
+   {key:"salary",words:["حقوق","درآمد","پاداش","فروش","سود","salary","income","bonus","sales","profit"]},
    {key:"wifi",words:["اینترنت","وای‌فای","موبایل","شارژ","internet","wifi","mobile","phone"]},
+   {key:"cart",words:["سوپرمارکت","خرید","فروشگاه","بازار","supermarket","shopping","grocery","store","market"]},
    {key:"car",words:["ماشین","بنزین","تاکسی","اسنپ","حمل","car","fuel","taxi","transport"]},
    {key:"ticket",words:["سینما","سفر","تفریح","بازی","ticket","cinema","travel","game","leisure"]},
    {key:"bolt",words:["قبض","برق","آب","گاز","bill","electricity","water","gas"]},
-   {key:"health",words:["دارو","دکتر","سلامت","medicine","doctor","health","pharmacy"]}
+   {key:"health",words:["دارو","دکتر","سلامت","medicine","doctor","health","pharmacy"]},
+   {key:"transfer",words:["انتقال","transfer"]}
   ];
-  const find=text=>groups.find(group=>group.words.some(word=>text.includes(normalize(word))))?.key||"";
-  const key=isTransfer?"transfer":find(title)||find(category)||"receipt";
+  const find=value=>groups.find(group=>group.words.some(word=>value.includes(normalize(word))))?.key||"";
+  const type=String(kind||t?.kind||t?.type||t?.record_type||"expense").toLocaleLowerCase();
+  const isMove=isTransfer||type.includes("transfer")||type.includes("انتقال");
+  const key=find(title)||find(category)||(isMove?"transfer":(["income","receivable"].includes(type)?"wallet":"bag"));
   const paths={
    food:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 9v12M16 3c-2 2-2 6 0 8h2V3M18 11v10"/>',
    salary:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
@@ -354,11 +361,12 @@ function activityCategoryIcon(t,kind,isTransfer=false){
    bolt:'<path d="M13 2 4 14h6l-1 8 11-13h-6l-1-7z"/>',
    health:'<path d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.5Z"/><path d="M3 12h5l2-3 3.5 6 2-3H21"/>',
    transfer:'<path d="M3 8h17l-4-4m5 12H4l4 4"/>',
-   receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/>'
+   bag:'<path d="M5 8h14l1 13H4L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+   wallet:'<rect x="3" y="6" width="18" height="15" rx="2"/><path d="M3 9h18M16 14h2M12 3v5m-3-3 3 3 3-3"/>'
   };
-  const tone=isTransfer?"transfer":kind==="income"||kind==="receivable"?"income":"expense";
-  return '<span class="activity-category-icon '+tone+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[key]+'</svg></span>';
- }catch{return '<span class="activity-category-icon expense" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg></span>'}
+  const path=paths[key]||paths.bag;
+  return '<span class="activity-category-icon '+(isMove?"transfer":"")+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1B7A57" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg></span>';
+ }catch{return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#1B7A57" stroke-width="1.8"><path d="M5 8h14v13H5zM9 8V6a3 3 0 0 1 6 0v2"/></svg></span>'}
 }
 function activityAmountText(t,accountInfo){
  const currency=String(t?.currency||accountInfo?.currency||financeDefaultCurrency()).toUpperCase(),exponent=Number(accountInfo?.currency_exponent??exp(currency));
@@ -368,7 +376,7 @@ function activityAmountText(t,accountInfo){
 function activityAmountMarkup(t,accountInfo,kind){
  const currency=String(t?.currency||accountInfo?.currency||financeDefaultCurrency()).toUpperCase(),exponent=Number(accountInfo?.currency_exponent??exp(currency)),number=activityAmountText(t,accountInfo),words=amountWords(t?.amount_minor??0,currency,exponent),transfer=kind==="transfer",income=kind==="income";
  const sign=transfer?"":income?"+":"−",tone=transfer?"transfer":income?"income":"expense";
- return '<div class="tx-value '+tone+'"><b class="activity-amount-line"><bdi dir="ltr">'+sign+esc(number)+'</bdi><small>'+esc(amountUnit(currency))+'</small>'+(transfer?'<span aria-hidden="true">⇄</span>':"")+'</b><small class="activity-amount-words" title="'+esc(words)+'">'+esc(words)+'</small></div>';
+ return '<div class="tx-value '+tone+'"><b class="activity-amount-line"><bdi class="act-amt act-amt--'+tone+'" dir="ltr">'+sign+esc(number)+'</bdi><small class="act-amt-unit">'+esc(amountUnit(currency))+'</small>'+(transfer?'<span aria-hidden="true">⇄</span>':"")+'</b><small class="activity-amount-words" title="'+esc(words)+'">'+esc(words)+'</small></div>';
 }
 function openActivityAccountPicker(){
  document.querySelector(".finance-activity-account-overlay")?.remove();
