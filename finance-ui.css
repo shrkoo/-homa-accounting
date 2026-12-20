@@ -4361,3 +4361,22 @@ html body .finance-goals-sheet.finance-goals-sheet .finance-goals-form-scroll.fi
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save-dock.finance-goals-save-dock{position:static!important;inset:auto!important;flex:none!important;z-index:1!important;pointer-events:auto!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-picker.finance-goals-icon-picker{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save.is-inactive{opacity:.58!important;filter:saturate(.7)!important}
+
+/* Financial goals reminders and help */
+html body .finance-goals-header.finance-goals-header{display:flex!important;align-items:center!important;justify-content:space-between!important}
+html body .finance-goals-help-button.finance-goals-help-button{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;background:#e8f5e9!important;color:#247247!important;font-size:21px!important;font-weight:700!important}
+html body .finance-goals-reminder-chip.finance-goals-reminder-chip{display:inline-flex!important;align-items:center!important;margin-top:5px!important;padding:3px 8px!important;border-radius:20px!important;background:#edf7ef!important;color:#39734d!important;font-size:11px!important;font-style:normal!important}
+html body .finance-goals-reminder-banner.finance-goals-reminder-banner{margin:10px 0 16px!important;padding:14px!important;border-radius:16px!important;background:#edf7ef!important;color:#214c32!important}
+html body .finance-goals-reminder-banner.finance-goals-reminder-banner>div{display:flex!important;gap:8px!important;margin-top:10px!important}
+html body .finance-goals-reminder-banner.finance-goals-reminder-banner button{padding:9px 14px!important;border-radius:10px!important;background:#fff!important;color:#214c32!important}
+html body .finance-goals-reminder-settings.finance-goals-reminder-settings{display:flex!important;flex-direction:column!important;gap:10px!important;padding:14px!important;border-radius:16px!important;background:#f6faf7!important}
+html body .finance-goals-reminder-toggle.finance-goals-reminder-toggle{display:flex!important;align-items:center!important;gap:9px!important;font-weight:700!important}
+html body .finance-goals-reminder-options.finance-goals-reminder-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+html body .finance-goals-reminder-options.finance-goals-reminder-options[hidden]{display:none!important}
+html body .finance-goals-reminder-hint.finance-goals-reminder-hint{grid-column:1/-1!important;color:#87918b!important;font-size:12px!important}
+html body .finance-goals-help-sheet.finance-goals-help-sheet{top:6dvh!important;max-height:94dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html body .finance-goals-help-scroll.finance-goals-help-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:8px 18px 24px!important}
+html body .finance-goals-help-item.finance-goals-help-item{padding:14px 0!important;border-bottom:1px solid #edf0ed!important}
+html body .finance-goals-help-item.finance-goals-help-item summary{font-weight:700!important;cursor:pointer!important}
+html body .finance-goals-help-item.finance-goals-help-item p{margin:10px 0 0!important;color:#657168!important;font-size:13px!important;line-height:1.9!important}
+html body .finance-goals-help-tip.finance-goals-help-tip{margin:18px 0 4px!important;padding:14px!important;border-radius:14px!important;background:#eaf5e9!important;color:#315b3c!important;font-size:13px!important;line-height:1.9!important}
