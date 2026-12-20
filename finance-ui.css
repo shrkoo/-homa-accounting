@@ -3970,3 +3970,6 @@ body.finance-activity-active .auth-header{display:none!important}
 #finance-app-root .finance-activity-page .finance-activity-head .finance-tool-button{grid-column:2!important}
 
 #finance-app-root .finance-activity-page .finance-transfer-row .tx-symbol.transfer{background:#eaf2ff!important;color:#3970b8!important}
+
+#finance-app-root .finance-activity-page .finance-activity-search-icon{position:absolute;right:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#82958a;pointer-events:none}
+#finance-app-root .finance-activity-page .finance-activity-search input{padding-right:42px}
