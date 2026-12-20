@@ -363,7 +363,7 @@ document.addEventListener("click",event=>{
   if(goalsHelpClose){S.sheet=null;render();return}
   const overlay=closeControl.closest(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
   if(overlay){if(overlay.classList.contains("finance-transfer-guide-overlay"))closeTransferGuide();else overlay.remove()}
-  if(financeGoalsGuideHistoryOpen&&overlay?.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}
+  if(financeGoalsGuideHistoryOpen&&overlay?.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}else if(overlay&&history.state?.financeHelpBack===true){history.back()}
   return;
  }
  const button=path.find(node=>node instanceof Element&&(node.matches('[data-action="ai-help"],.ai-help-btn')||(node.matches("button")&&node.textContent.includes("راهنمای هوش مصنوعی"))))||target?.closest?.('[data-action="ai-help"],.ai-help-btn,button');
@@ -386,7 +386,7 @@ document.addEventListener("keydown",event=>{
  if(!overlay)return;
  event.preventDefault();
  if(overlay.classList.contains("finance-transfer-guide-overlay"))closeTransferGuide();else overlay.remove();
- if(financeGoalsGuideHistoryOpen&&overlay.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}
+ if(financeGoalsGuideHistoryOpen&&overlay.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}else if(history.state?.financeHelpBack===true){history.back()}
 });
 window.addEventListener("popstate",()=>{
  const overlay=document.querySelector(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
