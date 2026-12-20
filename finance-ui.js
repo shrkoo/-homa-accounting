@@ -207,9 +207,10 @@ function unsafeTransactionRow(t,homeSheet=false){
  const userTitle=String(t.title||"").trim();
  const chipDef=FINANCE_CATEGORY_DEFS.find(def=>def.kind===c?.kind&&String(financeCategoryRecord(def.kind,def.key)?.id||"")===String(c?.id||""));
  const isOtherCategory=["other_expense","other_income"].includes(String(c?.category_key||""));
- const chipLabel=isOtherCategory?(inc?"سایر درآمدها":"سایر هزینه‌ها"):String(chipDef?.label||c?.name_fa||c?.name||c?.label||"").trim();
+ const chipLabel=String(chipDef?.label||c?.name_fa||c?.name||c?.label||"").trim();
+ const activityChipLabel=isOtherCategory?(inc?"سایر درآمدها":"سایر هزینه‌ها"):chipLabel;
  const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—"&&v!=="سایر"&&v!=="سایر هزینه‌ها"&&v!=="سایر درآمدها");
- const activityTitle=userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه");
+ const activityTitle=userTitle||activityChipLabel||categoryTitle||(inc?"درآمد":"هزینه");
  const title=homeSheet?(userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه")):activityTitle,dateLabel=activityDateTime(t);
  return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="view-tx" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,kind,false,!homeSheet)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,a,inc?"income":"expense")+'</article>';
 }
@@ -353,20 +354,15 @@ function activityCategoryGlyph(key){
  return icons[key]||icons.other_expense;
 }
 function activityCategoryIcon(t,kind,isTransfer=false,isActivities=true){
- const legacy=()=>'<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(isTransfer?"transfer":(kind==="income"?"other_income":"other_expense"))+'</svg></span>';
- if(!isActivities)return legacy();
  try{
   const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/[\s\u200c\u200b\u200d_-]+/g,"");
   const categoryKey=String(c?.category_key||"").toLowerCase(),keyIcons={restaurant:"restaurant",food:"restaurant",supermarket:"supermarket",shopping:"shopping",internet:"internet",transport:"transport",bills:"bills",health:"health",entertainment:"entertainment",salary:"salary",sales:"sales",business:"sales",bonus:"bonus",gift:"bonus",other_expense:"other_expense",other_income:"income_default"};
   const title=normalize([t?.title,t?.note,t?.description,t?.memo].filter(Boolean).join(" "));
-  const keywordRules=[
-   ["restaurant",["رستوران","غذا","کافه"]],["supermarket",["سوپرمارکت"]],["internet",["اینترنت","وای‌فای","وایفای","شارژ"]],
-   ["transport",["ماشین","بنزین","تاکسی"]],["bills",["قبض","برق","آب","گاز"]],["health",["دارو","دکتر"]],
-   ["entertainment",["سینما","سفر"]],["salary",["حقوق"]],["bonus",["پاداش"]],["sales",["فروش"]],["shopping",["خرید"]]
-  ];
+  const keywordRules=[["restaurant",["رستوران","غذا","کافه"]],["supermarket",["سوپرمارکت"]],["internet",["اینترنت","وای‌فای","وایفای","شارژ"]],["transport",["ماشین","بنزین","تاکسی"]],["bills",["قبض","برق","آب","گاز"]],["health",["دارو","دکتر"]],["entertainment",["سینما","سفر"]],["salary",["حقوق"]],["bonus",["پاداش"]],["sales",["فروش"]],["shopping",["خرید"]]];
   const matched=keywordRules.find(([key,words])=>words.some(word=>title.includes(normalize(word))))?.[0];
   const type=String(kind||t?.kind||t?.type||t?.record_type||"expense").toLocaleLowerCase(),isMove=isTransfer||type.includes("transfer")||type.includes("انتقال"),isIncome=type==="income"||type==="receivable";
   const key=isMove?"transfer":keyIcons[categoryKey]||matched||(isIncome?"income_default":"other_expense");
+  if(!isActivities)return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(key)+'</svg></span>';
   const badge=key==="income_default"?'<span class="activity-income-badge" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 2v7m-3-3 3 3 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
   return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph(key)+'</svg>'+badge+'</span>';
  }catch{return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph("other_expense")+'</svg></span>'}
