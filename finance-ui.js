@@ -1535,14 +1535,17 @@ let homaAccountMenuHistoryOpen=false;
 let selectedAccountActionId=null;
 let accountsActionSheetPendingRender=false;
 let accountsActionSheetHistory=false;
-function closeAccountsActionSheet(fromPopstate=false,rerender=true){
+function closeAccountsActionSheet(fromPopstate=false,rerender=true,afterClose=null){
  if(!selectedAccountActionId)return;
  selectedAccountActionId=null;
  document.querySelector("#finance-app-root .homa-account-action-sheet")?.remove();
  document.body.classList.remove("homa-account-action-sheet-open");
  const goBack=accountsActionSheetHistory&&!fromPopstate;accountsActionSheetHistory=false;
- if(goBack){try{history.back()}catch{}}
- if(rerender&&accountsActionSheetPendingRender){accountsActionSheetPendingRender=false;render()}
+ const finish=()=>{if(afterClose){afterClose();return}if(rerender&&accountsActionSheetPendingRender){accountsActionSheetPendingRender=false;render()}};
+ if(goBack){
+  if(afterClose||(rerender&&accountsActionSheetPendingRender))window.addEventListener("popstate",()=>finish(),{once:true});
+  try{history.back()}catch{finish()}
+ }else finish();
 }
 function openAccountsActionSheet(id,el){
  const selected=account(id);if(!selected||!el)return;
@@ -1581,11 +1584,10 @@ function bindAccountsActionSheetEvents(el){
   if(!action)return;
   const id=selectedAccountActionId,kind=action.dataset.accountSheetAction;
   if(kind==="edit"){
-   const selected=account(id);closeAccountsActionSheet(false,false);accountsActionSheetPendingRender=false;
-   S.sheet={kind:"new-account",item:selected||null};render();return;
+   const selected=account(id);closeAccountsActionSheet(false,false,()=>{accountsActionSheetPendingRender=false;S.sheet={kind:"new-account",item:selected||null};render()});return;
   }
   if(kind==="archive"){
-   closeAccountsActionSheet(false,false);accountsActionSheetPendingRender=false;openAccountArchiveDialog(id);
+   closeAccountsActionSheet(false,false,()=>{accountsActionSheetPendingRender=false;openAccountArchiveDialog(id)});
   }
  });
  el.dataset.homaAccountActionSheetBound="true";
