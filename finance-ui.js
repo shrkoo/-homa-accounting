@@ -350,7 +350,8 @@ function activityCategoryIcon(t,kind,isTransfer=false){
   const find=value=>groups.find(group=>group.words.some(word=>value.includes(normalize(word))))?.key||"";
   const type=String(kind||t?.kind||t?.type||t?.record_type||"expense").toLocaleLowerCase();
   const isMove=isTransfer||type.includes("transfer")||type.includes("انتقال");
-  const key=find(title)||find(category)||(isMove?"transfer":(["income","receivable"].includes(type)?"wallet":"bag"));
+  const plainIncome=title==="درآمد"||category==="درآمد";
+  const key=(plainIncome?"":find(title))||(plainIncome?"":find(category))||(isMove?"transfer":(["income","receivable"].includes(type)?"wallet":"bag"));
   const paths={
    food:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 9v12M16 3c-2 2-2 6 0 8h2V3M18 11v10"/>',
    salary:'<rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>',
