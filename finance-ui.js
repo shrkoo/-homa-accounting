@@ -308,7 +308,7 @@ function dailyDateKey(daysAgo){const d=new Date();d.setDate(d.getDate()-daysAgo)
 function quickDateRange(key){const end=new Date(),start=new Date(end);const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(key==="today")return {from:iso(end),to:iso(end)};if(key==="week"){const first=Number(S.settings?.week_start??1);start.setDate(start.getDate()-((start.getDay()-first+7)%7));return {from:iso(start),to:iso(end)}}if(key==="month"){start.setDate(1);return {from:iso(start),to:iso(end)}}return {from:"",to:""}}
 function activityDateTime(t){
  try{
-  const rawDate=String(t?.occurred_on||t?.transaction_date||t?.date||"").slice(0,10),match=/^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(rawDate);
+  const rawDate=String(t?.occurred_on||t?.transaction_date||t?.date||"").slice(0,10),match=/^(\d{4})-(\d{2})-(\d{2})$/.exec(rawDate);
   const day=match?new Date(Number(match[1]),Number(match[2])-1,Number(match[3])):new Date(rawDate);
   if(!Number.isFinite(day.getTime()))return "—";
   const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"),now=new Date(),yesterday=new Date(now.getFullYear(),now.getMonth(),now.getDate()-1),dateKey=key(day);
@@ -316,7 +316,7 @@ function activityDateTime(t){
   const occurred=String(t?.occurred_on||"");
   let rawTime=t?.created_at??t?.occurred_at??t?.transaction_time??t?.time??(occurred.includes("T")?occurred:"");
   let stamp=typeof rawTime==="number"?rawTime:Number(rawTime);
-  if(typeof rawTime!=="number"&&rawTime&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(rawTime).trim()))stamp=Date.parse(String(rawTime));
+  if(typeof rawTime!=="number"&&rawTime&&!/^\d{4}-\d{2}-\d{2}$/.test(String(rawTime).trim()))stamp=Date.parse(String(rawTime));
   if(Number.isFinite(stamp)&&stamp>0){
    if(stamp<1e11)stamp*=1000;else if(stamp>1e14)stamp/=1000;
    const timeValue=new Date(stamp);
@@ -330,7 +330,7 @@ function activityDateTime(t){
 }
 function activityCategoryIcon(t,kind,isTransfer=false){
  try{
-  const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[\\s\\u200c\\u200b\\u200d_-]+/g,"");
+  const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[\s\u200c\u200b\u200d_-]+/g,"");
   const title=normalize(t?.title||""),category=normalize([c?.category_key,c?.key,c?.name_fa,c?.name_en,c?.name_ku,c?.name_ar,c?.name_tr,t?.category_name,t?.category_label,t?.category_name_fa].filter(Boolean).join(" "));
   const groups=[
    {key:"food",words:["رستوران","غذا","کافه","ناهار","شام","خوراک","restaurant","food","cafe","lunch","dinner"]},
@@ -363,7 +363,7 @@ function activityCategoryIcon(t,kind,isTransfer=false){
 function activityAmountText(t,accountInfo){
  const currency=String(t?.currency||accountInfo?.currency||financeDefaultCurrency()).toUpperCase(),exponent=Number(accountInfo?.currency_exponent??exp(currency));
  const raw=String(cash(t?.amount_minor??0,currency,exponent));
- return raw.replace(/^[^0-9۰-۹٠-٩]+[\\s\\u00a0]*/,"").replace(/[\\s\\u00a0]+[^0-9۰-۹٠-٩.,]+$/,"").trim()||"۰";
+ return raw.replace(/^[^0-9۰-۹٠-٩]+[\s\u00a0]*/,"").replace(/[\s\u00a0]+[^0-9۰-۹٠-٩.,]+$/,"").trim()||"۰";
 }
 function activityAmountMarkup(t,accountInfo,kind){
  const currency=String(t?.currency||accountInfo?.currency||financeDefaultCurrency()).toUpperCase(),exponent=Number(accountInfo?.currency_exponent??exp(currency)),number=activityAmountText(t,accountInfo),words=amountWords(t?.amount_minor??0,currency,exponent),transfer=kind==="transfer",income=kind==="income";
