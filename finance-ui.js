@@ -364,7 +364,7 @@ function activityCategoryIcon(t,kind,isTransfer=false,isActivities=true){
   const key=isMove?"transfer":keyIcons[categoryKey]||matched||(isIncome?"income_default":"other_expense");
   if(!isActivities)return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(key)+'</svg></span>';
   const badge=key==="income_default"?'<span class="activity-income-badge" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 2v7m-3-3 3 3 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
-  return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph(key)+'</svg>'+badge+'</span>';
+  return '<span class="activity-category-icon'+(key==="income_default"?" activity-category-icon--income":"")+'" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph(key)+'</svg>'+badge+'</span>';
  }catch{return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph("other_expense")+'</svg></span>'}
 }
 function activityAmountText(t,accountInfo){
