@@ -4561,3 +4561,39 @@ html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-o
  margin-top:12px!important;padding-top:12px!important;border-top:1px solid #DCEFE5!important;
 }
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-options:not(.is-open){display:none!important}
+
+
+/* New-goal reminder title, time controls and weekday chips; scoped to its form sheet. */
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-title-row{
+ direction:rtl!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;width:100%!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-title-row>strong{flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-title-row>.finance-goals-reminder-help{
+ position:static!important;inset:auto!important;transform:none!important;flex:0 0 30px!important;width:30px!important;min-width:30px!important;height:30px!important;min-height:30px!important;margin:0!important;padding:0!important;border-radius:50%!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-weekdays{
+ display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:0 2px!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-weekdays label{display:inline-flex!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-weekdays label span{box-sizing:border-box!important;width:auto!important;min-width:0!important;max-width:100%!important;padding:0 12px!important;white-space:nowrap!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-time{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-width:0!important;margin-top:12px!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-time strong{color:#315B47!important;font-size:13px!important;font-weight:700!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-time button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:76px!important;min-height:40px!important;padding:0 14px!important;border:1px solid #DCEFE5!important;border-radius:12px!important;background:#fff!important;color:#14573F!important;font-size:15px!important;font-weight:700!important;direction:ltr!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-picker-overlay{position:fixed!important;inset:0!important;z-index:2147483000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;direction:rtl!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-picker-backdrop{position:absolute!important;inset:0!important;background:rgba(15,28,21,.42)!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-picker{
+ position:relative!important;z-index:1!important;width:100%!important;max-width:560px!important;box-sizing:border-box!important;padding:10px 20px calc(22px + env(safe-area-inset-bottom))!important;border-radius:24px 24px 0 0!important;background:#F8FCF9!important;box-shadow:0 -8px 30px rgba(0,0,0,.12)!important;text-align:center!important;
+}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-handle{width:42px!important;height:5px!important;margin:0 auto 18px!important;border-radius:8px!important;background:#C8D8CF!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-picker h3{margin:0 0 18px!important;color:#14573F!important;font-size:17px!important;font-weight:700!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-wheels{display:flex!important;align-items:center!important;justify-content:center!important;gap:18px!important;margin:0 auto 20px!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-wheel{display:flex!important;flex-direction:column!important;align-items:center!important;gap:8px!important;min-width:76px!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-wheel span{color:#7A8A83!important;font-size:12px!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-wheel strong{display:flex!important;align-items:center!important;justify-content:center!important;width:76px!important;height:54px!important;border:1px solid #DCEFE5!important;border-radius:14px!important;background:#fff!important;color:#14573F!important;font-size:24px!important;font-weight:700!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-wheel button{width:44px!important;height:36px!important;border:1px solid #DCEFE5!important;border-radius:10px!important;background:#fff!important;color:#14573F!important;font-size:22px!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-separator{padding-top:22px!important;color:#14573F!important;font-size:24px!important}
+html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-time-confirm{width:100%!important;min-height:48px!important;border:0!important;border-radius:14px!important;background:#1B6B4A!important;color:#fff!important;font-size:15px!important;font-weight:700!important}
