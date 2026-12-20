@@ -205,7 +205,8 @@ function safeTransactionTime(value){try{let stamp=typeof value==="number"?value:
 function unsafeTransactionRow(t,homeSheet=false){
  const a=account(t.account_id),c=cat(t.category_id),kind=String(t.kind||t.type||t.record_type||"expense").toLowerCase(),inc=["income","receivable"].includes(kind),category=catLabel(c);
  const userTitle=String(t.title||"").trim();
- const chipLabel=String(c?.name_fa||c?.name||c?.label||"").trim();
+ const chipDef=FINANCE_CATEGORY_DEFS.find(def=>def.kind===c?.kind&&String(financeCategoryRecord(def.kind,def.key)?.id||"")===String(c?.id||""));
+ const chipLabel=String(chipDef?.label||c?.name_fa||c?.name||c?.label||"").trim();
  const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—"&&v!=="سایر هزینه‌ها"&&v!=="سایر درآمدها");
  const title=userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه"),dateLabel=activityDateTime(t);
  return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="view-tx" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,kind,false)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,a,inc?"income":"expense")+'</article>';
@@ -333,7 +334,7 @@ function activityDateTime(t){
 function activityCategoryIcon(t,kind,isTransfer=false){
  try{
   const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/[\s\u200c\u200b\u200d_-]+/g,"");
-  const categoryKey=String(c?.category_key||"").toLowerCase(),keyIcons={restaurant:"restaurant",food:"restaurant",supermarket:"supermarket",shopping:"shopping",internet:"internet",transport:"transport",bills:"bills",health:"health",entertainment:"entertainment",salary:"salary",sales:"sales",bonus:"bonus",other_expense:"other_expense",other_income:"other_income"};
+  const categoryKey=String(c?.category_key||"").toLowerCase(),keyIcons={restaurant:"restaurant",food:"restaurant",supermarket:"supermarket",shopping:"shopping",internet:"internet",transport:"transport",bills:"bills",health:"health",entertainment:"entertainment",salary:"salary",sales:"sales",business:"sales",bonus:"bonus",gift:"bonus",other_expense:"other_expense",other_income:"other_income"};
   const title=normalize([t?.title,t?.note,t?.description,t?.memo].filter(Boolean).join(" "));
   const keywordRules=[
    ["restaurant",["رستوران","غذا","کافه"]],
@@ -1086,7 +1087,7 @@ const FINANCE_CATEGORY_DEFS=[
  {kind:"income",key:"bonus",label:"پاداش",name_fa:"پاداش",name_en:"Bonus",name_ku:"پاداشت",name_ar:"مكافأة",name_tr:"Prim",name_es:"Bono",name_fr:"Prime",name_de:"Bonus"},
  {kind:"income",key:"other_income",label:"سایر",name_fa:"سایر درآمدها",name_en:"Other income",name_ku:"داهاتی تر",name_ar:"دخل آخر",name_tr:"Diğer gelir",name_es:"Otros ingresos",name_fr:"Autres revenus",name_de:"Sonstige Einnahmen"}
 ];
-function financeCategoryRecord(kind,key){return S.categories.find(c=>c.kind===kind&&String(c.category_key||"").toLowerCase()===key)||null}
+function financeCategoryRecord(kind,key){const aliases={restaurant:["restaurant","food"],sales:["sales","business"],bonus:["bonus","gift"]},keys=aliases[key]||[key];return S.categories.find(c=>c.kind===kind&&keys.includes(String(c.category_key||"").toLowerCase()))||null}
 function expenseCategoryId(key,preferredId){const c=preferredId&&cat(preferredId);return String(c?.kind==="expense"&&c.category_key===key?c.id:financeCategoryRecord("expense",key)?.id||"")}
 function expenseCategoryKeyForId(id){const c=cat(id);return c?.kind==="expense"?String(c.category_key||"other_expense"):"other_expense"}
 function categoryChoicesMarkup(kind,selectedId){return FINANCE_CATEGORY_DEFS.filter(def=>def.kind===kind).map(def=>{const c=financeCategoryRecord(kind,def.key);return c?'<button type="button" data-category-choice="'+esc(c.id)+'" data-category-label="'+esc(def.label)+'" class="'+(String(selectedId||"")===String(c.id)?"active":"")+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(def.key)+'</svg><span>'+esc(def.label)+'</span></button>':""}).join("")}
