@@ -141,7 +141,7 @@
         <div class="field"><label for="settings-currency">واحد پول</label><div class="input-wrap"><select id="settings-currency"></select></div></div>
         <div class="field" id="settings-currency-unit-wrap"><label for="settings-currency-unit">نحوه نمایش پول ایران</label><div class="input-wrap"><select id="settings-currency-unit"><option value="IRT">تومان</option><option value="standard">ریال (IRR)</option></select></div></div>
         <div class="field"><label for="settings-calendar">تقویم</label><div class="input-wrap"><select id="settings-calendar"><option value="gregory">میلادی</option><option value="persian">هجری شمسی</option><option value="islamic-umalqura">هجری قمری (ام‌القری)</option></select></div></div><div class="field"><label for="settings-timezone">منطقه زمانی</label><div class="input-wrap"><select id="settings-timezone"></select></div></div><div class="field"><label for="settings-date-locale">قالب تاریخ</label><div class="input-wrap"><select id="settings-date-locale"></select></div></div><div class="field"><label for="settings-number-locale">قالب اعداد</label><div class="input-wrap"><select id="settings-number-locale"></select></div></div><div class="field"><label for="settings-week-start">شروع هفته</label><div class="input-wrap"><select id="settings-week-start"></select></div></div><div class="field"><label for="settings-numbering">سیستم ارقام</label><div class="input-wrap"><select id="settings-numbering"></select></div></div>
-        <button id="save-settings" class="primary" type="button"><span>ذخیره تنظیمات</span><b>←</b></button><div id="homa-build-info" dir="ltr" style="margin-top:14px;padding:10px;border:1px solid rgba(130,160,145,.25);border-radius:10px;font:12px/1.7 monospace;color:var(--muted,#8ca99a);overflow-wrap:anywhere;text-align:left">Cache: homa-shell-v70-accounts-single-popover"form-footer"><span>HOMAAI</span><homa-trust-tagline data-i18n="brand.trustTagline">هوشمندی‌ای که می‌توان به آن اعتماد کرد.</homa-trust-tagline><span data-i18n="general.privacy">حریم خصوصی و امنیت اطلاعات شما در اولویت است</span></footer>
+        <button id="save-settings" class="primary" type="button"><span>ذخیره تنظیمات</span><b>←</b></button><div id="homa-build-info" dir="ltr" style="margin-top:14px;padding:10px;border:1px solid rgba(130,160,145,.25);border-radius:10px;font:12px/1.7 monospace;color:var(--muted,#8ca99a);overflow-wrap:anywhere;text-align:left">Cache: homa-shell-v71-accounts-bottom-action-sheet"form-footer"><span>HOMAAI</span><homa-trust-tagline data-i18n="brand.trustTagline">هوشمندی‌ای که می‌توان به آن اعتماد کرد.</homa-trust-tagline><span data-i18n="general.privacy">حریم خصوصی و امنیت اطلاعات شما در اولویت است</span></footer>
   </section>
 </main>
 <div id="auth-resolving-overlay" class="security-lock-overlay hidden" role="status" aria-live="polite"><section class="security-lock-card auth-resolving-card"><div class="security-lock-symbol">H</div><span class="auth-resolving-brand">Homa</span><span class="auth-resolving-spinner" aria-hidden="true"></span><h2>در حال بررسی امنیت حساب</h2><p>لطفاً چند لحظه صبر کنید.</p></section></div>
@@ -156,12 +156,12 @@
 
 <div class="sheet-overlay hidden" id="country-sheet" aria-hidden="true"><button type="button" class="sheet-backdrop" data-sheet-close aria-label="بستن"></button><section class="country-sheet" role="dialog" aria-modal="true" aria-labelledby="country-sheet-title"><div class="sheet-handle"></div><header class="sheet-header"><h2 id="country-sheet-title">انتخاب کشور</h2><button type="button" class="sheet-close" data-sheet-close aria-label="بستن">×</button></header><div class="sheet-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="country-filter" type="search" autocomplete="off" placeholder="نام کشور یا کد آن را جستجو کنید"></div><div class="sheet-section-title" id="country-suggested-title">پیشنهاد برای دستگاه شما</div><div id="country-suggested" class="country-list"></div><div class="sheet-section-title" id="country-all-title">همه کشورها</div><div id="country-results" class="country-list" role="listbox"></div></section></div><div class="sheet-overlay hidden" id="language-sheet" aria-hidden="true"><button type="button" class="sheet-backdrop" data-language-close aria-label="بستن"></button><section class="country-sheet language-sheet" role="dialog" aria-modal="true" aria-labelledby="language-sheet-title"><div class="sheet-handle"></div><header class="sheet-header"><h2 id="language-sheet-title">انتخاب زبان</h2><button type="button" class="sheet-close" data-language-close aria-label="بستن">×</button></header><div class="sheet-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="language-filter" type="search" autocomplete="off" placeholder="نام زبان را جستجو کنید"></div><div id="language-results" class="country-list" role="listbox"></div></section></div><script src="/regional-settings.js"></script><script src="/i18n.js"></script><script src="/app.js"></script><script src="/finance-ui.js"></script>
 <script>if("serviceWorker" in navigator && location.protocol.startsWith("http")){
- window.HomaSwRegistrationStatus={state:"registering",scriptUrl:"/sw.js?build=46"};
+ window.HomaSwRegistrationStatus={state:"registering",scriptUrl:"/sw.js?build=47"};
  (async()=>{
   try{
    const previousRegistration=await navigator.serviceWorker.getRegistration("/");
    const hadActiveWorker=!!(navigator.serviceWorker.controller||previousRegistration?.active?.state==="activated");
-   const registration=await navigator.serviceWorker.register("/sw.js?build=46",{scope:"/",updateViaCache:"none"});
+   const registration=await navigator.serviceWorker.register("/sw.js?build=47",{scope:"/",updateViaCache:"none"});
    const report=()=>{
     const active=registration.active?.state==="activated";
     const installing=registration.installing?.state;
@@ -213,10 +213,10 @@
  })();
  const buildInfo=document.getElementById("homa-build-info");
  if(buildInfo){
-  fetch("/sw.js?build=46",{cache:"no-store"}).then(r=>r.arrayBuffer()).then(bytes=>crypto.subtle.digest("SHA-256",bytes)).then(hash=>{
+  fetch("/sw.js?build=47",{cache:"no-store"}).then(r=>r.arrayBuffer()).then(bytes=>crypto.subtle.digest("SHA-256",bytes)).then(hash=>{
    const sha=[...new Uint8Array(hash)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,16);
-   buildInfo.textContent="Cache: homa-shell-v70-accounts-single-popover"+sha;
-  }).catch(()=>{buildInfo.textContent="Cache: homa-shell-v70-accounts-single-popover"});
+   buildInfo.textContent="Cache: homa-shell-v71-accounts-bottom-action-sheet"+sha;
+  }).catch(()=>{buildInfo.textContent="Cache: homa-shell-v71-accounts-bottom-action-sheet"});
  }
 }</script>
 </body></html>
