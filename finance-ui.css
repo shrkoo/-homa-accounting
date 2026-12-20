@@ -4487,8 +4487,8 @@ html body.finance-goals-active .finance-goals-empty{position:relative!important;
 html body.finance-goals-active .finance-goals-empty>*{position:relative!important;inset:auto!important;max-width:100%!important}
 html body.finance-goals-active .finance-goals-add{bottom:calc(76px + env(safe-area-inset-bottom) + 10px)!important}
 html body.finance-sheet-open .finance-goals-form-sheet>.sheet-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;padding:18px!important}
-html body.finance-sheet-open .finance-goals-form-sheet>.sheet-heading h3{order:2!important;margin:0!important}
-html body.finance-sheet-open .finance-goals-form-sheet>.sheet-heading .sheet-x{order:1!important;position:static!important;flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important}
+html body.finance-sheet-open .finance-goals-form-sheet>.sheet-heading h3{order:1!important;margin:0!important}
+html body.finance-sheet-open .finance-goals-form-sheet>.sheet-heading .sheet-x{order:2!important;position:static!important;flex:none!important;width:36px!important;height:36px!important;min-width:36px!important;border-radius:50%!important}
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-form-guide-pill{display:none!important}
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important}
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-heading .finance-goals-reminder-toggle{flex:1 1 auto!important;min-width:0!important}
