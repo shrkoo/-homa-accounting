@@ -4510,3 +4510,12 @@ html body.finance-sheet-open .finance-goals-form-sheet form[data-goal-form]>.fin
 /* Keep AI-help controls reachable above their sheet overlays without changing appearance. */
 .finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay{pointer-events:auto!important}
 .finance-goals-form-guide-overlay .finance-guide-ai-button,.finance-guide-modal-overlay .finance-guide-ai-button,.finance-help-overlay .finance-help-ask-assistant,.finance-stats-help-overlay .finance-stats-guide-ai,.finance-transfer-guide-overlay [data-action="transfer-guide-ask-assistant"]{pointer-events:auto!important}
+
+/* Accessible close target for help sheets; no resting visual changes. */
+.finance-goals-form-guide-overlay .finance-help-close,
+.finance-guide-modal-overlay .finance-help-close,
+.finance-help-overlay .finance-help-close,
+.finance-stats-help-overlay .finance-help-close,
+.finance-transfer-guide-overlay .finance-help-close{
+ pointer-events:auto!important;position:relative!important;z-index:2!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;
+}
