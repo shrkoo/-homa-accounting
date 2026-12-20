@@ -357,9 +357,11 @@ function openFinanceHelpAssistant(question){
 document.addEventListener("click",event=>{
  const path=event.composedPath?.()||[],target=event.target instanceof Element?event.target:null;
  const button=path.find(node=>node instanceof Element&&(node.matches('[data-action="ai-help"],.ai-help-btn')||(node.matches("button")&&node.textContent.includes("راهنمای هوش مصنوعی"))))||target?.closest?.('[data-action="ai-help"],.ai-help-btn,button');
- if(!button||button.disabled||!button.textContent.includes("راهنمای هوش مصنوعی")&&!button.matches('[data-action="ai-help"],.ai-help-btn'))return;
+ if(!button)return;
+ button.disabled=false;
+ if(!button.textContent.includes("راهنمای هوش مصنوعی")&&!button.matches('[data-action="ai-help"],.ai-help-btn'))return;
  event.preventDefault();event.stopPropagation();
- button.disabled=false;button.style.pointerEvents="auto";
+ button.style.pointerEvents="auto";
  const overlay=button.closest(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
  if(overlay){overlay.style.pointerEvents="auto";overlay.style.zIndex="2147483000";const panel=overlay.querySelector(".finance-guide-modal,.finance-help-sheet,section[role=dialog]");if(panel){panel.style.pointerEvents="auto";panel.style.position="relative";panel.style.zIndex="1"}}
  const question=button.dataset.helpQuestion||(button.dataset.guideKey==="accounts"?"برای افزودن حساب، نوع حساب، ارز و موجودی اولیه را چطور انتخاب کنم؟":button.dataset.guideKey==="goals"?"برای ساخت و تنظیم هدف مالی چطور اقدام کنم؟":S.sheet?.kind==="goal-form"?"این فرم هدف جدید را چطور پر کنم؟":S.sheet?.kind==="new-account"?"برای افزودن حساب جدید چه اطلاعاتی وارد کنم؟":S.tab==="stats"?"در بخش آمار، نمودارها، روند مالی و نرخ‌های بازار را چطور بخوانم؟":"برای تکمیل این فرم راهنمایی‌ام کن.");
