@@ -356,6 +356,16 @@ function openFinanceHelpAssistant(question){
 }
 document.addEventListener("click",event=>{
  const path=event.composedPath?.()||[],target=event.target instanceof Element?event.target:null;
+ const closeControl=path.find(node=>node instanceof Element&&node.matches('[data-action="close-help"],[data-action="close-finance-help"],[data-goal-form-guide-close],.finance-help-close'))||target?.closest?.('[data-action="close-help"],[data-action="close-finance-help"],[data-goal-form-guide-close],.finance-help-close');
+ const goalsHelpClose=target?.closest?.(".finance-goals-help-sheet [data-action='close-sheet']");
+ if(closeControl||goalsHelpClose){
+  event.preventDefault();event.stopPropagation();
+  if(goalsHelpClose){S.sheet=null;render();return}
+  const overlay=closeControl.closest(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
+  if(overlay){if(overlay.classList.contains("finance-transfer-guide-overlay"))closeTransferGuide();else overlay.remove()}
+  if(financeGoalsGuideHistoryOpen&&overlay?.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}
+  return;
+ }
  const button=path.find(node=>node instanceof Element&&(node.matches('[data-action="ai-help"],.ai-help-btn')||(node.matches("button")&&node.textContent.includes("راهنمای هوش مصنوعی"))))||target?.closest?.('[data-action="ai-help"],.ai-help-btn,button');
  if(!button)return;
  button.disabled=false;
@@ -370,7 +380,28 @@ document.addEventListener("click",event=>{
  S.sheet=null;S.moreOpen=false;render();
  requestAnimationFrame(()=>openFinanceAssistant(question));
 },true);
-function openFinanceGoalFormGuide(){const old=document.querySelector(".finance-goals-form-guide-overlay");old?.remove();const overlay=document.createElement("div");overlay.className="finance-goals-form-guide-overlay finance-guide-modal-overlay";overlay.innerHTML='<div class="finance-guide-modal-backdrop" data-goal-form-guide-close></div><section class="finance-guide-modal finance-goals-form-guide" role="dialog" aria-modal="true" aria-labelledby="finance-goal-form-guide-title"><header><h3 id="finance-goal-form-guide-title">راهنمای فرم هدف جدید</h3><button type="button" class="finance-help-close" data-goal-form-guide-close aria-label="بستن">×</button></header><p>برای ساخت هدف، نام و مبلغ موردنظر را وارد کنید. اگر بخشی از مبلغ را از قبل کنار گذاشته‌اید، آن را در «پس‌انداز فعلی» بنویسید.</p><ol><li>نام هدف را کوتاه و روشن انتخاب کنید.</li><li>مبلغ هدف را وارد کنید؛ مبلغ به حروف زیر فیلد نمایش داده می‌شود.</li><li>پس‌انداز فعلی، مهلت و یادداشت اختیاری هستند.</li><li>نماد مناسب را انتخاب کنید تا هدف راحت‌تر شناخته شود.</li><li>در صورت نیاز یادآوری هفتگی یا ماهانه را روشن کنید.</li><li>پس از بررسی اطلاعات، «ذخیره هدف» را بزنید.</li></ol><button type="button" class="finance-guide-ai-button" data-action="form-help-ai" data-help-question="این فرم هدف جدید را چطور پر کنم؟">راهنمای هوش مصنوعی</button></section>';(document.getElementById("finance-sheet-root")||document.body).appendChild(overlay);overlay.querySelector("[data-goal-form-guide-close]")?.addEventListener("click",()=>overlay.remove());overlay.addEventListener("keydown",e=>{if(e.key==="Escape")overlay.remove()});}
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape")return;
+ const overlay=document.querySelector(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
+ if(!overlay)return;
+ event.preventDefault();
+ if(overlay.classList.contains("finance-transfer-guide-overlay"))closeTransferGuide();else overlay.remove();
+ if(financeGoalsGuideHistoryOpen&&overlay.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}
+});
+window.addEventListener("popstate",()=>{
+ const overlay=document.querySelector(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
+ if(!overlay)return;
+ if(overlay.classList.contains("finance-transfer-guide-overlay"))closeTransferGuide();else overlay.remove();
+});
+const financeHelpBackObserver=new MutationObserver(records=>{
+ for(const record of records)for(const node of record.addedNodes){
+  if(!(node instanceof Element))continue;
+  const overlay=node.matches(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay")?node:node.querySelector?.(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
+  if(overlay&&!financeGoalsGuideHistoryOpen&&history.state?.financeHelpBack!==true){history.pushState({...history.state,financeHelpBack:true},"",location.href)}
+ }
+});
+financeHelpBackObserver.observe(document.documentElement,{childList:true,subtree:true});
+function openFinanceGoalFormGuide(){const old=document.querySelector(".finance-goals-form-guide-overlay");old?.remove();const overlay=document.createElement("div");overlay.className="finance-goals-form-guide-overlay finance-guide-modal-overlay";overlay.innerHTML='<div class="finance-guide-modal-backdrop" data-goal-form-guide-close></div><section class="finance-guide-modal finance-goals-form-guide" role="dialog" aria-modal="true" aria-labelledby="finance-goal-form-guide-title"><header><h3 id="finance-goal-form-guide-title">راهنمای فرم هدف جدید</h3><button type="button" class="finance-help-close" data-action="close-help" data-goal-form-guide-close aria-label="بستن">×</button></header><p>برای ساخت هدف، نام و مبلغ موردنظر را وارد کنید. اگر بخشی از مبلغ را از قبل کنار گذاشته‌اید، آن را در «پس‌انداز فعلی» بنویسید.</p><ol><li>نام هدف را کوتاه و روشن انتخاب کنید.</li><li>مبلغ هدف را وارد کنید؛ مبلغ به حروف زیر فیلد نمایش داده می‌شود.</li><li>پس‌انداز فعلی، مهلت و یادداشت اختیاری هستند.</li><li>نماد مناسب را انتخاب کنید تا هدف راحت‌تر شناخته شود.</li><li>در صورت نیاز یادآوری هفتگی یا ماهانه را روشن کنید.</li><li>پس از بررسی اطلاعات، «ذخیره هدف» را بزنید.</li></ol><button type="button" class="finance-guide-ai-button" data-action="form-help-ai" data-help-question="این فرم هدف جدید را چطور پر کنم؟">راهنمای هوش مصنوعی</button></section>';(document.getElementById("finance-sheet-root")||document.body).appendChild(overlay);overlay.querySelector("[data-goal-form-guide-close]")?.addEventListener("click",()=>overlay.remove());overlay.addEventListener("keydown",e=>{if(e.key==="Escape")overlay.remove()});}
 function financeGoalHelpSheet(){const sections=[["هدف مالی چیست؟","هدف مالی مبلغی است که می‌خواهید برای یک خواسته مشخص کنار بگذارید؛ پیشرفت آن با پس‌اندازهای ثبت‌شده محاسبه می‌شود."],["ساخت هدف جدید","نام و مبلغ هدف را وارد کنید. پس‌انداز فعلی، مهلت، نماد و یادداشت اختیاری هستند."],["افزودن پس‌انداز و برداشت","از جزئیات هدف، افزودن پس‌انداز یا برداشت را انتخاب کنید. برداشت بیشتر از پس‌انداز موجود پذیرفته نمی‌شود."],["مهلت و پیشنهاد ماهانه","با تعیین مهلت، برنامهٔ پیشرفت و مبلغ پیشنهادی ماهانه بر اساس مبلغ باقی‌مانده نمایش داده می‌شود."],["وضعیت در مسیر و عقب‌تر از برنامه","وضعیت با مقایسهٔ درصد پیشرفت و زمان سپری‌شده تا مهلت مشخص می‌شود."],["یادآوری","یادآوری‌ها داخل برنامه نمایش داده می‌شوند؛ برای نمایش آن‌ها باید برنامه را باز کنید. هیچ اجازهٔ اعلان خودکاری درخواست نمی‌شود."],["حذف و ویرایش","از صفحهٔ جزئیات می‌توانید هدف را ویرایش یا حذف کنید. حذف، سابقهٔ همان هدف را نیز از این دستگاه پاک می‌کند."],["ذخیره فقط روی همین دستگاه","هدف‌ها در حافظهٔ محلی همین دستگاه ذخیره می‌شوند و با حذف داده‌های مرورگر ممکن است از بین بروند."]];return '<div class="finance-sheet-backdrop" data-action="close-sheet"></div><section class="finance-sheet finance-goals-sheet finance-goals-help-sheet" role="dialog" aria-modal="true" aria-labelledby="finance-goals-help-title"><div class="sheet-heading"><h3 id="finance-goals-help-title">راهنمای اهداف مالی</h3>'+btn("×","close-sheet","sheet-x")+'</div><div class="finance-goals-help-scroll">'+sections.map(([title,body])=>'<details class="finance-goals-help-item"><summary>'+title+'</summary><p>'+body+'</p></details>').join("")+'<p class="finance-goals-help-tip">نکته: هر ماه یک مبلغ ثابت کنار بگذارید؛ پیشنهاد ماهانه هر هدف روی کارتش نوشته شده است.</p></div></section>'}
 function financeGoalsPage(){const all=financeGoalSort(financeGoalsRead()),main=all.find(g=>financeGoalProgress(g)<100)||null,others=all.filter(g=>g!==main),sum=all.reduce((n,g)=>n+BigInt(g.saved_minor||0),0n),target=all.reduce((n,g)=>n+BigInt(g.target_minor||0),0n),currency=main?financeGoalCurrency(main):financeGoalCurrency(null),ex=main?financeGoalExponent(main):amountEntryExponent(currency,exp(currency)),pct=target?Math.min(100,Number(sum*10000n/target)/100):0;
 const summary=all.length>1?'<section class="finance-goals-summary"><div><span>پس‌انداز کل</span><strong>'+esc(homeMoney(String(sum),currency,ex))+'</strong></div><div><span>هدف کل</span><strong>'+esc(homeMoney(String(target),currency,ex))+'</strong></div><i><em style="width:'+pct+'%;min-width:'+(pct>0?6:0)+'px"></em></i></section>':"";
