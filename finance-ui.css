@@ -4502,3 +4502,7 @@ html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-save:disab
 html body.finance-sheet-open .finance-goals-form-sheet form[data-goal-form]>.finance-goals-form-guide-row{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;width:100%!important;margin:4px auto 12px!important;padding:0!important;position:static!important}
 html body.finance-sheet-open .finance-goals-form-sheet form[data-goal-form]>.finance-goals-form-guide-row>.finance-goals-form-guide-pill{position:static!important;inset:auto!important;transform:none!important;display:inline-flex!important;flex:none!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:max-content!important;height:32px!important;min-height:32px!important;padding:0 14px!important;margin:0 auto!important;border:1px solid #CFE9DC!important;border-radius:16px!important;background:#E4F3EA!important;color:#14573F!important;font-size:12px!important;font-weight:700!important;line-height:1!important;white-space:nowrap!important}
 html body.finance-sheet-open .finance-goals-form-sheet form[data-goal-form]>.finance-goals-form-scroll{padding-bottom:calc(102px + env(safe-area-inset-bottom))!important}
+
+
+/* Help-sheet AI actions: visible touch feedback without changing their resting appearance. */
+.finance-help-ask-assistant:active,.finance-guide-ai-button:active,.finance-stats-guide-ai:active{background:#E4F3EA!important}
