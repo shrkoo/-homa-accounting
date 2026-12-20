@@ -4159,9 +4159,9 @@ body.finance-activity-active #finance-app-root{padding-top:calc(4px + env(safe-a
 .finance-feature-page .finance-feature-icon{display:grid;place-items:center;width:104px;height:104px;border-radius:30px;background:linear-gradient(145deg,#D8F3E4 0%,#B9E8D0 100%);color:#14573F;box-shadow:0 12px 30px rgba(20,87,63,.10)}
 .finance-feature-page .finance-feature-icon svg{width:48px;height:48px;overflow:visible;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .finance-feature-page>section p{margin:0;color:#718078;font-size:14px;line-height:1.8;font-weight:600}
-.finance-checks-sheet .finance-doc-type-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 14px;padding:4px;border:1px solid #dcebe2;border-radius:14px;background:#f3f8f5}
-.finance-checks-sheet .finance-doc-type-switch button{min-height:40px;border:0;border-radius:10px;background:transparent;color:#60756a;font:700 13px Vazirmatn,sans-serif}
-.finance-checks-sheet .finance-doc-type-switch button.active{background:#fff;color:#14573F;box-shadow:0 2px 8px rgba(20,87,63,.10)}
-.finance-checks-sheet .finance-doc-type-badge{display:inline-flex;align-items:center;width:max-content;padding:2px 8px;border:1px solid #d5ebdf;border-radius:999px;background:#edf8f1;color:#14573F;font-size:10px;font-weight:800}
-.finance-checks-sheet .finance-check-row>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:4px}
-.finance-checks-sheet .finance-check-row>div:first-child small,.finance-checks-sheet .finance-check-row>div:first-child strong{grid-column:1/-1}
+.finance-cheque-manager-sheet .finance-doc-type-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 14px;padding:4px;border:1px solid #dcebe2;border-radius:14px;background:#f3f8f5}
+.finance-cheque-manager-sheet .finance-doc-type-switch button{min-height:40px;border:0;border-radius:10px;background:transparent;color:#60756a;font:700 13px Vazirmatn,sans-serif}
+.finance-cheque-manager-sheet .finance-doc-type-switch button.active{background:#fff;color:#14573F;box-shadow:0 2px 8px rgba(20,87,63,.10)}
+.finance-cheque-manager-sheet .finance-doc-type-badge{display:inline-flex;align-items:center;width:max-content;padding:2px 8px;border:1px solid #d5ebdf;border-radius:999px;background:#edf8f1;color:#14573F;font-size:10px;font-weight:800}
+.finance-cheque-manager-sheet .finance-check-row>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px;row-gap:4px}
+.finance-cheque-manager-sheet .finance-check-row>div:first-child small,.finance-cheque-manager-sheet .finance-check-row>div:first-child strong{grid-column:1/-1}
