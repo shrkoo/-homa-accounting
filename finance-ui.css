@@ -4506,3 +4506,7 @@ html body.finance-sheet-open .finance-goals-form-sheet form[data-goal-form]>.fin
 
 /* Help-sheet AI actions: visible touch feedback without changing their resting appearance. */
 .finance-help-ask-assistant:active,.finance-guide-ai-button:active,.finance-stats-guide-ai:active{background:#E4F3EA!important}
+
+/* Keep AI-help controls reachable above their sheet overlays without changing appearance. */
+.finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay{pointer-events:auto!important}
+.finance-goals-form-guide-overlay .finance-guide-ai-button,.finance-guide-modal-overlay .finance-guide-ai-button,.finance-help-overlay .finance-help-ask-assistant,.finance-stats-help-overlay .finance-stats-guide-ai,.finance-transfer-guide-overlay [data-action="transfer-guide-ask-assistant"]{pointer-events:auto!important}
