@@ -4125,7 +4125,7 @@ body.finance-activity-active #finance-app-root{padding-top:calc(4px + env(safe-a
 .finance-more-sheet .sheet-heading h3{margin-inline-end:auto!important}
 .finance-more-sheet .finance-more-help-row{display:flex!important;justify-content:center!important;align-items:center!important;flex:0 0 auto!important;width:100%!important;margin:0 0 14px!important}
 .finance-more-sheet .finance-more-help{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:auto!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 20px!important;border:1px solid #CFE9DC!important;border-radius:20px!important;background:#E4F3EA!important;color:#14573F!important;font:700 14px/1 Vazirmatn,sans-serif!important;box-shadow:none!important;white-space:nowrap!important}
-.finance-more-sheet .finance-more-icon{overflow:visible!important;display:grid!important;place-items:center!important}
-.finance-more-sheet .finance-more-icon svg{display:block!important;overflow:visible!important;width:26px!important;height:26px!important;min-width:26px!important;min-height:26px!important;fill:none!important;stroke:#14573F!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.finance-more-sheet .finance-more-icon{overflow:visible!important;display:grid!important;place-items:center!important;transform:none!important;}
+.finance-more-sheet .finance-more-icon svg{display:block!important;overflow:visible!important;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:none!important;max-height:none!important;margin:0 auto!important;transform:none!important;transform-origin:center!important;fill:none!important;stroke:#14573F!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
 
 .finance-more-sheet .finance-more-help{flex:0 0 auto!important}
