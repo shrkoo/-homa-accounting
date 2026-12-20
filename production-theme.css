@@ -393,3 +393,42 @@ body.finance-screen-active #finance-stats-view::after{
  margin:0!important;
  color:#89958e!important;
 }
+
+
+/* Accounts page final overrides: one shared popover, Persian amount typography, frameless fading chart. */
+#finance-accounts-view .homa-accounts-total,
+#finance-accounts-view .homa-accounts-total-amount,
+#finance-accounts-view .homa-accounts-total-words,
+#finance-accounts-view .homa-accounts-total-amount *,
+#finance-accounts-view .homa-accounts-total-words *{
+ letter-spacing:normal!important;
+ word-spacing:normal!important;
+ font-variant-numeric:normal!important;
+}
+.homa-account-menu-items[hidden]{display:none!important}
+.homa-account-menu-items[data-homa-menu-portal="true"]{
+ position:fixed!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;gap:0!important;box-sizing:border-box!important;width:180px!important;min-width:180px!important;
+ max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:hidden!important;
+ padding:0!important;background:#fff!important;color:#37413b!important;border:0!important;
+ border-radius:16px!important;box-shadow:0 10px 28px rgba(15,42,26,.16)!important;direction:rtl!important;
+ animation:homaAccountMenuReveal .12s ease-out both!important;
+}
+.homa-account-menu-items[data-homa-menu-portal="true"] .homa-account-menu-action{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;
+ gap:10px!important;width:100%!important;min-width:0!important;min-height:48px!important;height:48px!important;
+ box-sizing:border-box!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:0!important;
+ background:#fff!important;color:#424b45!important;font:500 15px/1.4 Vazirmatn,Tahoma,sans-serif!important;
+ text-align:right!important;white-space:nowrap!important;overflow:hidden!important;box-shadow:none!important;
+ -webkit-tap-highlight-color:transparent!important;
+}
+.homa-account-menu-items[data-homa-menu-portal="true"] .homa-account-menu-action+.homa-account-menu-action{border-top:1px solid #edf1ed!important}
+.homa-account-menu-items[data-homa-menu-portal="true"] .homa-account-menu-action svg{display:block!important;pointer-events:none!important;flex:0 0 20px!important;width:20px!important;height:20px!important;color:#176b49!important;stroke:#176b49!important}
+.homa-account-menu-items[data-homa-menu-portal="true"] .homa-account-menu-action:active{background:#e8f4eb!important}
+@keyframes homaAccountMenuReveal{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+#finance-accounts-view .homa-accounts-chart,
+#finance-accounts-view .homa-accounts-chart svg{
+ border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;
+}
+#finance-accounts-view .homa-accounts-chart rect{stroke:none!important;stroke-width:0!important}
+#finance-accounts-view .homa-accounts-chart path:first-of-type{stroke:none!important}

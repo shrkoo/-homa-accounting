@@ -410,12 +410,13 @@ function accounts(){
  events.sort((a,b)=>a.date.localeCompare(b.date)||a.at.localeCompare(b.at)||a.id.localeCompare(b.id));
  const movement=events.reduce((sum,event)=>sum+event.delta,0),points=[[0,totalToman-movement]];events.forEach((event,index)=>points.push([260*(index+1)/Math.max(1,events.length),points[points.length-1][1]+event.delta]));if(points.length===1)points.push([260,totalToman]);else points[points.length-1][1]=totalToman;
  const low=Math.min(...points.map(p=>p[1])),high=Math.max(...points.map(p=>p[1])),flat=Math.abs(high-low)<.000001,curve=financeSmoothBalancePoints(points,{top:9,bottom:82,precision:2}).curve,area=curve+" L 260 92 L 0 92 Z",fillId="homa-accounts-balance-fill";
- const chart='<svg class="homa-accounts-chart'+(flat?" is-flat":"")+'" viewBox="0 0 260 92" preserveAspectRatio="none" role="img" aria-label="روند موجودی کل"><defs><linearGradient id="'+fillId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f5c9" stop-opacity=".46"/><stop offset="1" stop-color="#b8f5c9" stop-opacity="0"/></linearGradient><linearGradient id="homa-accounts-edge-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="black"/><stop offset=".07" stop-color="white"/><stop offset=".93" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="homa-accounts-edge-mask"><rect x="0" y="0" width="260" height="92" fill="url(#homa-accounts-edge-fade)"/></mask><filter id="homa-accounts-glow"><feGaussianBlur stdDeviation="2.2"/></filter></defs><g transform="translate(12 0) scale(.9076923 1)" mask="url(#homa-accounts-edge-mask)"><path d="'+area+'" fill="url(#'+fillId+')"/><path d="'+curve+'" fill="none" stroke="#a8f0bd" stroke-width="5" opacity=".28" filter="url(#homa-accounts-glow)" vector-effect="non-scaling-stroke"/><path d="'+curve+'" fill="none" stroke="#baf5ca" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>';
+ const chart='<svg class="homa-accounts-chart'+(flat?" is-flat":"")+'" viewBox="0 0 260 92" preserveAspectRatio="none" role="img" aria-label="روند موجودی کل"><defs><linearGradient id="'+fillId+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f5c9" stop-opacity=".46"/><stop offset="1" stop-color="#b8f5c9" stop-opacity="0"/></linearGradient><linearGradient id="homa-accounts-edge-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="black"/><stop offset=".18" stop-color="white"/><stop offset=".82" stop-color="white"/><stop offset="1" stop-color="black"/></linearGradient><mask id="homa-accounts-edge-mask"><rect x="0" y="0" width="260" height="92" fill="url(#homa-accounts-edge-fade)"/></mask><filter id="homa-accounts-glow"><feGaussianBlur stdDeviation="2.2"/></filter></defs><g transform="translate(12 0) scale(.9076923 1)" mask="url(#homa-accounts-edge-mask)"><path d="'+area+'" fill="url(#'+fillId+')"/><path d="'+curve+'" fill="none" stroke="#a8f0bd" stroke-width="5" opacity=".28" filter="url(#homa-accounts-glow)" vector-effect="non-scaling-stroke"/><path d="'+curve+'" fill="none" stroke="#baf5ca" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g></svg>';
  const eye=masked?'<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.2A10.7 10.7 0 0 1 12 5c6 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.6 7.8 2 12 2 12s4 7 10 7a10 10 0 0 0 4-.8" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>':'<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>';
  const iconFor=type=>type==="bank"?'<svg viewBox="0 0 24 24"><path d="M3 9h18L12 3 3 9ZM5 10v8m4-8v8m6-8v8m4-8v8M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':type==="cash"?'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 10h18m-6 5h3M6 6V4h12v2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>':'<svg viewBox="0 0 24 24"><path d="M4 8h16l-1 12H5L4 8Zm4 0V6a4 4 0 0 1 8 0v2m-4 5v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>';
  const amountFontSize=Math.max(8,Math.min(34,Math.floor(308/(Math.max(1,totalText.length)*.62))));
- const rows=S.accounts.length?'<div class="homa-accounts-list">'+S.accounts.map(a=>{const code=String(a.currency||"").toUpperCase(),exponent=Number(a.currency_exponent??exp(code)),converted=toToman(a.balance_minor,code,exponent),shown=masked?"••••":converted===null?"—":homeFormatNumber(Math.round(converted))+" تومان",type=String(a.account_type||"cash");return '<article class="homa-account-row"><button type="button" class="homa-account-main" data-action="account-transactions" data-id="'+esc(a.id)+'"><span class="homa-account-type-icon '+(type==="bank"?"is-bank":type==="cash"?"is-cash":"is-other")+'">'+iconFor(type)+'</span><span class="homa-account-identity"><b>'+esc(a.name)+'</b></span></button><strong class="homa-account-toman">'+esc(shown)+'</strong><button type="button" class="homa-account-menu-trigger" data-account-menu-trigger data-account-id="'+esc(a.id)+'" aria-label="عملیات حساب" aria-expanded="false">⋯</button><div class="homa-account-menu-items" data-homa-menu-account="'+esc(a.id)+'" hidden>'+btn('<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.7 7.8a2.1 2.1 0 0 0-3-3L4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 6.7 3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>ویرایش</span>',"edit-account","homa-account-edit homa-account-menu-action",a.id)+btn('<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 4h20M9 11v6m6-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>بایگانی</span>',"archive-account","homa-account-archive homa-account-menu-action",a.id)+'</div></article>'}).join("")+'</div>':'<div class="homa-accounts-empty">هنوز حسابی ندارید</div>';
- return '<main id="finance-accounts-view" dir="'+(document.documentElement.dir||"rtl")+'"><header class="homa-accounts-header"><div class="homa-accounts-heading"><h1>حساب‌ها و دارایی‌ها</h1>'+formHelpButton("راهنما","account")+'</div>'+btn("‹","home","homa-accounts-back",null,"accounts-back")+'</header><section class="homa-accounts-total"><div class="homa-accounts-total-top"><b>مجموع موجودی</b><button type="button" data-action="toggle-balance" aria-label="'+(masked?"نمایش موجودی":"مخفی کردن موجودی")+'">'+eye+'</button></div><strong class="homa-accounts-total-amount" style="font-size:'+amountFontSize+'px">'+esc(totalText)+'</strong><p class="homa-accounts-total-words">'+esc(words)+'</p>'+(missingRates?'<small class="homa-accounts-rate-warning">نرخ بازار برخی ارزها در دسترس نیست.</small>':"")+chart+'</section><section class="homa-accounts-list-card">'+rows+'</section><button type="button" class="homa-accounts-add" data-action="new-account"><span>＋</span> افزودن حساب</button></main>';
+ const accountMenu='<div class="homa-account-menu-items" data-homa-menu-shared hidden>'+btn('<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L19.7 7.8a2.1 2.1 0 0 0-3-3L4 16.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m14.8 6.7 3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>ویرایش</span>',"edit-account","homa-account-edit homa-account-menu-action")+btn('<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2 4h20M9 11v6m6-6v6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>بایگانی</span>',"archive-account","homa-account-archive homa-account-menu-action")+'</div>';
+ const rows=S.accounts.length?'<div class="homa-accounts-list">'+S.accounts.map(a=>{const code=String(a.currency||"").toUpperCase(),exponent=Number(a.currency_exponent??exp(code)),converted=toToman(a.balance_minor,code,exponent),shown=masked?"••••":converted===null?"—":homeFormatNumber(Math.round(converted))+" تومان",type=String(a.account_type||"cash");return '<article class="homa-account-row"><button type="button" class="homa-account-main" data-action="account-transactions" data-id="'+esc(a.id)+'"><span class="homa-account-type-icon '+(type==="bank"?"is-bank":type==="cash"?"is-cash":"is-other")+'">'+iconFor(type)+'</span><span class="homa-account-identity"><b>'+esc(a.name)+'</b></span></button><strong class="homa-account-toman">'+esc(shown)+'</strong><button type="button" class="homa-account-menu-trigger" data-account-menu-trigger data-account-id="'+esc(a.id)+'" aria-label="عملیات حساب" aria-expanded="false">⋯</button></article>'}).join("")+'</div>':'<div class="homa-accounts-empty">هنوز حسابی ندارید</div>';
+ return '<main id="finance-accounts-view" dir="'+(document.documentElement.dir||"rtl")+'"><header class="homa-accounts-header"><div class="homa-accounts-heading"><h1>حساب‌ها و دارایی‌ها</h1>'+formHelpButton("راهنما","account")+'</div>'+btn("‹","home","homa-accounts-back",null,"accounts-back")+'</header><section class="homa-accounts-total"><div class="homa-accounts-total-top"><b>مجموع موجودی</b><button type="button" data-action="toggle-balance" aria-label="'+(masked?"نمایش موجودی":"مخفی کردن موجودی")+'">'+eye+'</button></div><strong class="homa-accounts-total-amount" style="font-size:'+amountFontSize+'px">'+esc(totalText)+'</strong><p class="homa-accounts-total-words">'+esc(words)+'</p>'+(missingRates?'<small class="homa-accounts-rate-warning">نرخ بازار برخی ارزها در دسترس نیست.</small>':"")+chart+'</section><section class="homa-accounts-list-card">'+rows+'</section>'+accountMenu+'<button type="button" class="homa-accounts-add" data-action="new-account"><span>＋</span> افزودن حساب</button></main>';
 }
 
 const STATS_MAIN_FIAT_CODES=["USD","EUR","GBP","AED","TRY","CAD","AUD","CNY","JPY","CHF","SEK","NOK","RUB","INR","SAR","KWD","QAR","OMR","IQD","AFN","AMD","TJS","TMT"];
@@ -1528,56 +1529,55 @@ function openAccountArchiveDialog(accountId){
 }
 window.addEventListener("popstate",()=>{if(accountArchiveDialogHistory)closeAccountInAppDialog(true)});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&accountArchiveDialogNode){event.preventDefault();closeAccountInAppDialog(false)}});
-const homaAccountMenuState=window.__homaAccountMenuState||(window.__homaAccountMenuState={openId:null,openByAccount:Object.create(null),pendingRender:false,trigger:null,panel:null,panelParent:null,panelNextSibling:null,outsideListener:null});
-homaAccountMenuState.openByAccount=homaAccountMenuState.openByAccount||Object.create(null);
+const homaAccountMenuState=window.__homaAccountMenuState||(window.__homaAccountMenuState={openId:null,pendingRender:false,trigger:null,panel:null,panelParent:null,panelNextSibling:null,outsideListener:null,scrollListener:null});
 homaAccountMenuState.pendingRender=Boolean(homaAccountMenuState.pendingRender);
 let homaAccountMenuHistoryOpen=false;
-function ensureHomaAccountMenuStyles(){
- if(document.querySelector("style[data-homa-accounts-menu-styles]"))return;
- const style=document.createElement("style");style.setAttribute("data-homa-accounts-menu-styles","");
- style.textContent=".homa-account-menu-items[data-homa-menu-portal='true']{position:fixed!important;z-index:2147483000!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;box-sizing:border-box!important;width:176px!important;min-width:170px!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;padding:6px!important;background:#fff!important;color:#17231c!important;border:1px solid #e8eee9!important;border-radius:16px!important;box-shadow:0 12px 34px rgba(15,42,26,.2)!important;direction:rtl!important;inset:auto!important;contain:none!important;animation:homaAccountMenuFade .12s ease-out both!important}.homa-account-menu-items[data-homa-menu-portal='true'] .homa-account-menu-action{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;width:100%!important;min-width:0!important;min-height:48px!important;height:auto!important;margin:0!important;padding:10px 12px!important;border:0!important;border-radius:10px!important;background:#fff!important;color:#1b2b21!important;font:600 15px/1.5 Vazirmatn,Tahoma,sans-serif!important;text-align:right!important;white-space:nowrap!important;overflow:visible!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent!important}.homa-account-menu-items[data-homa-menu-portal='true'] .homa-account-menu-action+.homa-account-menu-action{border-top:1px solid #edf1ed!important;border-radius:0 0 10px 10px!important}.homa-account-menu-items[data-homa-menu-portal='true'] .homa-account-menu-action svg{display:block!important;pointer-events:none!important;flex:0 0 20px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important}.homa-account-menu-items[data-homa-menu-portal='true'] .homa-account-menu-action:active{background:#e8f4eb!important}@keyframes homaAccountMenuFade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}";
- document.head.appendChild(style);
-}
-function positionHomaAccountMenu(trigger,panel){
- if(!trigger?.isConnected||!panel)return;
- ensureHomaAccountMenuStyles();panel.style.position="fixed";panel.style.inset="auto";panel.style.visibility="hidden";panel.style.maxHeight="calc(100dvh - 24px)";panel.style.overflowY="auto";
- const rect=trigger.getBoundingClientRect(),width=Math.min(176,Math.max(170,window.innerWidth-24)),height=panel.offsetHeight,viewportHeight=window.visualViewport?.height||window.innerHeight;
- let left=rect.right-width;left=Math.max(12,Math.min(window.innerWidth-width-12,left));
- let top=rect.bottom+6;if(top+height>viewportHeight-12)top=rect.top-height-6;top=Math.max(12,Math.min(viewportHeight-height-12,top));
- panel.style.left=left+"px";panel.style.top=top+"px";panel.style.width=width+"px";panel.style.visibility="";
-}
 function removeHomaAccountMenuOutsideListener(){
  if(homaAccountMenuState.outsideListener){document.removeEventListener("click",homaAccountMenuState.outsideListener,true);homaAccountMenuState.outsideListener=null}
+ if(homaAccountMenuState.scrollListener){window.removeEventListener("scroll",homaAccountMenuState.scrollListener,true);homaAccountMenuState.scrollListener=null}
 }
 function restoreHomaAccountMenuPanel(){
  const panel=homaAccountMenuState.panel,parent=homaAccountMenuState.panelParent,next=homaAccountMenuState.panelNextSibling;
  removeHomaAccountMenuOutsideListener();
  if(panel){
   panel.hidden=true;panel.removeAttribute("data-homa-menu-portal");
-  ["left","top","width","position","inset","visibility","max-height","overflow-y"].forEach(name=>panel.style.removeProperty(name));
+  ["left","top","width","position","inset","visibility","max-height","overflow-y","transform-origin"].forEach(name=>panel.style.removeProperty(name));
+  panel.querySelectorAll(".homa-account-menu-action").forEach(button=>button.removeAttribute("data-id"));
   if(parent?.isConnected){if(next?.parentNode===parent)parent.insertBefore(panel,next);else parent.appendChild(panel)}else panel.remove();
  }
  if(homaAccountMenuState.trigger?.isConnected)homaAccountMenuState.trigger.setAttribute("aria-expanded","false");
  homaAccountMenuState.trigger=null;homaAccountMenuState.panel=null;homaAccountMenuState.panelParent=null;homaAccountMenuState.panelNextSibling=null;
 }
 function closeHomaAccountMenus(fromPopstate=false,switching=false){
- const id=homaAccountMenuState.openId;if(id)homaAccountMenuState.openByAccount[id]=false;
  homaAccountMenuState.openId=null;restoreHomaAccountMenuPanel();
  if(homaAccountMenuHistoryOpen&&!switching){homaAccountMenuHistoryOpen=false;if(!fromPopstate){try{history.back()}catch{}}}
  if(!switching&&homaAccountMenuState.pendingRender){
   requestAnimationFrame(()=>{if(!homaAccountMenuState.openId&&homaAccountMenuState.pendingRender&&S.tab==="accounts"){homaAccountMenuState.pendingRender=false;render()}});
  }
 }
+function positionHomaAccountMenu(trigger,panel){
+ if(!trigger?.isConnected||!panel)return;
+ panel.style.position="fixed";panel.style.inset="auto";panel.style.visibility="hidden";
+ panel.style.width="180px";panel.style.maxHeight="calc(100dvh - 24px)";panel.style.overflowY="auto";
+ const rect=trigger.getBoundingClientRect(),width=Math.min(180,window.innerWidth-24),height=panel.offsetHeight,viewportHeight=window.visualViewport?.height||window.innerHeight;
+ const left=Math.max(12,Math.min(window.innerWidth-width-12,rect.left));
+ const below=rect.bottom+8,above=rect.top-height-8;
+ const placeAbove=below+height>viewportHeight-12&&above>=12;
+ const top=placeAbove?above:Math.max(12,Math.min(viewportHeight-height-12,below));
+ panel.style.left=left+"px";panel.style.top=top+"px";panel.style.width=width+"px";
+ panel.style.transformOrigin=placeAbove?"bottom left":"top left";panel.style.visibility="";
+}
 function toggleHomaAccountMenu(trigger){
  const id=String(trigger.dataset.accountId||"");if(!id)return;
  if(homaAccountMenuState.openId===id){closeHomaAccountMenus(false);return}
  const switching=Boolean(homaAccountMenuState.openId);
  if(switching)closeHomaAccountMenus(false,true);
- const panel=[...document.querySelectorAll(".homa-account-menu-items")].find(node=>node.dataset.homaMenuAccount===id);
+ const panel=document.querySelector("#finance-accounts-view [data-homa-menu-shared]");
  if(!panel)return;
- homaAccountMenuState.openId=id;homaAccountMenuState.openByAccount[id]=true;homaAccountMenuState.trigger=trigger;homaAccountMenuState.panel=panel;
+ homaAccountMenuState.openId=id;homaAccountMenuState.trigger=trigger;homaAccountMenuState.panel=panel;
  homaAccountMenuState.panelParent=panel.parentNode;homaAccountMenuState.panelNextSibling=panel.nextSibling;
- ensureHomaAccountMenuStyles();trigger.setAttribute("aria-expanded","true");panel.hidden=false;panel.style.position="fixed";panel.style.visibility="hidden";panel.setAttribute("data-homa-menu-portal","true");document.body.appendChild(panel);
+ panel.querySelectorAll(".homa-account-menu-action").forEach(button=>button.dataset.id=id);
+ trigger.setAttribute("aria-expanded","true");panel.hidden=false;panel.setAttribute("data-homa-menu-portal","true");document.body.appendChild(panel);
  if(!homaAccountMenuHistoryOpen){try{history.pushState({...history.state,homaAccountMenu:true},"",location.href);homaAccountMenuHistoryOpen=true}catch{}}
  requestAnimationFrame(()=>{
   if(homaAccountMenuState.openId!==id||homaAccountMenuState.panel!==panel)return;
@@ -1588,10 +1588,12 @@ function toggleHomaAccountMenu(trigger){
    const inside=path.includes(trigger)||path.includes(panel)||path.some(node=>node instanceof Element&&node.matches?.("#finance-accounts-view .homa-account-menu-trigger, .homa-account-menu-items[data-homa-menu-portal='true'], .homa-account-dialog-overlay"));
    if(!inside)closeHomaAccountMenus(false);
   };
-  homaAccountMenuState.outsideListener=outsideListener;
-  document.addEventListener("click",outsideListener,true);
+  const scrollListener=()=>{if(homaAccountMenuState.openId===id)closeHomaAccountMenus(false)};
+  homaAccountMenuState.outsideListener=outsideListener;homaAccountMenuState.scrollListener=scrollListener;
+  document.addEventListener("click",outsideListener,true);window.addEventListener("scroll",scrollListener,true);
  });
 }
+
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&homaAccountMenuState.openId){event.preventDefault();closeHomaAccountMenus(false)}});
 window.addEventListener("popstate",()=>{if(homaAccountMenuHistoryOpen)closeHomaAccountMenus(true);if(document.getElementById("homa-account-guide-assistant"))closeAccountGuideAssistant(true)});
 })();
