@@ -1,5 +1,5 @@
-const CACHE="homa-shell-v119-more-sheet-20261220-a";
-const ASSETS=["/","/style.css","/design-system.css","/finance-ui.css?v=more-sheet-20261220-a","/production-theme.css","/app.js","/finance-ui.js?v=more-sheet-20261220-a","/i18n.js","/regional-settings.js","/manifest.webmanifest","/homa-icon.svg","/i18n/manifest.json","/i18n/fa.json","/i18n/en.json","/i18n/ckb.json","/i18n/ar.json","/i18n/tr.json","/i18n/es.json","/i18n/fr.json","/i18n/de.json"];
+const CACHE="homa-shell-v120-more-sheet-help-gear-20261220-a";
+const ASSETS=["/","/style.css","/design-system.css","/finance-ui.css?v=more-sheet-help-gear-20261220-a","/production-theme.css","/app.js","/finance-ui.js?v=more-sheet-help-gear-20261220-a","/i18n.js","/regional-settings.js","/manifest.webmanifest","/homa-icon.svg","/i18n/manifest.json","/i18n/fa.json","/i18n/en.json","/i18n/ckb.json","/i18n/ar.json","/i18n/tr.json","/i18n/es.json","/i18n/fr.json","/i18n/de.json"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("homa-shell-")&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("message",event=>{if(event.data?.type==="HOMA_SKIP_WAITING")self.skipWaiting()});
