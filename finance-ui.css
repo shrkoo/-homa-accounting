@@ -4100,6 +4100,6 @@ body.finance-activity-active #finance-app-root{padding-top:calc(4px + env(safe-a
 /* Activities-only vivid duo-tone transaction tiles. */
 .homa-activities-screen .activity-category-icon{position:relative!important;width:48px!important;height:48px!important;min-width:48px!important;flex:0 0 48px!important;border:0!important;border-radius:16px!important;background:linear-gradient(145deg,#D8F3E4,#B9E8D0)!important;box-shadow:0 4px 10px rgba(27,122,87,.15)!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;overflow:visible!important}
 .homa-activities-screen .activity-category-icon>svg{width:26px!important;height:26px!important;stroke:#14573F!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-.homa-activities-screen .activity-category-icon:has(> .activity-income-badge){background:linear-gradient(145deg,#BFEBD3,#8FD6B2)!important}
+.homa-activities-screen .activity-category-icon--income{background:linear-gradient(145deg,#BFEBD3,#8FD6B2)!important}
 .homa-activities-screen .activity-income-badge{position:absolute!important;right:-3px!important;bottom:-3px!important;width:18px!important;height:18px!important;border-radius:50%!important;background:#1B7A57!important;border:2px solid #E8F7EE!important;display:flex!important;align-items:center!important;justify-content:center!important;box-shadow:0 1px 3px rgba(0,0,0,.15)!important}
 .homa-activities-screen .activity-income-badge svg{display:block!important;width:12px!important;height:12px!important}
