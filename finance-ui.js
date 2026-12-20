@@ -206,14 +206,16 @@ function unsafeTransactionRow(t,homeSheet=false){
  const a=account(t.account_id),c=cat(t.category_id),kind=String(t.kind||t.type||t.record_type||"expense").toLowerCase(),inc=["income","receivable"].includes(kind),category=catLabel(c);
  const userTitle=String(t.title||"").trim();
  const chipDef=FINANCE_CATEGORY_DEFS.find(def=>def.kind===c?.kind&&String(financeCategoryRecord(def.kind,def.key)?.id||"")===String(c?.id||""));
- const chipLabel=String(chipDef?.label||c?.name_fa||c?.name||c?.label||"").trim();
- const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—"&&v!=="سایر هزینه‌ها"&&v!=="سایر درآمدها");
- const title=userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه"),dateLabel=activityDateTime(t);
- return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="view-tx" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,kind,false)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,a,inc?"income":"expense")+'</article>';
+ const isOtherCategory=["other_expense","other_income"].includes(String(c?.category_key||""));
+ const chipLabel=isOtherCategory?(inc?"سایر درآمدها":"سایر هزینه‌ها"):String(chipDef?.label||c?.name_fa||c?.name||c?.label||"").trim();
+ const categoryTitle=[t.category_name,t.category_label,t.category_name_fa,category].map(v=>String(v||"").trim()).find(v=>v&&v!=="—"&&v!=="سایر"&&v!=="سایر هزینه‌ها"&&v!=="سایر درآمدها");
+ const activityTitle=userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه");
+ const title=homeSheet?(userTitle||chipLabel||categoryTitle||(inc?"درآمد":"هزینه")):activityTitle,dateLabel=activityDateTime(t);
+ return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="view-tx" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,kind,false,!homeSheet)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,a,inc?"income":"expense")+'</article>';
 }
 function unsafeTransferRow(t,homeSheet=false){
  const from=account(t.from_account_id),title=[t.title,t.note,t.description,t.memo].map(v=>String(v||"").trim()).find(Boolean)||"انتقال وجه",dateLabel=activityDateTime(t);
- return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="edit-transfer" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,"transfer",true)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,from,"transfer")+'</article>';
+ return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row" data-action="edit-transfer" data-id="'+esc(t.id)+'" tabindex="0" role="button">'+activityCategoryIcon(t,"transfer",true,!homeSheet)+'<div class="tx-copy"><b>'+esc(title)+'</b><small>'+esc(dateLabel)+'</small></div>'+activityAmountMarkup(t,from,"transfer")+'</article>';
 }
 function row(t,homeSheet=false){try{return unsafeTransactionRow(t,homeSheet)}catch(error){console.error("Homa transaction row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||t?.note||t?.description||t?.memo||"تراکنش")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
 function transferRow(t,homeSheet=false){try{return unsafeTransferRow(t,homeSheet)}catch(error){console.error("Homa transfer row fallback",error?.message||String(error));return '<article class="finance-tx-row finance-transfer-row finance-transaction-page-row" data-testid="finance-transaction-row"><div class="tx-copy"><b>'+esc(t?.title||t?.note||t?.description||t?.memo||"انتقال وجه")+'</b><small>'+esc(activityDateTime(t))+'</small></div><div class="tx-value"><b><bdi dir="ltr">'+esc(t?.amount_minor??"—")+'</bdi></b></div></article>'}}
@@ -331,29 +333,43 @@ function activityDateTime(t){
   return dateLabel;
  }catch{return "—"}
 }
-function activityCategoryIcon(t,kind,isTransfer=false){
+function activityCategoryGlyph(key){
+ const icons={
+  restaurant:'<path d="M7 3v7M4.5 3v4a2.5 2.5 0 0 0 5 0V3M7 9v12M16 3c-2 2-2 6 0 8h2V3M18 11v10" fill="none"/>',
+  shopping:'<path d="M5 8h14l1 13H4L5 8Z" fill="#2E9E6F" fill-opacity=".25"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/>',
+  supermarket:'<path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 9H6Z" fill="#2E9E6F" fill-opacity=".25"/><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.4L21 9H6" fill="none"/><circle cx="10" cy="20" r="1.2" fill="#2E9E6F"/><circle cx="18" cy="20" r="1.2" fill="#2E9E6F"/>',
+  internet:'<path d="M3 9a14 14 0 0 1 18 0M6 12a9 9 0 0 1 12 0M9 15a4.5 4.5 0 0 1 6 0M12 19h.01" fill="none"/>',
+  transport:'<path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 11h18v7H3z" fill="#2E9E6F" fill-opacity=".25"/><path d="m5 11 1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11M3 11h18v7H3zM6 18v2m12-2v2M6 14h2m8 0h2" fill="none"/>',
+  bills:'<path d="M13 2 4 14h6l-1 8 11-13h-6l-1-7z" fill="#2E9E6F" fill-opacity=".3"/>',
+  health:'<path d="M20.8 8.6c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.5Z" fill="#2E9E6F" fill-opacity=".25"/><path d="M3 12h5l2-3 3.5 6 2-3H21" fill="none"/>',
+  entertainment:'<path d="M4 6a2 2 0 0 0 0 4v4a2 2 0 0 0 0 4h16a2 2 0 0 0 0-4v-4a2 2 0 0 0 0-4z" fill="#2E9E6F" fill-opacity=".25"/><path d="M12 7v2m0 3v2m0 3v1" fill="none"/>',
+  other_expense:'<path d="M5 8h14l1 13H4L5 8Z" fill="#2E9E6F" fill-opacity=".25"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none"/>',
+  salary:'<rect x="3" y="7" width="18" height="14" rx="2" fill="#2E9E6F" fill-opacity=".25"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" fill="none"/>',
+  sales:'<path d="m20 13-7 7-10-10V3h7l10 10Z" fill="#2E9E6F" fill-opacity=".25"/><circle cx="7.5" cy="7.5" r="1" fill="none"/>',
+  bonus:'<rect x="3" y="9" width="18" height="12" rx="2" fill="#2E9E6F" fill-opacity=".25"/><path d="M12 9v12M3 13h18M12 9H7a2.5 2.5 0 1 1 2.5-2.5V9Zm0 0h5a2.5 2.5 0 1 0-2.5-2.5V9Z" fill="none"/>',
+  income_default:'<rect x="3" y="7" width="18" height="14" rx="2" fill="#2E9E6F" fill-opacity=".25"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2" fill="none"/>',
+  transfer:'<path d="M3 8h17l-4-4m5 12H4l4 4" fill="none"/>'
+ };
+ return icons[key]||icons.other_expense;
+}
+function activityCategoryIcon(t,kind,isTransfer=false,isActivities=true){
+ const legacy=()=>'<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(isTransfer?"transfer":(kind==="income"?"other_income":"other_expense"))+'</svg></span>';
+ if(!isActivities)return legacy();
  try{
   const c=cat(t?.category_id),normalize=value=>String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/[ي]/g,"ی").replace(/[ك]/g,"ک").replace(/[\s\u200c\u200b\u200d_-]+/g,"");
-  const categoryKey=String(c?.category_key||"").toLowerCase(),keyIcons={restaurant:"restaurant",food:"restaurant",supermarket:"supermarket",shopping:"shopping",internet:"internet",transport:"transport",bills:"bills",health:"health",entertainment:"entertainment",salary:"salary",sales:"sales",business:"sales",bonus:"bonus",gift:"bonus",other_expense:"other_expense",other_income:"other_income"};
+  const categoryKey=String(c?.category_key||"").toLowerCase(),keyIcons={restaurant:"restaurant",food:"restaurant",supermarket:"supermarket",shopping:"shopping",internet:"internet",transport:"transport",bills:"bills",health:"health",entertainment:"entertainment",salary:"salary",sales:"sales",business:"sales",bonus:"bonus",gift:"bonus",other_expense:"other_expense",other_income:"income_default"};
   const title=normalize([t?.title,t?.note,t?.description,t?.memo].filter(Boolean).join(" "));
   const keywordRules=[
-   ["restaurant",["رستوران","غذا","کافه"]],
-   ["supermarket",["سوپرمارکت"]],
-   ["internet",["اینترنت","وای‌فای","وایفای","شارژ"]],
-   ["transport",["ماشین","بنزین","تاکسی"]],
-   ["bills",["قبض","برق","آب","گاز"]],
-   ["health",["دارو","دکتر"]],
-   ["entertainment",["سینما","سفر"]],
-   ["salary",["حقوق"]],
-   ["bonus",["پاداش"]],
-   ["sales",["فروش"]],
-   ["shopping",["خرید"]]
+   ["restaurant",["رستوران","غذا","کافه"]],["supermarket",["سوپرمارکت"]],["internet",["اینترنت","وای‌فای","وایفای","شارژ"]],
+   ["transport",["ماشین","بنزین","تاکسی"]],["bills",["قبض","برق","آب","گاز"]],["health",["دارو","دکتر"]],
+   ["entertainment",["سینما","سفر"]],["salary",["حقوق"]],["bonus",["پاداش"]],["sales",["فروش"]],["shopping",["خرید"]]
   ];
   const matched=keywordRules.find(([key,words])=>words.some(word=>title.includes(normalize(word))))?.[0];
-  const type=String(kind||t?.kind||t?.type||t?.record_type||"expense").toLocaleLowerCase(),isMove=isTransfer||type.includes("transfer")||type.includes("انتقال");
-  const key=isMove?"transfer":keyIcons[categoryKey]||matched||(type==="income"||type==="receivable"?"other_income":"other_expense");
-  return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph(key)+'</svg></span>';
- }catch{return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1B7A57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+categoryGlyph("other_expense")+'</svg></span>'}
+  const type=String(kind||t?.kind||t?.type||t?.record_type||"expense").toLocaleLowerCase(),isMove=isTransfer||type.includes("transfer")||type.includes("انتقال"),isIncome=type==="income"||type==="receivable";
+  const key=isMove?"transfer":keyIcons[categoryKey]||matched||(isIncome?"income_default":"other_expense");
+  const badge=key==="income_default"?'<span class="activity-income-badge" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M6 2v7m-3-3 3 3 3-3" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>':"";
+  return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph(key)+'</svg>'+badge+'</span>';
+ }catch{return '<span class="activity-category-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#14573F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+activityCategoryGlyph("other_expense")+'</svg></span>'}
 }
 function activityAmountText(t,accountInfo){
  const currency=String(t?.currency||accountInfo?.currency||financeDefaultCurrency()).toUpperCase(),exponent=Number(accountInfo?.currency_exponent??exp(currency));
