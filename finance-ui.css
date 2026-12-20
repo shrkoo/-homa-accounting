@@ -3973,3 +3973,6 @@ body.finance-activity-active .auth-header{display:none!important}
 
 #finance-app-root .finance-activity-page .finance-activity-search-icon{position:absolute;right:14px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:#82958a;pointer-events:none}
 #finance-app-root .finance-activity-page .finance-activity-search input{padding-right:42px}
+
+#finance-app-root .finance-transactions-retry-note{margin:10px 0 6px;color:#64756b;font-size:13px;text-align:center}
+#finance-app-root .finance-transactions-retry{display:block;min-height:44px;margin:10px auto 24px;padding:0 22px;border:1px solid #b9d1c2;border-radius:12px;background:#fff;color:#174a35;font-weight:700}
