@@ -4475,3 +4475,5 @@ html body .finance-goals-form-guide-overlay .finance-guide-modal{position:relati
 html body .finance-goals-form-guide-overlay .finance-guide-modal header{display:flex!important;align-items:center!important;justify-content:space-between!important}
 html body .finance-goals-form-guide-overlay .finance-guide-modal ol{padding-inline-start:22px!important;line-height:1.9!important}
 html body .finance-goals-form-guide-overlay .finance-guide-ai-button{display:flex!important;width:100%!important;min-height:48px!important;align-items:center!important;justify-content:center!important;margin-top:18px!important;border:1px solid #1B6B4A!important;border-radius:14px!important;background:#1B6B4A!important;color:#fff!important;font-size:14px!important;font-weight:700!important}
+
+html body.finance-goals-active .auth-header{display:none!important}
