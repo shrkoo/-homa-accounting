@@ -4380,3 +4380,11 @@ html body .finance-goals-help-item.finance-goals-help-item{padding:14px 0!import
 html body .finance-goals-help-item.finance-goals-help-item summary{font-weight:700!important;cursor:pointer!important}
 html body .finance-goals-help-item.finance-goals-help-item p{margin:10px 0 0!important;color:#657168!important;font-size:13px!important;line-height:1.9!important}
 html body .finance-goals-help-tip.finance-goals-help-tip{margin:18px 0 4px!important;padding:14px!important;border-radius:14px!important;background:#eaf5e9!important;color:#315b3c!important;font-size:13px!important;line-height:1.9!important}
+
+/* Goals reminder chips and field guidance */
+html body .finance-goals-field-hint.finance-goals-field-hint{display:block!important;margin-top:3px!important;color:#87918b!important;font-size:12px!important;line-height:1.55!important}
+html body .finance-goals-reminder-frequency.finance-goals-reminder-frequency{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+html body .finance-goals-reminder-frequency.finance-goals-reminder-frequency label{position:relative!important}
+html body .finance-goals-reminder-frequency.finance-goals-reminder-frequency input{position:absolute!important;opacity:0!important;pointer-events:none!important}
+html body .finance-goals-reminder-frequency.finance-goals-reminder-frequency span{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:36px!important;padding:0 12px!important;border:1px solid #dfe8e1!important;border-radius:20px!important;background:#fff!important;color:#526357!important;font-size:12px!important}
+html body .finance-goals-reminder-frequency.finance-goals-reminder-frequency input:checked+span{background:#e8f5e9!important;border-color:#b9d8bd!important;color:#27633b!important;font-weight:700!important}
