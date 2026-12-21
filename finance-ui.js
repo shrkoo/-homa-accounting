@@ -348,16 +348,23 @@ function financeGoalReminderCard(){const g=financeGoalReminderDueList()[0];if(!g
 let financeGoalReminderLastKey='';setInterval(()=>{try{financeGoalReminderTick()}catch{}},60000);
 function financeGoalReminderTick(){const key=financeGoalReminderDueList().map(g=>g.id+':'+financeGoalReminderOccurrence(g)).join('|');if(key!==financeGoalReminderLastKey){financeGoalReminderLastKey=key;if((S.tab==='home'&&!S.sheet)||S.sheet?.kind==='notifications')render()}}
 function financeGoalReminderSnooze(id,mode){const list=financeGoalsRead(),g=list.find(x=>String(x.id)===String(id));if(!g)return;const occurrence=financeGoalReminderOccurrence(g);g.reminder=g.reminder||{};if(mode==='skip'){g.reminder.lastDismissedOccurrence=occurrence||new Date().toISOString().slice(0,16);delete g.reminder.snoozedUntil}else g.reminder.snoozedUntil=Date.now()+(mode==='hour'?3600000:86400000);financeGoalsWrite(list);financeGoalReminderLastKey='';render()}
+async function financeSubmitGoogleCalendarEvent(body){
+ const response=await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(result.error||"ثبت رویداد در Google Calendar انجام نشد.");
+ return result;
+}
 async function financeGoalExportCalendar(g){
  const r=g.reminder||{},date=(()=>{if(r.frequency==="once")return String(r.onceDate||today());const base=new Date(today()+"T12:00:00");if(r.frequency==="weekly"){const days=(Array.isArray(r.weekdays)?r.weekdays:[r.weekday??6]).map(Number).filter(x=>x>=0&&x<7),delta=days.length?Math.min(...days.map(x=>(x-base.getDay()+7)%7)):0;base.setDate(base.getDate()+delta)}else if(r.frequency==="monthly"){const day=Math.max(1,Math.min(31,Number(r.monthDay)||1));if(day<base.getDate())base.setMonth(base.getMonth()+1,1);const last=new Date(base.getFullYear(),base.getMonth()+1,0).getDate();base.setDate(Math.min(day,last))}return base.getFullYear()+"-"+String(base.getMonth()+1).padStart(2,"0")+"-"+String(base.getDate()).padStart(2,"0")})();
  const body={title:"هدف: "+String(g.name||"هدف مالی"),description:String(r.message||"یادآوری هدف مالی"),date,time:String(r.time||"09:00"),frequency:["daily","weekly","monthly"].includes(r.frequency)?r.frequency:"once",weekdays:Array.isArray(r.weekdays)?r.weekdays:[r.weekday??6],monthDay:Number(r.monthDay)||1};
- try{
-  const response=await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
-  if(response.status===401&&["CALENDAR_NOT_CONNECTED","CALENDAR_RECONNECT_REQUIRED"].includes(result.code)){const back=location.pathname+location.search;location.href="/api/calendar/connect?return="+encodeURIComponent(back);return}
-  if(!response.ok)throw new Error(result.error||"ثبت رویداد در Google Calendar انجام نشد.");
-  toast("رویداد مستقیماً در Google Calendar ثبت شد.");
- }catch(error){toast(error.message||"اتصال به Google Calendar انجام نشد.")}
+ try{await financeSubmitGoogleCalendarEvent(body);toast("رویداد مستقیماً در Google Calendar ثبت شد.")}
+ catch(error){if(error?.status===401||/ابتدا Google Calendar را متصل کنید|دوباره متصل شوید/.test(error.message||"")){try{sessionStorage.setItem("homa-calendar-pending-event",JSON.stringify(body))}catch{}location.href="/api/calendar/connect?return="+encodeURIComponent(location.pathname+location.search);return}toast(error.message||"اتصال به Google Calendar انجام نشد.")}
 }
+window.addEventListener("pageshow",async()=>{
+ const params=new URLSearchParams(location.search),status=params.get("calendar");if(!status)return;
+ const clean=new URL(location.href);clean.searchParams.delete("calendar");history.replaceState(history.state,"",clean.pathname+clean.search+clean.hash);
+ if(status==="connected"){let pending=null;try{pending=JSON.parse(sessionStorage.getItem("homa-calendar-pending-event")||"null");sessionStorage.removeItem("homa-calendar-pending-event")}catch{}if(pending){try{await financeSubmitGoogleCalendarEvent(pending);toast("رویداد مستقیماً در Google Calendar ثبت شد.")}catch(error){toast(error.message||"تقویم متصل شد، اما ثبت رویداد انجام نشد.")}}else toast("Google Calendar متصل شد.")}
+ else{try{sessionStorage.removeItem("homa-calendar-pending-event")}catch{}toast(status==="denied"?"اجازه اتصال به Google Calendar داده نشد.":"اتصال Google Calendar کامل نشد.")}
+});
 function financeGoalReminderSuggestedAmount(g){if(!g?.deadline)return "";const remaining=financeGoalRemaining(g);if(remaining<=0n)return "";const r=g.reminder||{},months=financeGoalMonths(g.deadline);let periods=0;if(r.frequency==="daily"){const days=Math.max(1,Math.ceil((new Date(g.deadline+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000));periods=days}else if(r.frequency==="weekly"){const days=Math.max(1,Math.ceil((new Date(g.deadline+"T12:00:00")-new Date(today()+"T12:00:00"))/86400000));periods=Math.max(1,Math.ceil(days/7))}else if(r.frequency==="monthly")periods=Math.max(1,months||1);else if(r.frequency==="once")periods=1;else return "";return String((remaining+BigInt(periods)-1n)/BigInt(periods))}
 function financeGoalRegionalMonthDate(base,delta,day){const pivot=delta?shiftCalendarMonth(base,delta,financeCalendar()):base,range=calendarRangeFor(pivot,financeCalendar());for(let d=new Date(range.start+"T12:00:00Z");d<=new Date(range.end+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1)){const key=d.toISOString().slice(0,10);if(calendarFields(key,financeCalendar()).day===day)return key}return range.end}
 function financeGoalReminderDue(g){return Boolean(financeGoalReminderOccurrence(g))}
