@@ -4628,3 +4628,21 @@ html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-o
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-once-date strong{color:#315B47!important;font-size:13px!important}
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-once-date .finance-goals-date-wrap{display:block!important}
 html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-time button{gap:6px!important;direction:ltr!important}
+
+
+/* Goal reminders: scoped to the single Home reminder card and goal forms. */
+.homa-home-goal-reminder{display:flex;flex-direction:column;gap:10px;margin:0 16px 14px;padding:14px;border:1px solid #DCE9E1;border-radius:18px;background:#F7FBF8;color:#18392A;box-shadow:0 5px 18px rgba(20,65,43,.06)}
+.homa-home-goal-reminder> b{font-size:13px;line-height:1.9;font-weight:800}
+.homa-home-goal-reminder p{margin:0;color:#64756B;font-size:12px;line-height:1.8}
+.homa-home-goal-reminder>div:last-child{display:flex;flex-wrap:wrap;gap:7px}
+.homa-home-goal-reminder button{min-height:34px;padding:6px 11px;border:1px solid #D2E2D8;border-radius:10px;background:#fff;color:#24563D;font-size:12px;font-weight:700}
+.homa-home-goal-reminder button:first-child{background:#1B6B4A;color:#fff;border-color:#1B6B4A}
+.finance-goals-predeadline{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.finance-goals-predeadline>div{display:flex;gap:8px;flex-wrap:wrap}
+.finance-goals-predeadline label,.finance-goals-reminder-frequency label{display:inline-flex;align-items:center;gap:5px}
+.finance-goals-reminder-message{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.finance-goals-reminder-message input{width:100%;min-height:40px;padding:8px 10px;border:1px solid #D7E2DA;border-radius:10px;background:#fff}
+.finance-goals-reminder-hint{margin:12px 0 0;color:#78877E;font-size:11px;line-height:1.8}
+.finance-goals-calendar-button{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #C9DED1;border-radius:12px;background:#F5FAF6;color:#1B6B4A;font-size:13px;font-weight:800}
+.finance-goals-history-row button[data-action="goal-deposit-delete"]{margin-inline-start:8px;padding:3px 8px;border:1px solid #E8C9C9;border-radius:8px;background:#FFF8F8;color:#B33B3B;font-size:11px}
+.finance-goals-sheet [data-action="goal-deposit-delete-confirm"]{background:#A83232;color:#fff;border-color:#A83232}
