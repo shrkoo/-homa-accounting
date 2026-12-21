@@ -59,3 +59,11 @@ html body .finance-goals-sheet .hgr-card .hgr-summary{margin:0!important;color:#
 .hgr-time-actions{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
 .hgr-time-actions button{height:48px!important;border:1px solid #DCEBE2!important;border-radius:14px!important;background:#fff!important;color:#42534A!important;font-size:14px!important;font-weight:800!important}
 .hgr-time-actions button[data-hgr-time-confirm]{border:0!important;background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important}
+
+
+.hgr-calendar{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:12px!important}
+.hgr-calendar-connect{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:44px!important;padding:8px 12px!important;border:1px solid #146B4B!important;border-radius:13px!important;background:#fff!important;color:#146B4B!important;font-size:12px!important;font-weight:800!important}
+.hgr-calendar-connect small{padding:3px 7px!important;border-radius:99px!important;background:#F1F4F2!important;color:#7B8981!important;font-size:10px!important;font-weight:600!important}
+.hgr-calendar-connected{color:#146B4B!important;font-size:13px!important;font-weight:850!important}
+.hgr-calendar-check{display:flex!important;align-items:center!important;gap:8px!important;color:#42534A!important;font-size:12px!important}
+.hgr-calendar-check input{width:18px!important;height:18px!important;accent-color:#146B4B!important}
