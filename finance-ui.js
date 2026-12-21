@@ -2051,6 +2051,8 @@ function toggleHomaAccountMenu(trigger){
 
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&homaAccountMenuState.openId){event.preventDefault();closeHomaAccountMenus(false)}});
 window.addEventListener("popstate",()=>{if(homaAccountMenuHistoryOpen)closeHomaAccountMenus(true);if(document.getElementById("homa-account-guide-assistant"))closeAccountGuideAssistant(true)});
+window.homaEnablePush=homaEnablePush;
+window.homaDisablePush=homaDisablePush;
 })();
 
 window.FINANCE_TRANSLATIONS.push(["روند مالی هفت روز اخیر","Financial trend over the last 7 days","ڕەوتی دارایی لە ٧ ڕۆژی ڕابردوو","الاتجاه المالي خلال آخر ٧ أيام","Son 7 günün finansal eğilimi","Tendencia financiera de los últimos 7 días","Tendance financière des 7 derniers jours","Finanztrend der letzten 7 Tage"]);
