@@ -312,7 +312,7 @@ body.finance-stats-active #finance-stats-view{
 }
 
 body.finance-screen-active #finance-stats-view::after{
-  content:"v180-goal-card-match";
+  content:"v181-goal-details";
   display:block;
   justify-self:center;
   margin:8px 0 2px;
