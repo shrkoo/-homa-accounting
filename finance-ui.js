@@ -311,8 +311,14 @@ function home(){
 }
 
 
-function financeGoalsRead(){if(!S.userId)return [];try{const x=JSON.parse(localStorage.getItem("homa-finance-goals:"+S.userId)||"[]");return Array.isArray(x)?x.filter(g=>g&&typeof g==="object"):[]}catch{return []}}
-function financeGoalsWrite(x){if(!S.userId)return false;try{localStorage.setItem("homa-finance-goals:"+S.userId,JSON.stringify(x));return true}catch{return false}}
+let financeGoalsServerReady=false,financeGoalsServerUser="",financeGoalsServerIds=new Set(),financeGoalsSyncPromise=null;
+function financeGoalsLocalKey(){return "homa-finance-goals:"+S.userId}
+function financeGoalsRead(){if(!S.userId)return [];try{const x=JSON.parse(localStorage.getItem(financeGoalsLocalKey())||"[]");return Array.isArray(x)?x.filter(g=>g&&typeof g==="object"):[]}catch{return []}}
+function financeGoalsWrite(x){if(!S.userId)return false;try{localStorage.setItem(financeGoalsLocalKey(),JSON.stringify(x));if(financeGoalsServerReady&&financeGoalsServerUser===S.userId)queueMicrotask(()=>financeGoalsPersistServer(x));return true}catch{return false}}
+function financeGoalFromServer(row){let reminder={};try{reminder=JSON.parse(row.reminder||"{}")}catch{}return {id:String(row.id),name:String(row.title||""),target_minor:String(row.target_amount||0),saved_minor:String(row.saved_amount||0),currency:String(row.currency||financeDefaultCurrency()||"USD"),exponent:Number(row.currency_exponent??2),deadline:row.deadline||"",icon:financeGoalIconKey(row.icon_key||"trophy"),note:row.note||"",created_at:row.created_at?new Date(Number(row.created_at)).toISOString().slice(0,10):today(),history:[],reminder}}
+function financeGoalToServer(g){return {id:String(g.id),title:String(g.name||"").slice(0,120),target_amount:Number(g.target_minor||0),saved_amount:Number(g.saved_minor||0),deadline:g.deadline||null,icon_key:financeGoalIconKey(g.icon),note:g.note||"",reminder:g.reminder||{},currency:financeGoalCurrency(g),currency_exponent:financeGoalExponent(g)}}
+async function financeGoalsPersistServer(list){if(!financeGoalsServerReady||financeGoalsServerUser!==S.userId)return;for(const g of list){const payload=financeGoalToServer(g);if(!financeGoalsServerIds.has(String(g.id))){await api("goals","POST",payload);financeGoalsServerIds.add(String(g.id))}else await api("goals/"+encodeURIComponent(g.id),"PATCH",payload)}}
+async function financeGoalsServerSync(){if(!S.userId||financeGoalsServerUser===S.userId&&financeGoalsServerReady)return;if(financeGoalsSyncPromise)return financeGoalsSyncPromise;financeGoalsSyncPromise=(async()=>{try{const user=S.userId,local=financeGoalsRead(),marker="homa-finance-goals-migrated:"+user,backup="homa-finance-goals-backup:"+user;let server=await api("goals");let rows=Array.isArray(server.items)?server.items:[];if(!rows.length&&local.length&&localStorage.getItem(marker)!=="1"){try{if(!localStorage.getItem(backup))localStorage.setItem(backup,JSON.stringify(local))}catch{}for(const goal of local)await api("goals","POST",financeGoalToServer(goal));localStorage.setItem(marker,"1");server=await api("goals");rows=Array.isArray(server.items)?server.items:[]}if(rows.length){const mapped=rows.map(financeGoalFromServer);localStorage.setItem(financeGoalsLocalKey(),JSON.stringify(mapped));financeGoalsServerIds=new Set(mapped.map(g=>String(g.id)))}else financeGoalsServerIds=new Set();financeGoalsServerUser=user;financeGoalsServerReady=true}catch(error){financeGoalsServerReady=false;/* Preserve local data and retry later. */}finally{financeGoalsSyncPromise=null}})();return financeGoalsSyncPromise}
 function financeGoalCurrency(g){return String(g?.currency||account(S.selected)?.currency||financeDefaultCurrency()||"USD").toUpperCase()}
 function financeGoalExponent(g){const c=financeGoalCurrency(g);return Number.isInteger(Number(g?.exponent))?Math.max(0,Math.min(6,Number(g.exponent))):amountEntryExponent(c,exp(c))}
 function financeGoalMoney(v,g){return homeMoney(String(v||0),financeGoalCurrency(g),financeGoalExponent(g))}
@@ -1660,6 +1666,7 @@ function persistFinanceCache(){
 }
 async function refresh(){
  if(!S.userId){try{const profile=await api("profile");S.userId=String(profile.user_id||"");S.avatar=profile.avatar||S.avatar}catch{}}
+ if(S.userId)await financeGoalsServerSync();
  if(S.userId&&!S.cacheLoaded){restoreFinanceCache();S.cacheLoaded=true}
  const hadSnapshot=S.accounts.length>0||S.transactions.length>0;
  S.loading=!hadSnapshot;S.error="";if(!S.sheet)render();
