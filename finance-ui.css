@@ -4648,3 +4648,33 @@ html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-t
 .finance-goals-sheet [data-action="goal-deposit-delete-confirm"]{background:#A83232;color:#fff;border-color:#A83232}
 
 .finance-goals-predeadline[hidden]{display:none!important}
+
+
+/* Homa goals dark-green palette — Phase A step 1 */
+html body .finance-goals-page.finance-goals-page .finance-goals-summary i em,
+html body.finance-goals-active .finance-goals-summary i em,
+html body .finance-goals-page.finance-goals-page .finance-goals-card-copy i em{background:linear-gradient(90deg,#146B4B,#1A7F59)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero.finance-goals-hero{background:linear-gradient(135deg,#EAF7F0 0%,#F4FAF6 100%)!important;border:1px solid #DCEBE2!important;color:#24312B!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-progress>span{color:#24312B!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-progress>i em{background:linear-gradient(90deg,#146B4B,#1A7F59)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-detail,
+html body .finance-goals-page.finance-goals-page .finance-goals-add{background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-empty>span{background:#EAF7F0!important;color:#146B4B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-field input:focus,
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-field textarea:focus,
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-field select:focus{border-color:#146B4B!important;box-shadow:0 0 0 3px rgba(20,107,75,.16)!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-date-open{color:#146B4B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-option:has(input:checked) .finance-goals-icon-tile{border-color:#146B4B!important;background:#EAF7F0!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-option input:focus-visible+.finance-goals-icon-tile{outline:3px solid rgba(20,107,75,.24)!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-tile>b{background:#146B4B!important;color:#fff!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save,
+html body #finance-sheet-root .finance-goals-form button.primary{background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card,
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card.finance-goals-reminder-card{background:#F4FAF6!important;border:1px solid #DCEBE2!important;border-radius:20px!important;color:#24312B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .rem-bell,
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .rem-bell.rem-bell{background:#EAF7F0!important;color:#146B4B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .rem-switch input:checked{background:#146B4B!important;accent-color:#146B4B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card button,
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card button.primary{border-color:#DCEBE2!important;color:#146B4B!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .finance-goals-reminder-frequency input:checked+span{background:#146B4B!important;border-color:#146B4B!important;color:#fff!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .finance-goals-reminder-summary{color:#146B4B!important}
