@@ -312,7 +312,7 @@ body.finance-stats-active #finance-stats-view{
 }
 
 body.finance-screen-active #finance-stats-view::after{
-  content:"v174-goals-layout";
+  content:"v175-goals-empty";
   display:block;
   justify-self:center;
   margin:8px 0 2px;
