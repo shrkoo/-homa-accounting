@@ -421,6 +421,59 @@ async function route(req,env,path){
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
+ if(resource==="goals"){
+  const body=method==="GET"?{}:await req.json().catch(()=>null);
+  if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات هدف معتبر نیست.");
+  if(method==="GET"){
+   if(id){const item=await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!item)return fail("هدف پیدا نشد.",404,"NOT_FOUND");const deposits=await rows(env,"SELECT id,goal_id,user_id,amount,note,created_at FROM goal_deposits WHERE goal_id=? AND user_id=? ORDER BY created_at DESC LIMIT 200",[id,user.id]);return json({item,deposits})}
+   const items=await rows(env,"SELECT * FROM goals WHERE user_id=? AND deleted_at IS NULL ORDER BY created_at DESC LIMIT ?",[user.id,Math.min(limit,200)]);return json({items});
+  }
+  if(method==="POST"){
+   const goalId=String(body.id||crypto.randomUUID()),title=String(body.title||"").trim(),target=body.target_amount,saved=body.saved_amount??0,deadline=body.deadline?String(body.deadline):null,icon=String(body.icon_key||"trophy"),note=typeof body.note==="string"?body.note.trim().slice(0,1000):null,reminder=body.reminder&&typeof body.reminder==="object"?JSON.stringify(body.reminder):"{}";
+   if(!text(title,120)||!int(target,1,Number.MAX_SAFE_INTEGER)||!int(saved,0,Number.MAX_SAFE_INTEGER)||deadline&&!isoDate(deadline)||!["trophy","travel","phone","home","car","gift","ring","school","savings"].includes(icon)||reminder.length>4000)return fail("اطلاعات هدف معتبر نیست.");
+   const statements=[env.DB.prepare("INSERT INTO goals(id,user_id,title,target_amount,saved_amount,deadline,icon_key,note,reminder,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(goalId,user.id,title,target,saved,deadline,icon,note,reminder,t,t)];
+   if(saved>0)statements.push(env.DB.prepare("INSERT INTO goal_deposits(id,goal_id,user_id,amount,note,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),goalId,user.id,saved,"موجودی اولیه",t));
+   await env.DB.batch(statements);return json({item:await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=?").bind(goalId,user.id).first()},201);
+  }
+  if(!id)return fail("شناسه هدف لازم است.");
+  const old=await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("هدف پیدا نشد.",404,"NOT_FOUND");
+  if(method==="PATCH"||method==="PUT"){
+   const title=body.title===undefined?old.title:String(body.title).trim(),target=body.target_amount===undefined?old.target_amount:body.target_amount,deadline=body.deadline===undefined?old.deadline:(body.deadline?String(body.deadline):null),icon=body.icon_key===undefined?old.icon_key:String(body.icon_key),note=body.note===undefined?old.note:(typeof body.note==="string"?body.note.trim().slice(0,1000):null),reminder=body.reminder===undefined?old.reminder:JSON.stringify(body.reminder||{});
+   if(!text(title,120)||!int(target,1,Number.MAX_SAFE_INTEGER)||deadline&&!isoDate(deadline)||!["trophy","travel","phone","home","car","gift","ring","school","savings"].includes(icon)||String(reminder).length>4000)return fail("اطلاعات هدف معتبر نیست.");
+   await env.DB.prepare("UPDATE goals SET title=?,target_amount=?,deadline=?,icon_key=?,note=?,reminder=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(title,target,deadline,icon,note,reminder,t,id,user.id).run();return json({item:await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=?").bind(id,user.id).first()});
+  }
+  if(method==="DELETE"){await env.DB.prepare("UPDATE goals SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+ }
+ if(resource==="goal-deposits"){
+  const body=method==="GET"?{}:await req.json().catch(()=>null);
+  if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات واریز معتبر نیست.");
+  if(method==="GET"){
+   const goalId=String(url.searchParams.get("goal_id")||"");if(!goalId)return fail("شناسه هدف لازم است.");
+   const owned=await env.DB.prepare("SELECT id FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(goalId,user.id).first();if(!owned)return fail("هدف پیدا نشد.",404,"NOT_FOUND");
+   return json({items:await rows(env,"SELECT id,goal_id,user_id,amount,note,created_at FROM goal_deposits WHERE goal_id=? AND user_id=? ORDER BY created_at DESC LIMIT 200",[goalId,user.id])});
+  }
+  if(method==="POST"){
+   const goalId=String(body.goal_id||""),amount=body.amount,note=typeof body.note==="string"?body.note.trim().slice(0,500):null;if(!goalId||!int(amount,1,Number.MAX_SAFE_INTEGER))return fail("مبلغ واریز معتبر نیست.");
+   const old=await env.DB.prepare("SELECT saved_amount,updated_at FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(goalId,user.id).first();if(!old)return fail("هدف پیدا نشد.",404,"NOT_FOUND");if(Number(old.saved_amount)>Number.MAX_SAFE_INTEGER-amount)return fail("موجودی از سقف مجاز بیشتر می‌شود.");
+   const stamp=Math.max(t,Number(old.updated_at||0)+1),depositId=crypto.randomUUID(),next=Number(old.saved_amount)+amount;
+   const result=await env.DB.batch([
+    env.DB.prepare("UPDATE goals SET saved_amount=saved_amount+?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL AND saved_amount=? AND updated_at=? AND saved_amount<=?").bind(amount,stamp,goalId,user.id,old.saved_amount,old.updated_at,Number.MAX_SAFE_INTEGER-amount),
+    env.DB.prepare("INSERT INTO goal_deposits(id,goal_id,user_id,amount,note,created_at) SELECT ?,g.id,?, ?,?,? FROM goals g WHERE g.id=? AND g.user_id=? AND g.deleted_at IS NULL AND g.saved_amount=? AND g.updated_at=?").bind(depositId,user.id,amount,note,t,goalId,user.id,next,stamp)
+   ]);
+   if(!result[0]?.meta?.changes||!result[1]?.meta?.changes)return fail("واریز ثبت نشد؛ دوباره تلاش کنید.",409,"GOAL_CONFLICT");
+   return json({item:await env.DB.prepare("SELECT * FROM goal_deposits WHERE id=? AND user_id=?").bind(depositId,user.id).first(),goal:await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=?").bind(goalId,user.id).first()},201);
+  }
+  if(method==="DELETE"&&id){
+   const old=await env.DB.prepare("SELECT goal_id,amount FROM goal_deposits WHERE id=? AND user_id=?").bind(id,user.id).first();if(!old)return fail("واریز پیدا نشد.",404,"NOT_FOUND");
+   const goal=await env.DB.prepare("SELECT saved_amount,updated_at FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(old.goal_id,user.id).first();if(!goal)return fail("هدف پیدا نشد.",404,"NOT_FOUND");if(Number(goal.saved_amount)<Number(old.amount))return fail("موجودی برای برگشت این واریز کافی نیست.",409,"GOAL_BALANCE_CONFLICT");
+   const stamp=Math.max(t,Number(goal.updated_at||0)+1),next=Number(goal.saved_amount)-Number(old.amount);
+   const result=await env.DB.batch([
+    env.DB.prepare("UPDATE goals SET saved_amount=saved_amount-?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL AND saved_amount=? AND updated_at=? AND saved_amount>=?").bind(old.amount,stamp,old.goal_id,user.id,goal.saved_amount,goal.updated_at,old.amount),
+    env.DB.prepare("DELETE FROM goal_deposits WHERE id=? AND user_id=? AND EXISTS(SELECT 1 FROM goals WHERE id=? AND user_id=? AND saved_amount=? AND updated_at=?)").bind(id,user.id,old.goal_id,user.id,next,stamp)
+   ]);
+   if(!result[0]?.meta?.changes||!result[1]?.meta?.changes)return fail("برگشت واریز انجام نشد؛ دوباره تلاش کنید.",409,"GOAL_CONFLICT");return json({success:true,goal:await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=?").bind(old.goal_id,user.id).first()});
+  }
+ }
  if(resource==="assistant"&&method==="POST"){
   if(!env.GROQ_API_KEY)return json({error:"دستیار هوشمند هنوز پیکربندی نشده است. کلید سرویس باید در متغیر محیطی سرور تنظیم شود.",code:"ASSISTANT_NOT_CONFIGURED"},503);
   const body=await req.json().catch(()=>null),question=String(body?.question||"").trim();
