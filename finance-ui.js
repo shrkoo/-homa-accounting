@@ -455,7 +455,7 @@ function financeGoalsSubmitForm(form){
   S.sheet=null;S.tab="goals";render();toast("هدف ذخیره شد.");return true;
  }catch(error){form.dataset.submitting="false";toast("ذخیره نشد، دوباره تلاش کنید");return false}
 }
-async async function financeGoalsSubmitMoveForm(form){
+async function financeGoalsSubmitMoveForm(form){
  if(!form||form.dataset.submitting==="true")return false;
  try{
   const list=financeGoalsRead(),g=list.find(x=>String(x.id)===String(form.dataset.goalId)),err=form.querySelector(".finance-goals-form-error"),amount=g?financeGoalParsedAmount(form.elements.amount.value,g):null;
