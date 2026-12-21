@@ -445,7 +445,7 @@ async function route(req,env,path){
   if(method==="DELETE"){await env.DB.prepare("UPDATE goals SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
  }
  if(resource==="goal-deposits"){
-  const body=method==="GET"?{}:await req.json().catch(()=>null);
+  const body=method==="GET"||method==="DELETE"?{}:await req.json().catch(()=>null);
   if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات واریز معتبر نیست.");
   if(method==="GET"){
    const goalId=String(url.searchParams.get("goal_id")||"");if(!goalId)return fail("شناسه هدف لازم است.");
