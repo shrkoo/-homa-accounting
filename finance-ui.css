@@ -4811,3 +4811,17 @@ html body .finance-goals-page.finance-goals-page .finance-goals-card-icon{color:
 html body .finance-goals-page.finance-goals-page .finance-goals-card-icon svg{width:24px!important;height:24px!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-days{display:block!important;margin-top:1px!important;color:#829087!important;font-size:11px!important;font-weight:500!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-days.is-past{color:#B96A62!important}
+
+/* v178b: financial-goal help control and sheet */
+html body .finance-goals-page.finance-goals-page .finance-goals-header{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;direction:rtl!important;gap:6px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-header>button:first-child{grid-column:1!important;justify-self:start!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-header h1{grid-column:2!important;justify-self:center!important;white-space:nowrap!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-header .finance-goals-help-button{grid-column:3!important;justify-self:end!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:86px!important;height:44px!important;padding:0 9px!important;border:0!important;border-radius:14px!important;background:var(--homa-surface,#fff)!important;color:inherit!important;font-size:13px!important;font-weight:750!important;white-space:nowrap!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-header .finance-goals-help-button span{display:grid!important;place-items:center!important;width:20px!important;height:20px!important;border:1.5px solid currentColor!important;border-radius:50%!important;font-size:13px!important;font-weight:800!important;line-height:1!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-help-button:active{background:#E8F4EB!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-icon{color:var(--finance-goal-icon-color,#37664F)!important}
+html body #finance-sheet-root .finance-goals-help-sheet{display:flex!important;flex-direction:column!important;gap:14px!important;max-height:min(88dvh,820px)!important;overflow:hidden!important;padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
+html body #finance-sheet-root .finance-goals-help-scroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:0 4px!important}
+html body #finance-sheet-root .finance-goals-help-scroll ol{margin:0!important;padding:0 22px 0 4px!important;display:flex!important;flex-direction:column!important;gap:13px!important;color:#425249!important;font-size:14px!important;line-height:1.9!important}
+html body #finance-sheet-root .finance-goals-help-ai{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;flex:0 0 auto!important;width:100%!important;min-height:52px!important;border:0!important;border-radius:16px!important;background:#174F37!important;color:#FFFFFF!important;font-size:15px!important;font-weight:850!important}
+html body #finance-sheet-root .finance-goals-help-ai svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
