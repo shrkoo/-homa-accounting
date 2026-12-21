@@ -453,9 +453,9 @@ async function route(req,env,path){
    return json({items:await rows(env,"SELECT id,goal_id,user_id,amount,note,created_at FROM goal_deposits WHERE goal_id=? AND user_id=? ORDER BY created_at DESC LIMIT 200",[goalId,user.id])});
   }
   if(method==="POST"){
-   const goalId=String(body.goal_id||""),amount=body.amount,note=typeof body.note==="string"?body.note.trim().slice(0,500):null;if(!goalId||!int(amount,1,Number.MAX_SAFE_INTEGER))return fail("مبلغ واریز معتبر نیست.");
+   const goalId=String(body.goal_id||""),amount=body.amount,note=typeof body.note==="string"?body.note.trim().slice(0,500):null,depositId=String(body.id||crypto.randomUUID());if(!goalId||!int(amount,1,Number.MAX_SAFE_INTEGER))return fail("مبلغ واریز معتبر نیست.");const existing=await env.DB.prepare("SELECT id,goal_id,user_id,amount,note,created_at FROM goal_deposits WHERE id=? AND goal_id=? AND user_id=?").bind(depositId,goalId,user.id).first();if(existing)return json({item:existing,goal:await env.DB.prepare("SELECT * FROM goals WHERE id=? AND user_id=?").bind(goalId,user.id).first()});
    const old=await env.DB.prepare("SELECT saved_amount,updated_at FROM goals WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(goalId,user.id).first();if(!old)return fail("هدف پیدا نشد.",404,"NOT_FOUND");if(Number(old.saved_amount)>Number.MAX_SAFE_INTEGER-amount)return fail("موجودی از سقف مجاز بیشتر می‌شود.");
-   const stamp=Math.max(t,Number(old.updated_at||0)+1),depositId=crypto.randomUUID(),next=Number(old.saved_amount)+amount;
+   const stamp=Math.max(t,Number(old.updated_at||0)+1),next=Number(old.saved_amount)+amount;
    const result=await env.DB.batch([
     env.DB.prepare("UPDATE goals SET saved_amount=saved_amount+?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL AND saved_amount=? AND updated_at=? AND saved_amount<=?").bind(amount,stamp,goalId,user.id,old.saved_amount,old.updated_at,Number.MAX_SAFE_INTEGER-amount),
     env.DB.prepare("INSERT INTO goal_deposits(id,goal_id,user_id,amount,note,created_at) SELECT ?,g.id,?, ?,?,? FROM goals g WHERE g.id=? AND g.user_id=? AND g.deleted_at IS NULL AND g.saved_amount=? AND g.updated_at=?").bind(depositId,user.id,amount,note,t,goalId,user.id,next,stamp)
