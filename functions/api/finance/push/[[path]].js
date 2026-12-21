@@ -1,4 +1,4 @@
-const VAPID_PUBLIC_KEY="BPPDEYAKWAtxmM18-8nlCysB8hzJ4V_lP-C5IaEX_bcYDBwKZq9cZm8jUW2dT1JPJ2KW0e6vf6Y760mhCrtll-U";
+const VAPID_PUBLIC_KEY="BLPSZYVfG-3BzgVTx9YDkvJSlYhkWnaTkPzDlOVPVpSk235KXMgbmwnDcgLJTRK7n3BLro5hGDj1CY8LEHXs";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});
 const cookie=(req,name)=>((req.headers.get("Cookie")||"").split("; ").find(x=>x.startsWith(name+"="))||"").split("=").slice(1).join("=");
 const sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,"0")).join("");
