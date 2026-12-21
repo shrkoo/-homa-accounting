@@ -4678,3 +4678,6 @@ html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card 
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card button.primary{border-color:#DCEBE2!important;color:#146B4B!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .finance-goals-reminder-frequency input:checked+span{background:#146B4B!important;border-color:#146B4B!important;color:#fff!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card .finance-goals-reminder-summary{color:#146B4B!important}
+
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save.is-inactive{background:#EAF7F0!important;color:#789287!important;box-shadow:none!important;opacity:1!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save.is-ready{background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important}
