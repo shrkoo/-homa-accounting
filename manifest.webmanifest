@@ -1,5 +1,5 @@
 {
-  "name": "HomaAi | هوشمندی در تصمیم مالی",
+  "name": "HomaAi",
   "short_name": "HomaAi",
   "description": "حسابداری هوشمند HomaAi",
   "lang": "fa",
@@ -14,25 +14,7 @@
       "src": "/homa-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/homa-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/homa-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/icons/homa-512-maskable.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "purpose": "any maskable"
     }
   ]
 }
