@@ -338,7 +338,7 @@ function financeGoalMonthsText(g){if(!g.deadline)return "";const d=new Date(g.de
 function financeGoalMoneyMarkup(v,g){const s=financeGoalMoney(v,g),i=s.lastIndexOf(" ");return i>0?esc(s.slice(0,i))+"<small>"+esc(s.slice(i+1))+"</small>":esc(s)}
 
 function financeGoalReminderOccurrence(g){
- const r=g?.reminder||{},now=new Date(),date=today(),time=String(r.time||'09:00');if(!r.enabled||r.frequency==='none'||now<new Date(date+'T'+time)||r.lastDoneDate===date)return '';if(r.snoozedUntil&&(now.getTime()<Number(r.snoozedUntil)||(/^\d{4}-\d{2}-\d{2}$/.test(String(r.snoozedUntil))&&String(r.snoozedUntil)>=date)))return '';
+ const r=g?.reminder||{},now=new Date(),date=today(),time=String(r.time||'09:00');if(!r.enabled||r.frequency==='none'||now<new Date(date+'T'+time)||r.lastDoneDate===date)return '';if(r.snoozedUntil&&(now.getTime()<Number(r.snoozedUntil)||(/^\d{4}-\d{2}-\d{2}$/.test(String(r.snoozedUntil))&&String(r.snoozedUntil)>date)))return '';
  let due='';if(r.preDeadline?.length&&g.deadline){for(const lead of r.preDeadline.map(Number).filter(x=>[1,3,7].includes(x))){const d=new Date(g.deadline+'T12:00:00');d.setDate(d.getDate()-lead);if(d.toISOString().slice(0,10)===date)due=date+'-pre'+lead}}
  if(!due&&r.frequency==='daily')due=date;if(!due&&r.frequency==='weekly'){const days=Array.isArray(r.weekdays)?r.weekdays.map(Number):[Number(r.weekday??6)];if(days.includes(now.getDay()))due=date}if(!due&&r.frequency==='monthly'&&calendarFields(date,financeCalendar()).day===Math.max(1,Math.min(31,Number(r.monthDay)||1)))due=date;if(!due&&r.frequency==='once'&&String(r.onceDate||'')===date)due=date;
  if(!due)return '';const occurrence=due+'T'+time;if(r.lastDismissedOccurrence===occurrence||r.lastDoneOccurrence===occurrence)return '';return occurrence;
