@@ -4681,3 +4681,62 @@ html body .finance-goals-sheet.finance-goals-sheet .finance-goals-reminder-card 
 
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save.is-inactive{background:#EAF7F0!important;color:#789287!important;box-shadow:none!important;opacity:1!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save.is-ready{background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important}
+
+
+/* Final goal-form polish: scoped layout, reminder controls and time field. */
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet{
+ display:flex!important;flex-direction:column!important;max-height:92vh!important;max-height:92dvh!important;overflow:hidden!important;min-height:0!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet>.sheet-handle,
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet>.sheet-heading{
+ flex:0 0 auto!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet>.finance-goals-form{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .finance-goals-form-scroll{
+ display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;padding-bottom:12px!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .finance-goals-form-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .finance-goals-save-dock{
+ position:relative!important;z-index:2!important;flex:0 0 auto!important;margin-top:0!important;padding:10px 0 calc(10px + env(safe-area-inset-bottom))!important;background:#fff!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .finance-goals-save-dock .finance-goals-save{width:100%!important}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-weekdays.hgr-weekdays{
+ display:flex!important;flex-wrap:nowrap!important;gap:6px!important;width:100%!important;min-width:0!important;direction:rtl!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-weekdays.hgr-weekdays[hidden]{display:none!important}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-weekdays .hgr-day{
+ display:block!important;flex:1 1 0!important;min-width:0!important;width:auto!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-weekdays .hgr-day span{
+ display:grid!important;place-items:center!important;width:100%!important;height:40px!important;min-width:0!important;border-radius:999px!important;font-size:14px!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-card .hgr-last-day.hgr-last-day,
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check.hgr-calendar-check{
+ display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;direction:rtl!important;gap:12px!important;width:100%!important;min-height:48px!important;margin:0!important;padding:8px 0!important;text-align:right!important;cursor:pointer!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-card .hgr-last-day input[type=checkbox],
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check input[type=checkbox]{
+ appearance:none!important;-webkit-appearance:none!important;position:relative!important;display:grid!important;place-items:center!important;flex:0 0 24px!important;width:24px!important;min-width:24px!important;height:24px!important;min-height:24px!important;margin:0!important;padding:0!important;border:2px solid #9DB8A9!important;border-radius:7px!important;background:#fff!important;accent-color:#146B4B!important;cursor:pointer!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-card .hgr-last-day input[type=checkbox]:checked,
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check input[type=checkbox]:checked{
+ border-color:#146B4B!important;background:#146B4B!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-card .hgr-last-day input[type=checkbox]:checked:after,
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check input[type=checkbox]:checked:after{
+ content:"✓"!important;display:block!important;color:#fff!important;font-size:16px!important;font-weight:900!important;line-height:1!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-card .hgr-last-day span,
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check span{
+ flex:0 1 auto!important;min-width:0!important;color:#42534A!important;text-align:right!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar{gap:4px!important;margin-top:4px!important}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-connected{
+ display:inline-flex!important;align-items:center!important;align-self:flex-start!important;min-height:26px!important;padding:3px 9px!important;border-radius:999px!important;background:#EAF7F0!important;color:#146B4B!important;font-size:13px!important;font-weight:750!important
+}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-calendar-check{margin-top:0!important}
+html body.finance-sheet-open .finance-goals-form-sheet.finance-goals-form-sheet .hgr-time button{
+ display:flex!important;align-items:center!important;justify-content:center!important;width:100px!important;min-width:100px!important;height:52px!important;min-height:52px!important;padding:0 12px!important;text-align:center!important;font-size:18px!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;direction:ltr!important
+}
