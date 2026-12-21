@@ -1679,6 +1679,7 @@ function persistFinanceCache(){
 async function refresh(){
  if(!S.userId){try{const profile=await api("profile");S.userId=String(profile.user_id||"");S.avatar=profile.avatar||S.avatar}catch{}}
  if(S.userId)await financeGoalsServerSync();
+ financeGoalReminderTick();
  if(S.userId&&!S.cacheLoaded){restoreFinanceCache();S.cacheLoaded=true}
  const hadSnapshot=S.accounts.length>0||S.transactions.length>0;
  S.loading=!hadSnapshot;S.error="";if(!S.sheet)render();
