@@ -4825,3 +4825,20 @@ html body #finance-sheet-root .finance-goals-help-scroll{flex:1 1 auto!important
 html body #finance-sheet-root .finance-goals-help-scroll ol{margin:0!important;padding:0 22px 0 4px!important;display:flex!important;flex-direction:column!important;gap:13px!important;color:#425249!important;font-size:14px!important;line-height:1.9!important}
 html body #finance-sheet-root .finance-goals-help-ai{display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;flex:0 0 auto!important;width:100%!important;min-height:52px!important;border:0!important;border-radius:16px!important;background:#174F37!important;color:#FFFFFF!important;font-size:15px!important;font-weight:850!important}
 html body #finance-sheet-root .finance-goals-help-ai svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+
+/* v179: featured goal amount fit and symbol-specific color */
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-icon{color:var(--finance-goal-icon-color,#B88628)!important;background:linear-gradient(145deg,#FFF8E8 0%,var(--finance-goal-icon-tint,#FFF3D6) 100%)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-icon svg{stroke:currentColor!important;fill:none!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-icon{color:var(--finance-goal-icon-color,#B88628)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-icon svg{stroke:currentColor!important;fill:none!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-top{flex-wrap:nowrap!important;align-items:center!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-copy{flex:1 1 0!important;min-width:0!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-amount{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:10px 0 12px!important;padding:0 2px!important;direction:rtl!important;unicode-bidi:plaintext!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;text-align:right!important;font-size:clamp(22px,7.2vw,34px)!important;line-height:1.2!important;font-weight:900!important;font-variant-numeric:tabular-nums!important;color:#24312B!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-amount.is-long{font-size:clamp(20px,6vw,29px)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-amount.is-very-long{font-size:clamp(20px,5.2vw,25px)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-amount small{font-size:.48em!important;white-space:nowrap!important;unicode-bidi:plaintext!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-copy{min-width:0!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-row-amount{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;direction:rtl!important;unicode-bidi:plaintext!important;font-variant-numeric:tabular-nums!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-row-amount.is-long{font-size:12px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-row-amount.is-very-long{font-size:11px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-row-amount small{white-space:nowrap!important}
