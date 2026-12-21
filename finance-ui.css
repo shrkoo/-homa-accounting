@@ -4803,3 +4803,11 @@ html body .finance-goals-page.finance-goals-page .finance-goals-card-copy b{font
 html body .finance-goals-page.finance-goals-page .finance-goals-card-copy strong{font-size:13px!important;font-weight:800!important;color:#52635A!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-card-copy strong small{font-size:10px!important;font-weight:600!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-delete{display:grid!important;place-items:center!important;flex:0 0 32px!important;width:32px!important;height:32px!important;border:0!important;border-radius:50%!important;background:#F0F2F1!important;color:#69756F!important;font-size:20px!important;line-height:1!important}
+
+/* v178a: goal-specific symbol colors and exact deadline labels */
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-icon{flex-basis:88px!important;width:88px!important;height:88px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-hero-icon svg{width:46px!important;height:46px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-icon{color:var(--finance-goal-icon-color,#37664F)!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-card-icon svg{width:24px!important;height:24px!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-days{display:block!important;margin-top:1px!important;color:#829087!important;font-size:11px!important;font-weight:500!important}
+html body .finance-goals-page.finance-goals-page .finance-goals-days.is-past{color:#B96A62!important}
