@@ -4646,3 +4646,5 @@ html body.finance-sheet-open .finance-goals-form-sheet .finance-goals-reminder-t
 .finance-goals-calendar-button{display:block;width:100%;margin-top:10px;padding:10px 12px;border:1px solid #C9DED1;border-radius:12px;background:#F5FAF6;color:#1B6B4A;font-size:13px;font-weight:800}
 .finance-goals-history-row button[data-action="goal-deposit-delete"]{margin-inline-start:8px;padding:3px 8px;border:1px solid #E8C9C9;border-radius:8px;background:#FFF8F8;color:#B33B3B;font-size:11px}
 .finance-goals-sheet [data-action="goal-deposit-delete-confirm"]{background:#A83232;color:#fff;border-color:#A83232}
+
+.finance-goals-predeadline[hidden]{display:none!important}
