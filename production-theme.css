@@ -196,6 +196,13 @@ html:has(body.finance-screen-active){height:auto!important;min-height:100%!impor
 body.finance-screen-active{display:block!important;position:relative!important;height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;touch-action:pan-y!important;align-items:stretch!important;justify-content:flex-start!important}
 body.finance-screen-active:not(.finance-stats-active) #account-dashboard,body.finance-screen-active:not(.finance-stats-active) #finance-app-root{position:relative!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;touch-action:pan-y!important}
 body.finance-screen-active #finance-app-root{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
+
+/* Goals-only viewport lock: keep the goals page as its own scrollport above the fixed 64px nav. */
+html:has(body.finance-screen-active.finance-goals-active){height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+body.finance-screen-active.finance-goals-active{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
+body.finance-screen-active.finance-goals-active .auth-layout,body.finance-screen-active.finance-goals-active .auth-layout>.form-side,body.finance-screen-active.finance-goals-active .form-side,body.finance-screen-active.finance-goals-active #account-dashboard,body.finance-screen-active.finance-goals-active #finance-app-root,body.finance-screen-active.finance-goals-active #finance-app-root>.finance-view[data-finance-panel="goals"]{box-sizing:border-box!important;position:relative!important;width:100%!important;height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;min-height:0!important;max-height:calc(100dvh - 64px - env(safe-area-inset-bottom))!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;contain:none!important;touch-action:pan-y!important}
+body.finance-screen-active.finance-goals-active .form-side{justify-content:flex-start!important;align-items:stretch!important}
+body.finance-screen-active.finance-goals-active #finance-app-root{display:block!important}
 body.finance-screen-active #finance-stats-view{padding-bottom:calc(64px + 32px + env(safe-area-inset-bottom))!important}
 body.finance-screen-active .finance-stats-chart-section,body.finance-screen-active .finance-stats-donut-block,body.finance-screen-active .finance-stats-trend-section,body.finance-screen-active .finance-stats-market-section{overflow:visible!important;touch-action:pan-y!important}
 body.finance-screen-active .finance-stats-bars-svg,body.finance-screen-active .finance-stats-sparkline{pointer-events:none!important;touch-action:pan-y!important}
@@ -305,7 +312,7 @@ body.finance-stats-active #finance-stats-view{
 }
 
 body.finance-screen-active #finance-stats-view::after{
-  content:"v172-diagnostic";
+  content:"v174-goals-layout";
   display:block;
   justify-self:center;
   margin:8px 0 2px;
