@@ -25,7 +25,7 @@
 </main>
 <script>
 (()=>{"use strict";
-const enc=b=>{let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_")};
+const enc=b=>{let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_")};
 const $=id=>document.getElementById(id);
 $("generate").addEventListener("click",async()=>{const button=$("generate");button.disabled=true;$("status").textContent="در حال ساخت کلیدها…";try{const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]),pub=new Uint8Array(await crypto.subtle.exportKey("raw",pair.publicKey)),jwk=await crypto.subtle.exportKey("jwk",pair.privateKey),cron=crypto.getRandomValues(new Uint8Array(32));if(!jwk.d||pub.length!==65)throw Error("KEY_GENERATION_FAILED");$("pub").textContent=enc(pub);$("priv").textContent=jwk.d;$("cron").textContent=enc(cron);$("results").classList.remove("hidden");$("status").textContent="کلیدها ساخته شدند؛ مقادیر را در Cloudflare وارد کنید."}catch(e){$("status").textContent="ساخت کلید ممکن نشد؛ مرورگر باید از Web Crypto پشتیبانی کند."}finally{button.disabled=false}});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const value=$(b.dataset.copy)?.textContent||"";try{await navigator.clipboard.writeText(value);b.textContent="کپی شد"}catch{$(b.dataset.copy).focus?.();$("status").textContent="متن را لمس طولانی کنید و کپی را انتخاب کنید."}});
