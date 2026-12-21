@@ -4784,3 +4784,5 @@ html body.finance-sheet-open #finance-sheet-root .finance-goals-new-form-sheet .
 html body.finance-sheet-open #finance-sheet-root .finance-goals-new-form-sheet .hgr-card,
 html body.finance-sheet-open #finance-sheet-root .finance-goals-new-form-sheet .hgr-options,
 html body.finance-sheet-open #finance-sheet-root .finance-goals-new-form-sheet .hgr-monthly{height:auto!important;max-height:none!important;overflow:visible!important;transform:none!important}
+
+.finance-notification-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;font-weight:700}.finance-notification-toggle input{width:46px;height:26px;accent-color:#0B4D36}.finance-notification-settings .finance-muted{line-height:1.7}.finance-notifications-sheet .finance-notification-item{display:block;width:100%;border:0;text-align:start;background:transparent;font:inherit;cursor:pointer}
