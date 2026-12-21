@@ -4202,7 +4202,7 @@ html body.finance-screen-active .finance-goals-card-copy i{display:block;width:1
 html body.finance-screen-active .finance-goals-delete{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#a35b52;font-size:24px}
 html body.finance-screen-active .finance-goals-add{width:100%;min-height:50px;border:0;border-radius:16px;background:#17486B;color:#fff;font-size:15px;font-weight:850}
 html body.finance-screen-active #finance-sheet-root .finance-goals-sheet{max-height:min(88dvh,820px);overflow:auto;padding-bottom:max(24px,env(safe-area-inset-bottom))}
-html body.finance-screen-active #finance-sheet-root .finance-goals-detail-icon{margin:4px auto 8px;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;background:rgba(38,155,104,.10);font-size:28px}
+html body.finance-screen-active #finance-sheet-root .finance-goals-detail-icon{margin:4px auto 8px;width:88px;height:88px;display:grid;place-items:center;border-radius:50%;background:var(--finance-goal-icon-tint,#FFF3D6);color:var(--finance-goal-icon-color,#B88628);font-size:46px}
 html body.finance-screen-active #finance-sheet-root .finance-goals-detail-target{text-align:center;font-size:22px;font-weight:900}
 html body.finance-screen-active #finance-sheet-root .finance-goals-status{display:block;width:max-content;margin:8px auto 16px;padding:5px 12px;border-radius:99px;background:#E6EFF6;color:#184E74;font-size:12px;font-weight:800}
 html body.finance-screen-active #finance-sheet-root .finance-goals-status.behind{background:#fff0dd;color:#a66519}
@@ -4213,7 +4213,7 @@ html body.finance-screen-active #finance-sheet-root .finance-goals-detail-grid b
 html body.finance-screen-active #finance-sheet-root .finance-goals-monthly,.finance-goals-note{font-size:13px;line-height:1.8}
 html body.finance-screen-active #finance-sheet-root .finance-goals-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
 html body.finance-screen-active #finance-sheet-root .finance-goals-actions button{min-height:46px;padding:8px;border:1px solid rgba(32,105,73,.16);border-radius:13px;background:var(--homa-surface,#fff);color:inherit;font:700 13px inherit}
-html body.finance-screen-active #finance-sheet-root .finance-goals-actions button:first-child{background:#17486B;color:#fff}
+html body.finance-screen-active #finance-sheet-root .finance-goals-actions button:first-child{background:#D6EFE3;color:#0F1B14;border-color:#A9D2BA;font-weight:850}
 html body.finance-screen-active #finance-sheet-root .finance-goals-actions button:last-child{color:#a34840}
 html body.finance-screen-active #finance-sheet-root .finance-goals-history-title{margin:16px 0 8px;font-size:14px}
 html body.finance-screen-active #finance-sheet-root .finance-goals-history-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(32,105,73,.10);font-size:12px}
@@ -4302,8 +4302,8 @@ html body .finance-goals-sheet.finance-goals-sheet .finance-goals-form-error{dis
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save-dock{position:sticky!important;bottom:0!important;z-index:3!important;display:block!important;flex:none!important;margin:0 -20px!important;padding:12px 20px calc(12px + env(safe-area-inset-bottom))!important;background:linear-gradient(180deg,rgba(255,255,255,.92),#fff 28%)!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save{display:block!important;width:100%!important;height:54px!important;border:0!important;border-radius:18px!important;background:linear-gradient(110deg,#14476B,#1A557F)!important;color:#fff!important;font-size:15px!important;font-weight:850!important;box-shadow:0 7px 16px rgba(20,107,75,.18)!important}
 html body .finance-goals-sheet.finance-goals-sheet .finance-goals-save:disabled{opacity:.48!important;box-shadow:none!important}
-html body .finance-goals-sheet.finance-goals-sheet .finance-goals-detail-icon svg{display:block!important;width:28px!important;height:28px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-html body .finance-goals-sheet.finance-goals-sheet .finance-goals-detail-icon{display:grid!important;place-items:center!important;background:#FFF3D6!important;color:#B88628!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-detail-icon svg{display:block!important;width:46px!important;height:46px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body .finance-goals-sheet.finance-goals-sheet .finance-goals-detail-icon{display:grid!important;place-items:center!important;background:var(--finance-goal-icon-tint,#FFF3D6)!important;color:var(--finance-goal-icon-color,#B88628)!important}
 html body.finance-sheet-open{overflow:hidden!important}
 @media(max-width:380px){html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-picker{gap:10px 4px!important}html body .finance-goals-sheet.finance-goals-sheet .finance-goals-icon-tile{width:60px!important;height:60px!important}}
 
@@ -4860,3 +4860,24 @@ html body .finance-goals-page.finance-goals-page .finance-goals-hero-progress>sp
 html body .finance-goals-page.finance-goals-page .finance-goals-hero-progress>i{order:1!important;flex:1 1 auto!important;min-width:0!important;height:15px!important;border-radius:999px!important;background:#E1EAE4!important;overflow:hidden!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-hero-progress>i em{display:block!important;height:100%!important;border-radius:inherit!important;background:linear-gradient(90deg,#1f9d6b 0%,#27b97c 100%)!important}
 html body .finance-goals-page.finance-goals-page .finance-goals-hero-detail{min-height:46px!important;margin-top:0!important;border-radius:15px!important;background:#D8EFE3!important;color:#1E2C23!important;font-size:14px!important;font-weight:850!important;box-shadow:none!important}
+
+/* v181: goal-details sheet body spacing, contrast and single-line values */
+html body .finance-goals-sheet.finance-goals-detail-sheet{box-sizing:border-box!important;height:94dvh!important;max-height:94dvh!important;overflow:hidden!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet>.finance-goals-detail-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;min-width:0!important;min-height:0!important;max-width:100%!important;box-sizing:border-box!important;padding:0 20px calc(env(safe-area-inset-bottom) + 24px)!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet>.finance-goals-detail-body>*{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-icon{flex:0 0 88px!important;width:88px!important;height:88px!important;margin:4px auto 0!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-icon svg{width:46px!important;height:46px!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-target{white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:clamp(20px,5.5vw,25px)!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant-numeric:tabular-nums!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:100%!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-grid>div{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-detail-grid b{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:clamp(10px,2.8vw,13px)!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant-numeric:tabular-nums!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-calendar-button{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;white-space:normal!important;background:#F5FAF6!important;color:#1B3B2A!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;width:100%!important;max-width:100%!important;margin:0!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-actions button{min-width:0!important;max-width:100%!important;box-sizing:border-box!important;background:#F5F8F6!important;color:#17231C!important;border-color:#D7E4DB!important;font-weight:800!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-actions button:first-child{background:#D6EFE3!important;color:#0F1B14!important;border-color:#A9D2BA!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-actions button:last-child{color:#A34840!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-monthly,
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-deadline-note,
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-note{max-width:100%!important;min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-monthly b{display:inline-block!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;vertical-align:bottom!important;font-size:clamp(12px,3.2vw,15px)!important;letter-spacing:normal!important;word-spacing:normal!important;font-variant-numeric:tabular-nums!important}
+html body .finance-goals-sheet.finance-goals-detail-sheet .finance-goals-history-row>*{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
