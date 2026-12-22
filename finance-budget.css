@@ -161,7 +161,7 @@ html body.finance-screen-active.finance-budgets-active .finance-budget-amount-ca
  display:block!important;margin:0!important;color:#77847C!important;font:400 13px/1.5 Vazirmatn,sans-serif!important;text-align:center!important
 }
 html body.finance-screen-active.finance-budgets-active .finance-budget-amount-line{
- display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;color:#0B1F1A!important;font:800 clamp(13px,4.4vw,20px)/1.5 Vazirmatn,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;overflow:visible!important
+ display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;color:#0B1F1A!important;font:800 clamp(15px,5.1vw,20px)/1.5 Vazirmatn,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;overflow:visible!important
 }
 html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate{
  display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:center!important;gap:0 7px!important;max-width:100%!important;min-width:0!important;direction:ltr!important;unicode-bidi:isolate!important;text-align:center!important;overflow-wrap:anywhere!important
