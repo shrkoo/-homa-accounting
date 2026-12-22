@@ -47,5 +47,27 @@ document.addEventListener("click",event=>{
  const button=event.target?.closest?.('[data-action="budget-guide"]');if(!button)return;
  try{event.preventDefault();event.stopImmediatePropagation();api()?.openGuidePopup?.()}catch(error){console.error("Homa budget guide failed",error?.name||"Error")}
 },true);
-window.HomaBudgetFeature={renderForm,validate,submit};
+
+function renderPage(){
+ try{
+  const b=api();if(!b)return null;
+  const month=b.month(),budget=b.read()[month.key];
+  if(!budget||!/^\d+$/.test(String(budget.total_minor||""))||BigInt(budget.total_minor)<=0n)return null;
+  const currency=b.currency(budget),exponent=b.exponent(budget),total=BigInt(budget.total_minor),data=b.monthData(budget,month),spent=BigInt(data.spent||0),over=spent>total;
+  const state=(used,cap)=>used*100n<cap*80n?"green":used*100n<cap*100n?"amber":"red";
+  const decimal=new Intl.NumberFormat(b.numberLocale()).formatToParts(1.1).find(part=>part.type==="decimal")?.value||".";
+  const percent=(used,cap)=>{if(cap<=0n)return "0٪";const tenths=used*1000n/cap,whole=tenths/10n,fraction=tenths%10n;return b.number(whole)+(fraction?decimal+b.number(fraction):"")+"٪"};
+  const width=(used,cap)=>{if(cap<=0n||used<=0n)return 0;const basis=used*10000n/cap;return Number(basis>10000n?10000n:basis)/100};
+  const ringState=state(spent,total),ringWidth=width(spent,total),ring=2*Math.PI*96,offset=ring*(1-ringWidth/100),percentText=percent(spent,total);
+  const remaining=total>spent?total-spent:0n,overAmount=spent>total?spent-total:0n;
+  const limits=budget.category_limits&&typeof budget.category_limits==="object"?budget.category_limits:{},keys=["food","transport","entertainment","shopping","other"];
+  const rows=(data.categories||[]).map((category,index)=>{let cap=0n;try{cap=BigInt(limits[keys[index]]||0)}catch{}let used=0n;try{used=BigInt(Math.max(0,Math.trunc(Number(data.categoryAmounts?.[index]||0))))}catch{}return {category,index,cap,used}}).filter(row=>row.cap>0n).sort((a,c)=>{const left=a.used*c.cap,right=c.used*a.cap;return left>right?-1:left<right?1:0});
+  const tints=["#FFF0DF","#E6F2FC","#E4F5EE","#FCE9EC","#EEF2EF"],iconColors=["#E8892D","#3286C6","#238A68","#D9536A","#80958B"];
+  const categoryRows=rows.map(row=>{const color=state(row.used,row.cap),rowPercent=percent(row.used,row.cap),rowWidth=width(row.used,row.cap),amounts=b.money(row.used,currency,exponent)+" از "+b.money(row.cap,currency,exponent);return '<article class="finance-budget-category-row"><span class="finance-budget-category-icon" style="--budget-icon-bg:'+tints[row.index]+';--budget-icon-color:'+iconColors[row.index]+'">'+b.icon(row.index)+'</span><div class="finance-budget-category-copy"><b>'+String(b.text(row.category.name)).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]))+'</b><i class="finance-budget-category-progress"><em class="is-'+color+'" style="width:'+rowWidth.toFixed(2)+'%"></em></i></div><div class="finance-budget-category-stats"><strong class="is-'+color+'">'+rowPercent+'</strong><small>'+amounts+'</small></div></article>'}).join("");
+  const header='<header class="finance-budget-header"><button type="button" data-action="home" aria-label="بازگشت به خانه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6 6"/></svg></button><h1>بودجه‌بندی</h1><span aria-hidden="true"></span></header>';
+  return '<div class="finance-budget-viewport"><main class="finance-budget-page" dir="rtl">'+header+'<div class="finance-budget-content"><section class="finance-budget-overview"><div class="finance-budget-ring"><svg viewBox="0 0 220 220" role="img" aria-label="'+percentText+' از بودجهٔ ماهانه"><defs><linearGradient id="finance-budget-result-ring-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+(ringState==="green"?"#146B4B":ringState==="amber"?"#D98A1B":"#D63A41")+'"/><stop offset="100%" stop-color="'+(ringState==="green"?"#1A7F59":ringState==="amber"?"#E8A43D":"#E45A60")+'"/></linearGradient></defs><circle cx="110" cy="110" r="96" fill="none" stroke="#E8EEEA" stroke-width="16"/><circle cx="110" cy="110" r="96" fill="none" stroke="url(#finance-budget-result-ring-gradient)" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+ring.toFixed(2)+'" stroke-dashoffset="'+offset.toFixed(2)+'" transform="rotate(-90 110 110)"/></svg><div class="finance-budget-ring-center"><strong class="is-'+ringState+'">'+percentText+'</strong><span>از بودجهٔ ماهانه</span></div></div><small class="finance-budget-amount-caption">مصرف‌شده / بودجهٔ کل</small><div class="finance-budget-amount-line"><b>'+b.money(spent,currency,exponent)+'</b><span>/</span><b>'+b.money(total,currency,exponent)+'</b></div><div class="finance-budget-progress is-'+ringState+'"><i><em style="width:'+ringWidth.toFixed(2)+'%"></em></i></div><p class="finance-budget-remaining-line is-'+ringState+'">'+(over?b.money(overAmount,currency,exponent)+" بیشتر از بودجه":"باقی‌مانده: "+b.money(remaining,currency,exponent))+'</p></section>'+(rows.length?'<section class="finance-budget-categories"><h2>سقف دسته‌ها</h2>'+categoryRows+'</section>':'<p class="finance-budget-no-caps">برای هر دسته می‌توانید سقف جدا تعیین کنید.</p>')+'<button type="button" class="finance-budget-manage" data-action="budget-manage">مدیریت بودجه</button></div></main></div>';
+ }catch(error){console.error("Homa budget result render failed",error?.name||"Error");return null}
+}
+
+window.HomaBudgetFeature={renderForm,validate,submit,renderPage};
 })();
