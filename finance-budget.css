@@ -251,3 +251,25 @@ html body.finance-screen-active.finance-budgets-active .finance-budget-manage{
  html body.finance-screen-active.finance-budgets-active .finance-budget-result-guide{min-width:68px!important;padding-inline:12px!important}
  html body.finance-screen-active.finance-budgets-active .finance-budget-content:has(.finance-budget-overview){padding-inline:12px!important}
 }
+
+/* Final RTL alignment and status refinements for the result screen only. */
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em{
+ margin-right:0!important;margin-left:auto!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em{
+ background:linear-gradient(270deg,#146B4B 0%,#1FA672 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-amber>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-amber{
+ background:linear-gradient(270deg,#D98A1B 0%,#E8A43D 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-red>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-red{
+ background:linear-gradient(270deg,#D63A41 0%,#E45A60 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-amber{color:#D98A1B!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate strong,
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate b{
+ min-width:0!important;overflow-wrap:anywhere!important
+}
