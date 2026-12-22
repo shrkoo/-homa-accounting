@@ -318,7 +318,7 @@ body.finance-screen-active.finance-budgets-active .auth-layout>.form-side,
 body.finance-screen-active.finance-budgets-active .form-side,
 body.finance-screen-active.finance-budgets-active #account-dashboard,
 body.finance-screen-active.finance-budgets-active #finance-app-root,
-body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-view[data-finance-panel="budget"]{box-sizing:border-box!important;position:relative!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;contain:none!important}
+body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-view[data-finance-panel="budget"]{box-sizing:border-box!important;position:relative!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:visible!important;transform:none!important;transform-style:flat!important;perspective:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;contain:none!important}
 body.finance-screen-active.finance-budgets-active .form-side{justify-content:flex-start!important;align-items:stretch!important;padding-top:0!important}
 body.finance-screen-active.finance-budgets-active #finance-app-root{display:block!important;padding-bottom:0!important}
 body.finance-screen-active.finance-budgets-active .finance-budget-viewport{position:fixed!important;inset:0!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(var(--finance-nav-height,64px) + env(safe-area-inset-bottom))!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important}
@@ -555,7 +555,7 @@ body.finance-screen-active #finance-stats-view::after{
 #finance-accounts-view .homa-accounts-chart path:first-of-type{stroke:none!important}
 
 
-/* v185: Budgets-only global header removal; preserve the same zero-offset shell as Goals. */
+/* v186: Budgets-only fixed viewport; remove ancestor fixed-containing-block properties. */
 html body.finance-budgets-active .auth-header,
 html body.finance-budgets-active .welcome-topbar,
 html body.finance-budgets-active .welcome-header,
