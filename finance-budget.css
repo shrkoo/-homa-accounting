@@ -392,3 +392,15 @@ html body.finance-screen-active.finance-budgets-active #finance-accounts-view .f
  html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-stats small{max-width:105px!important;font-size:8px!important}
  html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate{font-size:19px!important;gap:4px!important}
 }
+
+
+/* Category section title sits above the single white rows card. */
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section{
+ display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section>h2{
+ margin:0!important;color:#34453B!important;font:600 15px/1.6 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section .finance-budget-categories{
+ margin:0!important
+}
