@@ -10,7 +10,7 @@ const dateLabel=d=>{try{return api().dateLabel(iso(d))}catch{return new Intl.Dat
 const monthName=d=>dateLabel(d).replace(/[0-9۰-۹٠-٩]/g,"").replace(/[،,]/g,"").trim();
 const number=v=>{try{return api().digits(Math.round(v))}catch{return new Intl.NumberFormat("fa-IR-u-nu-arabext").format(Math.round(v))}};
 function roundedMinor(v,e){const scale=Math.pow(10,Math.max(0,Number(e)||0));return Math.round(Number(v||0)/scale)*scale}
-function amountParts(v,c,e){const rounded=roundedMinor(v,e);let raw="";try{raw=api().format(String(rounded),c,e)}catch{raw=number(rounded)+" "+String(c||"")};raw=raw.replace(/[.,٫][۰-۹٠-٩0-9]{2}(?=\s|$)/,"");const negative=/^\s*[-−]/.test(raw),numeric=raw.match(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,٫.]*/u),numberText=(negative?"−":"")+(numeric?numeric[0]:number(rounded)),unit=raw.replace(/^\s*[-−]/,"").replace(numeric?.[0]||"","").trim()||String(c||"");return {number:numberText,unit,text:numberText+" "+unit,rounded}}
+function amountParts(v,c,e){const rounded=roundedMinor(v,e);let raw="";try{raw=api().format(String(rounded),c,e)}catch{raw=number(rounded)+" "+(String(c||"").toUpperCase()==="IRR"?"﷼":String(c||""))};raw=raw.replace(/[.,٫][۰-۹٠-٩0-9]{2}(?=\s|$)/,"");const negative=/^\s*[-−]/.test(raw),numeric=raw.match(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,٫.]*/u),numberText=(negative?"−":"")+(numeric?numeric[0]:number(rounded)),unit=raw.replace(/^\s*[-−]/,"").replace(numeric?.[0]||"","").trim()||String(c||"");return {number:numberText,unit,text:numberText+" "+unit,rounded}}
 const amount=(v,c,e)=>amountParts(v,c,e).text;
 const shortAmount=(v,c,e)=>{const p=amountParts(v,c,e),ascii=p.number.replace(/^[-−]/,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,]/g,"").replace(/[٫]/g,"."),major=Math.abs(Number(ascii)||0),sign=p.rounded<0?"−":"";if(major>=1e9)return sign+number(Math.round(major/1e9))+" میلیارد "+p.unit;if(major>=1e6)return sign+number(Math.round(major/1e6))+" میلیون "+p.unit;return p.text};
 const words=(v,c,e)=>{try{return api().words(String(roundedMinor(v,e)),c,e)}catch{return ""}};
@@ -22,7 +22,7 @@ function compute(){
  const start=clamp(accounts.reduce((n,a)=>n+Number(a.balance_minor||0),0),-9e15,9e15);
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
  const tx=b.transactions.map(t=>({...t,_date:parseDate(t.occurred_on||t.transaction_date||t.date),_sign:transactionSign(t)})).filter(t=>!t.transfer_id&&!t.is_transfer&&t._date&&t._date<=today&&t._sign!==0&&String(t.currency||accounts.find(a=>String(a.id)===String(t.account_id))?.currency||"").toUpperCase()===currency);
- if(tx.length<2)return {empty:true,b,currency,exponent};
+ if(tx.length===0)return {empty:true,b,currency,exponent};
  const first=tx.reduce((d,t)=>!d||t._date<d?t._date:d,null),historyDays=Math.max(1,Math.floor((today-first)/86400000)+1);
  let monthlyNet=0,fullMonths=0;
  if(historyDays>=28){
@@ -35,19 +35,19 @@ function compute(){
  if(!fullMonths){
   const net=tx.reduce((n,t)=>n+t._sign*Math.abs(Number(t.amount_minor||0)),0);
   monthlyNet=net/historyDays*30;
-  if(historyDays<28){const cap=Math.abs(start)*.5;monthlyNet=clamp(monthlyNet,-cap,cap)}
+  if(historyDays<28){const cap=Math.abs(start)*.3;monthlyNet=clamp(monthlyNet,-cap,cap)}
  }
  monthlyNet=clamp(Math.round(monthlyNet),-9e15,9e15);
  const weeks=new Map();
  for(const t of tx){const key=weekKey(t._date);weeks.set(key,(weeks.get(key)||0)+t._sign*Math.abs(Number(t.amount_minor||0)))}
  const recentWeeks=[...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);
  let success=null;
- if(historyDays>=28&&recentWeeks.length>=4){let weightedGood=0,totalWeight=0;recentWeeks.forEach(([key,net],i)=>{const weight=i+1;totalWeight+=weight;if(net>=0)weightedGood+=weight});success=Math.round(weightedGood/totalWeight*100)}
+ if(recentWeeks.length>=4)success=Math.round(recentWeeks.filter(([,net])=>net>=0).length/recentWeeks.length*100)
  const points=[{date:today,value:start}];for(let i=1;i<=range;i++)points.push({date:monthAdd(today,i),value:clamp(Math.round(start+i*monthlyNet),-9e15,9e15)});
  const goals=(b.goals||[]).filter(g=>String(g.currency||currency).toUpperCase()===currency&&Number(g.target_minor||0)>Number(g.saved_minor||0)).slice(0,3);
  return {empty:false,b,currency,exponent,start,monthlyNet,historyDays,points,success,goals};
 }
-function ring(pct){const color=pct===null?"#DCE5DF":pct>=70?"#16845A":pct>=40?"#D98A1B":"#D63A41",end=pct===null?color:pct>=70?"#2E9E6F":pct>=40?"#E8A43D":"#E45A60",r=39,c=2*Math.PI*r,off=pct===null?c:c*(1-pct/100);return '<svg viewBox="0 0 100 100" aria-label="'+(pct===null?"":number(pct)+"٪")+'"><defs><linearGradient id="ffProbGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+color+'"/><stop offset="100%" stop-color="'+end+'"/></linearGradient></defs><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#E7EDE9" stroke-width="10"/>'+(pct===null?"":'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="url(#ffProbGradient)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 50 50)"/>')+'</svg>'}
+function ring(pct){const color=pct===null?"#DCE5DF":pct>=70?"#2E9E6F":pct>=40?"#D98A1B":"#D63A41",end=pct===null?color:pct>=70?"#65C79A":pct>=40?"#E8A43D":"#E45A60",r=39,c=2*Math.PI*r,off=pct===null?c:c*(1-pct/100);return '<svg viewBox="0 0 100 100" aria-label="'+(pct===null?"":number(pct)+"٪")+'"><defs><linearGradient id="ffProbGradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+color+'"/><stop offset="100%" stop-color="'+end+'"/></linearGradient></defs><circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#E7EDE9" stroke-width="10"/>'+(pct===null?"":'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="url(#ffProbGradient)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'" transform="rotate(-90 50 50)"/>')+'</svg>'}
 function chart(points,currency,exponent,start){
  const W=360,H=230,L=18,R=18,T=34,B=36,vals=points.map(p=>p.value),min=Math.min(...vals),max=Math.max(...vals),span=Math.max(1,max-min),pad=span*.16,y=v=>T+(max+pad-v)/(span+2*pad)*(H-T-B),x=i=>W-R-(W-L-R)*i/(points.length-1),coords=points.map((p,i)=>[x(i),y(p.value)]),chosen=selected<0?points.length-1:Math.min(selected,points.length-1),pt=coords[chosen],lineColor=points[points.length-1].value>=start?"#2E9E6F":"#D94A4A",fillColor=lineColor;
  let path="M "+coords[0][0]+" "+coords[0][1];
@@ -69,18 +69,17 @@ function renderPage(){
  try{
   const d=compute();if(d.empty){pointsCache=[];return renderEmpty()}pointsCache=d.points;
   const labels='<div class="ff-ranges"><button data-ff-range="6" class="'+(range===6?"selected":"")+'">۶ ماه آینده</button><button data-ff-range="12" class="'+(range===12?"selected":"")+'">۱ سال آینده</button></div>';
-  const chartHtml=chart(d.points,d.currency,d.exponent,d.start),idx=selected<0?d.points.length-1:Math.min(selected,d.points.length-1),p=d.points[idx],delta=p.value-d.start,deltaText=(delta>=0?"↑ +":"↓ −")+amount(Math.abs(delta),d.currency,d.exponent),last=d.points[d.points.length-1];
-  const insight="با روند فعلی، موجودی شما تا پایان "+dateLabel(last.date)+" به "+amount(last.value,d.currency,d.exponent)+" می‌رسد.";
-  const probability='<section class="ff-probability"><div class="ff-prob-copy"><h2>احتمال موفقیت</h2><p>بر اساس روند فعلی</p>'+(d.success===null?'<small class="ff-prob-empty">برای محاسبه، حداقل چهار هفته تراکنش لازم است.</small>':"")+'</div><div class="ff-prob-ring '+(d.success===null?"unknown":d.success>=70?"good":d.success>=40?"medium":"low")+'">'+ring(d.success)+'<b>'+(d.success===null?"–":number(d.success)+"٪")+'</b></div></section>';
-  return '<main id="finance-accounts-view" class="finance-budget-page ff-root" dir="rtl">'+titleRow()+'<div class="finance-budget-content"><div class="ff-body">'+labels+'<section class="ff-chart-card">'+chartHtml+'</section>'+(d.historyDays<28?'<p class="ff-history-note">پیش‌بینی بر اساس فقط '+number(d.historyDays)+' روز داده است و دقت کمی دارد.</p>':"")+'<p class="ff-insight">'+esc(insight)+'</p><section class="ff-selected"><h2>موجودی پیش‌بینی‌شده در '+esc(dateLabel(p.date))+'</h2><strong>'+esc(amount(p.value,d.currency,d.exponent))+'</strong><small>'+esc(words(p.value,d.currency,d.exponent))+'</small><em class="'+(delta>=0?"green":"red")+'">'+esc(deltaText)+'</em></section>'+probability+goalsHtml(d)+'</div></div></main>';
+  const chartHtml=chart(d.points,d.currency,d.exponent,d.start);
+  const probability='<section class="ff-probability"><div class="ff-prob-copy"><h2>احتمال موفقیت</h2><p>'+(d.success===null?'برای محاسبه، حداقل چهار هفته تراکنش لازم است.':'بر اساس روند فعلی')+'</p></div><div class="ff-prob-ring '+(d.success===null?"unknown":d.success>=70?"good":d.success>=40?"medium":"low")+'">'+ring(d.success)+'<b>'+(d.success===null?"–":number(d.success)+"٪")+'</b></div></section>';
+  return '<main id="finance-accounts-view" class="finance-budget-page ff-root" dir="rtl">'+titleRow()+'<div class="finance-budget-content"><div class="ff-body">'+labels+'<section class="ff-chart-card">'+chartHtml+'</section>'+probability+goalsHtml(d)+'</div></div></main>';
  }catch(error){console.error("Homa forecast render fallback",error?.name||"Error");return '<main id="finance-accounts-view" class="finance-budget-page ff-root" dir="rtl">'+titleRow()+'<div class="finance-budget-content"><section class="ff-fallback"><p>بارگذاری پیش‌بینی مالی انجام نشد.</p></section></div></main>'}
 }
 function refresh(){const old=$("#finance-accounts-view"),scroll=old?.querySelector(".finance-budget-content")?.scrollTop||0;if(old){old.outerHTML=renderPage();const next=$("#finance-accounts-view");if(next?.querySelector(".finance-budget-content"))next.querySelector(".finance-budget-content").scrollTop=scroll}}
 function selectAt(clientX,rect){if(!pointsCache.length||!rect?.width)return;const x=(clientX-rect.left)/rect.width*360;let best=0,dist=Infinity;pointsCache.forEach((p,i)=>{const px=360-18-(360-36)*i/(pointsCache.length-1),d=Math.abs(px-x);if(d<dist){dist=d;best=i}});if(selected!==best){selected=best;refresh()}}
 document.addEventListener("click",event=>{const rangeBtn=event.target.closest("[data-ff-range]");if(rangeBtn){range=Number(rangeBtn.dataset.ffRange)===12?12:6;selected=-1;refresh();return}const action=event.target.closest("[data-ff-action]")?.dataset.ffAction;if(action==="guide"){const existing=$("#ff-guide-overlay");if(existing)existing.remove();else document.body.insertAdjacentHTML("beforeend",'<div id="ff-guide-overlay" class="ff-guide-overlay" data-ff-action="close-guide"><section class="ff-guide-modal"><button class="ff-guide-close" data-ff-action="close-guide">×</button><h2>راهنمای پیش‌بینی مالی</h2><p>این پیش‌بینی از تراکنش‌های واقعی غیرانتقالی شما محاسبه می‌شود:</p><ol><li>میانگین خالص ماهانه از ماه‌های کامل یا میانگین روزانهٔ داده‌های کوتاه محاسبه می‌شود.</li><li>نمودار موجودی هر ماه را نشان می‌دهد؛ با لمس یا کشیدن روی نمودار، نقطه و مبلغ انتخابی تغییر می‌کند.</li><li>در سابقهٔ کمتر از ۲۸ روز، پیش‌بینی محدود و با دقت پایین‌تری ارائه می‌شود.</li><li>احتمال موفقیت، سهم هفته‌های اخیر با ماندهٔ خالص غیرمنفی است؛ این عدد تخمین است، نه تضمین.</li></ol><button class="ff-guide-ai" data-ff-action="ai-guide">راهنمای هوش مصنوعی</button></section></div>');return}if(action==="close-guide"){event.preventDefault();$("#ff-guide-overlay")?.remove();return}if(action==="ai-guide"){api()?.openGuideAssistant?.();$("#ff-guide-overlay")?.remove();return}if(action==="quick"){api()?.quickAdd?.();return}if(action==="goals"){api()?.openGoals?.();return}});
-document.addEventListener("pointerdown",event=>{const svg=event.target.closest(".ff-chart");if(!svg)return;dragState={pointerId:event.pointerId,rect:svg.getBoundingClientRect()};selectAt(event.clientX,dragState.rect)});
-document.addEventListener("pointermove",event=>{if(dragState&&event.pointerId===dragState.pointerId)selectAt(event.clientX,dragState.rect)});
-document.addEventListener("pointerup",event=>{if(dragState&&event.pointerId===dragState.pointerId){selectAt(event.clientX,dragState.rect);dragState=null}});
+document.addEventListener("pointerdown",event=>{const svg=event.target.closest(".ff-chart");if(!svg)return;dragState={pointerId:event.pointerId,rect:svg.getBoundingClientRect(),startX:event.clientX,startY:event.clientY,moved:false}});
+document.addEventListener("pointermove",event=>{if(!dragState||event.pointerId!==dragState.pointerId)return;const dx=event.clientX-dragState.startX,dy=event.clientY-dragState.startY;if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){dragState.moved=true;selectAt(event.clientX,dragState.rect)}});
+document.addEventListener("pointerup",event=>{if(dragState&&event.pointerId===dragState.pointerId){if(dragState.moved||Math.abs(event.clientY-dragState.startY)<8)selectAt(event.clientX,dragState.rect);dragState=null}});
 document.addEventListener("pointercancel",()=>{dragState=null});
 window.HomaForecastFeature={renderPage,refresh};
 })();
