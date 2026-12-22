@@ -426,7 +426,7 @@ body.finance-stats-active #finance-stats-view{
 }
 
 body.finance-screen-active #finance-stats-view::after{
-  content:"v185-budgets-top";
+  content:"v186-budgets-gap";
   display:block;
   justify-self:center;
   margin:8px 0 2px;
@@ -568,3 +568,20 @@ html body.finance-budgets-active .homa-global-header,
 html body.finance-budgets-active .finance-topbar,
 html body.finance-budgets-active .finance-heading{display:none!important}
 html body.finance-budgets-active #finance-app-root{padding-top:0!important;margin-top:0!important}
+
+
+/* v186: Remove fixed-position containing blocks only for the Budgets viewport.
+   #account-dashboard has perspective:1100px in style.css; that offsets its fixed child. */
+body.finance-screen-active.finance-budgets-active .auth-layout,
+body.finance-screen-active.finance-budgets-active .form-side,
+body.finance-screen-active.finance-budgets-active #account-dashboard,
+body.finance-screen-active.finance-budgets-active #finance-app-root,
+body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-view[data-finance-panel="budget"]{
+  perspective:none!important;
+  transform:none!important;
+  filter:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  contain:none!important;
+  will-change:auto!important;
+}
