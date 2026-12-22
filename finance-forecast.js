@@ -10,9 +10,9 @@ const dateLabel=d=>{try{return api().dateLabel(iso(d))}catch{return new Intl.Dat
 const monthName=d=>dateLabel(d).replace(/[0-9۰-۹٠-٩]/g,"").replace(/[،,]/g,"").trim();
 const number=v=>{try{return api().digits(Math.round(v))}catch{return new Intl.NumberFormat("fa-IR-u-nu-arabext").format(Math.round(v))}};
 function roundedMinor(v,e){const scale=Math.pow(10,Math.max(0,Number(e)||0));return Math.round(Number(v||0)/scale)*scale}
-function amountParts(v,c,e){const rounded=roundedMinor(v,e);let raw="";try{raw=api().format(String(rounded),c,e)}catch{raw=number(rounded)+" "+String(c||"")};raw=raw.replace(/[.,٫]00(?=\s|$)/,"");const negative=/^\s*[-−]/.test(raw),numeric=raw.match(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,٫.]*/u),numberText=(negative?"−":"")+(numeric?numeric[0]:number(rounded)),unit=raw.replace(/^\s*[-−]/,"").replace(numeric?.[0]||"","").trim()||String(c||"");return {number:numberText,unit,text:numberText+" "+unit,rounded}}
+function amountParts(v,c,e){const rounded=roundedMinor(v,e);let raw="";try{raw=api().format(String(rounded),c,e)}catch{raw=number(rounded)+" "+String(c||"")};raw=raw.replace(/[.,٫][۰-۹٠-٩0-9]{2}(?=\s|$)/,"");const negative=/^\s*[-−]/.test(raw),numeric=raw.match(/[0-9۰-۹٠-٩][0-9۰-۹٠-٩٬,٫.]*/u),numberText=(negative?"−":"")+(numeric?numeric[0]:number(rounded)),unit=raw.replace(/^\s*[-−]/,"").replace(numeric?.[0]||"","").trim()||String(c||"");return {number:numberText,unit,text:numberText+" "+unit,rounded}}
 const amount=(v,c,e)=>amountParts(v,c,e).text;
-const shortAmount=(v,c,e)=>{const p=amountParts(v,c,e),scale=Math.pow(10,Math.max(0,Number(e)||0)),major=Math.abs(p.rounded/scale),sign=p.rounded<0?"−":"";if(major>=1e9)return sign+number(Math.round(major/1e9))+" میلیارد "+p.unit;if(major>=1e6)return sign+number(Math.round(major/1e6))+" میلیون "+p.unit;return p.text};
+const shortAmount=(v,c,e)=>{const p=amountParts(v,c,e),ascii=p.number.replace(/^[-−]/,"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٬,]/g,"").replace(/[٫]/g,"."),major=Math.abs(Number(ascii)||0),sign=p.rounded<0?"−":"";if(major>=1e9)return sign+number(Math.round(major/1e9))+" میلیارد "+p.unit;if(major>=1e6)return sign+number(Math.round(major/1e6))+" میلیون "+p.unit;return p.text};
 const words=(v,c,e)=>{try{return api().words(String(roundedMinor(v,e)),c,e)}catch{return ""}};
 function transactionSign(t){const k=String(t.kind||t.type||t.record_type||"expense").toLowerCase();if(/transfer|انتقال/.test(k))return 0;if(["income","receivable","دریافت","درآمد"].includes(k))return 1;if(["expense","payment","هزینه","پرداخت"].includes(k))return -1;return 0}
 function weekKey(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()),offset=(x.getDay()+6)%7;x.setDate(x.getDate()-offset);return iso(x)}
@@ -21,7 +21,7 @@ function compute(){
  const currency=b.currency,exponent=b.exponent(currency),accounts=b.accounts.filter(a=>String(a.currency||"").toUpperCase()===currency);
  const start=clamp(accounts.reduce((n,a)=>n+Number(a.balance_minor||0),0),-9e15,9e15);
  const now=new Date(),today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
- const tx=b.transactions.map(t=>({...t,_date:parseDate(t.occurred_on||t.transaction_date||t.date),_sign:transactionSign(t)})).filter(t=>t._date&&t._date<=today&&t._sign!==0&&String(t.currency||accounts.find(a=>String(a.id)===String(t.account_id))?.currency||"").toUpperCase()===currency);
+ const tx=b.transactions.map(t=>({...t,_date:parseDate(t.occurred_on||t.transaction_date||t.date),_sign:transactionSign(t)})).filter(t=>!t.transfer_id&&!t.is_transfer&&t._date&&t._date<=today&&t._sign!==0&&String(t.currency||accounts.find(a=>String(a.id)===String(t.account_id))?.currency||"").toUpperCase()===currency);
  if(tx.length<2)return {empty:true,b,currency,exponent};
  const first=tx.reduce((d,t)=>!d||t._date<d?t._date:d,null),historyDays=Math.max(1,Math.floor((today-first)/86400000)+1);
  let monthlyNet=0,fullMonths=0;
@@ -42,7 +42,7 @@ function compute(){
  for(const t of tx){const key=weekKey(t._date);weeks.set(key,(weeks.get(key)||0)+t._sign*Math.abs(Number(t.amount_minor||0)))}
  const recentWeeks=[...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);
  let success=null;
- if(recentWeeks.length>=4){let weightedGood=0,totalWeight=0;recentWeeks.forEach(([key,net],i)=>{const weight=i+1;totalWeight+=weight;if(net>=0)weightedGood+=weight});success=Math.round(weightedGood/totalWeight*100)}
+ if(historyDays>=28&&recentWeeks.length>=4){let weightedGood=0,totalWeight=0;recentWeeks.forEach(([key,net],i)=>{const weight=i+1;totalWeight+=weight;if(net>=0)weightedGood+=weight});success=Math.round(weightedGood/totalWeight*100)}
  const points=[{date:today,value:start}];for(let i=1;i<=range;i++)points.push({date:monthAdd(today,i),value:clamp(Math.round(start+i*monthlyNet),-9e15,9e15)});
  const goals=(b.goals||[]).filter(g=>String(g.currency||currency).toUpperCase()===currency&&Number(g.target_minor||0)>Number(g.saved_minor||0)).slice(0,3);
  return {empty:false,b,currency,exponent,start,monthlyNet,historyDays,points,success,goals};
