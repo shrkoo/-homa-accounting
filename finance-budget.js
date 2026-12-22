@@ -77,8 +77,7 @@ function renderPage(){
    :"";
   const expenseRows=categoryData.filter(row=>row.used>0n).sort((a,c)=>a.used>c.used?-1:a.used<c.used?1:0);
   const uncappedRows=expenseRows.slice(0,6).map(row=>{
-    const share=percent(row.used,spent);
-    return '<article class="finance-budget-category-row is-expense"><span class="finance-budget-category-icon">'+icon(row.index)+'</span><div class="finance-budget-expense-name"><b>'+esc(b.text(row.category.name||KEYS[row.index]?.[1]||"سایر"))+'</b></div><div class="finance-budget-expense-stats"><strong><bdi dir="ltr">'+moneyNumber(row.used)+'</bdi></strong><small>'+share+' از هزینه‌های ماه</small></div></article>'
+    return '<article class="finance-budget-category-row is-expense"><span class="finance-budget-category-icon">'+icon(row.index)+'</span><div class="finance-budget-expense-name"><b>'+esc(b.text(row.category.name||KEYS[row.index]?.[1]||"سایر"))+'</b></div><div class="finance-budget-expense-stats"><strong><bdi dir="ltr">'+moneyNumber(row.used)+'</bdi><span>'+esc(unit)+'</span></strong><small>'+esc(words(row.used))+'</small></div></article>'
   }).join("");
   const moreCount=Math.max(0,expenseRows.length-6);
   const categorySection=hasCategoryCaps
