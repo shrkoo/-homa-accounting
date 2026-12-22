@@ -546,7 +546,10 @@ return ""}
 function financeBudgetLocalKey(){return "homa-finance-budgets:"+S.userId}
 function financeBudgetPendingKey(){return "homa-finance-budgets-pending:"+S.userId}
 function financeBudgetRead(){if(!S.userId)return {};try{const value=JSON.parse(localStorage.getItem(financeBudgetLocalKey())||"{}");return value&&typeof value==="object"&&!Array.isArray(value)?value:{}}catch{return {}}}
-function financeBudgetWrite(map){if(!S.userId)return false;try{localStorage.setItem(financeBudgetLocalKey(),JSON.stringify(map));return true}catch{return false}}
+function financeBudgetWrite(map){if(!S.userId)return false;try{localStorage.setItem(financeBudgetLocalKey(),JSON.stringify(map));localStorage.setItem(financeBudgetPendingKey(),"1");void financeBudgetPersistServer(map).catch(()=>{});return true}catch{return false}}
+function financeBudgetPendingKey(){return "homa-finance-budgets-pending:"+S.userId}
+async function financeBudgetPersistServer(map){if(!S.userId)return false;const settings=S.settings||{},payload={default_currency:String(settings.default_currency||financeDefaultCurrency()||"USD"),week_start:Number(settings.week_start??1),calendar:String(settings.calendar||financeCalendar()),locale:String(settings.locale||loc()||"fa"),budgets_json:JSON.stringify(map||{})};const result=await api("settings","PATCH",payload);S.settings=result.item||{...settings,budgets_json:payload.budgets_json};try{localStorage.removeItem(financeBudgetPendingKey())}catch{}return true}
+async function financeBudgetSync(){if(!S.userId||!S.settings)return;try{const local=financeBudgetRead(),server=JSON.parse(String(S.settings.budgets_json||"{}")),pending=localStorage.getItem(financeBudgetPendingKey())==="1",localHasData=Object.keys(local).length>0;if(pending||localHasData&&(!server||typeof server!=="object"||!Object.keys(server).length)){await financeBudgetPersistServer(local);return}if(server&&typeof server==="object"&&!Array.isArray(server))localStorage.setItem(financeBudgetLocalKey(),JSON.stringify(server))}catch{}}
 function financeBudgetMonth(){const range=calendarRangeFor(today(),"persian");return {...range,key:String(range.year)+"-"+String(range.month).padStart(2,"0")}}
 function financeBudgetCurrency(budget){return String(budget?.currency||account(S.selected)?.currency||financeDefaultCurrency()||"USD").toUpperCase()}
 function financeBudgetExponent(budget){const c=financeBudgetCurrency(budget);return Number.isInteger(Number(budget?.exponent))?Math.max(0,Math.min(6,Number(budget.exponent))):amountEntryExponent(c,exp(c))}
@@ -1782,7 +1785,7 @@ async function refresh(){
   const r=await Promise.all([api("accounts?limit=100"),api("categories?limit=100"),api("settings"),api("transfers?limit=100"),api("notifications?limit=100"),api("checks?limit=200"),api("promissory-notes?limit=200")]);
   S.notifications=r[4].items||[];financeGoalReminderTick();S.checks=r[5].items||[];S.promissoryNotes=r[6].items||[];S.unreadNotifications=Number(r[4].unreadCount||0);
   S.accounts=(Array.isArray(r[0].items)?r[0].items:Array.isArray(r[0].accounts)?r[0].accounts:[]).map(a=>({...a,id:String(a.id),name:a.name||a.account_name||a.display_name||"حساب"}));
-  S.categories=r[1].items||[];await ensureExpenseCategories();S.settings=r[2].item||{};S.transfers=r[3].items||[];
+  S.categories=r[1].items||[];await ensureExpenseCategories();S.settings=r[2].item||{};void financeBudgetSync();S.transfers=r[3].items||[];
   if(!S.accounts.some(a=>a.id===S.selected)){
    const unit=String(window.HomaRegional?.preferences?.currency_unit||"").toUpperCase(),region=financeCountry(),preferred=unit==="IRT"||region==="IR"?"IRR":String(S.settings?.default_currency||window.HomaRegional?.preferences?.currency||"").toUpperCase(),defaultAccount=S.accounts.find(a=>String(a.currency||"").toUpperCase()===preferred)||(region==="IR"?S.accounts.find(a=>String(a.currency||"").toUpperCase()==="IRR"):null)||S.accounts[0];
    S.selected=defaultAccount?.id||"";
