@@ -98,3 +98,12 @@ body.finance-forecast-active #finance-accounts-view.ff-root>.finance-budget-cont
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-body{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;min-height:min-content!important;padding-bottom:24px!important}
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart-card{overflow:visible!important}
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{display:block!important;overflow:visible!important;touch-action:pan-y!important}
+
+
+/* v193: Forecast-only viewport and independent scrollport; Budgets rules remain untouched. */
+body.finance-forecast-active #finance-accounts-view.ff-root{position:fixed!important;inset:calc(env(safe-area-inset-top) + 8px) 0 calc(64px + env(safe-area-inset-bottom)) 0!important;display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;max-width:760px!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:4px 14px 0!important;overflow:hidden!important;touch-action:pan-y!important}
+body.finance-forecast-active #finance-accounts-view.ff-root>.ff-title-row{display:grid!important;flex:0 0 42px!important;height:42px!important;min-height:42px!important;max-height:42px!important}
+body.finance-forecast-active #finance-accounts-view.ff-root>.ff-scroll{display:block!important;flex:1 1 0%!important;box-sizing:border-box!important;width:100%!important;height:0!important;min-height:0!important;max-height:none!important;margin:0!important;padding:14px 0 calc(96px + env(safe-area-inset-bottom))!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-body{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;min-height:0!important;padding-bottom:32px!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart-card{touch-action:pan-y!important;overflow:visible!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{touch-action:pan-y!important}
