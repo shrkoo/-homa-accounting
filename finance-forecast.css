@@ -130,3 +130,6 @@ body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{touch-acti
 /* Forecast-only: hide the native RTL scroll thumb without disabling scrolling. */
 body.finance-forecast-active #finance-accounts-view.ff-root.ff-root>.ff-scroll{scrollbar-width:none!important;-ms-overflow-style:none!important}
 body.finance-forecast-active #finance-accounts-view.ff-root.ff-root>.ff-scroll::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+
+/* Forecast guide: open the AI guide assistant. */
+#ff-guide-overlay .ff-guide-modal .ff-guide-ai.ff-guide-ai{height:48px!important;margin-top:16px!important;border-radius:999px!important;background:linear-gradient(135deg,#146B4B,#1A7F59)!important;color:#fff!important;font:700 14px Vazirmatn,sans-serif!important;border:0!important;display:block!important;width:100%!important;box-sizing:border-box!important;cursor:pointer!important}
