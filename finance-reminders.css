@@ -60,3 +60,30 @@ body.finance-reminders-active #finance-app-root:has(#finance-reminders-view.fr-r
 #fr-guide.fr-guide-overlay.fr-guide-overlay.fr-guide-overlay .fr-guide-modal p{margin:8px 0!important;color:#66766C!important;font:500 12px/2 Vazirmatn,sans-serif!important}
 #fr-guide.fr-guide-overlay.fr-guide-overlay.fr-guide-overlay .fr-guide-close.fr-guide-close{position:absolute!important;top:10px!important;left:12px!important;width:34px!important;height:34px!important;border:1px solid #DCEBE2!important;border-radius:11px!important;background:#fff!important;color:#146B4B!important;font-size:20px!important}
 #fr-guide.fr-guide-overlay.fr-guide-overlay.fr-guide-overlay .fr-guide-ai.fr-guide-ai{display:block!important;width:100%!important;height:46px!important;margin-top:14px!important;border:0!important;border-radius:14px!important;background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important;font:800 13px Vazirmatn,sans-serif!important}
+
+/* Financial reminders: hide the shared auth bar and use the same fixed viewport as Forecast. */
+html body.finance-reminders-active.finance-reminders-active .auth-header.auth-header,
+html body.finance-reminders-active.finance-reminders-active .welcome-topbar.welcome-topbar,
+html body.finance-reminders-active.finance-reminders-active .welcome-header.welcome-header,
+html body.finance-reminders-active.finance-reminders-active #logout#logout,
+html body.finance-reminders-active.finance-reminders-active .language-selector.language-selector,
+html body.finance-reminders-active.finance-reminders-active [data-language-selector][data-language-selector],
+html body.finance-reminders-active.finance-reminders-active .finance-header.finance-header,
+html body.finance-reminders-active.finance-reminders-active .finance-global-header.finance-global-header,
+html body.finance-reminders-active.finance-reminders-active .homa-global-header.homa-global-header,
+html body.finance-reminders-active.finance-reminders-active .finance-topbar.finance-topbar,
+html body.finance-reminders-active.finance-reminders-active .finance-heading.finance-heading{display:none!important}
+html body.finance-reminders-active.finance-reminders-active #finance-app-root#finance-app-root{padding-top:0!important;margin-top:0!important}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active .auth-layout.auth-layout,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active .form-side.form-side,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #account-dashboard#account-dashboard,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-app-root#finance-app-root{
+ perspective:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;contain:none!important;will-change:auto!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root{
+ position:fixed!important;inset:calc(env(safe-area-inset-top) + 8px) 0 calc(64px + env(safe-area-inset-bottom)) 0!important;
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;max-width:760px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;padding:4px 14px 0!important;
+ overflow:hidden!important;touch-action:pan-y!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
