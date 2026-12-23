@@ -118,3 +118,11 @@ body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{touch-acti
 #finance-accounts-view.ff-root .ff-tooltip:after{content:"";position:absolute;bottom:-7px;left:calc(50% - 7px);width:12px;height:12px;transform:rotate(45deg);border-right:1px solid #E7EEE9;border-bottom:1px solid #E7EEE9;background:#fff}
 #finance-accounts-view.ff-root .ff-tooltip span{color:#53645A!important;font:600 11px/1.4 Vazirmatn,sans-serif!important}
 #finance-accounts-view.ff-root .ff-tooltip b{color:#17251E!important;font:800 12px/1.4 Vazirmatn,sans-serif!important}
+
+
+/* v195: goal arrival status uses the existing forecast estimate and selected calendar. */
+#finance-accounts-view.ff-root .ff-goal-status{display:block!important;margin:0!important;font:700 10px/1.7 Vazirmatn,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#finance-accounts-view.ff-root .ff-goal-status.is-ontrack{color:#16845A!important}
+#finance-accounts-view.ff-root .ff-goal-status.is-late{color:#B87916!important}
+#finance-accounts-view.ff-root .ff-goal-status.is-unreachable{color:#7A8580!important}
+#ff-guide-overlay .ff-guide-formula{margin:8px 0 0!important;color:#53645A!important;font:650 11px/1.8 Vazirmatn,sans-serif!important}
