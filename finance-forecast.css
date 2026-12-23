@@ -60,3 +60,9 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #finance-accounts-view.ff-root .ff-prob-ring{width:128px!important;height:128px!important;flex:0 0 128px!important}
 #finance-accounts-view.ff-root .ff-prob-ring b{color:#0b3d2b!important;font-size:22px!important;font-weight:900!important}
 #finance-accounts-view.ff-root .ff-probability{min-height:146px!important}
+
+#ff-debug-panel{position:fixed;z-index:10050;left:10px;right:10px;bottom:12px;max-height:48dvh;overflow:auto;padding:10px;border:1px solid #b9c9bf;border-radius:12px;background:#fff;color:#17251e;box-shadow:0 8px 32px #0003;font:11px/1.5 ui-monospace,monospace}
+#ff-debug-panel header{position:sticky;top:-10px;display:flex;align-items:center;gap:8px;padding:7px 0;background:#fff}
+#ff-debug-panel header b{flex:1}
+#ff-debug-panel button{border:1px solid #d7e2da;border-radius:8px;padding:5px 10px;background:#eef5f0;color:#173b2a;font-weight:700}
+#ff-debug-panel pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}
