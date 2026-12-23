@@ -48,7 +48,6 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #ff-guide-overlay .ff-guide-modal ol{padding-right:22px;line-height:2;font-size:12px}
 #ff-guide-overlay .ff-guide-modal li{padding:3px 0}
 #ff-guide-overlay .ff-guide-close{position:absolute;left:16px;top:12px;border:0;background:transparent;font-size:26px;color:#1B6B4A}
-#ff-guide-overlay .ff-guide-ai{width:100%;height:44px;border:0;border-radius:14px;background:#1B6B4A;color:#fff;font:700 13px Vazirmatn,sans-serif}
 
 /* Forecast visual refinement v188b */
 #finance-accounts-view.ff-root .ff-help{height:36px!important;min-height:36px!important;padding:0 16px!important;border-radius:999px!important;color:#124d38!important;font-size:14.5px!important;font-weight:800!important}
@@ -74,7 +73,6 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #finance-accounts-view.ff-root .ff-body{padding-bottom:12px!important}
 #finance-accounts-view.ff-root .ff-chart-card{padding:14px 16px!important}
 #finance-accounts-view.ff-root .ff-chart{overflow:visible!important}
-#finance-accounts-view.ff-root .ff-version{align-self:center!important;justify-self:center!important;color:#8b9a91!important;font:600 9px/1 Vazirmatn,sans-serif!important;white-space:nowrap!important}
 #finance-accounts-view.ff-root .ff-title-row{grid-template-columns:40px minmax(0,1fr) 30px auto!important}
 #finance-accounts-view.ff-root .ff-goal-card{padding:7px 13px!important;box-shadow:0 5px 18px #163c260d!important}
 #finance-accounts-view.ff-root .ff-goal-row{min-height:76px!important;align-items:center!important}
@@ -87,3 +85,16 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #ff-debug-panel *{pointer-events:auto}
 
 #finance-accounts-view.ff-root .ff-probability,#finance-accounts-view.ff-root .ff-goal-card,#finance-accounts-view.ff-root .ff-chart-card{border-radius:24px!important}
+
+/* v192 forecast scroll: isolate the forecast route from shared Budgets and dashboard constraints. */
+html:has(body.finance-forecast-active),body.finance-forecast-active{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important}
+body.finance-forecast-active .auth-layout,body.finance-forecast-active .auth-layout>.form-side,body.finance-forecast-active .form-side,body.finance-forecast-active #account-dashboard,body.finance-forecast-active #finance-app-root{box-sizing:border-box!important;position:relative!important;width:100%!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;transform:none!important;transform-style:flat!important;perspective:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;contain:none!important;will-change:auto!important}
+body.finance-forecast-active .form-side{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important}
+body.finance-forecast-active #account-dashboard{display:flex!important;flex:0 0 100dvh!important;flex-direction:column!important}
+body.finance-forecast-active #finance-app-root{display:block!important;flex:1 1 auto!important}
+body.finance-forecast-active #finance-accounts-view.ff-root{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;box-sizing:border-box!important;width:100%!important;height:calc(100dvh - var(--finance-nav-height,72px) - env(safe-area-inset-bottom))!important;min-height:0!important;max-height:calc(100dvh - var(--finance-nav-height,72px) - env(safe-area-inset-bottom))!important;margin:0 auto!important;padding:calc(env(safe-area-inset-top) + 10px) 14px 0!important;overflow:hidden!important;touch-action:pan-y!important}
+body.finance-forecast-active #finance-accounts-view.ff-root>.ff-title-row{display:grid!important;flex:0 0 42px!important;min-height:42px!important}
+body.finance-forecast-active #finance-accounts-view.ff-root>.finance-budget-content{display:flex!important;flex:1 1 0%!important;flex-direction:column!important;min-width:0!important;min-height:0!important;height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding:14px 0 calc(28px + env(safe-area-inset-bottom))!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-body{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;min-height:min-content!important;padding-bottom:24px!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart-card{overflow:visible!important}
+body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{display:block!important;overflow:visible!important;touch-action:pan-y!important}
