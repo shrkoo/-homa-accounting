@@ -195,3 +195,18 @@ body.finance-screen-active.finance-reminders-active.finance-reminders-active #fi
  color:#fff!important;box-shadow:0 8px 22px rgba(20,107,75,.22)!important;
  font:700 14px Vazirmatn,sans-serif!important;white-space:nowrap!important;
 }
+
+/* Reminders cards: copy must occupy row 1 only; actions live in row 2 */
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card{grid-template-rows:auto auto!important;align-items:start!important}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card>.fr-copy.fr-copy{grid-column:2!important;grid-row:1!important;align-self:start!important}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card>.fr-icon.fr-icon{grid-column:1!important;grid-row:1!important;align-self:start!important}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card>.fr-actions.fr-actions{grid-column:1 / -1!important;grid-row:2!important;justify-content:flex-start!important;margin-top:4px!important}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card>.fr-actions.fr-actions:empty{display:none!important;min-height:0!important;margin:0!important}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-card.fr-card .fr-copy .fr-date.fr-date{display:none!important}
+
+/* Final reminders shell guard: outrank legacy inset 100dvh rules */
+body.finance-screen-active.finance-reminders-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view#finance-reminders-view.fr-root.fr-root.fr-root{
+ position:fixed!important;inset:auto!important;top:env(safe-area-inset-top)!important;left:0!important;right:0!important;
+ bottom:calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom))!important;
+ height:auto!important;min-height:0!important;max-height:none!important;padding:8px 14px 0!important;
+}
