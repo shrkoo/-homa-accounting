@@ -107,3 +107,14 @@ body.finance-forecast-active #finance-accounts-view.ff-root>.ff-scroll{display:b
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-body{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;min-height:0!important;padding-bottom:32px!important}
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart-card{touch-action:pan-y!important;overflow:visible!important}
 body.finance-forecast-active #finance-accounts-view.ff-root .ff-chart{touch-action:pan-y!important}
+
+
+/* v194: HTML chart tooltip and reserved unit row. */
+#finance-accounts-view.ff-root .ff-chart-card{overflow:visible!important}
+#finance-accounts-view.ff-root .ff-chart-wrap{position:relative!important;width:100%!important;min-width:0!important;touch-action:pan-y!important}
+#finance-accounts-view.ff-root .ff-chart-unit{display:flex!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;height:24px!important;min-height:24px!important;padding:0 16px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:visible!important;color:#718078!important;font:600 10px/1.4 Vazirmatn,sans-serif!important;direction:rtl!important}
+#finance-accounts-view.ff-root .ff-chart{display:block!important;width:100%!important;height:250px!important;overflow:visible!important;touch-action:pan-y!important}
+#finance-accounts-view.ff-root .ff-tooltip{position:absolute!important;z-index:4!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:max-content!important;min-width:176px!important;max-width:calc(100% - 16px)!important;min-height:54px!important;box-sizing:border-box!important;padding:8px 12px!important;border:1px solid #E7EEE9!important;border-radius:13px!important;background:#fff!important;box-shadow:0 6px 20px #14251b22!important;transform:translateX(-50%)!important;pointer-events:none!important;white-space:nowrap!important;direction:rtl!important}
+#finance-accounts-view.ff-root .ff-tooltip:after{content:"";position:absolute;bottom:-7px;left:calc(50% - 7px);width:12px;height:12px;transform:rotate(45deg);border-right:1px solid #E7EEE9;border-bottom:1px solid #E7EEE9;background:#fff}
+#finance-accounts-view.ff-root .ff-tooltip span{color:#53645A!important;font:600 11px/1.4 Vazirmatn,sans-serif!important}
+#finance-accounts-view.ff-root .ff-tooltip b{color:#17251E!important;font:800 12px/1.4 Vazirmatn,sans-serif!important}
