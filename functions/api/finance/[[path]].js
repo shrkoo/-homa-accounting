@@ -265,7 +265,7 @@ const defaults=[
 ];
 async function currentUser(req,env){
  const raw=cookie(req,"homa_session");if(!raw)return null;
- return env.DB.prepare("SELECT u.id,u.country,u.currency,u.currency_unit,u.language,u.calendar,u.week_start FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
+ return env.DB.prepare("SELECT u.id,u.country,u.currency,u.currency_unit,u.language,u.calendar,u.week_start,u.timezone FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>?").bind(await sha(raw),now()).first();
 }
 
 
@@ -421,6 +421,25 @@ async function route(req,env,path){
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
+ if(resource==="reminders"){
+  const validRepeat=v=>["once","daily","weekly","monthly"].includes(String(v||""));
+  const validZone=v=>{try{new Intl.DateTimeFormat("en-US",{timeZone:String(v)}).format(new Date());return true}catch{return false}};
+  const validDue=v=>typeof v==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+  const clean=v=>{const title=String(v.title||"").trim().slice(0,120),due=String(v.due_at||""),zone=String(v.timezone||user.timezone||"UTC"),repeat=String(v.repeat||"once"),amount=v.amount==null||v.amount===""?null:String(v.amount).slice(0,80),status=String(v.status||"pending");if(!title||!validDue(due)||!validZone(zone)||!validRepeat(repeat)||!["pending","done"].includes(status))return null;return{title,due_at:due,timezone:zone,repeat,amount,status}};
+  if(method==="GET"){const items=await rows(env,"SELECT id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at FROM financial_reminders WHERE user_id=? ORDER BY due_at ASC,created_at DESC",[user.id]);return json({items})}
+  if(id==="import"&&method==="POST"){
+   const body=await req.json().catch(()=>null),items=Array.isArray(body?.items)?body.items.slice(0,500):null;if(!items)return fail("فهرست یادآوری‌ها معتبر نیست.");
+   const prepared=[];for(const raw of items){const item=clean(raw);const rid=String(raw?.id||"").trim();if(!item||!/^[-A-Za-z0-9_:.]{1,120}$/.test(rid))continue;prepared.push(env.DB.prepare("INSERT OR IGNORE INTO financial_reminders(id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(rid,user.id,item.title,item.amount,item.due_at,item.timezone,item.repeat,item.status,null,Number(raw.created_at)||t,t))}
+   if(prepared.length)await env.DB.batch(prepared);const saved=await rows(env,"SELECT id FROM financial_reminders WHERE user_id=?",[user.id]);return json({success:true,items:saved.map(x=>x.id),count:saved.length});
+  }
+  if(method==="POST"&&!id){const body=await req.json().catch(()=>null),item=clean(body||{});if(!item)return fail("اطلاعات یادآوری معتبر نیست.");const rid=String(body.id||crypto.randomUUID());if(!/^[-A-Za-z0-9_:.]{1,120}$/.test(rid))return fail("شناسه یادآوری معتبر نیست.");await env.DB.prepare("INSERT INTO financial_reminders(id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(rid,user.id,item.title,item.amount,item.due_at,item.timezone,item.repeat,item.status,body.google_event_id||null,t,t).run();return json({item:await env.DB.prepare("SELECT id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at FROM financial_reminders WHERE id=? AND user_id=?").bind(rid,user.id).first()},201)}
+  if(!id)return fail("شناسه یادآوری لازم است.");
+  const old=await env.DB.prepare("SELECT * FROM financial_reminders WHERE id=? AND user_id=?").bind(id,user.id).first();if(!old)return fail("یادآوری پیدا نشد.",404,"NOT_FOUND");
+  if(method==="DELETE"){await env.DB.prepare("DELETE FROM financial_reminders WHERE id=? AND user_id=?").bind(id,user.id).run();return json({success:true})}
+  if(method==="PATCH"||method==="PUT"){const body=await req.json().catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات یادآوری معتبر نیست.");const item=clean({...old,...body});if(!item)return fail("اطلاعات یادآوری معتبر نیست.");const eventId=body.google_event_id===undefined?old.google_event_id:(body.google_event_id?String(body.google_event_id).slice(0,512):null);await env.DB.prepare("UPDATE financial_reminders SET title=?,amount=?,due_at=?,timezone=?,repeat=?,status=?,google_event_id=?,updated_at=? WHERE id=? AND user_id=?").bind(item.title,item.amount,item.due_at,item.timezone,item.repeat,item.status,eventId,t,id,user.id).run();return json({item:await env.DB.prepare("SELECT id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at FROM financial_reminders WHERE id=? AND user_id=?").bind(id,user.id).first()})}
+  return fail("روش درخواست یادآوری معتبر نیست.",405);
+ }
+
  if(resource==="goals"){
   const body=method==="GET"?{}:await req.json().catch(()=>null);
   if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات هدف معتبر نیست.");
