@@ -87,3 +87,53 @@ body.finance-reminders-active.finance-reminders-active #finance-reminders-view#f
  overflow:hidden!important;touch-action:pan-y!important;
 }
 body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{bottom:calc(env(safe-area-inset-bottom) + 12px)!important}
+
+/* Financial reminders: full-bleed Forecast shell and compact controls. */
+html:has(#finance-reminders-view.fr-root.fr-root),html:has(#finance-reminders-view.fr-root.fr-root) body,
+body:has(#finance-reminders-view.fr-root.fr-root),body:has(#finance-reminders-view.fr-root.fr-root) #account-dashboard,
+body:has(#finance-reminders-view.fr-root.fr-root) #finance-app-root{
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+ overscroll-behavior:none!important;touch-action:pan-y!important;background:#F4FAF6!important;
+}
+body:has(#finance-reminders-view.fr-root.fr-root) #account-dashboard#account-dashboard{
+ width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:#F4FAF6!important;box-shadow:none!important;
+ flex:0 0 100dvh!important;
+}
+body:has(#finance-reminders-view.fr-root.fr-root) #finance-app-root#finance-app-root{
+ width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0!important;
+ background:#F4FAF6!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-app-root#finance-app-root:has(#finance-reminders-view.fr-root.fr-root) .finance-view.finance-view{
+ padding-top:0!important;margin-top:0!important;background:#F4FAF6!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root{
+ position:fixed!important;inset:calc(env(safe-area-inset-top) + 8px) 0 calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom)) 0!important;
+ display:flex!important;flex-direction:column!important;box-sizing:border-box!important;
+ width:100%!important;max-width:760px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0 auto!important;padding:4px 14px 0!important;overflow:hidden!important;
+ border:0!important;border-radius:0!important;background:#F4FAF6!important;box-shadow:none!important;
+ touch-action:pan-y!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-header.fr-header{
+ flex:0 0 46px!important;height:46px!important;min-height:46px!important;margin:0!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-tabs.fr-tabs button:not(.selected){
+ border:0!important;background:#EEF1EF!important;color:#43524A!important;height:44px!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-tabs.fr-tabs button.selected{
+ background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-scroll.fr-scroll{
+ flex:1 1 0%!important;min-height:0!important;height:0!important;overflow-x:hidden!important;overflow-y:auto!important;
+ padding:0 0 112px!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;
+}
+body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{
+ position:fixed!important;z-index:12010!important;left:50%!important;right:auto!important;
+ bottom:calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom) + 24px)!important;
+ transform:translateX(-50%)!important;width:auto!important;max-width:none!important;min-width:0!important;
+ height:52px!important;min-height:52px!important;padding:0 26px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:999px!important;background:linear-gradient(110deg,#146B4B,#1A7F59)!important;
+ color:#fff!important;box-shadow:0 8px 22px rgba(20,107,75,.22)!important;
+ font:700 14px Vazirmatn,sans-serif!important;white-space:nowrap!important;
+}
