@@ -137,3 +137,61 @@ body.finance-reminders-active.finance-reminders-active #finance-reminders-view#f
  color:#fff!important;box-shadow:0 8px 22px rgba(20,107,75,.22)!important;
  font:700 14px Vazirmatn,sans-serif!important;white-space:nowrap!important;
 }
+
+/* Financial reminders: Forecast-style fixed viewport, single scroll region and in-root action. */
+html:has(#finance-reminders-view.fr-root.fr-root),
+html:has(#finance-reminders-view.fr-root.fr-root) body,
+body:has(#finance-reminders-view.fr-root.fr-root),
+body:has(#finance-reminders-view.fr-root.fr-root) #account-dashboard#account-dashboard,
+body:has(#finance-reminders-view.fr-root.fr-root) #finance-app-root#finance-app-root{
+ height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+ overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important;background:#F4FAF6!important;
+}
+body:has(#finance-reminders-view.fr-root.fr-root) #account-dashboard#account-dashboard{
+ width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0!important;
+ border:0!important;border-radius:0!important;background:#F4FAF6!important;box-shadow:none!important;flex:0 0 100dvh!important;
+}
+body:has(#finance-reminders-view.fr-root.fr-root) #finance-app-root#finance-app-root{
+ width:100%!important;max-width:760px!important;margin:0 auto!important;padding:0!important;background:#F4FAF6!important;
+}
+html body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-app-root#finance-app-root .finance-header.finance-header{display:none!important}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active .auth-layout.auth-layout,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active .form-side.form-side,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #account-dashboard#account-dashboard,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-app-root#finance-app-root,
+body.finance-screen-active.finance-reminders-active.finance-reminders-active .finance-view.finance-view{
+ perspective:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;contain:none!important;will-change:auto!important;
+}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root{
+ position:fixed!important;top:env(safe-area-inset-top)!important;left:0!important;right:0!important;
+ bottom:calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom))!important;
+ display:flex!important;flex-direction:column!important;overflow:hidden!important;
+ width:100%!important;max-width:760px!important;height:auto!important;min-height:0!important;max-height:none!important;
+ box-sizing:border-box!important;margin:0 auto!important;padding:8px 14px 0!important;transform:none!important;
+ border:0!important;border-radius:0!important;background:#F4FAF6!important;color:#14251B!important;
+ box-shadow:none!important;touch-action:pan-y!important;
+}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-header.fr-header{
+ display:grid!important;grid-template-columns:44px minmax(0,1fr) 64px!important;align-items:center!important;
+ flex:0 0 56px!important;height:56px!important;min-height:56px!important;margin:0!important;padding:0!important;
+}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-scroll.fr-scroll{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;
+ width:100%!important;margin:0!important;padding:0 0 calc(110px + env(safe-area-inset-bottom))!important;
+ box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;
+ -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;touch-action:pan-y!important;
+}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-tabs.fr-tabs{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;
+ flex:0 0 44px!important;height:44px!important;margin:12px 0 12px!important;
+}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-scroll.fr-scroll .fr-section.fr-section{flex:0 0 auto!important}
+body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{
+ position:absolute!important;z-index:5!important;left:50%!important;right:auto!important;bottom:20px!important;
+ transform:translateX(-50%)!important;width:auto!important;max-width:none!important;min-width:0!important;
+ height:52px!important;min-height:52px!important;padding:0 26px!important;box-sizing:border-box!important;
+ border:0!important;border-radius:999px!important;background:linear-gradient(110deg,#146B4B,#1A7F59)!important;
+ color:#fff!important;box-shadow:0 8px 22px rgba(20,107,75,.22)!important;
+ font:700 14px Vazirmatn,sans-serif!important;white-space:nowrap!important;
+}
