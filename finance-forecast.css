@@ -49,3 +49,14 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #ff-guide-overlay .ff-guide-modal li{padding:3px 0}
 #ff-guide-overlay .ff-guide-close{position:absolute;left:16px;top:12px;border:0;background:transparent;font-size:26px;color:#1B6B4A}
 #ff-guide-overlay .ff-guide-ai{width:100%;height:44px;border:0;border-radius:14px;background:#1B6B4A;color:#fff;font:700 13px Vazirmatn,sans-serif}
+
+/* Forecast visual refinement v188b */
+#finance-accounts-view.ff-root .ff-help{height:36px!important;min-height:36px!important;padding:0 16px!important;border-radius:999px!important;color:#124d38!important;font-size:14.5px!important;font-weight:800!important}
+#finance-accounts-view.ff-root .ff-ranges{height:48px!important;gap:9px!important}
+#finance-accounts-view.ff-root .ff-ranges button{height:48px!important;border-radius:999px!important;background:#EEF1EF!important;color:#34483D!important;font-size:14px!important}
+#finance-accounts-view.ff-root .ff-ranges button.selected{background:linear-gradient(135deg,#0d593d,#18875b)!important;color:#fff!important}
+#finance-accounts-view.ff-root .ff-chart-card{overflow:hidden!important}
+#finance-accounts-view.ff-root .ff-chart{height:250px!important;overflow:visible!important;touch-action:pan-y!important}
+#finance-accounts-view.ff-root .ff-prob-ring{width:128px!important;height:128px!important;flex:0 0 128px!important}
+#finance-accounts-view.ff-root .ff-prob-ring b{color:#0b3d2b!important;font-size:22px!important;font-weight:900!important}
+#finance-accounts-view.ff-root .ff-probability{min-height:146px!important}
