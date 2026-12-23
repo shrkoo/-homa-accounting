@@ -66,3 +66,22 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #ff-debug-panel header b{flex:1}
 #ff-debug-panel button{border:1px solid #d7e2da;border-radius:8px;padding:5px 10px;background:#eef5f0;color:#173b2a;font-weight:700}
 #ff-debug-panel pre{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;direction:ltr;text-align:left}
+
+/* v190 forecast: fixed header + single scroll region, Home-unit chart and compact goals. */
+#finance-accounts-view.ff-root{display:flex!important;flex-direction:column!important;height:calc(100dvh - 72px - env(safe-area-inset-bottom))!important;min-height:0!important;max-height:calc(100dvh - 72px - env(safe-area-inset-bottom))!important;padding:calc(env(safe-area-inset-top) + 10px) 14px 0!important;overflow:hidden!important;touch-action:pan-y!important}
+#finance-accounts-view.ff-root>.ff-title-row{flex:0 0 42px!important;min-height:42px!important}
+#finance-accounts-view.ff-root>.finance-budget-content{display:block!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior-y:contain!important;touch-action:pan-y!important;padding:14px 0 calc(28px + env(safe-area-inset-bottom))!important}
+#finance-accounts-view.ff-root .ff-body{padding-bottom:12px!important}
+#finance-accounts-view.ff-root .ff-chart-card{padding:14px 16px!important}
+#finance-accounts-view.ff-root .ff-chart{overflow:visible!important}
+#finance-accounts-view.ff-root .ff-version{align-self:center!important;justify-self:center!important;color:#8b9a91!important;font:600 9px/1 Vazirmatn,sans-serif!important;white-space:nowrap!important}
+#finance-accounts-view.ff-root .ff-title-row{grid-template-columns:40px minmax(0,1fr) 30px auto!important}
+#finance-accounts-view.ff-root .ff-goal-card{padding:7px 13px!important;box-shadow:0 5px 18px #163c260d!important}
+#finance-accounts-view.ff-root .ff-goal-row{min-height:76px!important;align-items:center!important}
+#finance-accounts-view.ff-root .ff-goal-copy{gap:2px!important}
+#finance-accounts-view.ff-root .ff-goal-deadline,#finance-accounts-view.ff-root .ff-goal-progress,#finance-accounts-view.ff-root .ff-goal-hint{font:500 10px/1.7 Vazirmatn,sans-serif!important;color:#77877d!important}
+#finance-accounts-view.ff-root .ff-goal-progress{color:#16845A!important;font-weight:700!important}
+#finance-accounts-view.ff-root .ff-goal-hint{color:#16845A!important}
+#finance-accounts-view.ff-root .ff-goals-empty{margin:0;padding:15px;border-radius:18px;background:#fff;color:#829087;font:500 12px/1.8 Vazirmatn,sans-serif;text-align:center}
+#ff-debug-panel{max-height:34dvh!important;bottom:calc(8px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain!important;touch-action:pan-y!important}
+#ff-debug-panel *{pointer-events:auto}
