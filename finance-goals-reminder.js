@@ -1,15 +1,16 @@
 (()=>{
 "use strict";
+const zone=()=>window.HomaRegional?.preferences?.timezone||window.HomaRegional?.preferences?.time_zone||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
+const persian=()=>["fa","ckb"].includes(String(document.documentElement.lang||"").split("-")[0]);
+const locale=()=>persian()?"fa-IR-u-ca-persian-nu-arabext":(document.documentElement.lang||Intl.DateTimeFormat().resolvedOptions().locale||"en-US");
+const localTime=()=>{try{const p=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:zone(),hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return String(p.hour).padStart(2,"0")+":"+String(p.minute).padStart(2,"0")}catch{return new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date())}};
 const digits=n=>new Intl.NumberFormat(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(Number(n)||0);
-const canonicalTime=value=>{const raw=String(value??"09:00").replace(/[۰-۹٠-٩]/g,c=>String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(c)%10));const m=raw.match(/^(\d{1,2}):(\d{1,2})$/);if(!m)return "09:00";return String(Math.max(0,Math.min(23,Number(m[1])))).padStart(2,"0")+":"+String(Math.max(0,Math.min(59,Number(m[2])))).padStart(2,"0")};
+const canonicalTime=value=>{const raw=String(value??localTime()).replace(/[۰-۹٠-٩]/g,c=>String("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩".indexOf(c)%10));const m=raw.match(/^(\d{1,2}):(\d{1,2})$/);if(!m)return localTime();return String(Math.max(0,Math.min(23,Number(m[1])))).padStart(2,"0")+":"+String(Math.max(0,Math.min(59,Number(m[2])))).padStart(2,"0")};
 const timeMarkup=value=>{const [hour,minute]=canonicalTime(value).split(":");return '<span class="hgr-time-digits"><span>'+digits(hour)+'</span><i>:</i><span>'+digits(minute)+'</span></span>'};
-const zone=()=>window.HomaRegional?.preferences?.timezone||window.HomaRegional?.preferences?.time_zone||"Asia/Tehran";
-const persian=()=>["fa","ckb"].includes(document.documentElement.lang);
-const locale=()=>persian()?"fa-IR-u-ca-persian-nu-arabext":"en-US";
 const fmt=(d,o)=>new Intl.DateTimeFormat(locale(),{timeZone:zone(),...o});
 const parts=d=>Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:zone(),year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(d).map(p=>[p.type,p.value]));
 const iso=p=>p.year+"-"+p.month+"-"+p.day;
-const normalize=r=>{r=r&&typeof r==="object"?r:{};const f=["daily","weekly","monthly","once"].includes(r.frequency)?r.frequency:"weekly",d=String(r.date||r.onceDate||""),w=Array.isArray(r.weekdays)?r.weekdays.map(Number).filter(n=>n>=0&&n<=6):[Number(r.weekday??new Date().getDay())];return {enabled:!!r.enabled,frequency:f,time:canonicalTime(r.time),weekdays:w.length?[...new Set(w)]:[new Date().getDay()],monthDay:Math.max(1,Math.min(31,Number(r.monthDay)||1)),lastDay:!!r.lastDay,date:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:"",message:String(r.message||"").slice(0,80),calendarEventId:r.calendarEventId||null,channels:{app:true,calendar:r.channels?.calendar!==false&&r.calendarEnabled!==false,push:false},lastDismissedOccurrence:r.lastDismissedOccurrence||"",lastDoneOccurrence:r.lastDoneOccurrence||"",lastDoneDate:r.lastDoneDate||"",snoozedUntil:r.snoozedUntil||null}};
+const normalize=r=>{r=r&&typeof r==="object"?r:{};const f=["daily","weekly","monthly","once"].includes(r.frequency)?r.frequency:"weekly",d=String(r.date||r.onceDate||""),w=Array.isArray(r.weekdays)?r.weekdays.map(Number).filter(n=>n>=0&&n<=6):[Number(r.weekday??new Date().getDay())];return {enabled:!!r.enabled,frequency:f,time:canonicalTime(r.time??localTime()),weekdays:w.length?[...new Set(w)]:[new Date().getDay()],monthDay:Math.max(1,Math.min(31,Number(r.monthDay)||1)),lastDay:!!r.lastDay,date:/^\d{4}-\d{2}-\d{2}$/.test(d)?d:"",message:String(r.message||"").slice(0,80),calendarEventId:r.calendarEventId||null,channels:{app:true,calendar:r.channels?.calendar!==false&&r.calendarEnabled!==false,push:false},lastDismissedOccurrence:r.lastDismissedOccurrence||"",lastDoneOccurrence:r.lastDoneOccurrence||"",lastDoneDate:r.lastDoneDate||"",snoozedUntil:r.snoozedUntil||null}};
 const dayOf=d=>new Date(d+"T12:00:00Z").getUTCDay();
 const lastDay=d=>{const x=new Date(d+"T12:00:00Z"),y=new Date(x);y.setUTCDate(y.getUTCDate()+1);return fmt(x,{month:"numeric",year:"numeric"}).format(x)!==fmt(y,{month:"numeric",year:"numeric"}).format(y)};
 const matches=(r,d)=>{if(r.frequency==="daily")return true;if(r.frequency==="weekly")return r.weekdays.includes(dayOf(d));if(r.frequency==="once")return r.date===d;if(r.frequency==="monthly"){const n=Number(new Intl.DateTimeFormat("en-US-u-ca-"+(persian()?"persian":"gregory"),{timeZone:zone(),day:"numeric"}).format(new Date(d+"T12:00:00Z")));return r.lastDay?lastDay(d):n===r.monthDay||(lastDay(d)&&n<r.monthDay)}return false};
@@ -29,33 +30,34 @@ const openTimePicker=form=>{
  try{
   const input=form?.elements?.reminderTime;if(!input)return;
   form.closest(".finance-goals-form-sheet")?.querySelector(".hgr-time-overlay")?.remove();
-  const current=canonicalTime(input.value),parts=current.split(":");
+  const current=canonicalTime(input.value||localTime()),parts=current.split(":");
   let hour=Number(parts[0]),minute=Number(parts[1]);
-  if(!Number.isInteger(hour)||hour<0||hour>23)hour=9;
-  if(!Number.isInteger(minute)||minute<0||minute>59)minute=0;
+  if(!Number.isInteger(hour)||hour<0||hour>23)hour=Number(localTime().slice(0,2));
+  if(!Number.isInteger(minute)||minute<0||minute>59)minute=Number(localTime().slice(3,5));
   const sheet=form.closest(".finance-goals-form-sheet");if(!sheet)return;
   overlay=document.createElement("div");overlay.className="hgr-time-overlay";
   const fa=n=>new Intl.NumberFormat(locale(),{minimumIntegerDigits:2,useGrouping:false}).format(Number(n));
-  const formatted=()=>fa(hour)+":"+fa(minute);
   overlay.innerHTML='<div class="hgr-time-backdrop" data-hgr-time-cancel></div><section class="hgr-time-sheet" role="dialog" aria-modal="true" aria-label="ساعت یادآوری"><div class="hgr-time-handle"></div><h3>ساعت یادآوری</h3><div class="hgr-time-preview" aria-live="polite">'+timeMarkup(String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0"))+'</div><div class="hgr-time-wheels"><div class="hgr-time-column"><strong>ساعت</strong><div class="hgr-time-wheel" data-hgr-wheel="hour"><div class="hgr-time-wheel-list"></div></div></div><b>:</b><div class="hgr-time-column"><strong>دقیقه</strong><div class="hgr-time-wheel" data-hgr-wheel="minute"><div class="hgr-time-wheel-list"></div></div></div></div><div class="hgr-time-quick">'+[["صبح","08:00"],["ظهر","12:00"],["عصر","18:00"],["شب","21:00"]].map(([label,t])=>'<button type="button" data-hgr-quick="'+t+'"><span>'+label+'</span><b>'+timeMarkup(t)+'</b></button>').join("")+'</div><div class="hgr-time-actions"><button type="button" data-hgr-time-cancel>لغو</button><button type="button" data-hgr-time-confirm>تأیید</button></div></section>';
   sheet.appendChild(overlay);document.body.classList.add("hgr-time-picker-open");
   const close=()=>{overlay.remove();document.body.classList.remove("hgr-time-picker-open")};
+  const itemHeight=44,wheelHeight=176,spacerHeight=(wheelHeight-itemHeight)/2;
   const hours=Array.from({length:24},(_,i)=>i),minutes=Array.from({length:60},(_,i)=>i);
   const hourList=overlay.querySelector('[data-hgr-wheel="hour"] .hgr-time-wheel-list'),minuteList=overlay.querySelector('[data-hgr-wheel="minute"] .hgr-time-wheel-list');
-  const fill=(list,values,selected)=>{list.innerHTML=values.map(v=>'<button type="button" data-hgr-wheel-value="'+v+'" class="'+(v===selected?"is-selected":"")+'">'+fa(v)+'</button>').join("");list.scrollTop=selected*44};
+  const fill=(list,values,selected)=>{list.innerHTML='<div class="hgr-time-wheel-spacer" aria-hidden="true"></div><div class="hgr-time-wheel-items">'+values.map(v=>'<button type="button" data-hgr-wheel-value="'+v+'" class="'+(v===selected?"is-selected":"")+'">'+fa(v)+'</button>').join("")+'</div><div class="hgr-time-wheel-spacer" aria-hidden="true"></div>';list.querySelectorAll(".hgr-time-wheel-spacer").forEach(s=>s.style.height=spacerHeight+"px")};
   fill(hourList,hours,hour);fill(minuteList,minutes,minute);
   const updatePreview=()=>{const preview=overlay.querySelector(".hgr-time-preview");if(preview)preview.innerHTML=timeMarkup(String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0"))};
-  const mark=(list,selected)=>list.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("is-selected",i===selected));
-  const read=(list,unit)=>{const max=unit==="hour"?23:59,value=Math.max(0,Math.min(max,Math.round(list.scrollTop/44)));if(unit==="hour")hour=value;else minute=value;mark(list,value);updatePreview()};
+  const mark=(list,selected)=>list.querySelectorAll("[data-hgr-wheel-value]").forEach(b=>b.classList.toggle("is-selected",Number(b.dataset.hgrWheelValue)===selected));
+  const center=(list,index,behavior="auto")=>list.scrollTo({top:index*itemHeight,behavior});
+  const read=(list,unit)=>{const max=unit==="hour"?23:59,value=Math.max(0,Math.min(max,Math.round(list.scrollTop/itemHeight)));if(unit==="hour")hour=value;else minute=value;mark(list,value);updatePreview()};
   let hf=0,mf=0;
   hourList.addEventListener("scroll",()=>{cancelAnimationFrame(hf);hf=requestAnimationFrame(()=>read(hourList,"hour"))},{passive:true});
   minuteList.addEventListener("scroll",()=>{cancelAnimationFrame(mf);mf=requestAnimationFrame(()=>read(minuteList,"minute"))},{passive:true});
-  const set=(h,m)=>{hour=(h+24)%24;minute=(m+60)%60;hourList.scrollTop=hour*44;minuteList.scrollTop=minute*44;mark(hourList,hour);mark(minuteList,minute);updatePreview()};
-  requestAnimationFrame(()=>{hourList.scrollTop=hour*44;minuteList.scrollTop=minute*44;updatePreview()});
+  const set=(h,m)=>{hour=Math.max(0,Math.min(23,h));minute=Math.max(0,Math.min(59,m));center(hourList,hour);center(minuteList,minute);mark(hourList,hour);mark(minuteList,minute);updatePreview()};
+  requestAnimationFrame(()=>{center(hourList,hour);center(minuteList,minute);updatePreview()});
   overlay.addEventListener("click",event=>{
-   const option=event.target.closest("[data-hgr-wheel-value]");if(option){const list=option.parentElement,unit=list===hourList?"hour":"minute",value=Number(option.dataset.hgrWheelValue);if(unit==="hour")hour=value;else minute=value;updatePreview();list.scrollTo({top:value*44,behavior:"smooth"});return}
+   const option=event.target.closest("[data-hgr-wheel-value]");if(option){const list=option.closest(".hgr-time-wheel-list"),unit=list===hourList?"hour":"minute",value=Number(option.dataset.hgrWheelValue);if(unit==="hour")hour=value;else minute=value;mark(list,value);updatePreview();center(list,value,"smooth");return}
    const quick=event.target.closest("[data-hgr-quick]");if(quick){const v=quick.dataset.hgrQuick.split(":").map(Number);set(v[0],v[1]);return}
-   if(event.target.closest("[data-hgr-time-confirm]")){const exact=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.value=canonicalTime(exact);input.dispatchEvent(new Event("change",{bubbles:true}));const button=form.querySelector("[data-goal-reminder-time-open]");if(button)button.innerHTML=timeMarkup(exact);close();return}
+   if(event.target.closest("[data-hgr-time-confirm]")){const exact=String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0");input.value=exact;input.dispatchEvent(new Event("change",{bubbles:true}));const button=form.querySelector("[data-goal-reminder-time-open]");if(button)button.innerHTML=timeMarkup(exact);close();return}
    if(event.target.closest("[data-hgr-time-cancel]"))close();
   });
  }catch(error){overlay?.remove();document.body.classList.remove("hgr-time-picker-open");throw error}
