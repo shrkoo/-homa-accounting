@@ -817,7 +817,7 @@ async function route(req,env,path){
   if(method==="DELETE"){await env.DB.prepare("UPDATE users SET avatar_data=NULL WHERE id=?").bind(user.id).run();return json({success:true})}
  }
  if(resource==="notifications"){
-  if(method==="GET"){const items=await rows(env,"SELECT id,title,body,created_at,read_at,related_type,related_id FROM user_notifications WHERE user_id=? ORDER BY created_at DESC LIMIT ?",[user.id,Math.min(limit,100)]);return json({items,unreadCount:items.filter(x=>!x.read_at).length})}
+  if(method==="GET"){const items=await rows(env,"SELECT n.id,n.title,n.body,n.created_at,n.read_at,n.related_type,n.related_id,r.occurrence_key FROM user_notifications n LEFT JOIN reminder_notification_log r ON r.notification_id=n.id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT ?",[user.id,Math.min(limit,100)]);return json({items,unreadCount:items.filter(x=>!x.read_at).length})}
   if(method==="PATCH"){await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(t,user.id).run();return json({success:true})}
  }
  if(resource==="accounts"){
