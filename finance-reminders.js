@@ -67,7 +67,8 @@ async function saveForm(form){
    else setError("ثبت نشد: تاریخ باید امروز یا بعد از آن باشد","تاریخ را امروز یا بعد از آن انتخاب کنید.");
    return;
   }
-  const currency=amount.currency,exponent=amount.exponent,amountMinor=String(amount.value),list=readCustom(),id=editing?.id||("rem-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),item={id,title,amountMinor,currency,exponent,date,time:String(fd.get("time")||reminderCurrentTime()),timezone:String(editing?.timezone||reminderZone()),dueAt:reminderDueISO(date,String(fd.get("time")||reminderCurrentTime()),String(editing?.timezone||reminderZone())),repeat:String(fd.get("repeat")||"once"),done:false,snoozedUntil:"",createdAt:editing?.createdAt||Date.now()};
+  const currency=amount.currency,exponent=amount.exponent,amountMinor=String(amount.value),list=readCustom(),firstReminder=!editing&&!(Array.isArray(serverItems)?serverItems.length:list.length),id=editing?.id||("rem-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)),item={id,title,amountMinor,currency,exponent,date,time:String(fd.get("time")||reminderCurrentTime()),timezone:String(editing?.timezone||reminderZone()),dueAt:reminderDueISO(date,String(fd.get("time")||reminderCurrentTime()),String(editing?.timezone||reminderZone())),repeat:String(fd.get("repeat")||"once"),done:false,snoozedUntil:"",createdAt:editing?.createdAt||Date.now()};
+  if(firstReminder)void window.HomaRequestReminderPush?.();
   const response=await reminderApi(editing?"/"+encodeURIComponent(id):"",editing?"PATCH":"POST",{...serverPayload(item),id});
   const savedItem=response?.item?reminderFromServer(response.item):{...item,source:"custom",server:true,dueAt:serverPayload(item).due_at};
   const base=Array.isArray(serverItems)?serverItems:list;
