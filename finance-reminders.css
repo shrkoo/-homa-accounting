@@ -497,3 +497,5 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 #finance-reminders-view.fr-root .fr-card.is-pending-snooze{will-change:opacity,transform,max-height!important}
 .fr-time-quick{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 .fr-time-wheel-list>button.is-selected{color:#14573F!important;font-weight:800!important}
+
+.fr-source-badge{display:inline-flex;align-items:center;width:max-content;margin-inline-start:5px;padding:2px 7px;border-radius:20px;background:rgba(20,107,75,.11);color:#146B4B;font-size:10px;font-weight:700;line-height:1.5}
