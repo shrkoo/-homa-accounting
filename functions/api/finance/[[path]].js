@@ -424,7 +424,7 @@ async function route(req,env,path){
  if(resource==="reminders"){
   const validRepeat=v=>["once","daily","weekly","monthly"].includes(String(v||""));
   const validZone=v=>{try{new Intl.DateTimeFormat("en-US",{timeZone:String(v)}).format(new Date());return true}catch{return false}};
-  const validDue=v=>typeof v==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
+  const validDue=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString()===v;
   const clean=v=>{const title=String(v.title||"").trim().slice(0,120),due=String(v.due_at||""),zone=String(v.timezone||user.timezone||"UTC"),repeat=String(v.repeat||"once"),amount=v.amount==null||v.amount===""?null:String(v.amount).slice(0,80),status=String(v.status||"pending");if(!title||!validDue(due)||!validZone(zone)||!validRepeat(repeat)||!["pending","done"].includes(status))return null;return{title,due_at:due,timezone:zone,repeat,amount,status}};
   if(method==="GET"){const items=await rows(env,"SELECT id,user_id,title,amount,due_at,timezone,repeat,status,google_event_id,created_at,updated_at FROM financial_reminders WHERE user_id=? ORDER BY due_at ASC,created_at DESC",[user.id]);return json({items})}
   if(id==="import"&&method==="POST"){
