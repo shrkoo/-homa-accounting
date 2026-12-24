@@ -499,3 +499,27 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 .fr-time-wheel-list>button.is-selected{color:#14573F!important;font-weight:800!important}
 
 .fr-source-badge{display:inline-flex;align-items:center;width:max-content;margin-inline-start:5px;padding:2px 7px;border-radius:20px;background:rgba(20,107,75,.11);color:#146B4B;font-size:10px;font-weight:700;line-height:1.5}
+
+
+.homa-reminder-due-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom));direction:rtl;animation:homaReminderDueFade .2s ease both}
+.homa-reminder-due-backdrop{position:absolute;inset:0;background:rgba(5,20,14,.66);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.homa-reminder-due-card{position:relative;z-index:1;box-sizing:border-box;width:min(100%,460px);max-height:min(82dvh,680px);overflow:auto;padding:28px 22px 22px;border:1px solid rgba(39,139,91,.28);border-radius:28px;background:linear-gradient(155deg,#102d22 0%,#0b2119 100%);color:#f2fff7;box-shadow:0 24px 80px rgba(0,0,0,.42);text-align:center;animation:homaReminderDueRise .26s cubic-bezier(.2,.8,.2,1) both}
+.homa-reminder-due-close{position:absolute;top:12px;inset-inline-end:14px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#dcebe2;font-size:25px;line-height:1;cursor:pointer}
+.homa-reminder-due-bell{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 15px;border-radius:50%;background:linear-gradient(145deg,#1b9b66,#116442);box-shadow:0 8px 26px rgba(20,140,88,.28)}
+.homa-reminder-due-bell svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.homa-reminder-due-card h2{margin:0 0 16px;color:#dff8e9;font-size:18px;font-weight:750}
+.homa-reminder-due-name{display:block;margin:0 auto 9px;color:#fff;font-size:25px;line-height:1.45;font-weight:800;overflow-wrap:anywhere}
+.homa-reminder-due-amount{display:block;margin:0 auto 8px;color:#8ee0b4;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.homa-reminder-due-date{margin:0 0 13px;color:#b7cfc1;font-size:13px}
+.homa-reminder-due-goal{display:inline-flex;align-items:center;justify-content:center;margin:0 auto 17px;padding:4px 12px;border:1px solid rgba(112,220,160,.28);border-radius:999px;background:rgba(34,145,91,.2);color:#a9efc5;font-size:12px;font-weight:700}
+.homa-reminder-due-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}
+.homa-reminder-due-actions button{min-height:48px;border-radius:15px;font:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.homa-reminder-due-done{grid-column:1/-1;border:1px solid #2aa66e;background:linear-gradient(135deg,#209b64,#147247);color:#fff;box-shadow:0 7px 20px rgba(19,135,83,.2)}
+.homa-reminder-due-later{border:1px solid rgba(190,220,202,.22);background:rgba(255,255,255,.08);color:#e3f3e9}
+.homa-reminder-due-open{grid-column:1/-1;border:1px solid rgba(104,190,145,.42);background:transparent;color:#a8e8c2}
+.homa-reminder-due-inactive{min-height:150px;display:grid;place-items:center;padding-top:52px}
+.homa-reminder-due-inactive p{margin:0;color:#e5f3ea;font-size:15px;font-weight:650}
+@keyframes homaReminderDueFade{from{opacity:0}to{opacity:1}}
+@keyframes homaReminderDueRise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(min-width:600px){.homa-reminder-due-overlay{align-items:center}.homa-reminder-due-card{padding:32px 28px 26px}}
+@media(prefers-reduced-motion:reduce){.homa-reminder-due-overlay,.homa-reminder-due-card{animation:none}}
