@@ -488,3 +488,12 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 #fr-confirm .fr-confirm-card h3{font-weight:800!important}
 #fr-confirm .fr-confirm-card .fr-confirm-delete{border:1px solid #C0343A!important;background:#C0343A!important;color:#fff!important}
 #fr-confirm .fr-confirm-card [data-fr-action="confirm-cancel"]{border:1px solid #DCEBE2!important;background:#fff!important;color:#52645A!important}
+
+/* Reminder-only action feedback. */
+#finance-reminders-view.fr-root .fr-actions button{transition:transform .12s ease,filter .12s ease,opacity .12s ease!important;touch-action:manipulation!important}
+#finance-reminders-view.fr-root .fr-actions button:active,#finance-reminders-view.fr-root .fr-actions button.is-pressed{transform:scale(.96)!important;filter:brightness(.94)!important}
+#finance-reminders-view.fr-root .fr-actions button:disabled{opacity:.62!important;pointer-events:none!important}
+#finance-reminders-view.fr-root .fr-card.is-pending-done{opacity:.55!important;transform:translateX(-4px)!important;transition:opacity .18s ease,transform .18s ease!important}
+#finance-reminders-view.fr-root .fr-card.is-pending-snooze{will-change:opacity,transform,max-height!important}
+.fr-time-quick{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.fr-time-wheel-list>button.is-selected{color:#14573F!important;font-weight:800!important}
