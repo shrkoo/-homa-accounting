@@ -1,4 +1,7 @@
 const enc=s=>new TextEncoder().encode(s);
+export const HOMA_NOTIFICATION_ICON="/icons/homa-notification-icon-192.png";
+export const HOMA_NOTIFICATION_BADGE="/icons/homa-notification-badge-96.png";
+export const homaNotificationPayload=payload=>({...payload,icon:HOMA_NOTIFICATION_ICON,badge:HOMA_NOTIFICATION_BADGE,dir:"rtl",lang:"fa"});
 const b64u=b=>{let s="";for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode(...b.subarray(i,i+0x8000));return btoa(s).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_")};
 const unb64u=value=>{let s=String(value??"").trim();if((s.startsWith('"')&&s.endsWith('"'))||(s.startsWith("'")&&s.endsWith("'")))s=s.slice(1,-1).trim();s=s.replace(/\s+/g,"").replace(/-/g,"+").replace(/_/g,"/").replace(/=+$/g,"");if(!s||!/^[A-Za-z0-9+/]+$/.test(s)||s.length%4===1)throw Error("VAPID_BASE64_INVALID");return Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0))};
 const cat=(...a)=>{const out=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let p=0;for(const x of a){out.set(x,p);p+=x.length}return out};
