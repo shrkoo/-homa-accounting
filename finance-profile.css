@@ -200,3 +200,18 @@ body:not(.homa-shadow-home-active) .finance-view{padding-bottom:calc(66px + env(
 .finance-activity-stats-content{min-width:0}
 .finance-activity-stats-content #finance-stats-view{margin-top:0}
 .finance-activity-stats-page .finance-stats-retry{margin-bottom:10px}
+
+/* One shared six-destination navigation: three right, centered HomaAi, two left. */
+:root{--bottom-nav-height:calc(60px + env(safe-area-inset-bottom))}
+body .homa-personal-nav[data-testid="bottom-nav"]{display:flex!important;direction:rtl!important;align-items:stretch!important;justify-content:space-between!important;gap:0!important;grid-template-columns:none!important;height:var(--bottom-nav-height)!important;min-height:var(--bottom-nav-height)!important;max-height:var(--bottom-nav-height)!important;padding:4px 7px env(safe-area-inset-bottom)!important;box-sizing:border-box!important}
+body .homa-personal-nav .homa-nav-side{display:flex!important;flex:1 1 calc(50% - 34px)!important;width:calc(50% - 34px)!important;min-width:0!important;align-items:stretch!important;gap:0!important}
+body .homa-personal-nav .homa-nav-side button{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+body .homa-personal-nav>button.homa-nav-ai{display:flex!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;align-items:center!important;justify-content:center!important;gap:2px!important}
+body .homa-personal-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:0!important;padding:1px 0!important;gap:2px!important;font-size:clamp(8px,2.4vw,10px)!important;line-height:1.12!important;white-space:nowrap!important;overflow:visible!important}
+body .homa-personal-nav button>span{display:block!important;max-width:100%!important;overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important}
+body .homa-personal-nav button svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
+body .homa-personal-nav button .homa-nav-ai-logo{display:block!important;width:23px!important;height:23px!important;flex:0 0 23px!important;object-fit:contain!important;border-radius:50%!important}
+body.homa-more-page-active #account-dashboard{display:none!important}
+body.homa-more-page-active .homa-more-scroll{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
+body.homa-more-page-active .homa-profile-menu-card{overflow:hidden!important;border-radius:18px!important}
+body.homa-more-page-active .homa-profile-logout{flex:0 0 auto!important;min-height:60px!important;margin-bottom:2px!important}
