@@ -586,3 +586,38 @@ body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-vie
   contain:none!important;
   will-change:auto!important;
 }
+
+/* Homa settings hub redesign */
+body.finance-settings-active #finance-app-root{min-height:0!important;height:auto!important;overflow:visible!important}
+body.finance-settings-active .finance-view[data-finance-panel="settings"]{min-height:0!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0 16px calc(110px + env(safe-area-inset-bottom))!important;background:transparent!important}
+.homa-settings-page{width:min(100%,520px);margin:0 auto;padding:10px 0 24px;color:#eaf7f0}
+.homa-settings-heading{padding:10px 4px 18px}.homa-settings-heading p{margin:0 0 5px;color:#85b89e;font-size:12px}.homa-settings-heading h2{margin:0;color:#f2fbf5;font-size:25px;font-weight:800}.homa-settings-heading span{display:block;margin-top:6px;color:#a6c2b2;font-size:12px}
+.homa-settings-list{display:grid;gap:10px}
+.homa-settings-row,.homa-settings-profile-row{width:100%;min-height:70px;display:flex;align-items:center;gap:13px;padding:12px 14px;border:1px solid rgba(115,177,143,.2);border-radius:18px;background:linear-gradient(145deg,#123d2e,#0d3024);color:#eaf7f0;text-align:right;cursor:pointer}
+.homa-settings-profile-row{min-height:88px;border-color:rgba(70,170,112,.38);background:linear-gradient(145deg,#174b37,#103a2b)}
+.homa-settings-row:active,.homa-settings-profile-row:active{transform:scale(.99);background:#194b38}
+.homa-settings-row-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:#1d5b41;color:#bde8cc;font-size:19px}
+.homa-settings-avatar{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#2c9b65,#146b4b);color:white;font-size:18px;font-weight:800}
+.homa-settings-avatar.large{width:76px;height:76px;font-size:27px}
+.homa-settings-row-copy{min-width:0;flex:1;display:grid;gap:4px}.homa-settings-row-copy b{font-size:14px;color:#f2fbf5}.homa-settings-row-copy small{font-size:11px;color:#a7c7b5;white-space:normal}.homa-settings-row-copy .homa-settings-soon{color:#8eaa9b;font-size:10px}
+.homa-settings-chevron{font-size:25px;color:#82b99a;line-height:1}
+.homa-settings-logout{width:100%;min-height:54px;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(224,91,91,.38);border-radius:16px;background:#451f24;color:#ffb6b6;font-size:14px;font-weight:700}
+.homa-settings-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.62)}
+.homa-settings-backdrop{position:absolute;inset:0;border:0;background:transparent}
+.homa-settings-dialog{position:relative;width:min(100%,560px);max-height:min(88dvh,780px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(113,181,144,.28);border-bottom:0;border-radius:24px 24px 0 0;background:#0d281f;color:#eaf7f0;box-shadow:0 -16px 50px #0007;padding-bottom:env(safe-area-inset-bottom)}
+.homa-settings-dialog>header{min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-bottom:1px solid rgba(143,191,161,.18)}
+.homa-settings-dialog>header h3{margin:0;font-size:17px;color:#f2fbf5}.homa-settings-dialog>header button{width:34px;height:34px;border:0;border-radius:50%;background:#204b39;color:#eaf7f0;font-size:22px}
+.homa-settings-dialog-body{overflow-y:auto;overscroll-behavior:contain;padding:16px 16px 26px;scrollbar-width:thin}
+.homa-settings-account-summary,.homa-settings-about{text-align:center;display:grid;justify-items:center;gap:9px;padding:8px 0}
+.homa-settings-account-summary>b{font-size:17px}.homa-settings-account-summary>span{font-size:12px;color:#a8c8b7;overflow-wrap:anywhere}
+.homa-settings-details{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px;text-align:right}
+.homa-settings-details>div{padding:12px;border:1px solid rgba(125,181,147,.2);border-radius:13px;background:#12392b;display:grid;gap:5px;min-width:0}.homa-settings-details small{color:#91b5a0;font-size:10px}.homa-settings-details b{font-size:12px;overflow-wrap:anywhere}
+.homa-settings-muted-note{margin:10px 0 0;color:#9aa9a0;font-size:11px}
+.homa-settings-native-card{display:grid;gap:16px;padding:16px;border:1px solid rgba(125,181,147,.2);border-radius:16px;background:#12392b}
+.homa-settings-native-card label{color:#eaf7f0}.homa-settings-native-card input:not([type=checkbox]),.homa-settings-native-card select{width:100%;min-height:44px;margin-top:7px;padding:10px;border:1px solid #376b52;border-radius:11px;background:#0c2d21;color:#f2fbf5}
+.homa-settings-primary,.homa-settings-secondary{width:100%;min-height:46px;border-radius:12px;font-weight:700;font-size:13px}
+.homa-settings-primary{background:#146b4b;color:#fff}.homa-settings-secondary{margin-top:8px;background:#244d3b;color:#eaf7f0}
+.homa-settings-about-mark{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:#146b4b;color:white;font-size:32px;font-weight:900}.homa-settings-about h4{margin:0;font-size:20px}.homa-settings-about p{margin:0;color:#b6d2c1;font-size:13px}.homa-settings-about small{color:#91b5a0;margin-bottom:12px}
+.homa-profile-initials{display:grid;place-items:center;background:linear-gradient(145deg,#2c9b65,#146b4b)!important;color:#fff!important;font-size:13px;font-weight:800;border:1px solid #5cb982!important}
+body.homa-settings-modal-open{overflow:hidden}
+@media(min-width:700px){.homa-settings-overlay{align-items:center;padding:20px}.homa-settings-dialog{border-bottom:1px solid rgba(113,181,144,.28);border-radius:24px;max-height:82dvh}}
