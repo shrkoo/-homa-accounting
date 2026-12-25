@@ -3078,35 +3078,7 @@ body.finance-screen-active #finance-stats-view{
   contain:none!important;
   padding-bottom:calc(120px + env(safe-area-inset-bottom))!important;
 }
-body.finance-screen-active .finance-nav,
-body.finance-screen-active .homa-personal-nav{
-  position:fixed!important;z-index:11000!important;
-  left:50%!important;right:auto!important;bottom:0!important;top:auto!important;
-  transform:translateX(-50%)!important;
-  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-  gap:2px!important;width:min(100%,560px)!important;max-width:560px!important;
-  min-width:0!important;box-sizing:border-box!important;
-  margin:0!important;padding:7px 5px calc(7px + env(safe-area-inset-bottom))!important;
-  border:0!important;border-top:1px solid rgba(0,0,0,.06)!important;border-radius:0!important;
-  background:#fff!important;box-shadow:0 -4px 20px rgba(0,0,0,.06)!important;
-  backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;
-}
-body.finance-screen-active .finance-nav button,
-body.finance-screen-active .homa-personal-nav button{
-  display:flex!important;min-width:0!important;width:100%!important;
-  align-items:center!important;justify-content:center!important;flex-direction:column!important;
-  gap:3px!important;padding:4px 1px!important;font-size:clamp(8px,2.5vw,11px)!important;
-  white-space:nowrap!important;overflow:hidden!important;
-}
-body.finance-screen-active .finance-nav button svg,
-body.finance-screen-active .homa-personal-nav button svg{
-  flex:0 0 20px!important;width:20px!important;height:20px!important;
-}
-body.finance-screen-active .finance-nav button span,
-body.finance-screen-active .homa-personal-nav button span{
-  display:block!important;max-width:100%!important;overflow:hidden!important;
-  text-overflow:clip!important;white-space:nowrap!important;
-}
+
 
 /* Trend: dedicated text column on the left, chart on the right, no overlap. */
 body.finance-screen-active #finance-stats-view .finance-stats-trend-card{
@@ -3148,8 +3120,6 @@ body.finance-screen-active #finance-stats-view .finance-stats-trend-card>.financ
 }
 @media(min-width:700px){
   body.finance-screen-active:not(.finance-stats-active) .auth-layout{width:min(100%,560px)!important;max-width:560px!important}
-  body.finance-screen-active .finance-nav,
-  body.finance-screen-active .homa-personal-nav{width:min(100%,560px)!important;max-width:560px!important}
 }
 @media(max-width:390px){
   body.finance-screen-active #finance-stats-view .finance-stats-trend-card{

@@ -42,22 +42,6 @@ body.homa-settings-page-active .homa-settings-logout-row .finance-more-icon{disp
 body.homa-settings-page-active .homa-settings-logout-row .finance-more-icon svg{width:23px!important;height:23px!important;fill:none!important;stroke:#d63a41!important;stroke-width:2!important}
 body.homa-settings-page-active .homa-settings-logout-row .finance-more-label{flex:1 1 auto!important;color:#d63a41!important;font:700 15px Vazirmatn,Tahoma,sans-serif!important}
 body.homa-settings-page-active .homa-settings-logout-row .finance-more-chevron{display:none!important}
-body.homa-settings-page-active .finance-nav,
-body.homa-more-page-active .finance-nav,
-body.homa-settings-page-active .homa-personal-nav,
-body.homa-more-page-active .homa-personal-nav{display:grid!important;position:fixed!important;inset:auto 0 0 0!important;z-index:10020!important;width:100%!important;height:var(--bottom-nav-height,72px)!important;min-height:var(--bottom-nav-height,72px)!important;max-height:var(--bottom-nav-height,72px)!important;box-sizing:border-box!important;margin:0!important;padding:6px 6px env(safe-area-inset-bottom)!important;border:1px solid #e4eee6!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:#fff!important;box-shadow:0 -4px 18px rgba(20,87,63,.07)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-body.homa-settings-page-active .finance-nav button,
-body.homa-more-page-active .finance-nav button,
-body.homa-settings-page-active .homa-personal-nav button,
-body.homa-more-page-active .homa-personal-nav button{display:flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;min-height:48px!important;padding:3px 1px!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#78877d!important;font:600 10px/1.3 Vazirmatn,Tahoma,sans-serif!important}
-body.homa-settings-page-active .finance-nav button.active,
-body.homa-more-page-active .finance-nav button.active,
-body.homa-settings-page-active .homa-personal-nav button.on,
-body.homa-more-page-active .homa-personal-nav button.on{background:#eaf5ee!important;color:#0f6b46!important}
-body.homa-settings-page-active .finance-nav svg,
-body.homa-more-page-active .finance-nav svg,
-body.homa-settings-page-active .homa-personal-nav svg,
-body.homa-more-page-active .homa-personal-nav svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
 body.homa-more-page-active .homa-more-scroll{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important}
 body.homa-more-page-active .homa-more-help-row{display:flex!important;justify-content:flex-start!important;width:100%!important;max-width:560px!important;margin:0 auto!important}
 body.homa-more-page-active .homa-more-help{min-height:42px!important;padding:0 14px!important;border:1px solid #d5e8dc!important;border-radius:22px!important;background:#fff!important;color:#14573f!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important}
@@ -103,14 +87,6 @@ body.homa-more-page-active .homa-more-row-copy small{display:block!important;min
 body.homa-settings-page-active .homa-settings-profile-avatar{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;flex-basis:112px!important}
 
 /* More/Profile layout refinements: four-tab full-width navigation and grouped scrolling cards. */
-body.homa-settings-page-active .finance-nav,
-body.homa-more-page-active .finance-nav,
-body.homa-settings-page-active .homa-personal-nav,
-body.homa-more-page-active .homa-personal-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important}
-body.homa-settings-page-active .finance-nav button,
-body.homa-more-page-active .finance-nav button,
-body.homa-settings-page-active .homa-personal-nav button,
-body.homa-more-page-active .homa-personal-nav button{flex-direction:column!important;gap:3px!important}
 body.homa-more-page-active .homa-more-page{bottom:var(--bottom-nav-height)!important}
 body.homa-more-page-active .homa-more-scroll{height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
 body.homa-more-page-active .homa-more-card{margin:0 auto!important}
@@ -121,11 +97,6 @@ body.homa-more-page-active .homa-more-row-copy b{display:block!important;color:#
 body.homa-more-page-active .homa-more-row-copy small{display:block!important;color:#78877d!important;font:500 11px/1.4 Vazirmatn,Tahoma,sans-serif!important;white-space:normal!important}
 
 /* One five-slot bottom navigation on every finance view. */
-body .homa-personal-nav[data-testid="bottom-nav"]{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;position:fixed!important;inset:auto 0 0 0!important;z-index:10020!important;width:100%!important;max-width:none!important;height:calc(72px + env(safe-area-inset-bottom))!important;min-height:calc(72px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;margin:0!important;padding:6px 4px env(safe-area-inset-bottom)!important;border:1px solid #e4eee6!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:#fff!important;box-shadow:0 -4px 18px rgba(20,87,63,.08)!important;transform:none!important;gap:0!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important;min-height:48px!important;padding:3px 1px!important;border:0!important;border-radius:13px!important;background:transparent!important;color:#78877d!important;font:600 10px/1.3 Vazirmatn,Tahoma,sans-serif!important;white-space:nowrap!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button.on{background:#eaf5ee!important;color:#0f6b46!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button svg{display:block!important;width:22px!important;height:22px!important;flex:0 0 22px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button.homa-nav-ai{font-weight:750!important}
 body.homa-more-page-active .homa-more-scroll{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:14px!important;flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;-webkit-overflow-scrolling:touch!important;padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}
 body.homa-more-page-active .homa-more-card{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}
 body.homa-more-page-active .homa-more-card>button{height:auto!important;min-height:72px!important;max-height:none!important;flex:0 0 auto!important;white-space:normal!important}
@@ -137,11 +108,6 @@ body.homa-more-page-active .homa-more-profile-copy b{font-size:16px!important;co
 body.homa-more-page-active .homa-more-profile-copy small{font-size:12px!important;color:#78877d!important;direction:ltr!important;text-align:right!important;overflow-wrap:anywhere!important}
 
 /* Six-tab navigation and normal-flow profile page. */
-body .homa-personal-nav[data-testid="bottom-nav"]{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button{font-size:clamp(8px,2.35vw,10px)!important;line-height:1.15!important;white-space:nowrap!important;overflow:visible!important;gap:2px!important;padding-inline:0!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button span{display:block!important;max-width:100%!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:20px!important;height:20px!important;flex:0 0 20px!important}
-@media(max-width:360px){body .homa-personal-nav[data-testid="bottom-nav"] button{font-size:8px!important;letter-spacing:-.25px!important}body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:18px!important;height:18px!important;flex-basis:18px!important}}
 html:has(body.homa-more-page-active){height:auto!important;min-height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important}
 body.homa-more-page-active{height:auto!important;min-height:100dvh!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:auto!important;padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
 body.homa-more-page-active .homa-more-page{position:relative!important;inset:auto!important;bottom:auto!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:env(safe-area-inset-top) 0 0!important;overflow:visible!important}
@@ -174,9 +140,6 @@ body.homa-more-page-active #account-dashboard{display:block!important;min-height
 body.homa-more-page-active #account-dashboard>.form-heading,body.homa-more-page-active #account-dashboard>.dashboard-header,body.homa-more-page-active #account-dashboard>.finance-header,body.homa-more-page-active #account-dashboard>.homa-home-header{display:none!important}
 body.homa-more-page-active #finance-app-root{margin:0!important;padding:0 0 calc(66px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 :root{--bottom-nav-height:calc(58px + env(safe-area-inset-bottom))}
-body .homa-personal-nav[data-testid="bottom-nav"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;height:var(--bottom-nav-height)!important;min-height:var(--bottom-nav-height)!important;padding:4px 5px env(safe-area-inset-bottom)!important;border-radius:14px 14px 0 0!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button{min-height:42px!important;gap:1px!important;font-size:clamp(9px,2.55vw,11px)!important;padding:2px 0!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:19px!important;height:19px!important;flex-basis:19px!important}
 body:not(.homa-shadow-home-active) .finance-view{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
 body.homa-more-page-active .homa-more-page{bottom:var(--bottom-nav-height)!important}
 body.homa-more-page-active .homa-more-scroll{padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
@@ -189,10 +152,6 @@ body.homa-more-page-active #account-dashboard{display:contents!important;backgro
 body.homa-more-page-active #account-dashboard>.form-heading{display:none!important}
 body.homa-more-page-active #account-dashboard>.dashboard-meta-grid,body.homa-more-page-active #account-dashboard>#security-biometric-settings,body.homa-more-page-active #account-dashboard>.security-change-pin,body.homa-more-page-active #account-dashboard>.security-auto-lock-field{display:none!important}
 :root{--bottom-nav-height:calc(60px + env(safe-area-inset-bottom))}
-body .homa-personal-nav[data-testid="bottom-nav"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;height:calc(60px + env(safe-area-inset-bottom))!important;min-height:calc(60px + env(safe-area-inset-bottom))!important;padding:4px 5px env(safe-area-inset-bottom)!important;gap:1px!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button{min-height:42px!important;gap:1px!important;padding:1px!important;font-size:9px!important;line-height:1.1!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:19px!important;height:19px!important;flex-basis:19px!important}
-body .homa-personal-nav[data-testid="bottom-nav"] button.homa-nav-ai{font-size:9px!important;font-weight:800!important}
 body:not(.homa-shadow-home-active) .finance-view{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
 .finance-activity-section-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 12px 4px;background:#f6faf7;border-bottom:1px solid #e7eee9}
 .finance-activity-section-tabs button{min-height:36px;border:0;border-radius:11px;background:transparent;color:#718177;font:700 12px Vazirmatn,Tahoma,sans-serif}
@@ -203,15 +162,17 @@ body:not(.homa-shadow-home-active) .finance-view{padding-bottom:calc(66px + env(
 
 /* One shared six-destination navigation: three right, centered HomaAi, two left. */
 :root{--bottom-nav-height:calc(60px + env(safe-area-inset-bottom))}
-body .homa-personal-nav[data-testid="bottom-nav"]{display:flex!important;direction:rtl!important;align-items:stretch!important;justify-content:space-between!important;gap:0!important;grid-template-columns:none!important;height:var(--bottom-nav-height)!important;min-height:var(--bottom-nav-height)!important;max-height:var(--bottom-nav-height)!important;padding:4px 7px env(safe-area-inset-bottom)!important;box-sizing:border-box!important}
-body .homa-personal-nav .homa-nav-side{display:flex!important;flex:1 1 calc(50% - 34px)!important;width:calc(50% - 34px)!important;min-width:0!important;align-items:stretch!important;gap:0!important}
-body .homa-personal-nav .homa-nav-side button{flex:1 1 0!important;min-width:0!important;max-width:none!important}
-body .homa-personal-nav>button.homa-nav-ai{display:flex!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;max-width:68px!important;align-items:center!important;justify-content:center!important;gap:2px!important}
-body .homa-personal-nav button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;min-width:0!important;min-height:0!important;padding:1px 0!important;gap:2px!important;font-size:clamp(8px,2.4vw,10px)!important;line-height:1.12!important;white-space:nowrap!important;overflow:visible!important}
-body .homa-personal-nav button>span{display:block!important;max-width:100%!important;overflow:visible!important;white-space:nowrap!important;text-overflow:clip!important}
-body .homa-personal-nav button svg{width:19px!important;height:19px!important;flex:0 0 19px!important}
-body .homa-personal-nav button .homa-nav-ai-logo{display:block!important;width:23px!important;height:23px!important;flex:0 0 23px!important;object-fit:contain!important;border-radius:50%!important}
 body.homa-more-page-active #account-dashboard{display:none!important}
 body.homa-more-page-active .homa-more-scroll{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}
 body.homa-more-page-active .homa-profile-menu-card{overflow:hidden!important;border-radius:18px!important}
 body.homa-more-page-active .homa-profile-logout{flex:0 0 auto!important;min-height:60px!important;margin-bottom:2px!important}
+/* Single shared six-item grid navigation for every finance page. */
+:root{--bottom-nav-height:calc(64px + env(safe-area-inset-bottom))}
+body .homa-personal-nav[data-testid="bottom-nav"]{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;direction:rtl!important;position:fixed!important;inset:auto 0 0 0!important;z-index:10020!important;width:100%!important;max-width:none!important;height:var(--bottom-nav-height)!important;min-height:var(--bottom-nav-height)!important;max-height:var(--bottom-nav-height)!important;box-sizing:border-box!important;margin:0!important;padding:5px 4px env(safe-area-inset-bottom)!important;border:1px solid #e4eee6!important;border-bottom:0!important;border-radius:18px 18px 0 0!important;background:#fff!important;box-shadow:0 -4px 18px rgba(20,87,63,.08)!important;gap:0!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-width:0!important;min-height:0!important;width:100%!important;padding:2px 0!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#78877d!important;font:600 clamp(8px,2.35vw,10px)/1.15 Vazirmatn,Tahoma,sans-serif!important;white-space:nowrap!important;overflow:hidden!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button.on{background:#eaf5ee!important;color:#0f6b46!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button svg{display:block!important;width:19px!important;height:19px!important;flex:0 0 19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.9!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button>span:last-child{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important}
+body .homa-personal-nav[data-testid="bottom-nav"] .homa-nav-ai-circle{display:grid!important;place-items:center!important;width:28px!important;height:28px!important;flex:0 0 28px!important;border-radius:50%!important;background:#e8f5ed!important}
+body .homa-personal-nav[data-testid="bottom-nav"] .homa-nav-ai-logo{display:block!important;width:19px!important;height:19px!important;object-fit:contain!important}
+@media(max-width:360px){body .homa-personal-nav[data-testid="bottom-nav"] button{font-size:8px!important;letter-spacing:-.2px!important}body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:18px!important;height:18px!important;flex-basis:18px!important}}
