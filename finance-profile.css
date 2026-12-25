@@ -183,3 +183,20 @@ body.homa-more-page-active .homa-more-scroll{padding-bottom:calc(76px + env(safe
 .homa-activity-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;padding:4px;border:1px solid #e2eee6;border-radius:13px;background:#f1f7f3}
 .homa-activity-tabs button{min-height:36px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:#62766a;font:700 13px/1.3 Vazirmatn,Tahoma,sans-serif}
 .homa-activity-tabs button.active{background:#fff;color:#146b4b;box-shadow:0 1px 5px rgba(20,87,63,.1)}
+
+/* Remove the legacy dashboard shell itself while the More profile is portaled to body. */
+body.homa-more-page-active #account-dashboard{display:contents!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important}
+body.homa-more-page-active #account-dashboard>.form-heading{display:none!important}
+body.homa-more-page-active #account-dashboard>.dashboard-meta-grid,body.homa-more-page-active #account-dashboard>#security-biometric-settings,body.homa-more-page-active #account-dashboard>.security-change-pin,body.homa-more-page-active #account-dashboard>.security-auto-lock-field{display:none!important}
+:root{--bottom-nav-height:calc(60px + env(safe-area-inset-bottom))}
+body .homa-personal-nav[data-testid="bottom-nav"]{grid-template-columns:repeat(5,minmax(0,1fr))!important;height:calc(60px + env(safe-area-inset-bottom))!important;min-height:calc(60px + env(safe-area-inset-bottom))!important;padding:4px 5px env(safe-area-inset-bottom)!important;gap:1px!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button{min-height:42px!important;gap:1px!important;padding:1px!important;font-size:9px!important;line-height:1.1!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:19px!important;height:19px!important;flex-basis:19px!important}
+body .homa-personal-nav[data-testid="bottom-nav"] button.homa-nav-ai{font-size:9px!important;font-weight:800!important}
+body:not(.homa-shadow-home-active) .finance-view{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+.finance-activity-section-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:7px 12px 4px;background:#f6faf7;border-bottom:1px solid #e7eee9}
+.finance-activity-section-tabs button{min-height:36px;border:0;border-radius:11px;background:transparent;color:#718177;font:700 12px Vazirmatn,Tahoma,sans-serif}
+.finance-activity-section-tabs button.active{background:#e5f2e9;color:#146b4b}
+.finance-activity-stats-content{min-width:0}
+.finance-activity-stats-content #finance-stats-view{margin-top:0}
+.finance-activity-stats-page .finance-stats-retry{margin-bottom:10px}
