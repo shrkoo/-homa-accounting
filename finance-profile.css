@@ -101,3 +101,21 @@ body.homa-more-page-active .homa-more-row-copy{display:grid!important;flex:1 1 a
 body.homa-more-page-active .homa-more-row-copy b{display:block!important;min-width:0!important;color:#173b2c!important;font:650 15px/1.45 Vazirmatn,Tahoma,sans-serif!important;overflow-wrap:anywhere!important}
 body.homa-more-page-active .homa-more-row-copy small{display:block!important;min-width:0!important;color:#7a8980!important;font:500 12px/1.35 Vazirmatn,Tahoma,sans-serif!important;overflow-wrap:anywhere!important}
 body.homa-settings-page-active .homa-settings-profile-avatar{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;flex-basis:112px!important}
+
+/* More/Profile layout refinements: four-tab full-width navigation and grouped scrolling cards. */
+body.homa-settings-page-active .finance-nav,
+body.homa-more-page-active .finance-nav,
+body.homa-settings-page-active .homa-personal-nav,
+body.homa-more-page-active .homa-personal-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;left:0!important;right:0!important;transform:none!important;width:100%!important;max-width:none!important}
+body.homa-settings-page-active .finance-nav button,
+body.homa-more-page-active .finance-nav button,
+body.homa-settings-page-active .homa-personal-nav button,
+body.homa-more-page-active .homa-personal-nav button{flex-direction:column!important;gap:3px!important}
+body.homa-more-page-active .homa-more-page{bottom:var(--bottom-nav-height)!important}
+body.homa-more-page-active .homa-more-scroll{height:auto!important;max-height:none!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;touch-action:pan-y!important;padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+body.homa-more-page-active .homa-more-card{margin:0 auto!important}
+body.homa-more-page-active .homa-more-card>button+button{border-top:1px solid #edf2ee!important}
+body.homa-more-page-active .homa-more-card>button{min-height:70px!important;height:auto!important;max-height:none!important;padding:10px 14px!important}
+body.homa-more-page-active .homa-more-row-copy{display:grid!important;gap:2px!important;flex:1 1 auto!important;min-width:0!important}
+body.homa-more-page-active .homa-more-row-copy b{display:block!important;color:#173b2c!important;font:700 15px/1.45 Vazirmatn,Tahoma,sans-serif!important}
+body.homa-more-page-active .homa-more-row-copy small{display:block!important;color:#78877d!important;font:500 11px/1.4 Vazirmatn,Tahoma,sans-serif!important;white-space:normal!important}
