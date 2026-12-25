@@ -15,8 +15,10 @@ async function notify(env,user,type,sourceId,occ,title,body,now,dueAt=now,metric
  if(prior){const lease=await env.DB.prepare("UPDATE reminder_notification_log SET notified_at=? WHERE id=? AND notification_id IS NULL AND notified_at<=?").bind(now,logId,now-600000).run();if(!lease.meta?.changes)return false}
  else{const claim=await env.DB.prepare("INSERT OR IGNORE INTO reminder_notification_log(id,user_id,source_type,source_id,occurrence_key,notification_id,due_at,notified_at) VALUES(?,?,?,?,?,?,?,?)").bind(marker,user.id,type,sourceId,occurrenceKey,null,dueAt,now).run();if(!claim.meta?.changes){prior=await env.DB.prepare("SELECT id,notification_id,notified_at FROM reminder_notification_log WHERE user_id=? AND source_type=? AND source_id=? AND occurrence_key=?").bind(user.id,type,sourceId,occurrenceKey).first();if(prior?.notification_id)return true;if(!prior)return false;logId=prior.id;const lease=await env.DB.prepare("UPDATE reminder_notification_log SET notified_at=? WHERE id=? AND notification_id IS NULL AND notified_at<=?").bind(now,logId,now-600000).run();if(!lease.meta?.changes)return false}}
  const saveInApp=async()=>{const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO user_notifications(id,user_id,title,body,created_at,related_type,related_id) VALUES(?,?,?,?,?,?,?)").bind(id,user.id,title,body,now,type,sourceId).run();await env.DB.prepare("UPDATE reminder_notification_log SET notification_id=? WHERE id=?").bind(id,logId).run()};
- const pref=await env.DB.prepare("SELECT enabled FROM notification_preferences WHERE user_id=?").bind(user.id).first();
+ const pref=await env.DB.prepare("SELECT enabled,goal_enabled,check_enabled,promissory_enabled,reminder_enabled FROM notification_preferences WHERE user_id=?").bind(user.id).first();
  if(pref&&Number(pref.enabled)===0){await saveInApp();return true}
+ const preferenceColumn=({goal:"goal_enabled",check:"check_enabled",promissory:"promissory_enabled",reminder:"reminder_enabled"})[type];
+ if(pref&&preferenceColumn&&Number(pref[preferenceColumn])===0){await saveInApp();return true}
  const subs=await env.DB.prepare("SELECT id,endpoint,p256dh,auth FROM push_subscriptions WHERE user_id=?").bind(user.id).all(),subscriptions=subs.results||[];
  if(!subscriptions.length){metrics.pushNoSubscription++;if(type==="reminder")return false;await saveInApp();return true}
  let accepted=0;

@@ -4883,3 +4883,17 @@ html body.finance-screen-active.finance-budgets-active .finance-budget-header.fi
 #finance-accounts-view .homa-accounts-heading{display:flex!important;justify-content:center!important;min-width:0!important;direction:rtl!important}
 #finance-accounts-view .homa-accounts-heading h1{white-space:nowrap!important;text-align:center!important}
 #finance-accounts-view .homa-accounts-header>.finance-form-help{justify-self:end!important;direction:rtl!important;min-height:34px!important;padding:0 11px!important;border:1px solid #dcebe1!important;border-radius:999px!important;background:#fff!important;color:#265271!important;font-size:11px!important;white-space:nowrap!important}
+
+
+/* Notification settings: dedicated page header and per-type switches. */
+#homa-settings-overlay.homa-notification-settings-overlay .homa-notification-settings-topbar{display:grid!important;grid-template-columns:44px minmax(0,1fr) 72px!important;align-items:center!important;gap:8px!important;direction:ltr!important;padding:14px 16px!important;border-bottom:1px solid #e4eee8!important;background:#fff!important}
+#homa-settings-overlay.homa-notification-settings-overlay .homa-notification-settings-topbar h3{margin:0!important;text-align:center!important;direction:rtl!important;white-space:nowrap!important;font-size:16px!important}
+#homa-settings-overlay.homa-notification-settings-overlay .homa-notification-settings-topbar .homa-profile-editor-back{justify-self:start!important;width:40px!important;height:40px!important}
+#homa-settings-overlay.homa-notification-settings-overlay .homa-notification-settings-topbar .finance-form-help{justify-self:end!important;min-height:34px!important;padding:0 11px!important;border:1px solid #dcebe1!important;border-radius:999px!important;background:#fff!important;color:#146b4b!important;font-size:11px!important;white-space:nowrap!important}
+.homa-notification-pref-list{display:grid!important;gap:0!important}
+.homa-notification-pref-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:14px!important;min-height:66px!important;padding:12px 0!important;border-bottom:1px solid #edf2ee!important;cursor:pointer!important}
+.homa-notification-pref-row>span{display:grid!important;gap:4px!important;min-width:0!important}
+.homa-notification-pref-row b{font-size:13px!important;color:#24352d!important}
+.homa-notification-pref-row small{font-size:11px!important;color:#718078!important;line-height:1.6!important}
+.homa-notification-pref-row input{flex:0 0 46px!important;width:46px!important;height:26px!important;accent-color:#146b4b!important}
+.homa-notification-explainer{margin:14px 0 2px!important;line-height:1.9!important}
