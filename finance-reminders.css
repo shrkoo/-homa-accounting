@@ -523,3 +523,16 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 @keyframes homaReminderDueRise{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(min-width:600px){.homa-reminder-due-overlay{align-items:center}.homa-reminder-due-card{padding:32px 28px 26px}}
 @media(prefers-reduced-motion:reduce){.homa-reminder-due-overlay,.homa-reminder-due-card{animation:none}}
+
+.homa-reminder-due-multiple{max-height:min(84vh,760px);overflow:hidden;display:flex;flex-direction:column;gap:12px}
+.homa-reminder-due-multiple h2{margin:0 36px 2px;color:#effaf3;font-size:19px;line-height:1.5;text-align:center}
+.homa-reminder-due-list{display:grid;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 1px 5px}
+.homa-reminder-due-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 10px;border:1px solid rgba(164,210,183,.2);border-radius:14px;background:rgba(255,255,255,.055);text-align:right}
+.homa-reminder-due-row-copy{display:grid;gap:4px;min-width:0}
+.homa-reminder-due-row-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f0faf3;font-size:13px}
+.homa-reminder-due-row-copy small{color:#b4d2c0;font-size:10px;line-height:1.5}
+.homa-reminder-due-row-actions{display:flex;gap:5px}
+.homa-reminder-due-row-actions button{min-height:32px;padding:0 8px;border:1px solid rgba(120,196,151,.32);border-radius:9px;background:rgba(27,128,81,.24);color:#e8f7ed;font-family:inherit;font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap}
+.homa-reminder-due-row-actions button:first-child{background:#1b8759;color:#fff}
+.homa-reminder-due-close-all{min-height:42px;border:1px solid rgba(120,196,151,.4);border-radius:13px;background:#1a7f59;color:#fff;font-family:inherit;font-size:13px;font-weight:700}
+@media(max-width:380px){.homa-reminder-due-row{grid-template-columns:1fr}.homa-reminder-due-row-actions{justify-content:flex-end}}
