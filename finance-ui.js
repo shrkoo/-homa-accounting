@@ -257,10 +257,8 @@ function financeSmoothBalancePoints(points,options={}){
 function home(){
  const savedSelection=account(S.selected),selected=savedSelection||S.accounts[0]||null,masked=Boolean(S.hideBalance);
  if(selected){S.selected=selected.id;try{localStorage.setItem("homa-finance-selected-account",String(selected.id))}catch{}}
- const currentProfile=window.HomaCurrentUser||{},currentEmail=String(currentProfile.email||"").trim();
- const emailToken=currentEmail?String(currentEmail.split("@")[0]||"").split(/[._+\-0-9\s]+/u).find(Boolean)||"":"";
- const fallbackToken=currentEmail?"":(String(currentProfile.name||"").trim().split(/[\s\u200c]+/u).find(Boolean)||"");
- const firstName=String(emailToken||fallbackToken).replace(/^[a-z]/,letter=>letter.toUpperCase()),profile=firstName,name=esc(firstName||homeText("خوش آمدید")),avatarInitial=esc(Array.from(firstName||"H")[0]||"H");
+ const currentProfile=window.HomaCurrentUser||{},displayName=homaDisplayName();
+ const firstName=String(displayName||"").trim().split(/[\s\u200c]+/u).filter(Boolean)[0]||"",profile=firstName,name=esc(firstName||homeText("خوش آمدید")),avatarInitial=esc(Array.from(firstName||"H")[0]||"H");
  const currency=String(selected?.currency||financeDefaultCurrency()).trim().toUpperCase();
  const currencyAccounts=S.accounts.filter(a=>String(a.currency||"").toUpperCase()===currency);
  const balance=currencyAccounts.reduce((n,a)=>n+Number(a.balance_minor||0),0);
@@ -696,16 +694,29 @@ function safeTransactionsView(){
 document.body.addEventListener("input",event=>{const input=event.target;if(!input?.matches?.("#finance-activity-search"))return;S.search=input.value;S.activityPage=1;const current=root()?.querySelector(".finance-activity-page .finance-activity-content");if(!current)return;const holder=document.createElement("div");holder.innerHTML=safeTransactionsView();const next=holder.querySelector(".finance-activity-page .finance-activity-content");if(next)current.replaceWith(next)});
 
 
+
+function homaProfileStorageKey(){const user=window.HomaCurrentUser||{},identity=String(user.id||user.email||"").trim().toLowerCase();return identity?"homa-profile-display-name:"+identity:""}
+function homaDisplayName(){const user=window.HomaCurrentUser||{};let saved="";try{const key=homaProfileStorageKey();if(key)saved=String(localStorage.getItem(key)||"").trim()}catch{}let value=saved||String(user.name||"").trim();if(!value){const local=String(user.email||"").split("@")[0].replace(/[._+\-]+/g," ").trim();value=local.split(/\s+/).filter(Boolean).map(part=>part.charAt(0).toLocaleUpperCase()+part.slice(1)).join(" ")}return value}
 function settings(){try{return homaSettingsPage()}catch(error){console.error("Homa settings page failed",error?.name||"Error");return legacySettings()}}
+function homaSettingsChevron(){return '<svg class="finance-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>'}
+function homaSettingsRow(action,label,icon){return '<button type="button" class="homa-settings-native-row" data-homa-settings="'+action+'"><span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span><span class="finance-more-label">'+label+'</span>'+homaSettingsChevron()+'</button>'}
 function homaSettingsPage(){
- setTimeout(()=>void homaRefreshPushStatus(),0);
- const rows=[["accounts","حساب‌ها","مدیریت حساب‌های مالی شما","▣"],["notifications","اعلان‌ها","فعال‌سازی اعلان و اعلان آزمایشی","♧"],["language","زبان برنامه","انتخاب زبان رابط کاربری","文"],["financial","تنظیمات مالی","ارز پیش‌فرض، تقویم و شروع هفته","⚙"],["security","امنیت حساب","رمز عددی، قفل خودکار و اثر انگشت","◇"],["calendar","Google Calendar","وضعیت اتصال و مدیریت اتصال تقویم","▦"],["guide","راهنما و درباره هما","راهنمای استفاده و اطلاعات برنامه","ⓘ"]];
- const name=String(window.HomaCurrentUser?.name||"").trim(),initials=name.split(/[\s\u200c]+/u).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]||"").join("")||"H";
- return '<main class="homa-settings-page" dir="rtl"><header class="homa-settings-heading"><p>حساب کاربری</p><h2>تنظیمات</h2><span>مدیریت حساب و ترجیحات برنامه</span></header><section class="homa-settings-list" aria-label="تنظیمات حساب"><button type="button" class="homa-settings-profile-row" data-homa-settings="account"><span class="homa-settings-avatar">'+esc(initials)+'</span><span class="homa-settings-row-copy"><b>اطلاعات حساب</b><small>'+esc(window.HomaCurrentUser?.email||"حساب کاربری")+'</small><small class="homa-settings-soon">ویرایش نام به‌زودی</small></span><span class="homa-settings-chevron">‹</span></button>'+rows.map(row=>'<button type="button" class="homa-settings-row" data-homa-settings="'+row[0]+'"><span class="homa-settings-row-icon" aria-hidden="true">'+row[3]+'</span><span class="homa-settings-row-copy"><b>'+row[1]+'</b><small>'+row[2]+'</small></span><span class="homa-settings-chevron">‹</span></button>').join("")+'</section><button type="button" class="homa-settings-logout" data-homa-settings="logout"><span aria-hidden="true">↪</span><span>خروج از حساب</span></button></main>';
+ const user=window.HomaCurrentUser||{},name=homaDisplayName(),email=String(user.email||""),initials=name.split(/[\s\u200c]+/u).filter(Boolean).slice(0,2).map(part=>Array.from(part)[0]||"").join("")||"H";
+ const avatar=S.avatar?'<img src="'+esc(S.avatar)+'" alt="">':'<span>'+esc(initials)+'</span>';
+ const rows=[
+ homaSettingsRow("edit-profile","ویرایش پروفایل",'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/><path d="M15 5l4 4"/>'),
+ homaSettingsRow("accounts","مدیریت حساب‌ها",'<rect x="2.8" y="5" width="18.4" height="14" rx="2.5"/><path d="M3 9.5h18M7 15h4"/>'),
+ homaSettingsRow("notifications","تنظیمات اعلان‌ها",'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'),
+ homaSettingsRow("language","زبان برنامه",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>'),
+ homaSettingsRow("financial","تنظیمات مالی",'<path d="M4 6h16M7 12h10M10 18h4"/><circle cx="8" cy="6" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="12" cy="18" r="1.5"/>'),
+ homaSettingsRow("security","امنیت حساب",'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/>'),
+ homaSettingsRow("calendar","Google Calendar",'<rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 9h18M8 13h3M8 17h3M15 13h2"/>'),
+ homaSettingsRow("guide","راهنما و درباره هما",'<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5v.1"/>')
+ ].join("");
+ return '<main class="homa-settings-page" dir="rtl"><header class="homa-settings-topbar"><button type="button" class="homa-settings-back" data-homa-settings-back aria-label="بازگشت">‹</button><h1>پروفایل</h1><button type="button" class="homa-settings-guide-pill" data-homa-settings-guide-top>راهنمای تنظیمات</button></header><div class="homa-settings-scroll"><section class="homa-settings-profile-hero"><div class="homa-settings-profile-avatar">'+avatar+'</div><h2>'+esc(name||"—")+'</h2><p>'+esc(email)+'</p></section><section class="homa-settings-card finance-more-actions homa-settings-native-list" aria-label="تنظیمات حساب">'+rows+'</section><section class="homa-settings-logout-card"><button type="button" class="homa-settings-logout-row" data-homa-settings="logout"><span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></span><span class="finance-more-label">خروج از حساب</span>'+homaSettingsChevron()+'</button></section></div></main>';
 }
 function homaSettingsOverlay(title,content){
- document.getElementById("homa-settings-overlay")?.remove();
- const overlay=document.createElement("div");overlay.id="homa-settings-overlay";overlay.className="homa-settings-overlay";overlay.dir="rtl";
+ document.getElementById("homa-settings-overlay")?.remove();const overlay=document.createElement("div");overlay.id="homa-settings-overlay";overlay.className="homa-settings-overlay";overlay.dir="rtl";
  overlay.innerHTML='<button type="button" class="homa-settings-backdrop" data-homa-settings-close aria-label="بستن"></button><section class="homa-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="homa-settings-dialog-title"><header><h3 id="homa-settings-dialog-title">'+esc(title)+'</h3><button type="button" data-homa-settings-close aria-label="بستن">×</button></header><div class="homa-settings-dialog-body">'+content+'</div></section>';
  document.body.appendChild(overlay);document.body.classList.add("homa-settings-modal-open");try{history.pushState({...history.state,homaSettingsModal:true},"",location.href)}catch{}return overlay;
 }
@@ -714,17 +725,15 @@ function homaCloseSettingsOverlay(fromPop=false){
  if(overlay._restoreSecurity){for(const item of overlay._restoreSecurity){if(item.node&&item.parent){item.parent.insertBefore(item.node,item.next&&item.next.parentNode===item.parent?item.next:null);if(item.wasHidden)item.node.classList.add("hidden");else item.node.classList.remove("hidden")}}}
  overlay.remove();document.body.classList.remove("homa-settings-modal-open");if(!fromPop&&history.state?.homaSettingsModal){try{history.back()}catch{}}
 }
-function homaSettingsAccountSheet(){
- const user=window.HomaCurrentUser||{},p=window.HomaRegional?.preferences||{},country=String(p.country||"").toUpperCase(),currency=String(p.currency||"").toUpperCase(),calendar=String(p.calendar||"gregory"),timezone=String(p.timezone||"");
- let countryLabel=country||"—";try{if(country)countryLabel=new Intl.DisplayNames([document.documentElement.lang||"fa"],{type:"region"}).of(country)||country}catch{}
- const initials=String(user.name||"").trim().split(/[\s\u200c]+/u).filter(Boolean).slice(0,2).map(x=>Array.from(x)[0]||"").join("")||"H";
- const content='<div class="homa-settings-account-summary"><div class="homa-settings-avatar large">'+esc(initials)+'</div><b>'+esc(user.name||"—")+'</b><span>'+esc(user.email||"—")+'</span><div class="homa-settings-details"><div><small>کشور</small><b>'+esc(countryLabel)+'</b></div><div><small>واحد پول</small><b>'+esc(currency||"—")+'</b></div><div><small>تقویم</small><b>'+esc(({gregory:"میلادی",persian:"هجری شمسی",islamic:"هجری قمری","islamic-umalqura":"قمری ام‌القری"})[calendar]||calendar)+'</b></div><div><small>منطقه زمانی</small><b>'+esc(timezone||"—")+'</b></div></div><p class="homa-settings-muted-note">ویرایش نام به‌زودی</p></div>';
- homaSettingsOverlay("اطلاعات حساب",content);
+function homaSettingsEditProfile(){
+ const user=window.HomaCurrentUser||{},name=homaDisplayName(),email=String(user.email||"");
+ const content='<form id="homa-settings-profile-form" class="homa-settings-native-form"><label>نام نمایشی<input name="display_name" maxlength="60" required value="'+esc(name)+'" autocomplete="name"></label><label>ایمیل حساب<input value="'+esc(email)+'" readonly aria-readonly="true"></label><p class="homa-settings-muted-note">روی این دستگاه ذخیره می‌شود</p><p class="homa-settings-form-error" role="alert"></p><button type="submit" class="homa-settings-primary">ذخیره نام</button></form>';
+ homaSettingsOverlay("ویرایش پروفایل",content);
 }
 function homaSettingsNotifications(){
  const enabled=(()=>{try{return localStorage.getItem("homa-push-enabled")==="1"}catch{return false}})();
  const content='<section class="homa-settings-native-card"><label class="finance-notification-toggle"><span><b>فعال‌سازی اعلان‌ها</b><small>دریافت یادآوری‌ها حتی هنگام بسته‌بودن برنامه</small></span><input id="homa-push-toggle" type="checkbox" role="switch" '+(enabled?"checked":"")+'></label><p id="homa-push-status" class="finance-muted" role="status" aria-live="polite">وضعیت اعلان در حال بررسی است…</p><button type="button" class="homa-settings-primary" data-action="homa-push-test">ارسال اعلان آزمایشی</button></section>';
- homaSettingsOverlay("اعلان‌ها",content);setTimeout(()=>void homaRefreshPushStatus(),0);
+ homaSettingsOverlay("تنظیمات اعلان‌ها",content);setTimeout(()=>void homaRefreshPushStatus(),0);
 }
 function homaSettingsFinancial(){
  const currency=financeDefaultCurrency(),week=Number(S.settings?.week_start??1),calendar=financeCalendar();
@@ -750,8 +759,10 @@ function homaSettingsAbout(){
 }
 document.addEventListener("click",async event=>{
  const close=event.target.closest?.("[data-homa-settings-close]");if(close){event.preventDefault();homaCloseSettingsOverlay();return}
+ if(event.target.closest?.("[data-homa-settings-back]")){event.preventDefault();homaCloseSettingsOverlay();openSheet("more");return}
+ if(event.target.closest?.("[data-homa-settings-guide-top]")){event.preventDefault();openFinanceGuidePopup("home");return}
  const row=event.target.closest?.("[data-homa-settings]");if(row){event.preventDefault();const action=row.dataset.homaSettings;
-  if(action==="account")homaSettingsAccountSheet();
+  if(action==="edit-profile")homaSettingsEditProfile();
   else if(action==="accounts"){S.sheet=null;S.tab="accounts";render()}
   else if(action==="notifications")homaSettingsNotifications();
   else if(action==="language"){const regional=document.getElementById("account-settings"),regionalDetails=document.getElementById("app-settings-details");regional?.classList.remove("hidden");if(regionalDetails)regionalDetails.open=true;document.getElementById("settings-language-open")?.click();regional?.classList.add("hidden")}
@@ -762,12 +773,19 @@ document.addEventListener("click",async event=>{
   else if(action==="logout")showAccountInAppDialog({title:"خروج از حساب",message:"آیا مطمئن هستید که می‌خواهید از حساب خود خارج شوید؟",confirmLabel:"خروج",onConfirm:async()=>{const button=document.getElementById("logout");if(!button)throw Error("دکمه خروج در دسترس نیست.");button.click()}});
   return;
  }
+ if(event.target.closest?.("[data-homa-settings-guide]")){event.preventDefault();homaCloseSettingsOverlay();openFinanceGuidePopup("home");return}
  if(event.target.closest?.("[data-homa-calendar-connect]")){event.preventDefault();location.href="/api/calendar/connect?return="+encodeURIComponent(location.pathname+location.search);return}
  if(event.target.closest?.("[data-homa-calendar-disconnect]")){event.preventDefault();const button=event.target.closest("[data-homa-calendar-disconnect]");button.disabled=true;try{const response=await fetch("/api/calendar/disconnect",{method:"POST",credentials:"include",headers:{"content-type":"application/json"}}),data=await response.json().catch(()=>({}));if(!response.ok||!data.success)throw Error(data.error||"قطع اتصال انجام نشد.");await homaSettingsCalendar()}catch(error){button.disabled=false;const status=document.getElementById("homa-calendar-connection-status");if(status)status.textContent=error.message||"قطع اتصال انجام نشد."}return}
- if(event.target.closest?.("[data-homa-settings-guide]")){event.preventDefault();homaCloseSettingsOverlay();openFinanceGuidePopup("home");return}
  if(event.target.closest?.("[data-homa-settings-save-financial]")){event.preventDefault();const form=document.getElementById("finance-settings-form");if(!form)return;const button=event.target.closest("[data-homa-settings-save-financial]");button.disabled=true;await submit({preventDefault(){},target:form});if(form.isConnected&&!form.querySelector(".finance-form-error")?.textContent)homaCloseSettingsOverlay();if(button.isConnected)button.disabled=false;return}
 },true);
-window.addEventListener("popstate",()=>{if(document.getElementById("homa-settings-overlay"))homaCloseSettingsOverlay(true)});
+document.addEventListener("submit",event=>{
+ const form=event.target;if(form?.id!=="homa-settings-profile-form")return;
+ event.preventDefault();const error=form.querySelector(".homa-settings-form-error"),button=form.querySelector('button[type="submit"]'),name=String(new FormData(form).get("display_name")||"").trim(),user=window.HomaCurrentUser||{},key=homaProfileStorageKey();
+ error.textContent="";if(!name||name.length>60){error.textContent="نام نمایشی را وارد کنید (حداکثر ۶۰ نویسه).";return}
+ if(!key){error.textContent="شناسه حساب در دسترس نیست؛ نام ذخیره نشد.";return}
+ button.disabled=true;try{localStorage.setItem(key,name);user.name=name;window.HomaCurrentUser=user;homaCloseSettingsOverlay();render();toast("نام نمایشی روی این دستگاه ذخیره شد.")}catch{error.textContent="ذخیره روی این دستگاه انجام نشد."}finally{if(button.isConnected)button.disabled=false}
+},true);
+document.addEventListener("popstate",()=>{if(document.getElementById("homa-settings-overlay"))homaCloseSettingsOverlay(true)});
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.getElementById("homa-settings-overlay"))homaCloseSettingsOverlay()});
 
 function legacySettings(){setTimeout(()=>void homaRefreshPushStatus(),0);return header("تنظیمات مالی","ترجیحات مالی این حساب")+'<section class="finance-section"><h3>زبان برنامه</h3><p class="finance-muted">زبان برنامه را از اینجا تغییر دهید.</p>'+btn("انتخاب زبان","language","secondary")+'</section>'+'<section class="finance-section finance-notification-settings"><h3>اعلان‌ها</h3><label class="finance-notification-toggle"><span>فعال‌سازی اعلان‌ها</span><input id="homa-push-toggle" type="checkbox" role="switch" '+((localStorage.getItem("homa-push-enabled")==="1")?"checked":"")+'></label><p id="homa-push-status" class="finance-muted" role="status" aria-live="polite">وضعیت اعلان در حال بررسی است…</p><p class="finance-muted">برای دریافت یادآوری هنگام بسته‌بودن برنامه، اجازه اعلان لازم است.</p><p class="finance-muted">در آیفون، ابتدا HomaAi را از گزینهٔ Add to Home Screen به صفحهٔ اصلی اضافه کنید.</p><button type="button" class="secondary" data-action="homa-push-test">ارسال اعلان آزمایشی (تست)</button></section>'+'<section class="finance-section"><h3>تنظیمات مالی</h3>'+formHelpButton()+'<form id="finance-settings-form" class="finance-form"><label>ارز پیش‌فرض<input name="default_currency" maxlength="3" pattern="[A-Za-z]{3}" value="'+esc(financeDefaultCurrency())+'" required></label><div class="finance-form-grid"><label>شروع هفته<select name="week_start">'+["یکشنبه","دوشنبه","سه‌شنبه","چهارشنبه","پنجشنبه","جمعه","شنبه"].map((x,i)=>'<option value="'+i+'" '+(Number(S.settings?.week_start)===i?"selected":"")+'>'+x+'</option>').join("")+'</select></label><label>تقویم<select name="calendar">'+[["gregory","میلادی"],["persian","هجری شمسی"],["islamic","هجری قمری"],["islamic-umalqura","قمری ام‌القری"]].map(x=>'<option value="'+x[0]+'" '+(financeCalendar()===x[0]?"selected":"")+'>'+x[1]+'</option>').join("")+'</select></label></div><button class="primary" type="button" data-form-submit>ذخیره تنظیمات مالی</button></form></section><section class="finance-section"><h3>حساب کاربری و امنیت</h3><p class="finance-muted">زبان، کشور، منطقه زمانی و امنیت حساب در تنظیمات اصلی هما مدیریت می‌شود.</p>'+btn("باز کردن تنظیمات حساب","open-account-settings","secondary")+'</section><section class="finance-section"><h3>جلسه کاربری</h3>'+btn("خروج از حساب","logout","text-action danger")+'</section>'}
