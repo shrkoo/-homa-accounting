@@ -90,3 +90,14 @@ body.homa-more-page-active .homa-more-card .finance-more-chevron{display:block!i
 .homa-account-dialog-confirm.is-danger{background:#d63a41!important;border-color:#d63a41!important;color:#fff!important}
 @media(max-width:380px){body.homa-settings-page-active .homa-settings-scroll,body.homa-more-page-active .homa-more-scroll,.homa-more-info-page .homa-more-info-scroll{padding-inline:12px!important}body.homa-settings-page-active .homa-settings-native-row,body.homa-more-page-active .homa-more-card>button{gap:9px!important;padding-inline:10px!important}body.homa-settings-page-active .homa-settings-native-copy .finance-more-label,body.homa-more-page-active .homa-more-card .finance-more-label{font-size:15px!important}body.homa-settings-page-active .homa-settings-native-value{font-size:12px!important}}
 @media(max-height:680px){body.homa-settings-page-active .homa-settings-scroll,body.homa-more-page-active .homa-more-scroll,.homa-more-info-page .homa-more-info-scroll{padding-top:8px!important}body.homa-settings-page-active .homa-settings-profile-hero{gap:3px!important;padding-top:2px!important;padding-bottom:8px!important}body.homa-settings-page-active .homa-settings-profile-avatar{width:100px!important;height:100px!important;min-width:100px!important;min-height:100px!important;flex-basis:100px!important}}
+
+/* Final More-row copy and minimum tap-target sizing. */
+body.homa-settings-page-active .homa-settings-back,
+body.homa-more-page-active .homa-more-back,
+.homa-more-info-page .homa-more-back{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important}
+body.homa-settings-page-active .homa-settings-topbar .finance-form-help,
+body.homa-more-page-active .homa-more-help{min-height:44px!important}
+body.homa-more-page-active .homa-more-row-copy{display:grid!important;flex:1 1 auto!important;gap:2px!important;min-width:0!important;text-align:right!important;white-space:normal!important}
+body.homa-more-page-active .homa-more-row-copy b{display:block!important;min-width:0!important;color:#173b2c!important;font:650 15px/1.45 Vazirmatn,Tahoma,sans-serif!important;overflow-wrap:anywhere!important}
+body.homa-more-page-active .homa-more-row-copy small{display:block!important;min-width:0!important;color:#7a8980!important;font:500 12px/1.35 Vazirmatn,Tahoma,sans-serif!important;overflow-wrap:anywhere!important}
+body.homa-settings-page-active .homa-settings-profile-avatar{width:112px!important;height:112px!important;min-width:112px!important;min-height:112px!important;flex-basis:112px!important}
