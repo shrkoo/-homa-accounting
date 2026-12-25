@@ -178,3 +178,14 @@ body .homa-personal-nav[data-testid="bottom-nav"] .homa-nav-ai-logo{display:none
 @media(max-width:360px){body .homa-personal-nav[data-testid="bottom-nav"] button{font-size:8px!important;letter-spacing:-.2px!important}body .homa-personal-nav[data-testid="bottom-nav"] button svg{width:18px!important;height:18px!important;flex-basis:18px!important}}
 
 .finance-activity-stats-entry{display:flex;justify-content:flex-start;padding:8px 14px 0;direction:rtl}.finance-activity-stats-entry button{min-width:76px;min-height:38px;padding:7px 18px;border:1px solid #cfe4d6;border-radius:12px;background:#eaf5ee;color:#146b4b;font:800 13px Vazirmatn,Tahoma,sans-serif;box-shadow:0 2px 8px rgba(20,87,63,.07)}
+
+/* The profile is portaled to body; hide the legacy auth/onboarding shell only while authenticated profile screens are open. */
+body.homa-more-page-active[data-app-state="app"] .auth-layout,
+body.homa-settings-page-active[data-app-state="app"] .auth-layout{display:none!important}
+body:not([data-app-state="app"])>.homa-more-page,
+body:not([data-app-state="app"])>.homa-settings-page,
+body:not([data-app-state="app"])>[data-homa-profile-portal-nav]{display:none!important}
+
+/* Keep the settings gear a clean, unfilled stroked icon in both light and shadow navigation. */
+body .homa-personal-nav[data-testid="bottom-nav"] button .homa-nav-settings-icon,
+body .homa-personal-nav[data-testid="bottom-nav"] button .homa-nav-settings-icon path{fill:none!important;stroke:currentColor!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important;overflow:visible!important}
