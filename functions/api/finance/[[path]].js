@@ -818,7 +818,7 @@ async function route(req,env,path){
  }
  if(resource==="notifications"){
   if(method==="GET"){const items=await rows(env,"SELECT n.id,n.title,n.body,n.created_at,n.read_at,n.related_type,n.related_id,r.occurrence_key FROM user_notifications n LEFT JOIN reminder_notification_log r ON r.notification_id=n.id WHERE n.user_id=? ORDER BY n.created_at DESC LIMIT ?",[user.id,Math.min(limit,100)]);return json({items,unreadCount:items.filter(x=>!x.read_at).length})}
-  if(method==="PATCH"){await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(t,user.id).run();return json({success:true})}
+  if(method==="PATCH"){const body=await req.json().catch(()=>({})),notificationId=String(body?.id||""),sourceType=String(body?.source_type||""),sourceId=String(body?.source_id||""),occurrenceKey=String(body?.occurrence_key||"");if(notificationId){await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND id=? AND read_at IS NULL").bind(t,user.id,notificationId).run();return json({success:true})}if(sourceType&&sourceId&&occurrenceKey){await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND id IN (SELECT notification_id FROM reminder_notification_log WHERE user_id=? AND source_type=? AND source_id=? AND occurrence_key=? AND notification_id IS NOT NULL) AND read_at IS NULL").bind(t,user.id,user.id,sourceType,sourceId,occurrenceKey).run();return json({success:true})}await env.DB.prepare("UPDATE user_notifications SET read_at=? WHERE user_id=? AND read_at IS NULL").bind(t,user.id).run();return json({success:true})}
  }
  if(resource==="accounts"){
   if(method==="GET"){
