@@ -45,9 +45,13 @@ try{
  }
  window.HomaMorePageMarkup=function(){
   try{
+   const user=window.HomaCurrentUser||{},identity=String(user.id||user.email||"").trim().toLowerCase(),photoKey=identity?"homa-profile-photo:"+identity:"";
+   let photo="";try{photo=photoKey?String(localStorage.getItem(photoKey)||""):"";if(photo==="__removed__")photo=""}catch{}
+   const name=String(user.name||"").trim()||String(user.email||"").split("@")[0].trim()||"نام ثبت نشده",email=String(user.email||"").trim()||"ایمیل ثبت نشده",initial=Array.from(name)[0]||"ه";
+   const avatar=photo?'<img src="'+photo.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="">':'<span>'+initial+'</span>';
    const row=(attrs,label,subtitle,path)=>'<button type="button" '+attrs+'><span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></span><span class="finance-more-label homa-more-row-copy"><b>'+label+'</b><small>'+subtitle+'</small></span><svg class="finance-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
-   const soon=(key,label,subtitle,path)=>row('data-action="homa-coming-soon" data-testid="'+key+'"',label,subtitle,path);
    return '<main class="homa-more-page" dir="rtl"><header class="homa-more-topbar"><button type="button" class="homa-more-back" data-action="home" aria-label="بازگشت">‹</button><h1>بیشتر</h1><span></span></header><div class="homa-more-scroll">'+
+    '<button type="button" class="homa-more-profile-card" data-action="profile"><span class="homa-more-profile-avatar">'+avatar+'</span><span class="homa-more-profile-copy"><b>'+name+'</b><small>'+email+'</small></span><svg class="finance-more-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>'+
     '<section class="homa-more-card finance-more-actions" aria-label="اقدامات مالی">'+
     row('data-action="plus-menu" data-testid="more-quick-actions"',"ثبت سریع","ثبت هزینه یا درآمد",'<path d="m13 2-9 12h7l-1 8 10-13h-7z"/>')+
     row('data-action="new-account" data-testid="more-add-account"',"افزودن حساب","ساخت حساب مالی",'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')+
@@ -55,16 +59,16 @@ try{
     row('data-action="export-csv" data-testid="more-export-report"',"خروجی گزارش","دریافت گزارش مالی",'<path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/>')+
     '</section>'+
     '<section class="homa-more-card finance-more-actions" aria-label="ابزارهای مالی">'+
-    soon("more-memory","حافظه مالی","مدیریت حافظهٔ مالی · به‌زودی",'<path d="M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z"/><path d="M9 9h6M9 13h6M9 17h3"/>')+
-    soon("more-life-map","نقشه زندگی مالی","نمای کلی مسیر مالی · به‌زودی",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/>')+
+    row('data-action="homa-memory" data-testid="more-memory"',"حافظه مالی","جست‌وجوی تراکنش‌ها، یادداشت‌ها و موارد تکرارشونده",'<path d="M8 4h8a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8a4 4 0 0 1 4-4Z"/><path d="M9 9h6M9 13h6M9 17h3"/>')+
+    row('data-action="homa-life-map" data-testid="more-life-map"',"نقشه زندگی مالی","هدف‌ها، مبلغ، مهلت و پیشرفت",'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4 4 4 14 0 18M12 3c-4 4-4 14 0 18"/>')+
     row('data-action="reminders" data-testid="more-reminders"',"یادآوری‌ها","مدیریت یادآوری‌های شما",'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>')+
     '</section>'+
-    '<section class="homa-more-card finance-more-actions" aria-label="حساب و پشتیبانی">'+
-    row('data-action="profile" data-testid="more-profile"',"پروفایل","عکس و اطلاعات حساب",'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>')+
-    row('data-action="settings" data-testid="more-settings"',"تنظیمات","تنظیمات مالی و امنیت برنامه",'<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.97 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.97a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h0A1.7 1.7 0 0 0 9.97 3.09V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l-.06-.06a2 2 0 1 1 2.83 2.83l.06.06a1.7 1.7 0 0 0-.34 1.87v0a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/>')+
-    row('data-action="homa-support" data-testid="more-support"',"راهنما و پشتیبانی","پرسش‌های متداول و راهنمای برنامه",'<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5v.1"/>')+
+    '<section class="homa-more-card finance-more-actions" aria-label="تنظیمات و پشتیبانی">'+
+    row('data-action="settings" data-testid="more-settings"',"تنظیمات","تنظیمات مالی و امنیت برنامه",'<circle cx="12" cy="12" r="3.2"/><path d="M19 15a7 7 0 0 0 0-6"/>')+
+    row('data-action="homa-support" data-testid="more-support"',"راهنما و پشتیبانی","راهنمای بخش‌ها و پرسش‌های متداول",'<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.6 1.4c-.9 1.1-2.2 1.4-2.2 3.1M12 17.5v.1"/>')+
+    row('data-action="homa-about" data-testid="more-about"',"درباره ما","معرفی برنامه و نسخهٔ فعلی",'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>')+
     '</section></div></main>';
-  }catch{return '<main class="homa-more-page" dir="rtl"><header class="homa-more-topbar"><h1>بیشتر</h1></header><div class="homa-more-scroll">این بخش موقتاً در دسترس نیست.</div></main>'}
+  }catch{return '<main class="homa-more-page" dir="rtl"><header class="homa-more-topbar"><h1>بیشتر</h1></header><div class="homa-more-scroll">نمایش این بخش با خطا روبه‌رو شد.</div></main>'}
  };
  function closeInfoPage(){try{infoPage?.remove();infoPage=null;body().classList.remove("homa-more-info-active")}catch{}}
  function openInfoPage(title,content,kind){
