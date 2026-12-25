@@ -429,7 +429,7 @@ function financeGoalReminderFormMarkup(g,c,x){try{return typeof window.HomaGoals
 function financeGoalReminderOccurrence(g){try{return typeof window.HomaGoalsReminder?.occurrence==="function"?window.HomaGoalsReminder.occurrence(g):financeGoalReminderOccurrenceLegacy(g)}catch(error){return financeGoalReminderOccurrenceLegacy(g)}}
 function openFinanceAssistant(question){
  if(homeGuideSeededOnly){S.assistantMessages=[];homeGuideSeededOnly=false}
- if(question){homaAssistantConversationId="";S.assistantPrompt=String(question);S.assistantMessages=[];S.assistantError="";S.assistantRetryQuestion=""}
+ if(question){S.assistantPrompt=String(question);S.assistantMessages=[];S.assistantError="";S.assistantRetryQuestion=""}
  S.sheet={kind:"assistant",item:null};render();
  requestAnimationFrame(()=>{const input=$("#finance-assistant-form [name=question]");if(input){input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length)}});
 }
