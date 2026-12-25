@@ -47,7 +47,7 @@ try{
   try{
    const user=window.HomaCurrentUser||{},identity=String(user.id||user.email||"").trim().toLowerCase(),photoKey=identity?"homa-profile-photo:"+identity:"";
    let photo="";try{photo=photoKey?String(localStorage.getItem(photoKey)||""):"";if(photo==="__removed__")photo=""}catch{}
-   const name=String(user.name||"").trim()||String(user.email||"").split("@")[0].trim()||"نام ثبت نشده",email=String(user.email||"").trim()||"ایمیل ثبت نشده",initial=Array.from(name)[0]||"ه";
+   const name=String(user.name||"").trim()||"نام ثبت نشده",email=String(user.email||"").trim()||"ایمیل ثبت نشده",initial=Array.from(name)[0]||"ه";
    const avatar=photo?'<img src="'+photo.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="">':'<span>'+initial+'</span>';
    const row=(attrs,label,subtitle,path)=>'<button type="button" '+attrs+'><span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg></span><span class="finance-more-label homa-more-row-copy"><b>'+label+'</b><small>'+subtitle+'</small></span><svg class="finance-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>';
    return '<main class="homa-more-page" dir="rtl"><header class="homa-more-topbar"><button type="button" class="homa-more-back" data-action="home" aria-label="بازگشت">‹</button><h1>بیشتر</h1><span></span></header><div class="homa-more-scroll">'+
