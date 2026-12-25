@@ -1909,6 +1909,14 @@ function persistFinanceCache(){
  try{sessionStorage.setItem("homa-finance-cache-v1:"+S.userId,JSON.stringify(cache))}
  catch{try{cache.transactions=cache.transactions.slice(0,300);cache.notifications=[];sessionStorage.setItem("homa-finance-cache-v1:"+S.userId,JSON.stringify(cache))}catch{}}
 }
+async function loadAllFinanceAccounts(){
+ const all=[];let offset=0;
+ for(let page=0;page<1000;page++){
+  const response=await api("accounts?limit=100&offset="+offset),items=Array.isArray(response.items)?response.items:[];
+  all.push(...items);if(items.length<100)break;offset+=items.length;
+ }
+ return [...new Map(all.map(item=>[String(item.id),item])).values()];
+}
 async function refresh(){
  try{const profile=await api("profile");if(profile.user_id){S.userId=String(profile.user_id);S.avatar=profile.avatar||null;try{const key=homaProfilePhotoStorageKey();if(key)localStorage.removeItem(key)}catch{}}}catch(error){console.error("Profile avatar refresh failed",error?.name||"Error")}
  await homaMigrateLegacyDisplayName();
@@ -1918,7 +1926,7 @@ async function refresh(){
  const hadSnapshot=S.accounts.length>0||S.transactions.length>0;
  S.loading=!hadSnapshot;S.error="";if(!S.sheet)render();
  try{
-  const r=await Promise.all([api("accounts?limit=100"),api("categories?limit=100"),api("settings"),api("transfers?limit=100"),api("notifications?limit=100"),api("checks?limit=200"),api("promissory-notes?limit=200")]);
+  const r=await Promise.all([loadAllFinanceAccounts().then(items=>({items})),api("categories?limit=100"),api("settings"),api("transfers?limit=100"),api("notifications?limit=100"),api("checks?limit=200"),api("promissory-notes?limit=200")]);
   S.notifications=r[4].items||[];financeGoalReminderTick();S.checks=r[5].items||[];S.promissoryNotes=r[6].items||[];S.unreadNotifications=Number(r[4].unreadCount||0);
   S.accounts=(Array.isArray(r[0].items)?r[0].items:Array.isArray(r[0].accounts)?r[0].accounts:[]).map(a=>({...a,id:String(a.id),name:a.name||a.account_name||a.display_name||"حساب"}));
   S.categories=r[1].items||[];await ensureExpenseCategories();S.settings=r[2].item||{};void financeBudgetSync();S.transfers=r[3].items||[];
