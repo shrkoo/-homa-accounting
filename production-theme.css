@@ -678,3 +678,40 @@ html body.homa-settings-page-active .homa-settings-profile-hero p{margin:0!impor
 .homa-profile-photo-preview img{width:100%;height:100%;object-fit:cover}
 .homa-profile-photo-editor button{width:100%}
 .homa-profile-photo-editor .homa-settings-muted-note{margin:0;text-align:center}
+
+/* Profile values and native controls inside the existing settings sheets. */
+html body.homa-settings-page-active .homa-settings-scroll{padding-bottom:calc(32px + env(safe-area-inset-bottom))!important}
+html body.homa-settings-page-active .finance-more-actions>button.homa-settings-native-row{height:66px!important;min-height:66px!important;max-height:66px!important}
+.homa-settings-back{background:#fff!important;border:1px solid #e0ece4!important;color:#14573f!important}
+.homa-settings-profile-avatar{position:relative;padding:0;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;width:94px;height:94px;flex:0 0 94px;font-size:32px}
+.homa-settings-profile-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.homa-settings-profile-avatar-edit{position:absolute;inset-inline-end:-1px;inset-block-end:0;width:29px;height:29px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#146b4b;color:#fff;font-size:14px}
+.homa-settings-card,.homa-settings-logout-card{border-radius:24px}
+.homa-settings-native-copy{flex:1 1 auto;min-width:0;display:grid;gap:2px;text-align:right}
+.homa-settings-native-copy .finance-more-label{flex:none!important;width:100%}
+.homa-settings-native-value{display:block;max-width:100%;color:#74837a;font:500 11px/1.45 Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+.homa-settings-topbar .finance-form-help{justify-self:end;min-height:34px;padding:0 12px;border:1px solid #d5e8dc;border-radius:18px;background:#eff7f1;color:#14573f;font:700 11px Vazirmatn,Tahoma,sans-serif;white-space:nowrap;direction:rtl}
+.homa-settings-dialog:before{content:"";flex:0 0 4px;width:42px;margin:9px auto 0;border-radius:99px;background:#d7e5dc}
+.homa-settings-dialog{animation:homaSettingsSheetIn .22s cubic-bezier(.2,.8,.2,1) both}
+.homa-settings-overlay{animation:homaSettingsBackdropIn .18s ease-out both}
+.homa-settings-overlay.is-closing{animation:homaSettingsBackdropOut .16s ease-in both}
+.homa-settings-overlay.is-closing .homa-settings-dialog{animation:homaSettingsSheetOut .16s ease-in both}
+.homa-settings-about .finance-form-help{width:100%;min-height:44px;margin-top:6px;border:1px solid #d6e8dc;border-radius:12px;background:#eff7f1;color:#14573f;font:700 12px Vazirmatn,Tahoma,sans-serif}
+.homa-settings-version{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid #e7ece8;border-radius:13px;background:#fff;color:#12302a;font-size:12px}
+.homa-settings-version b{direction:ltr;text-align:left;overflow-wrap:anywhere;font-size:10px;color:#68776f}
+.homa-settings-regional-card{margin-top:13px}
+.homa-settings-regional-card h4{margin:0;color:#12302a;font-size:13px}
+.homa-settings-regional-card #account-settings{width:100%;padding:0;border:0;background:transparent;box-shadow:none}
+.homa-settings-regional-card #account-settings .field{margin:10px 0}
+.homa-settings-regional-card #account-settings select,.homa-settings-regional-card #account-settings input{width:100%;min-height:44px;border:1px solid #dbe5de;border-radius:12px;background:#fff;color:#12302a}
+.homa-settings-regional-card #account-settings #save-settings{width:100%;min-height:46px;border:0;border-radius:12px;background:#146b4b;color:#fff;font:700 13px Vazirmatn,Tahoma,sans-serif}
+.homa-settings-regional-card #account-settings #confirm-country-defaults{width:100%;min-height:44px;border:1px solid #d6e8dc;border-radius:12px;background:#eff7f1;color:#14573f;font:700 12px Vazirmatn,Tahoma,sans-serif}
+.homa-settings-dialog-body #security-biometric-settings:not(.hidden):not([hidden]){display:grid!important;gap:10px}
+.homa-settings-dialog-body .security-change-pin:not(.hidden):not([hidden]){display:block!important}
+.homa-settings-dialog-body .security-auto-lock-field:not(.hidden):not([hidden]){display:grid!important;gap:8px}
+@keyframes homaSettingsBackdropIn{from{opacity:0}to{opacity:1}}
+@keyframes homaSettingsBackdropOut{from{opacity:1}to{opacity:0}}
+@keyframes homaSettingsSheetIn{from{opacity:.75;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes homaSettingsSheetOut{from{opacity:1;transform:translateY(0)}to{opacity:.7;transform:translateY(22px)}}
+
+html body.homa-settings-page-active .homa-settings-native-list.finance-more-actions{overflow:hidden!important}
