@@ -719,3 +719,15 @@ html body.homa-settings-page-active .homa-settings-native-list.finance-more-acti
 /* Shared avatar content: keep uploaded photos and email initials circular on every finance header. */
 .finance-avatar>img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
 .finance-avatar>span{display:grid;place-items:center;width:100%;height:100%}
+
+/* Profile editor: fixed title/back/help row and independently scrollable content above the app navigation. */
+.homa-profile-editor-dialog{max-height:min(92dvh,780px)!important;min-height:0!important}
+.homa-profile-editor-dialog>header.homa-profile-editor-topbar{display:grid!important;grid-template-columns:44px minmax(0,1fr) 76px!important;gap:8px!important;align-items:center!important;min-height:64px!important;padding:8px 14px!important;direction:ltr!important}
+.homa-profile-editor-dialog>header.homa-profile-editor-topbar h3{min-width:0!important;width:100%!important;text-align:center!important;font:800 17px/1.5 Vazirmatn,Tahoma,sans-serif!important}
+.homa-profile-editor-dialog>header.homa-profile-editor-topbar .homa-profile-editor-back{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;padding:0!important;border:1px solid #dce9df!important;border-radius:50%!important;background:#fff!important;color:#14573f!important;font:400 29px/1 Vazirmatn,Tahoma,sans-serif!important}
+.homa-profile-editor-dialog>header.homa-profile-editor-topbar .finance-form-help{justify-self:end!important;width:auto!important;min-width:64px!important;min-height:42px!important;padding:0 10px!important;border:1px solid #d4e6d9!important;border-radius:22px!important;background:#eff7f1!important;color:#14573f!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important;white-space:nowrap!important}
+.homa-profile-editor-dialog>.homa-settings-dialog-body{min-height:0!important;max-height:calc(92dvh - 66px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:14px 16px calc(28px + env(safe-area-inset-bottom))!important}
+.homa-profile-editor-dialog .homa-profile-photo-editor button,.homa-profile-editor-dialog .homa-settings-primary{min-height:48px!important}
+.homa-profile-editor-dialog .homa-profile-photo-preview{width:120px!important;height:120px!important;flex:0 0 120px!important}
+.homa-profile-editor-dialog .homa-settings-form-status{margin:0;color:#146b4b;font-size:12px;line-height:1.7}
+.homa-profile-editor-dialog .homa-settings-form-error{min-height:0;line-height:1.7}
