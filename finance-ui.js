@@ -709,7 +709,7 @@ document.body.addEventListener("input",event=>{const input=event.target;if(!inpu
 
 function homaProfileStorageKey(user=window.HomaCurrentUser||{}){const identity=String(user.id||user.email||"").trim().toLowerCase();return identity?"homa-profile-display-name:"+identity:""}
 function homaProfilePhotoStorageKey(user=window.HomaCurrentUser||{}){const identity=String(user.id||user.email||"").trim().toLowerCase();return identity?"homa-profile-photo:"+identity:""}
-function homaProfilePhoto(user=window.HomaCurrentUser||{}){try{if(S.avatar)return S.avatar;const key=homaProfilePhotoStorageKey(user),saved=key?localStorage.getItem(key):null;if(saved==="__removed__")return null;if(saved)return saved}catch{}return null}
+function homaProfilePhoto(){return S.avatar||null}
 function getAvatarContent(user=window.HomaCurrentUser||{}){try{const photo=homaProfilePhoto(user);if(photo)return '<img src="'+esc(photo)+'" alt="">';const email=String(user.email||"").trim(),letter=Array.from(email)[0]||"H";return '<span>'+esc(letter.toUpperCase())+'</span>'}catch{return '<span>H</span>'}}
 function homaProfileLetter(user=window.HomaCurrentUser||{}){const email=String(user.email||"").trim();return Array.from(email)[0]?.toUpperCase()||"H"}
 function homaProfileAvatarMarkup(){return getAvatarContent()}window.HomaProfileAvatarMarkup=homaProfileAvatarMarkup;
@@ -1911,7 +1911,7 @@ function persistFinanceCache(){
  catch{try{cache.transactions=cache.transactions.slice(0,300);cache.notifications=[];sessionStorage.setItem("homa-finance-cache-v1:"+S.userId,JSON.stringify(cache))}catch{}}
 }
 async function refresh(){
- try{const profile=await api("profile");if(profile.user_id){S.userId=String(profile.user_id);S.avatar=profile.avatar||null}}catch(error){console.error("Profile avatar refresh failed",error?.name||"Error")}
+ try{const profile=await api("profile");if(profile.user_id){S.userId=String(profile.user_id);S.avatar=profile.avatar||null;try{const key=homaProfilePhotoStorageKey();if(key)localStorage.removeItem(key)}catch{}}}catch(error){console.error("Profile avatar refresh failed",error?.name||"Error")}
  await homaMigrateLegacyDisplayName();
  if(S.userId)await financeGoalsServerSync();
  financeGoalReminderTick();
