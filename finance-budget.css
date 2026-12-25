@@ -1,0 +1,445 @@
+
+/* Budget form only. All rules are isolated to the budgeting sheet. */
+#finance-sheet-root .finance-budget-form-sheet{display:flex!important;flex-direction:column!important;width:100%!important;max-height:min(90dvh,820px)!important;height:auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:env(safe-area-inset-bottom)!important}
+#finance-sheet-root .finance-budget-sheet-heading{display:flex!important;flex:0 0 auto!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;padding:12px 20px 14px!important}
+#finance-sheet-root .finance-budget-heading-copy{display:flex!important;flex:1 1 auto!important;min-width:0!important;flex-direction:column!important;align-items:center!important;gap:3px!important}
+#finance-sheet-root .finance-budget-heading-copy h3{margin:0!important;color:#24312B!important;font-size:18px!important;font-weight:800!important;text-align:center!important}
+#finance-sheet-root .finance-budget-month-label{color:#87918B!important;font-size:11px!important;line-height:1.6!important}
+#finance-sheet-root .finance-budget-guide-pill{min-height:30px!important;padding:3px 14px!important;border:1px solid #168653!important;border-radius:999px!important;background:transparent!important;color:#168653!important;font:700 12px/1.5 Vazirmatn,sans-serif!important}
+#finance-sheet-root .finance-budget-guide-pill:active{background:#E8F5ED!important}
+#finance-sheet-root .finance-budget-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;overflow:hidden!important}
+#finance-sheet-root .finance-budget-form-scroll{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:8px 20px 20px!important}
+#finance-sheet-root .finance-budget-field{display:flex!important;flex-direction:column!important;gap:5px!important;margin:0 0 15px!important;min-width:0!important}
+#finance-sheet-root .finance-budget-field-title{display:flex!important;align-items:center!important;gap:8px!important;color:#24312B!important;font-size:13px!important;font-weight:700!important}
+#finance-sheet-root .finance-budget-form-icon{display:inline-grid!important;place-items:center!important;width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:10px!important;background:#EAF5EE!important;color:#146B4B!important}
+#finance-sheet-root .finance-budget-form-icon svg{width:18px!important;height:18px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+#finance-sheet-root .finance-budget-form-sheet .finance-goals-input-wrap{display:flex!important;align-items:center!important;min-height:48px!important;border:1px solid #DCE8DF!important;border-radius:13px!important;background:#fff!important;padding-inline:12px!important}
+#finance-sheet-root .finance-budget-form-sheet .finance-goals-input-wrap input{width:100%!important;min-width:0!important;height:46px!important;border:0!important;outline:0!important;background:transparent!important;color:#24312B!important;font:600 15px Vazirmatn,sans-serif!important}
+#finance-sheet-root .finance-budget-form-sheet .finance-goals-input-wrap i{flex:0 0 auto!important;color:#7B8B81!important;font-size:11px!important;font-style:normal!important}
+#finance-sheet-root .finance-budget-amount-words{display:block!important;max-width:100%!important;min-height:0!important;max-height:2.9em!important;margin:0!important;padding:0!important;overflow:hidden!important;color:#87918B!important;font:400 13px/1.45 Vazirmatn,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#finance-sheet-root .finance-budget-amount-words:empty{display:none!important}
+#finance-sheet-root .finance-budget-category-heading{margin:8px 0 12px!important;color:#24312B!important;font-size:14px!important;font-weight:800!important}
+#finance-sheet-root .finance-budget-category-heading em{color:#87918B!important;font-size:11px!important;font-style:normal!important;font-weight:400!important}
+#finance-sheet-root .finance-budget-cap-warning{display:block!important;min-height:0!important;margin:0!important;color:#B7791F!important;font-size:11px!important;line-height:1.6!important}
+#finance-sheet-root .finance-budget-cap-warning:empty{display:none!important}
+#finance-sheet-root .finance-budget-live-summary{display:grid!important;gap:6px!important;margin:10px 0 8px!important;padding:13px 14px!important;border:1px solid #DCEFE3!important;border-radius:16px!important;background:#EFF8F2!important;color:#345D46!important;font-size:12px!important;line-height:1.7!important}
+#finance-sheet-root .finance-budget-live-summary p{display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:8px!important;margin:0!important}
+#finance-sheet-root .finance-budget-live-summary b{font-weight:800!important;text-align:left!important;overflow-wrap:anywhere!important}
+#finance-sheet-root .finance-budget-live-summary small{display:none!important;color:#B7791F!important;font-size:11px!important;font-weight:700!important}
+#finance-sheet-root .finance-budget-live-summary.is-warning{border-color:#F0D8A8!important;background:#FFF8E9!important;color:#805B20!important}
+#finance-sheet-root .finance-budget-live-summary.is-warning small{display:block!important}
+#finance-sheet-root .finance-budget-form-error{margin:0!important;color:#B7791F!important;font-size:11px!important;line-height:1.6!important}
+#finance-sheet-root .finance-budget-save-dock{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;gap:8px!important;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;border-top:1px solid #E8EEE9!important;background:#fff!important}
+#finance-sheet-root .finance-budget-save-dock .finance-goals-save{width:100%!important;min-height:54px!important;height:54px!important;margin:0!important;border:0!important;border-radius:16px!important;background:#DCEFE3!important;color:#789181!important;font-size:15px!important;font-weight:800!important;box-shadow:none!important}
+#finance-sheet-root .finance-budget-save-dock .finance-goals-save.is-ready{background:linear-gradient(105deg,#146B4B 0%,#1A7F59 100%)!important;color:#fff!important}
+#finance-sheet-root .finance-budget-save-dock .finance-goals-save:disabled{opacity:1!important;cursor:not-allowed!important}
+#finance-sheet-root .finance-budget-delete{width:100%!important;min-height:42px!important;border:1px solid #F0D6D6!important;border-radius:13px!important;background:#fff!important;color:#B84B4B!important;font-weight:700!important}
+@media(max-height:640px){#finance-sheet-root .finance-budget-form-sheet{max-height:94dvh!important}#finance-sheet-root .finance-budget-form-scroll{padding-top:4px!important;padding-bottom:12px!important}#finance-sheet-root .finance-budget-sheet-heading{padding-top:8px!important;padding-bottom:8px!important}}
+
+/* Budget result screen only; the no-budget empty state keeps its current presentation. */
+body.finance-screen-active.finance-budgets-active .finance-budget-viewport:has(.finance-budget-overview){background:#F4FAF6!important;padding-top:8px!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-page:has(.finance-budget-overview){border:0!important;border-radius:0!important;box-shadow:none!important;background:#F4FAF6!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-content:has(.finance-budget-overview){gap:14px!important;padding:10px 16px 24px!important;background:transparent!important;overflow-y:auto!important;overscroll-behavior-y:contain!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-overview{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;gap:8px!important;width:100%!important;padding:4px 0!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-ring{width:200px!important;height:200px!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-ring-center strong{font-size:36px!important;font-weight:850!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-ring-center strong.is-green{color:#146B4B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-ring-center strong.is-amber{color:#D98A1B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-ring-center strong.is-red{color:#D63A41!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-amount-caption{margin-top:0!important;color:#77847C!important;font-size:11px!important;line-height:1.5!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-amount-line{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-width:0!important;color:#24312B!important;font-size:13px!important;font-weight:750!important;direction:rtl!important;overflow-wrap:anywhere!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-amount-line b{font-weight:800!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-amount-line span{color:#9AA69F!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-progress{display:block!important;flex:0 0 auto!important;width:100%!important;height:12px!important;margin:3px 0 0!important;overflow:hidden!important;border-radius:999px!important;background:#E7EDE9!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-progress>i{display:block!important;width:100%!important;height:100%!important;overflow:hidden!important;border-radius:999px!important;background:transparent!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em{display:block!important;height:100%!important;min-width:0!important;border-radius:999px!important;background:linear-gradient(90deg,#146B4B 0%,#1A7F59 100%)!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-amber>i>em{background:linear-gradient(90deg,#D98A1B 0%,#E8A43D 100%)!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-red>i>em{background:linear-gradient(90deg,#D63A41 0%,#E45A60 100%)!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line{align-self:flex-start!important;width:100%!important;margin:0!important;text-align:right!important;font-size:12px!important;font-weight:750!important;line-height:1.7!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-green{color:#146B4B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-amber{color:#D98A1B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-red{color:#D63A41!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-categories{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0!important;padding:14px!important;border:1px solid #E8EEE9!important;border-radius:20px!important;background:#FFFFFF!important;box-shadow:0 6px 20px rgba(24,66,42,.045)!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-categories h2{margin:0 0 8px!important;color:#34453B!important;font-size:13px!important;font-weight:850!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-row{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;min-height:62px!important;padding:8px 0!important;border-bottom:1px solid #EFF3F0!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-row:last-child{border-bottom:0!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-icon{display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:13px!important;background:var(--budget-icon-bg,#EAF5EE)!important;color:var(--budget-icon-color,#146B4B)!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-icon svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-copy{display:flex!important;min-width:0!important;flex-direction:column!important;gap:7px!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-copy>b{overflow:hidden!important;color:#34453B!important;font-size:12px!important;font-weight:750!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-progress{display:block!important;width:100%!important;height:6px!important;overflow:hidden!important;border-radius:999px!important;background:#EDF1EE!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em{display:block!important;height:100%!important;min-width:0!important;border-radius:999px!important;background:#16845B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-amber{background:#D98A1B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-red{background:#D63A41!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats{display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong{font-size:12px!important;font-weight:850!important;white-space:nowrap!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong.is-green{color:#146B4B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong.is-amber{color:#D98A1B!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong.is-red{color:#D63A41!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-category-stats small{max-width:130px!important;color:#87918B!important;font-size:9px!important;line-height:1.5!important;text-align:left!important;overflow-wrap:anywhere!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-no-caps{margin:0!important;padding:4px 0!important;color:#7D8982!important;font-size:12px!important;text-align:center!important}
+body.finance-screen-active.finance-budgets-active .finance-budget-manage{flex:0 0 56px!important;width:100%!important;min-height:56px!important;height:56px!important;margin:0!important;border:0!important;border-radius:18px!important;background:#D9F0E4!important;color:#14573F!important;font-size:15px!important;font-weight:850!important}
+@media(max-width:360px){body.finance-screen-active.finance-budgets-active .finance-budget-content:has(.finance-budget-overview){padding-inline:12px!important}body.finance-screen-active.finance-budgets-active .finance-budget-ring{width:190px!important;height:190px!important}body.finance-screen-active.finance-budgets-active .finance-budget-category-stats small{max-width:112px!important;font-size:8px!important}}
+
+/* Monthly budget form header/layout repair. */
+#finance-sheet-root .finance-budget-form-sheet{height:min(94dvh,820px)!important;max-height:94dvh!important;min-height:0!important;padding-bottom:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#finance-sheet-root .finance-budget-sheet-handle{display:none!important}
+#finance-sheet-root .finance-budget-sheet-heading{position:static!important;display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;height:auto!important;min-height:0!important;margin:0!important;padding:16px 20px 8px!important;border-bottom:1px solid #E5EBE7!important;overflow:visible!important}
+#finance-sheet-root .finance-budget-heading-copy{display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-width:0!important;position:static!important}
+#finance-sheet-root .finance-budget-heading-title-row{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;direction:rtl!important;position:static!important}
+#finance-sheet-root .finance-budget-heading-title-row h3{display:block!important;flex:1 1 auto!important;min-width:0!important;margin:0!important;color:#24312B!important;font:800 24px/1.35 Vazirmatn,sans-serif!important;text-align:right!important;white-space:nowrap!important;overflow:visible!important}
+#finance-sheet-root .finance-budget-heading-title-row .finance-budget-close{display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#EEF3EF!important;color:#42534A!important;font-size:26px!important;line-height:1!important}
+#finance-sheet-root .finance-budget-month-label{display:block!important;flex:0 0 auto!important;width:100%!important;margin:0!important;color:#87918B!important;font:400 13px/1.6 Vazirmatn,sans-serif!important;text-align:right!important;white-space:normal!important;position:static!important}
+#finance-sheet-root .finance-budget-guide-pill{display:inline-flex!important;align-items:center!important;justify-content:center!important;align-self:flex-start!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0 20px!important;border:1px solid #168653!important;border-radius:999px!important;background:transparent!important;color:#168653!important;font:700 13px/1 Vazirmatn,sans-serif!important;white-space:nowrap!important;position:static!important}
+#finance-sheet-root .finance-budget-form{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;overflow:hidden!important}
+#finance-sheet-root .finance-budget-form-scroll{display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important}
+#finance-sheet-root .finance-budget-live-summary.is-hidden{display:none!important}
+#finance-sheet-root .finance-budget-live-summary b{direction:rtl!important;unicode-bidi:plaintext!important;text-align:right!important;white-space:normal!important}
+#finance-sheet-root .finance-budget-amount-words{font-size:13px!important;color:#87918B!important}
+#finance-sheet-root .finance-budget-amount-words:empty{display:none!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"]{position:fixed!important;z-index:2147483000!important;inset:0!important}
+@media(max-height:640px){#finance-sheet-root .finance-budget-form-sheet{height:94dvh!important;max-height:94dvh!important}#finance-sheet-root .finance-budget-sheet-heading{padding:16px 20px 8px!important}}
+
+/* Compact month + guide row; preserve the working header flex layout. */
+#finance-sheet-root .finance-budget-sheet-heading{gap:5px!important;padding:10px 20px 7px!important}
+#finance-sheet-root .finance-budget-heading-copy{gap:5px!important}
+#finance-sheet-root .finance-budget-month-guide-row{display:flex!important;flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-width:0!important;direction:rtl!important;position:static!important}
+#finance-sheet-root .finance-budget-month-guide-row .finance-budget-month-label{display:block!important;flex:1 1 auto!important;min-width:0!important;width:auto!important;margin:0!important;text-align:right!important;white-space:nowrap!important}
+#finance-sheet-root .finance-budget-month-guide-row .finance-budget-guide-pill{display:inline-flex!important;align-self:center!important;flex:0 0 auto!important;height:40px!important;min-height:40px!important;padding:0 20px!important;white-space:nowrap!important}
+@media(max-height:640px){#finance-sheet-root .finance-budget-sheet-heading{padding:10px 20px 7px!important}}
+
+
+/* Budget result screen refinement: isolated from the form and empty state. */
+html body.finance-screen-active.finance-budgets-active .finance-budget-viewport:has(.finance-budget-overview){
+ box-sizing:border-box!important;min-height:100dvh!important;padding:env(safe-area-inset-top) 0 calc(var(--finance-nav-height,64px) + env(safe-area-inset-bottom))!important;background:#F4FAF6!important;overflow-x:hidden!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-page:has(.finance-budget-overview){
+ display:flex!important;flex-direction:column!important;min-height:calc(100dvh - env(safe-area-inset-top) - var(--finance-nav-height,64px))!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#F4FAF6!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-header:has(+.finance-budget-content .finance-budget-overview){
+ display:grid!important;grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;justify-content:initial!important;gap:8px!important;flex:0 0 56px!important;width:100%!important;height:56px!important;min-height:56px!important;margin:0!important;padding:0 16px!important;direction:rtl!important;background:#F4FAF6!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-header:has(+.finance-budget-content .finance-budget-overview)>button.finance-budget-back{
+ display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border:1px solid #DCEBE1!important;border-radius:14px!important;background:#FFFFFF!important;color:#24312B!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-back svg{
+ display:block!important;flex:0 0 24px!important;width:24px!important;height:24px!important;min-width:24px!important;min-height:24px!important;overflow:visible!important;fill:none!important;stroke:#24312B!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-header:has(+.finance-budget-content .finance-budget-overview)>h1{
+ min-width:0!important;margin:0!important;color:#24312B!important;font:800 21px/1.35 Vazirmatn,sans-serif!important;text-align:right!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-result-guide{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:76px!important;height:40px!important;min-height:40px!important;margin:0!important;padding:0 16px!important;border:1px solid #168653!important;border-radius:999px!important;background:transparent!important;color:#168653!important;font:700 13px/1 Vazirmatn,sans-serif!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-content:has(.finance-budget-overview){
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:16px!important;min-width:0!important;min-height:0!important;margin:0!important;padding:4px 16px 20px!important;background:transparent!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-overview{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;gap:7px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring{
+ position:relative!important;display:block!important;flex:0 0 190px!important;width:190px!important;height:190px!important;margin:0 auto!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring>svg{
+ display:block!important;width:100%!important;height:100%!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-arc{
+ filter:drop-shadow(0 3px 4px rgba(20,107,75,.22))!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-arc.is-amber{filter:drop-shadow(0 3px 4px rgba(217,138,27,.2))!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-arc.is-red{filter:drop-shadow(0 3px 4px rgba(214,58,65,.2))!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-center{
+ position:absolute!important;inset:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;pointer-events:none!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-center strong{
+ display:block!important;margin:0!important;padding:0!important;color:#0B1F1A!important;font:800 40px/1.2 Vazirmatn,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;font-variant-numeric:proportional-nums!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-ring-center span{
+ color:#77847C!important;font:400 14px/1.6 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-caption{
+ display:block!important;margin:0!important;color:#77847C!important;font:400 13px/1.5 Vazirmatn,sans-serif!important;text-align:center!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-line{
+ display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:0!important;color:#0B1F1A!important;font:800 clamp(15px,5.1vw,20px)/1.5 Vazirmatn,sans-serif!important;letter-spacing:0!important;word-spacing:0!important;overflow:visible!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate{
+ display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:center!important;gap:0 7px!important;max-width:100%!important;min-width:0!important;direction:ltr!important;unicode-bidi:isolate!important;text-align:center!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate strong,
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate b{
+ color:#0B1F1A!important;font-weight:800!important;font-size:inherit!important;letter-spacing:0!important;word-spacing:0!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate span{color:#0B1F1A!important;font-weight:800!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-words{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;width:100%!important;max-width:100%!important;min-width:0!important;color:#87918B!important;text-align:center!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-words small{
+ display:block!important;max-width:100%!important;max-height:2.9em!important;overflow:hidden!important;color:#87918B!important;font:400 13px/1.45 Vazirmatn,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;text-align:center!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress{
+ display:block!important;flex:0 0 14px!important;width:100%!important;height:14px!important;margin:3px 0 0!important;overflow:hidden!important;border-radius:999px!important;background:#E3EAE6!important;direction:rtl!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i{
+ display:block!important;width:100%!important;height:100%!important;overflow:hidden!important;border-radius:999px!important;background:transparent!important;direction:rtl!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em{
+ display:block!important;height:100%!important;min-width:0!important;margin-inline-start:auto!important;border-radius:999px!important;background:linear-gradient(90deg,#146B4B 0%,#1FA672 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-amber>i>em{background:linear-gradient(90deg,#D98A1B 0%,#E8A43D 100%)!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-red>i>em{background:linear-gradient(90deg,#D63A41 0%,#E45A60 100%)!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-block{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;width:100%!important;min-width:0!important;margin:0!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line{
+ width:100%!important;margin:0!important;color:#14573F!important;font:800 14px/1.6 Vazirmatn,sans-serif!important;text-align:right!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-red{color:#D63A41!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-block>small{
+ display:block!important;width:100%!important;color:#87918B!important;font:400 13px/1.5 Vazirmatn,sans-serif!important;text-align:right!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-categories{
+ display:block!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;margin:0!important;padding:12px 14px!important;border:1px solid #E8EEE9!important;border-radius:20px!important;background:#FFFFFF!important;box-shadow:0 6px 20px rgba(24,66,42,.045)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-categories h2{
+ margin:0 0 7px!important;color:#34453B!important;font:800 13px/1.6 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-row{
+ display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;min-height:62px!important;padding:8px 0!important;border-bottom:1px solid #EFF3F0!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-row:last-child{border-bottom:0!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-icon{
+ display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:13px!important;background:var(--budget-icon-bg,#EAF5EE)!important;color:var(--budget-icon-color,#146B4B)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-icon svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-copy{display:flex!important;min-width:0!important;flex-direction:column!important;gap:7px!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-copy>b{overflow:hidden!important;color:#34453B!important;font:700 12px/1.5 Vazirmatn,sans-serif!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress{display:block!important;width:100%!important;height:6px!important;overflow:hidden!important;border-radius:999px!important;background:#E3EAE6!important;direction:rtl!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em{display:block!important;height:100%!important;min-width:0!important;margin-inline-start:auto!important;border-radius:999px!important;background:linear-gradient(90deg,#146B4B 0%,#1FA672 100%)!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-amber{background:linear-gradient(90deg,#D98A1B 0%,#E8A43D 100%)!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-red{background:linear-gradient(90deg,#D63A41 0%,#E45A60 100%)!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-stats{display:flex!important;min-width:0!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong{color:#146B4B!important;font:800 12px/1.4 Vazirmatn,sans-serif!important;white-space:nowrap!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong.is-amber{color:#D98A1B!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-stats strong.is-red{color:#D63A41!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-stats small{max-width:120px!important;color:#87918B!important;font:400 9px/1.5 Vazirmatn,sans-serif!important;text-align:left!important;overflow-wrap:anywhere!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-no-caps{margin:0!important;padding:4px 0!important;color:#7D8982!important;font:400 13px/1.6 Vazirmatn,sans-serif!important;text-align:center!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-manage{
+ display:block!important;flex:0 0 56px!important;width:100%!important;min-height:56px!important;height:56px!important;margin:8px 0 0!important;padding:0 16px!important;border:0!important;border-radius:18px!important;background:#D9F0E4!important;color:#14573F!important;font:800 15px/1.5 Vazirmatn,sans-serif!important
+}
+/* The shared budget guide is a centered, blurred modal; other guide screens are untouched. */
+.finance-guide-modal-overlay[data-guide-kind="budget"]{
+ position:fixed!important;z-index:2147483000!important;inset:0!important;display:grid!important;place-items:center!important;padding:20px!important;background:rgba(13,31,22,.34)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
+}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-backdrop{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important
+}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet{
+ position:relative!important;z-index:1!important;width:min(100%,440px)!important;max-width:440px!important;max-height:82dvh!important;overflow:auto!important;padding:20px 18px calc(20px + env(safe-area-inset-bottom))!important;border:1px solid #DCEBE1!important;border-radius:24px!important;background:#F8FBF8!important;box-shadow:0 18px 54px rgba(17,52,32,.2)!important;color:#24312B!important
+}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet header strong{color:#24312B!important;font:800 17px/1.5 Vazirmatn,sans-serif!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet>p{color:#68776E!important;font:400 13px/1.7 Vazirmatn,sans-serif!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet .finance-guide-steps{margin:10px 0 16px!important;padding:0!important;list-style:none!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet .finance-guide-steps li{display:flex!important;align-items:flex-start!important;gap:10px!important;margin:10px 0!important;padding:0!important;color:#34453B!important;font:400 13px/1.8 Vazirmatn,sans-serif!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-guide-step-number{display:grid!important;place-items:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:50%!important;background:#E2F2E8!important;color:#146B4B!important;font-weight:800!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-guide-ai-button{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:100%!important;min-height:48px!important;margin-top:12px!important;border:1px solid #168653!important;border-radius:999px!important;background:transparent!important;color:#168653!important;font:800 13px/1.5 Vazirmatn,sans-serif!important
+}
+@media(max-width:360px){
+ html body.finance-screen-active.finance-budgets-active .finance-budget-header:has(+.finance-budget-content .finance-budget-overview){gap:6px!important;padding-inline:12px!important}
+ html body.finance-screen-active.finance-budgets-active .finance-budget-header:has(+.finance-budget-content .finance-budget-overview)>h1{font-size:19px!important}
+ html body.finance-screen-active.finance-budgets-active .finance-budget-result-guide{min-width:68px!important;padding-inline:12px!important}
+ html body.finance-screen-active.finance-budgets-active .finance-budget-content:has(.finance-budget-overview){padding-inline:12px!important}
+}
+
+/* Final RTL alignment and status refinements for the result screen only. */
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em{
+ margin-right:0!important;margin-left:auto!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress>i>em{
+ background:linear-gradient(270deg,#146B4B 0%,#1FA672 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-amber>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-amber{
+ background:linear-gradient(270deg,#D98A1B 0%,#E8A43D 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-progress.is-red>i>em,
+html body.finance-screen-active.finance-budgets-active .finance-budget-category-progress em.is-red{
+ background:linear-gradient(270deg,#D63A41 0%,#E45A60 100%)!important
+}
+html body.finance-screen-active.finance-budgets-active .finance-budget-remaining-line.is-amber{color:#D98A1B!important}
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate strong,
+html body.finance-screen-active.finance-budgets-active .finance-budget-amount-isolate b{
+ min-width:0!important;overflow-wrap:anywhere!important
+}
+
+
+/* Budget result now uses the same normal-flow page wrapper as Accounts. */
+html:has(body.finance-screen-active.finance-budgets-active){height:auto!important;min-height:100%!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
+html body.finance-screen-active.finance-budgets-active{display:block!important;position:relative!important;height:auto!important;min-height:100dvh!important;max-height:none!important;margin:0!important;padding:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important;background:#F4FAF6!important}
+html body.finance-screen-active.finance-budgets-active::before,
+html body.finance-screen-active.finance-budgets-active::after{display:none!important;content:none!important}
+html body.finance-screen-active.finance-budgets-active .auth-layout,
+html body.finance-screen-active.finance-budgets-active .form-side,
+html body.finance-screen-active.finance-budgets-active #account-dashboard,
+html body.finance-screen-active.finance-budgets-active #finance-app-root,
+html body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-view[data-finance-panel="budget"]{
+ box-sizing:border-box!important;position:relative!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;border-radius:0!important;background:#F4FAF6!important;box-shadow:none!important;transform:none!important;transform-style:flat!important;perspective:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important;contain:none!important
+}
+html body.finance-screen-active.finance-budgets-active .form-side{display:block!important;justify-content:flex-start!important;align-items:stretch!important;padding-top:0!important}
+html body.finance-screen-active.finance-budgets-active #finance-app-root{display:block!important;padding:0 0 0!important}
+html body.finance-screen-active.finance-budgets-active #finance-app-root>.finance-view[data-finance-panel="budget"]{width:100%!important;max-width:none!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:16px!important;
+ width:100%!important;max-width:760px!important;min-width:0!important;min-height:100dvh!important;
+ margin:0 auto!important;padding:10px 14px calc(104px + env(safe-area-inset-bottom))!important;
+ overflow:visible!important;border:0!important;border-radius:0!important;background:#F4FAF6!important;
+ color:#173b2b!important;box-shadow:none!important;direction:rtl!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .homa-accounts-header{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;
+ width:100%!important;min-width:0!important;margin:0!important;padding:0!important;background:transparent!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .homa-accounts-heading{
+ display:flex!important;align-items:center!important;gap:10px!important;min-width:0!important;flex:1 1 auto!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .homa-accounts-heading h1{
+ margin:0!important;color:#162D3D!important;font:850 21px/1.45 Vazirmatn,sans-serif!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .homa-accounts-back{
+ display:grid!important;place-items:center!important;flex:0 0 44px!important;width:44px!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0!important;border:1px solid #E1ECE5!important;border-radius:13px!important;background:#fff!important;color:#22583B!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .homa-accounts-back svg{display:block!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-result-guide{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;width:auto!important;min-width:76px!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:0 15px!important;border:1.5px solid #146B4B!important;border-radius:999px!important;background:transparent!important;color:#146B4B!important;
+ font:800 13px/1 Vazirmatn,sans-serif!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-content{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:16px!important;
+ width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;background:transparent!important;
+ overflow:visible!important;overscroll-behavior:unset!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-overview{gap:7px!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-caption{color:#87918B!important;font-size:12px!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-line{width:100%!important;min-width:0!important;text-align:center!important;overflow-wrap:anywhere!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate{
+ display:flex!important;flex-wrap:wrap!important;align-items:baseline!important;justify-content:center!important;gap:6px!important;
+ color:#0B1F1A!important;font:800 20px/1.6 Vazirmatn,sans-serif!important;direction:rtl!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate strong,
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate bdi{color:#0B1F1A!important;font-weight:800!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate span{font-weight:700!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-categories{
+ display:block!important;flex:0 0 auto!important;width:100%!important;min-width:0!important;margin:0!important;padding:16px!important;
+ border:1px solid #E8EEE9!important;border-radius:20px!important;background:#fff!important;box-shadow:0 6px 20px rgba(24,66,42,.045)!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-categories h2{
+ margin:0 0 8px!important;color:#34453B!important;font:600 15px/1.6 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row{
+ display:grid!important;grid-template-columns:40px minmax(0,1fr) auto!important;align-items:center!important;gap:10px!important;
+ min-height:64px!important;height:64px!important;padding:0!important;border-bottom:1px solid #EFF3F0!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row:last-of-type{border-bottom:0!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-icon{
+ display:grid!important;place-items:center!important;width:40px!important;height:40px!important;border-radius:13px!important;background:#EAF5EE!important;color:#146B4B!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-icon svg{width:21px!important;height:21px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-copy{display:flex!important;flex-direction:column!important;gap:6px!important;min-width:0!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-copy>b,
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-expense-name>b{
+ display:block!important;min-width:0!important;overflow:hidden!important;color:#34453B!important;font:700 12px/1.5 Vazirmatn,sans-serif!important;text-overflow:ellipsis!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-progress{
+ display:block!important;width:100%!important;height:6px!important;overflow:hidden!important;border-radius:999px!important;background:#EDF1EE!important;direction:rtl!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-progress em{
+ display:block!important;height:100%!important;min-width:0!important;border-radius:999px!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-stats{
+ display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;min-width:0!important;text-align:left!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-stats strong{font:800 13px/1.4 Vazirmatn,sans-serif!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-stats small{
+ max-width:126px!important;color:#87918B!important;font:400 9px/1.5 Vazirmatn,sans-serif!important;text-align:left!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-expense-name{min-width:0!important;overflow:hidden!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-expense-stats{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:1px!important;min-width:0!important;text-align:left!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-expense-stats strong{color:#0B1F1A!important;font:800 13px/1.4 Vazirmatn,sans-serif!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-expense-stats small{color:#87918B!important;font:400 10px/1.5 Vazirmatn,sans-serif!important;white-space:nowrap!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-more-categories,
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-no-expenses{
+ margin:8px 0 0!important;color:#87918B!important;font:400 12px/1.6 Vazirmatn,sans-serif!important;text-align:right!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-no-caps{
+ display:block!important;align-self:stretch!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;
+ color:#7D8982!important;font:400 13px/1.6 Vazirmatn,sans-serif!important;text-align:right!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-manage{
+ display:block!important;flex:0 0 56px!important;width:100%!important;height:56px!important;min-height:56px!important;margin:8px 0 0!important;padding:0 16px!important;
+ border:0!important;border-radius:18px!important;background:#D9F0E4!important;color:#14573F!important;font:800 15px/1.5 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-progress em.is-green{background:linear-gradient(270deg,#146B4B,#1FA672)!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-progress em.is-amber{background:linear-gradient(270deg,#D98A1B,#E8A43D)!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-progress em.is-red{background:linear-gradient(270deg,#D63A41,#E45A60)!important}
+@media(max-width:390px){
+ html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page{padding-inline:12px!important}
+ html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-stats small{max-width:105px!important;font-size:8px!important}
+ html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-amount-isolate{font-size:19px!important;gap:4px!important}
+}
+
+
+/* Category section title sits above the single white rows card. */
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section{
+ display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important;padding:0!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section>h2{
+ margin:0!important;color:#34453B!important;font:600 15px/1.6 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-section .finance-budget-categories{
+ margin:0!important
+}
+
+/* Budget result only: bounded page with a single native touch scroll region. */
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page:has(.finance-budget-overview){
+ position:fixed!important;inset:env(safe-area-inset-top) 0 calc(var(--finance-nav-height,64px) + env(safe-area-inset-bottom)) 0!important;
+ display:flex!important;flex-direction:column!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;touch-action:pan-y!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page:has(.finance-budget-overview)>.finance-budget-header{flex:0 0 56px!important;min-height:56px!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page:has(.finance-budget-overview)>.finance-budget-content{
+ display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;max-height:none!important;
+ overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;touch-action:pan-y!important;
+ padding:4px 16px calc(96px + env(safe-area-inset-bottom))!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view.finance-budget-page:has(.finance-budget-overview) .finance-budget-content>*{overflow:visible!important}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense{
+ min-height:80px!important;height:auto!important;padding:10px 0!important;grid-template-columns:44px minmax(0,1fr) minmax(0,auto)!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-category-icon{
+ width:44px!important;height:44px!important;min-width:44px!important;border-radius:14px!important;background:#E3F3EA!important;color:#146B4B!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-category-icon svg{
+ width:22px!important;height:22px!important;fill:none!important;stroke:#146B4B!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-expense-stats{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important;min-width:0!important;text-align:right!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-expense-stats strong{
+ display:flex!important;align-items:baseline!important;gap:4px!important;max-width:100%!important;color:#0B1F1A!important;font:800 20px/1.35 Vazirmatn,sans-serif!important;white-space:nowrap!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-expense-stats strong span{
+ color:#0B1F1A!important;font:700 13px/1.4 Vazirmatn,sans-serif!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-expense-stats small{
+ display:-webkit-box!important;max-width:100%!important;max-height:2.9em!important;overflow:hidden!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;
+ color:#87918B!important;font:400 14px/1.45 Vazirmatn,sans-serif!important;white-space:normal!important;text-align:right!important;overflow-wrap:anywhere!important
+}
+html body.finance-screen-active.finance-budgets-active #finance-accounts-view .finance-budget-category-row.is-expense .finance-budget-expense-name>b{
+ color:#34453B!important;font-size:13px!important;font-weight:700!important
+}

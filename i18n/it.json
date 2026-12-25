@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "locale": "it",
+    "direction": "ltr",
+    "status": "needs-review",
+    "needsReview": true
+  },
+  "brand": {
+    "tagline": "Intelligenza in ogni decisione finanziaria"
+  },
+  "login": {
+    "kicker": "BENTORNATO",
+    "title": "Accedi al tuo account",
+    "description": "Inserisci i dati del tuo account per continuare.",
+    "email": "Indirizzo e-mail",
+    "password": "Parola",
+    "passwordPlaceholder": "Inserisci la password",
+    "remember": "Ricordami",
+    "forgot": "Password dimenticata?",
+    "submit": "Accedi",
+    "noAccount": "Non hai un account?",
+    "create": "Crea un account"
+  },
+  "register": {
+    "kicker": "INIZIAMO",
+    "title": "Crea il tuo account",
+    "description": "Inserisci i tuoi dati per creare il tuo account Homa.",
+    "name": "Nome completo",
+    "namePlaceholder": "Nome e cognome",
+    "email": "Indirizzo e-mail",
+    "password": "Parola",
+    "passwordPlaceholder": "Almeno 10 caratteri, con lettere e numeri",
+    "confirm": "Conferma password",
+    "confirmPlaceholder": "Inserisci di nuovo la password",
+    "continue": "Continua alla scelta del paese",
+    "already": "Hai già un account?",
+    "signIn": "Accedi",
+    "step1": "Passaggio 1 di 2",
+    "step2": "Passaggio 2 di 2"
+  },
+  "country": {
+    "kicker": "PREFERENZE REGIONALI",
+    "title": "Scegli il tuo paese",
+    "description": "Le preferenze regionali verranno suggerite automaticamente.",
+    "label": "Paese",
+    "placeholder": "Cerca paesi",
+    "choose": "Scegli un paese",
+    "search": "Cerca per nome o codice del paese",
+    "suggested": "Suggerito per il tuo dispositivo",
+    "all": "Tutti i paesi",
+    "language": "Lingua dell’app",
+    "currency": "Valuta",
+    "calendar": "Calendario",
+    "timezone": "Fuso orario",
+    "numbering": "Sistema numerico",
+    "back": "Indietro",
+    "create": "Crea account",
+    "close": "Chiudi",
+    "initialPrompt": "Scegli un paese per iniziare."
+  },
+  "forgot": {
+    "kicker": "RECUPERO ACCOUNT",
+    "title": "Password dimenticata",
+    "description": "Un codice di recupero monouso verrà inviato alla tua e-mail.",
+    "email": "Indirizzo e-mail",
+    "submit": "Invia codice di recupero",
+    "back": "Torna all’accesso"
+  },
+  "verify": {
+    "kicker": "ANCORA UN PASSAGGIO",
+    "title": "Verifica la tua e-mail",
+    "description": "Inserisci il codice a sei cifre ricevuto via e-mail.",
+    "code": "Codice di verifica",
+    "submit": "Verifica e-mail",
+    "resend": "Invia di nuovo il codice"
+  },
+  "reset": {
+    "kicker": "SICUREZZA ACCOUNT",
+    "title": "Scegli una nuova password",
+    "description": "Inserisci il codice di recupero e la nuova password.",
+    "code": "Codice di recupero",
+    "password": "Nuova password",
+    "submit": "Salva nuova password"
+  },
+  "settings": {
+    "title": "Preferenze regionali",
+    "description": "Puoi modificare separatamente lingua, valuta, calendario e cifre.",
+    "country": "Paese",
+    "language": "Lingua",
+    "currency": "Valuta",
+    "calendar": "Calendario",
+    "timezone": "Fuso orario",
+    "numbering": "Sistema numerico",
+    "save": "Salva preferenze",
+    "confirmCountry": "Conferma il paese e applica le impostazioni predefinite",
+    "logout": "Esci",
+    "welcome": "Benvenuto",
+    "ready": "Il tuo account è pronto.",
+    "kicker": "IMPOSTAZIONI ACCOUNT",
+    "setupNotice": "Conferma il paese per salvare le impostazioni regionali predefinite."
+  },
+  "general": {
+    "secure": "Area account protetta",
+    "privacy": "La tua privacy e la sicurezza dei dati sono una priorità",
+    "symbol": "Simbolo",
+    "gregorian": "Gregoriano",
+    "persian": "Persiano",
+    "ummalqura": "Islamico (Umm al-Qura)",
+    "toman": "toman iraniano",
+    "rial": "rial iraniano (IRR)",
+    "privacyNote": "Le tue informazioni vengono usate solo per fornire i servizi dell’account.",
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
+    "currencyUnit": "Unità di visualizzazione della valuta"
+  },
+  "errors": {
+    "required": "Questo campo è obbligatorio.",
+    "invalidEmail": "Inserisci un indirizzo e-mail valido.",
+    "passwordPolicy": "Usa almeno 10 caratteri, includendo una lettera e un numero.",
+    "passwordMismatch": "Le password non corrispondono.",
+    "invalidCode": "Inserisci il codice a sei cifre.",
+    "countryRequired": "Scegli un paese valido.",
+    "emailConfig": "L’invio delle e-mail non è ancora configurato.",
+    "emailFailed": "Invio dell’e-mail non riuscito. Riprova più tardi.",
+    "generic": "Impossibile completare la richiesta. Riprova."
+  },
+  "messages": {
+    "emailSent": "Un codice di verifica è stato inviato alla tua e-mail.",
+    "verified": "La tua e-mail è stata verificata.",
+    "resetSent": "Se esiste un account verificato con questa e-mail, è stato inviato un codice di recupero.",
+    "passwordChanged": "La password è stata modificata. Ora puoi accedere.",
+    "saved": "Le tue preferenze sono state salvate.",
+    "countryDefaults": "Cambiando paese, le preferenze regionali vengono ripristinate ai valori predefiniti del nuovo paese. Continuare?",
+    "retry": "Riprova",
+    "privacy": "Rispettiamo la tua privacy.",
+    "loading": "Elaborazione…"
+  },
+  "regional": {
+    "dateFormat": "Formato data",
+    "numberFormat": "Formato numerico"
+  }
+}

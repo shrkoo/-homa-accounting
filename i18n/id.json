@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "locale": "id",
+    "direction": "ltr",
+    "status": "needs-review",
+    "needsReview": true
+  },
+  "brand": {
+    "tagline": "Kecerdasan dalam setiap keputusan keuangan"
+  },
+  "login": {
+    "kicker": "SELAMAT DATANG KEMBALI",
+    "title": "Masuk ke akun Anda",
+    "description": "Masukkan detail akun untuk melanjutkan.",
+    "email": "Alamat email",
+    "password": "Kata sandi",
+    "passwordPlaceholder": "Masukkan kata sandi",
+    "remember": "Ingat saya",
+    "forgot": "Lupa kata sandi?",
+    "submit": "Masuk",
+    "noAccount": "Belum punya akun?",
+    "create": "Buat akun"
+  },
+  "register": {
+    "kicker": "MULAI",
+    "title": "Buat akun Anda",
+    "description": "Masukkan informasi untuk membuat akun Homa.",
+    "name": "Nama lengkap",
+    "namePlaceholder": "Nama depan dan belakang",
+    "email": "Alamat email",
+    "password": "Kata sandi",
+    "passwordPlaceholder": "Minimal 10 karakter, berisi huruf dan angka",
+    "confirm": "Konfirmasi kata sandi",
+    "confirmPlaceholder": "Masukkan kembali kata sandi",
+    "continue": "Lanjutkan untuk memilih negara",
+    "already": "Sudah punya akun?",
+    "signIn": "Masuk",
+    "step1": "Langkah 1 dari 2",
+    "step2": "Langkah 2 dari 2"
+  },
+  "country": {
+    "kicker": "PREFERENSI WILAYAH",
+    "title": "Pilih negara Anda",
+    "description": "Pengaturan wilayah akan disarankan secara otomatis.",
+    "label": "Negara",
+    "placeholder": "Cari negara",
+    "choose": "Pilih negara",
+    "search": "Cari berdasarkan nama atau kode negara",
+    "suggested": "Disarankan untuk perangkat Anda",
+    "all": "Semua negara",
+    "language": "Bahasa aplikasi",
+    "currency": "Mata uang",
+    "calendar": "Kalender",
+    "timezone": "Zona waktu",
+    "numbering": "Sistem angka",
+    "back": "Kembali",
+    "create": "Buat akun",
+    "close": "Tutup",
+    "initialPrompt": "Pilih negara untuk memulai."
+  },
+  "forgot": {
+    "kicker": "PEMULIHAN AKUN",
+    "title": "Lupa kata sandi",
+    "description": "Kode pemulihan sekali pakai akan dikirim ke email Anda.",
+    "email": "Alamat email",
+    "submit": "Kirim kode pemulihan",
+    "back": "Kembali ke masuk"
+  },
+  "verify": {
+    "kicker": "TINGGAL SATU LANGKAH",
+    "title": "Verifikasi email Anda",
+    "description": "Masukkan kode enam digit yang dikirim ke email Anda.",
+    "code": "Kode verifikasi",
+    "submit": "Verifikasi email",
+    "resend": "Kirim ulang kode"
+  },
+  "reset": {
+    "kicker": "KEAMANAN AKUN",
+    "title": "Pilih kata sandi baru",
+    "description": "Masukkan kode pemulihan dan kata sandi baru.",
+    "code": "Kode pemulihan",
+    "password": "Kata sandi baru",
+    "submit": "Simpan kata sandi baru"
+  },
+  "settings": {
+    "title": "Preferensi wilayah",
+    "description": "Ubah bahasa, mata uang, kalender, dan angka secara terpisah.",
+    "country": "Negara",
+    "language": "Bahasa",
+    "currency": "Mata uang",
+    "calendar": "Kalender",
+    "timezone": "Zona waktu",
+    "numbering": "Sistem angka",
+    "save": "Simpan preferensi",
+    "confirmCountry": "Konfirmasi negara dan terapkan pengaturan bawaan",
+    "logout": "Keluar",
+    "welcome": "Selamat datang",
+    "ready": "Akun Anda siap.",
+    "kicker": "PENGATURAN AKUN",
+    "setupNotice": "Konfirmasikan negara Anda untuk menyimpan pengaturan wilayah bawaan."
+  },
+  "general": {
+    "secure": "Lingkungan akun yang aman",
+    "privacy": "Privasi dan keamanan data Anda adalah prioritas kami",
+    "symbol": "Simbol",
+    "gregorian": "Masehi",
+    "persian": "Persia",
+    "ummalqura": "Islam (Umm al-Qura)",
+    "toman": "toman Iran",
+    "rial": "rial Iran (IRR)",
+    "privacyNote": "Informasi Anda hanya digunakan untuk menyediakan layanan akun.",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "currencyUnit": "Satuan tampilan mata uang"
+  },
+  "errors": {
+    "required": "Kolom ini wajib diisi.",
+    "invalidEmail": "Masukkan alamat email yang valid.",
+    "passwordPolicy": "Gunakan minimal 10 karakter, termasuk huruf dan angka.",
+    "passwordMismatch": "Kata sandi tidak cocok.",
+    "invalidCode": "Masukkan kode enam digit.",
+    "countryRequired": "Pilih negara yang valid.",
+    "emailConfig": "Pengiriman email belum dikonfigurasi.",
+    "emailFailed": "Email gagal dikirim. Coba lagi nanti.",
+    "generic": "Permintaan tidak dapat diselesaikan. Silakan coba lagi."
+  },
+  "messages": {
+    "emailSent": "Kode verifikasi telah dikirim ke email Anda.",
+    "verified": "Email Anda telah diverifikasi.",
+    "resetSent": "Jika ada akun terverifikasi dengan email ini, kode pemulihan telah dikirim.",
+    "passwordChanged": "Kata sandi Anda telah diubah. Sekarang Anda dapat masuk.",
+    "saved": "Preferensi Anda telah disimpan.",
+    "countryDefaults": "Mengubah negara akan mengatur ulang preferensi wilayah ke pengaturan bawaan negara baru. Lanjutkan?",
+    "retry": "Coba lagi",
+    "privacy": "Kami menghormati privasi Anda.",
+    "loading": "Memproses…"
+  },
+  "regional": {
+    "dateFormat": "Format tanggal",
+    "numberFormat": "Format angka"
+  }
+}

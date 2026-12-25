@@ -1,0 +1,142 @@
+{
+  "_meta": {
+    "locale": "kmr",
+    "direction": "ltr",
+    "status": "needs-review",
+    "needsReview": true
+  },
+  "brand": {
+    "tagline": "Zîrekiya di her biryara darayî de"
+  },
+  "login": {
+    "kicker": "Bi xêr hatî vegerî",
+    "title": "Têketina hesabê",
+    "description": "Ji bo domandinê agahiyên hesabê xwe binivîse.",
+    "email": "E-name",
+    "password": "Şîfre",
+    "passwordPlaceholder": "Şîfreya xwe binivîse",
+    "remember": "Min bi bîr bîne",
+    "forgot": "Şîfre ji bîr kirî?",
+    "submit": "Têkeve",
+    "noAccount": "Hesabê te tune ye?",
+    "create": "Hesabê nû çêke"
+  },
+  "register": {
+    "kicker": "Dest pê bike",
+    "title": "Hesabê xwe çêke",
+    "description": "Agahiyên xwe binivîse da ku hesabê Homa were çêkirin.",
+    "name": "Navê tevahî",
+    "namePlaceholder": "Nav û paşnav",
+    "email": "E-name",
+    "password": "Şîfre",
+    "passwordPlaceholder": "Herî kêm 10 tîp, bi tîp û hejmar",
+    "confirm": "Dubarekirina şîfreyê",
+    "confirmPlaceholder": "Şîfreyê dîsa binivîse",
+    "continue": "Berdewam bike û welat hilbijêre",
+    "already": "Berê hesabek çêkirî?",
+    "signIn": "Têkeve",
+    "step1": "Gav 1 ji 2",
+    "step2": "Gav 2 ji 2"
+  },
+  "country": {
+    "kicker": "Mîhengên herêmî",
+    "title": "Welatê lê dijî",
+    "description": "Mîhengên herêmî dê bixweber werin pêşniyarkirin.",
+    "label": "Welat",
+    "placeholder": "Li welatekî bigere",
+    "choose": "Welatekî hilbijêre",
+    "search": "Li gorî nav an koda welat bigere",
+    "suggested": "Ji bo amûra te pêşniyar",
+    "all": "Hemû welat",
+    "language": "Zimanê sepanê",
+    "currency": "Pere",
+    "calendar": "Salname",
+    "timezone": "Herêma demê",
+    "numbering": "Pergala hejmaran",
+    "back": "Vegere",
+    "create": "Hesabê çêke",
+    "close": "Bigire",
+    "initialPrompt": "Ji bo destpêkirinê welatekî hilbijêre."
+  },
+  "forgot": {
+    "kicker": "Vegerrandina gihîştinê",
+    "title": "Şîfre ji bîr kirî",
+    "description": "Girêdana ewle û yekcarî ya vegerandina şîfreyê dê ji e-nameya te re were şandin. Ew 30 xulek derbasdar e.",
+    "email": "E-name",
+    "submit": "Girêdana vegerandinê bişîne",
+    "back": "Vegere têketinê"
+  },
+  "verify": {
+    "kicker": "Yek gav maye",
+    "title": "E-nameyê piştrast bike",
+    "description": "Koda şeş hejmarî ya ji e-nameyê re hatî şandin binivîse.",
+    "code": "Koda piştrastkirinê",
+    "submit": "E-nameyê piştrast bike",
+    "resend": "Kodê dîsa bişîne"
+  },
+  "reset": {
+    "kicker": "Ewlekariya hesabê",
+    "title": "Şîfreyeke nû hilbijêre",
+    "description": "Girêdana ewle ya vegerandinê hate piştrastkirin. Şîfreyeke nû hilbijêre.",
+    "code": "Koda vegerrandinê",
+    "password": "Şîfreya nû",
+    "submit": "Şîfreya nû tomar bike"
+  },
+  "settings": {
+    "title": "Mîhengên herêmî",
+    "description": "Ziman, pere, salname û hejmaran serbixwe biguherîne.",
+    "country": "Welat",
+    "language": "Ziman",
+    "currency": "Pere",
+    "calendar": "Salname",
+    "timezone": "Herêma demê",
+    "numbering": "Pergala hejmaran",
+    "save": "Mîhengan tomar bike",
+    "confirmCountry": "Welatê piştrast bike û mîhengên bingehîn sepîne",
+    "logout": "Derkeve",
+    "welcome": "Bi xêr hatî",
+    "ready": "Hesabê te amade ye.",
+    "kicker": "MÎHENGÊN HESABÊ",
+    "setupNotice": "Ji bo tomarkirina mîhengên herêmî yên bingehîn welatê xwe piştrast bike."
+  },
+  "general": {
+    "secure": "Jîngeheke ewle ya hesabê",
+    "privacy": "Parastina nepenî û daneyên te girîng e",
+    "symbol": "Nîşan",
+    "gregorian": "Miladî",
+    "persian": "Farisî",
+    "ummalqura": "Îslamî (Umm al-Qura)",
+    "toman": "Tomanê Îranê",
+    "rial": "Riyal",
+    "privacyNote": "Agahiyên te tenê ji bo karûbarên hesabê tên bikaranîn.",
+    "showPassword": "Nîşandana şîfreyê",
+    "hidePassword": "Veşartina şîfreyê",
+    "currencyUnit": "Yekeya nîşandana pereyê"
+  },
+  "errors": {
+    "required": "Ev qad pêwîst e.",
+    "invalidEmail": "E-nameyeke derbasdar binivîse.",
+    "passwordPolicy": "Şîfre divê herî kêm 10 tîp be û tîp û hejmarekê dihewîne.",
+    "passwordMismatch": "Şîfre dubarekirî ne wek hev in.",
+    "invalidCode": "Koda şeş hejmarî binivîse.",
+    "countryRequired": "Welatekî derbasdar hilbijêre.",
+    "emailConfig": "Şandina e-nameyê hîn nehatiye mîhengkirin.",
+    "emailFailed": "Şandina e-nameyê bi ser neket. Paşê dîsa biceribîne.",
+    "generic": "Daxwaz nehat temamkirin. Dîsa biceribîne."
+  },
+  "messages": {
+    "emailSent": "Koda piştrastkirinê ji e-nameya te re hat şandin.",
+    "verified": "E-nameya te hat piştrastkirin.",
+    "resetSent": "Heke hesabeke piştrastkirî bi vê e-nameyê hebe, dê koda vegerrandinê were şandin.",
+    "passwordChanged": "Şîfre hate guhertin; niha dikarî têkevî.",
+    "saved": "Mîheng hatin tomarkirin.",
+    "countryDefaults": "Guhertina welatê dê mîhengên herêmî vegerîne ser bingehên welatê nû. Berdewam?",
+    "retry": "Dîsa biceribîne",
+    "privacy": "Nepenîya te tê parastin.",
+    "loading": "Tê kirin…"
+  },
+  "regional": {
+    "dateFormat": "Forma dîrokê",
+    "numberFormat": "Forma hejmaran"
+  }
+}
