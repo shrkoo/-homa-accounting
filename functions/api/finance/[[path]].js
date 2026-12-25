@@ -822,7 +822,7 @@ async function route(req,env,path){
  }
  if(resource==="accounts"){
   if(method==="GET"){
-   if(id){const a=await account(env,user.id,id);if(!a)return fail("حساب پیدا نشد.",404,"NOT_FOUND");const list=await listAccounts(env,user.id,100,0);return json({item:list.find(x=>x.id===id)||a})}
+   if(id){const a=await account(env,user.id,id);if(!a)return fail("حساب پیدا نشد.",404,"NOT_FOUND");const list=await listAccounts(env,user.id,100,0);const usage=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS transactions,(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS transfers,(SELECT COUNT(*) FROM financial_checks WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS checks,(SELECT COUNT(*) FROM financial_promissory_notes WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS promissory_notes").bind(user.id,id,user.id,id,id,user.id,id,user.id,id).first();return json({item:list.find(x=>x.id===id)||a,usage})}
    return json({items:await listAccounts(env,user.id,limit,offset),limit,offset});
   }
   if(method==="POST"){
@@ -857,7 +857,7 @@ async function route(req,env,path){
    await env.DB.prepare("UPDATE financial_accounts SET name=?,account_type=?,currency=?,currency_exponent=?,opening_balance_minor=?,note=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(name,type,currency,exponent,opening,typeof body.note==="string"?body.note.trim().slice(0,500):old.note,t,id,user.id).run();
    return json({item:(await listAccounts(env,user.id,100,0)).find(x=>x.id===id)});
   }
-  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_accounts SET archived_at=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+  if(method==="DELETE"){const usage=await env.DB.prepare("SELECT (SELECT COUNT(*) FROM financial_transactions WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS transactions,(SELECT COUNT(*) FROM financial_transfers WHERE user_id=? AND (from_account_id=? OR to_account_id=?) AND deleted_at IS NULL) AS transfers,(SELECT COUNT(*) FROM financial_checks WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS checks,(SELECT COUNT(*) FROM financial_promissory_notes WHERE user_id=? AND account_id=? AND deleted_at IS NULL) AS promissory_notes").bind(user.id,id,user.id,id,id,user.id,id,user.id,id).first();const linked=Object.values(usage||{}).reduce((sum,value)=>sum+Number(value||0),0);if(linked>0&&body.archive_with_transactions!==true)return json({error:"این حساب به تراکنش یا اسناد مالی متصل است؛ برای حفظ همه اطلاعات، بایگانی امن را جداگانه تأیید کنید.",code:"ACCOUNT_HAS_TRANSACTIONS",usage},409);await env.DB.prepare("UPDATE financial_accounts SET archived_at=?,updated_at=? WHERE id=? AND user_id=? AND archived_at IS NULL").bind(t,t,id,user.id).run();return json({success:true,archived:true,usage})}
  }
  if(resource==="categories"){
   if(method==="GET"){
