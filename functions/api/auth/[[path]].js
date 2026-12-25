@@ -539,6 +539,13 @@ if(path==="check-email"){
   await env.DB.batch([env.DB.prepare("UPDATE users SET password_hash=?,password_salt=? WHERE id=?").bind(passwordRecord.passwordHash,passwordRecord.passwordSalt,claimed.user_id),env.DB.prepare("DELETE FROM sessions WHERE user_id=?").bind(claimed.user_id),env.DB.prepare("DELETE FROM auth_codes WHERE user_id=? AND purpose IN ('reset','reset_link','reset_verified','reset_consumed')").bind(claimed.user_id)]);
   return json({success:true});
  }
+ if(path==="profile"&&req.method==="POST"){
+  const u=await current(req,env);if(!u)return fail("برای تغییر نام ابتدا وارد حساب شوید.",401);
+  const name=String(b.name||"").trim();if(!name)return fail("نام را وارد کنید.",400,"name");if(name.length>100)return fail("نام نباید بیشتر از ۱۰۰ نویسه باشد.",400,"name");
+  await env.DB.prepare("UPDATE users SET name=? WHERE id=?").bind(name,u.id).run();
+  const updated=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();
+  return json({success:true,user:safe(updated)});
+ }
  if(path==="settings"){
   const t=getCookie(req,"homa_session");if(!t)return fail("برای تغییر تنظیمات ابتدا وارد حساب شوید.",401);
   const u=await current(req,env);if(!u)return fail("نشست شما منقضی شده است؛ دوباره وارد شوید.",401);
