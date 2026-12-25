@@ -541,6 +541,7 @@ if(path==="check-email"){
  }
  if(path==="profile"&&req.method==="POST"){
   const u=await current(req,env);if(!u)return fail("برای تغییر نام ابتدا وارد حساب شوید.",401);
+  if(Object.prototype.hasOwnProperty.call(b,"email"))return fail("ایمیل حساب از این مسیر قابل تغییر نیست.",400,"email_readonly");
   const name=String(b.name||"").trim();if(!name)return fail("نام را وارد کنید.",400,"name");if(name.length>100)return fail("نام نباید بیشتر از ۱۰۰ نویسه باشد.",400,"name");
   await env.DB.prepare("UPDATE users SET name=? WHERE id=?").bind(name,u.id).run();
   const updated=await env.DB.prepare("SELECT * FROM users WHERE id=?").bind(u.id).first();

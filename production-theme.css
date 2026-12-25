@@ -729,5 +729,6 @@ html body.homa-settings-page-active .homa-settings-native-list.finance-more-acti
 .homa-profile-editor-dialog>.homa-settings-dialog-body{min-height:0!important;max-height:calc(92dvh - 66px)!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;padding:14px 16px calc(28px + env(safe-area-inset-bottom))!important}
 .homa-profile-editor-dialog .homa-profile-photo-editor button,.homa-profile-editor-dialog .homa-settings-primary{min-height:48px!important}
 .homa-profile-editor-dialog .homa-profile-photo-preview{width:120px!important;height:120px!important;flex:0 0 120px!important}
+.homa-profile-editor-dialog .homa-settings-primary{color:#fff!important}
 .homa-profile-editor-dialog .homa-settings-form-status{margin:0;color:#146b4b;font-size:12px;line-height:1.7}
 .homa-profile-editor-dialog .homa-settings-form-error{min-height:0;line-height:1.7}
