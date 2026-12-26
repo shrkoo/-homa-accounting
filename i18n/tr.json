@@ -77,7 +77,7 @@
     "submit": "Yeni şifreyi kaydet"
   },
   "settings": {
-    "title": "Bölgesel ayarlar",
+    "title": "Ayarlar",
     "description": "Dil, para birimi, takvim ve rakamları ayrı ayrı değiştirebilirsiniz.",
     "country": "Ülke",
     "language": "Dil",
