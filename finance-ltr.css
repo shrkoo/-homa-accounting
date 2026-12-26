@@ -47,3 +47,27 @@ body.homa-ltr .homa-account-dialog-card{direction:ltr;text-align:left}
 body.homa-ltr .homa-account-guide-header{direction:ltr;text-align:left}
 body.homa-ltr .homa-account-guide-header :is(h2,h3){text-align:left}
 body.homa-ltr .homa-account-guide-bubble{border-radius:18px 18px 4px 18px}
+
+/* Transactions */
+body.homa-ltr .finance-activity-page{direction:ltr;text-align:left}
+body.homa-ltr .finance-activity-head{direction:ltr}
+body.homa-ltr .finance-activity-head h2{text-align:left}
+body.homa-ltr .finance-activity-search{direction:ltr}
+body.homa-ltr .finance-activity-search-icon{inset-inline-start:14px;inset-inline-end:auto}
+body.homa-ltr .finance-activity-search input{direction:ltr;text-align:left;padding-inline-start:42px;padding-inline-end:54px}
+body.homa-ltr .finance-activity-search .finance-tool-button{inset-inline-end:4px;inset-inline-start:auto}
+body.homa-ltr .finance-activity-search [data-action="clear-search"]{inset-inline-end:46px;inset-inline-start:auto}
+body.homa-ltr .finance-activity-chips{direction:ltr;flex-direction:row}
+body.homa-ltr .finance-activity-section-tabs{direction:ltr;flex-direction:row}
+body.homa-ltr .finance-transaction-page-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-transaction-page-row :is(.activity-copy,.activity-title,.activity-meta,.activity-amount-words){text-align:left;direction:ltr}
+body.homa-ltr .finance-tx-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-tx-row :is(.finance-tx-copy,.finance-tx-title,.finance-tx-meta){text-align:left}
+body.homa-ltr .finance-transfer-row{direction:ltr;text-align:left}
+body.homa-ltr .finance-transfer-date-display{text-align:left}
+body.homa-ltr .finance-activity-account-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-activity-account-options{direction:ltr}
+body.homa-ltr .finance-activity-account-option{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-activity-account-option :is(svg,.icon){margin-inline-start:0;margin-inline-end:10px}
+body.homa-ltr .finance-activity-stats-entry{direction:ltr}
+body.homa-ltr .finance-activity-skeleton-row{direction:ltr}
