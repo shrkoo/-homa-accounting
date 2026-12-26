@@ -27,7 +27,7 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - `5d3b879ce5ea12e8fd5c3c20d75bbc6ff15ec0f1` — remove the `lang`/`dir` observer that rerendered and reset the finance scroll.
 
 ### Remaining / verification
-- Phase 1 implementation is complete. No further Phase 1 code changes are planned; wait for Prompt 2 before starting another phase.
+- Phase 1 implementation is complete. No further Phase 1 code changes are planned. Phase 2 feature dictionary work is tracked below.
 - Production release is verified from the exact final `work/global-auth-redesign` commit. The pre-Phase-1 rollback deployment was `36bd8d24-3db3-4fb2-8528-e59b89845c63` (Production success, SHA `dd35dabc80b84f160a8cb2d6cc1e77bc65b1e389`).
 - Tests: NOT RUN, as requested. Edited JavaScript files are syntax-checked with `new Function()`; edited files are read back from GitHub after each commit.
 
@@ -40,3 +40,25 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - `i18n-goals-reminder.js`: added an eight-locale goal-reminder dictionary. Google Calendar remains a brand/service name; time/date values remain dynamic.
 
 - `i18n-profile.js`: added an eight-locale profile, Settings, More, help, and FAQ dictionary. Profile/user values remain runtime data.
+
+
+## Phase 2 — feature-screen translation dictionaries
+
+Status: feature dictionaries and loading/cache wiring committed. This is a dictionary-based localization layer; it does not yet satisfy the requested full source refactor of every literal to `t('key')`.
+
+### Added dictionaries and coverage
+- `i18n-reminders.js`: 45 source-string keys.
+- `i18n-budget.js`: 22 source-string keys, including default category labels. Category values in storage are unchanged; unknown user-entered names are not translated by these defaults.
+- `i18n-forecast.js`: 25 source-string keys.
+- `i18n-goals-reminder.js`: 15 source-string keys.
+- `i18n-profile.js`: 57 source-string keys for profile, Settings, More, help, and FAQ.
+- Total: 164 dictionary entries across the five files. Every entry has `fa`, `en`, `ckb`, `ar`, `tr`, `es`, and `de` translations (8 locales total); Persian values equal the original source phrase. All dictionary files are below 60 KB.
+- `index.html` loads all five dictionaries after the i18n core; `sw.js` precaches them and uses cache `homa-shell-v310-phase2-feature-i18n-20261226`.
+
+### Review and remaining work
+- **ckb and ar: needs native review** for all Phase 2 dictionary entries.
+- The five feature source modules (`finance-reminders.js`, `finance-budget.js`, `finance-forecast.js`, `finance-goals-reminder.js`, and `finance-profile.js`) have not yet been comprehensively rewritten from hardcoded Persian literals to explicit `t('key')` calls. The dictionaries register exact source phrases with the existing DOM translation catalog; unlisted strings still depend on the existing automatic-translation fallback and may remain Persian if that service is unavailable or does not recognize a phrase.
+- Dynamic dates, month/day labels, times, amounts, and currencies were not moved into translation strings; existing formatters remain responsible for them. The hardcoded initial budget placeholder `۰ تومان` still needs a formatter-based cleanup.
+- Profile/settings/more has additional text and dynamic states beyond the 57 dictionary keys; a complete static coverage audit and runtime phone verification remain outstanding.
+- No database, stored category values, user data, financial calculations, or schema were changed.
+- Tests: NOT RUN. Syntax checks passed for the five new dictionary scripts and `sw.js`; no browser/UI test was run.
