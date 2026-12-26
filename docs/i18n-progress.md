@@ -259,3 +259,13 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 ### Validation
 - JavaScript syntax-only checks passed for the edited scripts. No tests, CI, or Playwright were run.
 - Current service-worker cache: `homa-shell-v333-i18n-goal-validation-20261227`.
+
+
+### 2026-12-27 — Category 1 visual corrections
+- Fixed the home bottom-navigation direction: the shadow-root navigation no longer hard-codes RTL, so it follows the active document direction.
+- Fixed the four quick-action labels: the previous two-line rule depended on a `lang` attribute on the shadow host that was not set. Labels now wrap to at most two lines in every locale; the four home tool tiles use four equal columns.
+- Fixed the notification switch knob: the RTL rule previously moved a knob anchored at the left further left, outside the track. The checked state now moves it right in both writing directions.
+- Transaction submit buttons now use dedicated localized “Save income/expense” keys in all eight locales; Persian values remain identical to their existing labels.
+- Long activity chips may wrap instead of being clipped; French search/filter/reminder labels were shortened where they exceeded compact controls. Notification titles are kept as whole words.
+- The settings title key already resolves to “Settings / Paramètres / ...”; the main title was verified in the dictionary. The cheque-manager action and handler both exist (`data-action="checks"` → `openSheet("checks")`); a source-only trace does not establish why the reported tap sometimes only scrolls, so no speculative handler patch was made.
+- Arabic (`ar`) and Sorani (`ckb`) still require human linguistic review. No runtime/device test was run.
