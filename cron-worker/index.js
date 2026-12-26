@@ -11,8 +11,15 @@ export default {
       headers: { "X-Cron-Secret": env.CRON_SECRET, "content-type": "application/json" },
       body: "{}",
     }).then(async response => {
-      if (!response.ok) console.error("Reminder endpoint returned", response.status);
-      else console.log("Reminder dispatch completed");
+      let payload = null;
+      if (response.status === 200 && /application\\/json/i.test(response.headers.get("content-type") || "")) {
+        try { payload = await response.json(); } catch {}
+      }
+      if (response.status === 200 && payload?.success === true) {
+        console.log("Reminder dispatch completed");
+      } else {
+        console.error("Reminder endpoint returned", response.status);
+      }
     }).catch(error => console.error("Reminder dispatch failed", String(error))));
   },
 };
