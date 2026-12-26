@@ -137,3 +137,13 @@ Status: The cheque manager and promissory-note sheet labels, fields, directions,
 - `index.html` loads the Cheques dictionary after Assistant; `sw.js` precaches it under `homa-shell-v317-cheques-i18n-20261226`.
 - **ckb and ar: needs native review** for the Cheques entries.
 - Remaining: Accounts and transaction forms/details, Assistant fallback text, Settings dialogs, and remaining dialogs/help.
+
+
+## Phase 3 — Account, transaction detail, and receipt dialogs
+
+Status: Account form fields, transaction detail sheets, transfer detail sheets, and the receipt chooser now use explicit `t("dialogs.*")` keys. Dynamic dates and amounts continue through the existing formatters; user-entered notes, titles, account names, and category records remain untouched.
+
+- Added `i18n-dialogs.js` with 32 keys in all eight locales.
+- `index.html` loads the dialogs dictionary after Cheques; `sw.js` precaches it under `homa-shell-v318-dialogs-i18n-20261226`.
+- **ckb and ar: needs native review** for the dialog entries.
+- Remaining: Settings dialogs and profile/notification/security/Google Calendar dialogs, rates/profile/notifications sheets, main transaction entry form, canned assistant fallback text, additional toasts and guide popups.
