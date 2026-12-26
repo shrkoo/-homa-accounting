@@ -77,7 +77,7 @@
     "submit": "Guardar nueva contraseña"
   },
   "settings": {
-    "title": "Preferencias regionales",
+    "title": "Ajustes",
     "description": "Puedes cambiar por separado el idioma, la moneda, el calendario y los números.",
     "country": "País",
     "language": "Idioma",
