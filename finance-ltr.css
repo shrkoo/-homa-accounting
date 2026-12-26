@@ -24,3 +24,26 @@ body.homa-ltr :is(.finance-home-transactions .finance-tx-row,.finance-home-trans
 body.homa-ltr .finance-balance-card>strong{text-align:left}
 body.homa-ltr .finance-home-header .finance-icon-button i{inset-inline-start:7px;inset-inline-end:auto}
 /* Bottom navigation is intentionally excluded and keeps its existing order and placement. */
+
+/* Accounts */
+body.homa-ltr .homa-accounts-header{direction:ltr;text-align:left}
+body.homa-ltr .homa-accounts-heading{direction:ltr;text-align:left}
+body.homa-ltr .homa-accounts-list-card{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-account-row :is(.homa-account-copy,.homa-account-info,.homa-account-name){text-align:left}
+body.homa-ltr .homa-account-row :is(.homa-account-icon,.homa-account-avatar){margin-inline-start:0;margin-inline-end:12px}
+body.homa-ltr .homa-account-menu-items{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-menu-action{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-action-sheet-card{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-action-sheet-card h2{text-align:left}
+body.homa-ltr .homa-account-action-sheet-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-account-action-sheet-row :is(svg,.icon){margin-inline-start:0;margin-inline-end:10px}
+body.homa-ltr .finance-account-entry{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-account-entry-help{margin-inline-start:auto;margin-inline-end:0}
+body.homa-ltr .finance-account-type-picker-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-account-type-picker-list{direction:ltr}
+body.homa-ltr .finance-account-type-option{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-account-dialog-card{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-guide-header{direction:ltr;text-align:left}
+body.homa-ltr .homa-account-guide-header :is(h2,h3){text-align:left}
+body.homa-ltr .homa-account-guide-bubble{border-radius:18px 18px 4px 18px}
