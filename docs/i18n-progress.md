@@ -117,3 +117,13 @@ Status: The Accounts page title, total balance label, empty state, account menu 
 - `index.html` loads the Accounts dictionary after Transactions; `sw.js` precaches it under `homa-shell-v315-accounts-i18n-20261226`.
 - **ckb and ar: needs native review** for the Accounts entries.
 - Remaining: Assistant, Cheques, Settings dialogs, account/transaction forms and details, and remaining dialogs/help.
+
+
+## Phase 3 — Assistant sheet and voice feedback
+
+Status: The Assistant sheet title, welcome copy, suggestion prompts, placeholder, loading/error labels, send/voice controls, disclaimer, and microphone feedback now use explicit `t("assistant.*")` keys. User-entered and assistant-generated message content remains untouched. HomaAi brand text is preserved.
+
+- Added `i18n-assistant.js` with 22 keys in all eight locales.
+- `index.html` loads the Assistant dictionary after Accounts; `sw.js` precaches it under `homa-shell-v316-assistant-i18n-20261226`.
+- **ckb and ar: needs native review** for Assistant entries.
+- Remaining: Cheques, Settings dialogs, account/transaction forms/details, canned assistant fallback text, and remaining dialogs/help.
