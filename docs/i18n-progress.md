@@ -62,3 +62,6 @@ Status: feature dictionaries and loading/cache wiring committed. This is a dicti
 - Profile/settings/more has additional text and dynamic states beyond the 57 dictionary keys; a complete static coverage audit and runtime phone verification remain outstanding.
 - No database, stored category values, user data, financial calculations, or schema were changed.
 - Tests: NOT RUN. Syntax checks passed for the five new dictionary scripts and `sw.js`; no browser/UI test was run.
+
+- Dictionary scripts register through `HomaI18nCore.add()` (available synchronously when the scripts load), avoiding a registration race before `DOMContentLoaded` installs the public `HomaI18n.add()` wrapper.
+- Final read-back validation: all 164 entries have all eight locale fields; every `fa` value is byte-identical to its source phrase. All five dictionary scripts are under 22 KB and pass JavaScript syntax validation. `sw.js` syntax passes; all five dictionaries are present in `index.html` and the service-worker asset list.
