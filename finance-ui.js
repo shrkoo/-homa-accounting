@@ -1116,7 +1116,7 @@ function statsCryptoQuote(code,prefs){
  let price=prefs.iran?local*(prefs.currency==="IRR"?10:1):0;
  if(!prefs.iran){const spot=Number((S.cryptoUsdRates||[]).find(item=>String(item.symbol||"").toUpperCase()===code)?.price_usd)||(code==="USDT"?1:0),target=statsFxPerUsd(prefs.currency),usd=spot||(local>0&&statsUsdTomanBase()>0?local/statsUsdTomanBase():0);price=usd*target}
  if(!(price>0)||!Number.isFinite(price))return null;
- return {price,unit:prefs.iran?prefs.unit:marketCurrencyParts(price,prefs.currency,prefs).unit,name:code==="USDT"?"تتر":code==="BTC"?"بیت‌کوین":"اتریوم",units:1};
+ return {price,unit:prefs.iran?prefs.unit:marketCurrencyParts(price,prefs.currency,prefs).unit,name:code==="USDT"?t("stats.cryptoTether"):code==="BTC"?t("stats.cryptoBitcoin"):t("stats.cryptoEthereum"),units:1};
 }
 function statsMarketQuote(code,prefs,kind){
  return kind==="crypto"?statsCryptoQuote(code,prefs):statsFiatQuote(code,prefs);
