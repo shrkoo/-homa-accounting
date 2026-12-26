@@ -2208,7 +2208,7 @@ window.addEventListener("homa-reminders-pending-change",()=>{try{if(S.tab==="hom
 function relocalizeFinancePage(){
  const el=root();if(!el)return false;
  const focused=el.contains(document.activeElement)&&document.activeElement?.matches?.("input,textarea,select,[contenteditable=true]");
- if(S.sheet||focused){try{window.HomaI18nApply?.translateRendered?.(el);window.HomaI18nCore?.debugScan?.()}catch{}return true}
+ if(S.sheet||focused){try{window.HomaI18nApply?.translateRendered?.(el);const sheet=document.getElementById("finance-sheet-root");if(sheet)window.HomaI18nApply?.translateRendered?.(sheet);const reminderOverlay=document.getElementById("fr-overlay");if(reminderOverlay)window.HomaI18nApply?.translateRendered?.(reminderOverlay);window.HomaI18nCore?.debugScan?.()}catch{}return true}
  const selectors=["#finance-app-root","#finance-app-root .finance-view","#finance-app-root .finance-scroll","#finance-app-root .fr-scroll","#finance-app-root .ff-scroll","#finance-app-root .finance-budget-content","#finance-app-root .finance-goals-scroll","#finance-app-root .finance-stats-scroll","#finance-app-root .finance-activity-content",".fr-scroll",".ff-scroll",".finance-budget-content",".finance-goals-scroll",".finance-stats-scroll",".finance-accounts-scroll"];
  const positions=selectors.map(selector=>[selector,[...document.querySelectorAll(selector)].map(node=>node.scrollTop)]),pageTop=document.scrollingElement?.scrollTop||0;
  render();
