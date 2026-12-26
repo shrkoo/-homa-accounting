@@ -218,3 +218,59 @@ body.homa-ltr .finance-forecast-header{direction:ltr;text-align:left}
 body.homa-ltr .finance-forecast-header h1{text-align:left}
 body.homa-ltr .finance-forecast-chart{direction:ltr}
 body.homa-ltr .finance-forecast-summary{direction:ltr;text-align:left}
+
+/* Forms and shared sheets */
+body.homa-ltr .finance-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-sheet .sheet-heading{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-sheet .sheet-heading :is(h1,h2,h3,strong){text-align:left}
+body.homa-ltr .finance-sheet .sheet-heading :is(.sheet-x,.sheet-close,button.close){margin-inline-start:auto;margin-inline-end:0}
+body.homa-ltr :is(.sheet-header,.sheet-heading,.homa-transfer-sheet-heading,.finance-goals-reminder-heading){display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr :is(.sheet-header,.sheet-heading,.homa-transfer-sheet-heading) :is(h1,h2,h3,strong){text-align:left}
+body.homa-ltr :is(.sheet-close,.sheet-x,.homa-transfer-sheet-heading button.close){margin-inline-start:auto;margin-inline-end:0}
+body.homa-ltr .finance-help-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-help-sheet header{direction:ltr}
+body.homa-ltr .finance-help-sheet header strong{text-align:left}
+body.homa-ltr .finance-help-sheet :is(p,li,h2,h3){text-align:left}
+body.homa-ltr .finance-guide-modal-overlay .finance-help-sheet header{direction:ltr}
+body.homa-ltr .finance-guide-modal-overlay .finance-help-sheet header strong{text-align:left}
+body.homa-ltr .finance-date-picker-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-date-picker-sheet :is(.calendar-header,.calendar-weekdays,.calendar-grid){direction:ltr}
+body.homa-ltr .finance-transfer-page{direction:ltr;text-align:left}
+body.homa-ltr .finance-transfer-page :is(h1,h2,h3,label,.finance-transfer-date-display){text-align:left}
+body.homa-ltr .homa-transfer-bottom-panel{direction:ltr;text-align:left}
+body.homa-ltr .homa-transfer-bottom-panel :is(h2,h3){text-align:left}
+body.homa-ltr #homa-transfer-account-picker{direction:ltr;text-align:left}
+body.homa-ltr .finance-assistant-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-assistant-sheet :is(h2,h3,p){text-align:left}
+body.homa-ltr .finance-receipt-options{direction:ltr}
+body.homa-ltr .finance-receipt-choice-option{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-checks-list{direction:ltr}
+body.homa-ltr .finance-check-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-cheque-manager-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-checks-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-notifications-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-notification-item{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-more-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-more-sheet .sheet-heading{direction:ltr}
+body.homa-ltr .finance-more-sheet .finance-more-actions{direction:ltr}
+body.homa-ltr .finance-more-sheet .finance-more-actions>button{text-align:left}
+body.homa-ltr .finance-quick-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-quick-sheet .sheet-heading{direction:ltr}
+body.homa-ltr .finance-quick-sheet .finance-quick-sheet-actions{direction:ltr}
+body.homa-ltr .finance-quick-sheet .finance-quick-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-sheet-help-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-form-help{direction:ltr}
+body.homa-ltr .finance-form-help svg{transform:none}
+body.homa-ltr .finance-amount-words{direction:ltr;text-align:left}
+body.homa-ltr .finance-amount-input-wrap{direction:ltr}
+body.homa-ltr .finance-amount-input-wrap input{direction:ltr;text-align:left}
+body.homa-ltr .finance-amount-input-wrap :is(.field-icon,.finance-input-icon){inset-inline-start:12px;inset-inline-end:auto}
+body.homa-ltr .finance-amount-input-wrap :is(.currency-unit,.amount-unit){direction:ltr}
+body.homa-ltr .finance-date-persian{text-align:left}
+body.homa-ltr .finance-transfer-date-display{text-align:left}
+body.homa-ltr .finance-month-chips,body.homa-ltr .finance-category-chips{direction:ltr;flex-direction:row}
+body.homa-ltr .finance-month-chip,body.homa-ltr .finance-category-chips>*{direction:ltr}
+body.homa-ltr .finance-global-header,body.homa-ltr .homa-global-header{direction:ltr;text-align:left}
+body.homa-ltr .finance-feature-page>header{direction:ltr}
+body.homa-ltr .finance-feature-page>header button{inset-inline-start:0;inset-inline-end:auto}
+body.homa-ltr .finance-nav,body.homa-ltr .homa-personal-nav{direction:inherit}
