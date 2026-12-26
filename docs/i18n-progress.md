@@ -167,3 +167,13 @@ Status: Profile editing, profile-photo validation and feedback, notification pre
 - `index.html` loads this dictionary after the transaction form dictionary; `sw.js` precaches it under `homa-shell-v320-settings-dialogs-i18n-20261226`.
 - **ckb and ar: needs native review** for the profile and notification dialog entries.
 - Remaining: financial/security/Google Calendar/About settings dialogs, rates/profile/notifications sheets, canned assistant fallback text, toasts and guide popups, other unconverted dialogs and static strings.
+
+
+## Phase 3 — Financial, security, and Google Calendar settings dialogs
+
+Status: Financial settings form labels and calendar choices, the security dialog title/help/empty state, and Google Calendar connection controls now use explicit `settingsDialogs.*` translation keys. Values, selected settings, API requests, account-security controls, and connection behavior are unchanged.
+
+- Added 15 keys to `i18n-settings-dialogs.js` (51 total), each with fa, en, ckb, ar, tr, es, fr, de. Persian source strings remain identical.
+- `sw.js` cache: `homa-shell-v321-financial-security-calendar-i18n-20261226`; the dictionary was already in the precache list.
+- **ckb and ar: needs native review**.
+- Remaining in Settings: Calendar connection status/toasts, About/Guide panel, remaining status badges, profile/notification success and error feedback. Also remaining: reminder sheets, assistant canned fallback strings, general dialogs, toasts and guide popups.
