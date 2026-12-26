@@ -1891,7 +1891,34 @@ FINANCE_TRANSLATIONS.push(...[["راهنما","Guide","ڕێنما","دليل","R
 FINANCE_TRANSLATIONS.push(...[["موجودی کل، مجموع حساب‌های هم‌ارز با ارز انتخاب‌شده است؛ با آیکن چشم می‌توانید آن را پنهان کنید.","Total balance combines accounts in the selected currency; tap the eye icon to hide it.","کۆی باڵانس، کۆی هەژمارەکانی هەمان دراوی هەڵبژێردراوە؛ بە ئایکۆنی چاو بیشارەوە.","إجمالي الرصيد هو مجموع الحسابات بالعملة المحددة؛ اضغط أيقونة العين لإخفائه.","Toplam bakiye, seçilen para birimindeki hesapların toplamıdır; göz simgesiyle gizleyin.","El saldo total suma las cuentas en la moneda seleccionada; ocúltalo con el icono del ojo.","Le solde total regroupe les comptes dans la devise sélectionnée ; masquez-le avec l’icône œil.","Der Gesamtsaldo umfasst Konten in der ausgewählten Währung; blenden Sie ihn über das Augensymbol aus."],["راهنمای هوش مصنوعی","AI guide","ڕێنمای زیرەکی","دليل الذكاء الاصطناعي","Yapay zekâ rehberi","Guía de IA","Guide IA","KI-Anleitung"],["بستن","Close","داخستن","إغلاق","Kapat","Cerrar","Fermer","Schließen"]]);
 function homeText(value){try{const t=window.HomaI18nApply?.translate?.(String(value),loc());if(t&&t!==value)return t}catch{}const index=loc()==="prs"?0:loc()==="kmr"?2:["fa","en","ckb","ar","tr","es","fr","de"].indexOf(loc()),row=HOME_TEXT_ROWS.find(item=>item[0]===value);if(row)return row[index]||row[1]||value;const shared=FINANCE_TRANSLATIONS.find(item=>item[0]===value);return shared?(shared[index]||shared[1]||value):value}
 
-function localizeFinanceMarkup(html){const lang=loc(),homeMode=document.body.classList.contains("finance-home-active");if(lang==="fa"||(homeMode&&lang==="prs"))return html;const idx=homeMode&&lang==="kmr"?2:["fa","en","ckb","ar","tr","es","fr","de"].indexOf(lang);const dict=new Map(FINANCE_TRANSLATIONS.map(r=>[r[0],r[idx]||r[1]]));return html.replace(/>([^<>]+)</g,(all,value)=>{const lead=value.match(/^\s*/)?.[0]||"",tail=value.match(/\s*$/)?.[0]||"",key=value.trim();return dict.has(key)?">"+lead+dict.get(key)+tail+"<":all}).replace(/(aria-label|placeholder)="([^"]+)"/g,(all,attr,value)=>dict.has(value)?attr+'="'+dict.get(value)+'"':all)}
+function localizeFinanceMarkup(html){
+ const lang=loc(),homeMode=document.body.classList.contains("finance-home-active");
+ if(lang==="fa"||(homeMode&&lang==="prs"))return html;
+ const idx=homeMode&&lang==="kmr"?2:["fa","en","ckb","ar","tr","es","fr","de"].indexOf(lang);
+ const dict=new Map(FINANCE_TRANSLATIONS.map(row=>[row[0],row[idx]||row[1]]));
+ const tokens=String(html??"").match(/<[^>]*>|[^<]+/g)||[],skip=[],voidTags=new Set(["area","base","br","col","embed","hr","img","input","link","meta","param","source","track","wbr"]);
+ let output="";
+ for(const token of tokens){
+  if(token.startsWith("<!--")){output+=token;continue}
+  if(token.startsWith("</")){
+   const name=token.match(/^<\/\s*([a-z0-9:-]+)/i)?.[1]?.toLowerCase();
+   if(skip.length&&name){const index=skip.lastIndexOf(name);if(index>=0)skip.length=index}
+   output+=token;continue
+  }
+  if(token.startsWith("<")){
+   const name=token.match(/^<\s*([a-z0-9:-]+)/i)?.[1]?.toLowerCase();
+   if(!name){output+=token;continue}
+   const attrs=token.slice(name.length+1),protectedTag=/\b(?:data-no-i18n|data-user-data|data-user-content|data-user-value|data-user-text|contenteditable)\b/i.test(attrs)||/^(?:textarea|script|style|pre|code)$/i.test(name);
+   if(skip.length||protectedTag){output+=token;if(!voidTags.has(name)&&!/^<[^>]*\/\s*>$/.test(token))skip.push(name);continue}
+   output+=token.replace(/(aria-label|placeholder)="([^"]+)"/g,(all,attr,value)=>dict.has(value)?attr+'="'+dict.get(value)+'"':all);
+   continue
+  }
+  if(skip.length){output+=token;continue}
+  const lead=token.match(/^\s*/)?.[0]||"",tail=token.match(/\s*$/)?.[0]||"",key=token.trim();
+  output+=dict.has(key)?lead+dict.get(key)+tail:token;
+ }
+ return output
+}
 function installHomeScreenStyle(){
  if(!document.getElementById("homa-personal-home-shell-style")){
   const style=document.createElement("style");style.id="homa-personal-home-shell-style";
