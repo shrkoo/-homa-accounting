@@ -16,6 +16,9 @@
  function asDate(value){const dateOnly=typeof value==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(value);const d=value instanceof Date?value:dateOnly?new Date(value+"T12:00:00Z"):new Date(value);if(Number.isNaN(d.getTime()))throw new TypeError("Invalid date");return {date:d,dateOnly}}
  function date(value,s,options={}){const {date:d,dateOnly}=asDate(value);return new Intl.DateTimeFormat(dateLocale(s),{timeZone:dateOnly?"UTC":s?.timezone||"UTC",year:"numeric",month:"long",day:"numeric",...options}).format(d)}
  function time(value,s,options={}){const {date:d}=asDate(value);return new Intl.DateTimeFormat(dateLocale(s),{timeZone:s?.timezone||"UTC",hour:"numeric",minute:"2-digit",...options}).format(d)}
+ function dateTime(value,s,options={}){const {date:d}=asDate(value);return new Intl.DateTimeFormat(dateLocale(s,s?.calendar||"gregory"),{timeZone:s?.timezone||"UTC",dateStyle:"short",timeStyle:"short",...options}).format(d)}
+ function decimalSeparator(s){return new Intl.NumberFormat(numberLocale(s)).formatToParts(1.1).find(p=>p.type==="decimal")?.value||"."
+}
  function month(value,s,options={}){const {date:d}=asDate(value);return new Intl.DateTimeFormat(dateLocale(s),{timeZone:"UTC",month:"long",year:"numeric",...options}).format(d)}
  function weekday(value,s,options={}){const {date:d}=asDate(value);return new Intl.DateTimeFormat(dateLocale(s),{timeZone:"UTC",weekday:"long",...options}).format(d)}
  function parts(value,s){const code=String(s?.currency||"USD").toUpperCase();return new Intl.NumberFormat(numberLocale(s),numberOptions(s,{style:"currency",currency:code,currencyDisplay:"name"})).formatToParts(numeric(value))}
@@ -24,5 +27,5 @@
  function fromISODate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value)))throw new TypeError("Expected ISO Gregorian date");return new Date(value+"T12:00:00Z")}
  function calendarParts(value,s){const d=fromISODate(value);return new Intl.DateTimeFormat(dateLocale(s,s?.calendar||"gregory"),{timeZone:"UTC",year:"numeric",month:"numeric",day:"numeric"}).formatToParts(d)}
  function setPreferences(s){global.HomaRegional.preferences=Object.freeze({...s})}
- global.HomaRegional={preferences:null,setPreferences,numberLocale,dateLocale,numberingSystem,formatNumber:number,formatCurrency:currency,currencyName,formatPercent:percent,formatDate:date,formatTime:time,formatMonth:month,formatWeekday:weekday,currencyParts:parts,weekStart,toISODate,fromISODate,calendarParts};
+ global.HomaRegional={preferences:null,setPreferences,numberLocale,dateLocale,numberingSystem,formatNumber:number,formatCurrency:currency,currencyName,formatPercent:percent,formatDate:date,formatTime:time,formatDateTime:dateTime,decimalSeparator,formatMonth:month,formatWeekday:weekday,currencyParts:parts,weekStart,toISODate,fromISODate,calendarParts};
 })(window);
