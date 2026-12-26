@@ -36,3 +36,5 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - `i18n-forecast.js`: added an eight-locale forecast dictionary. Numeric values and date/month labels remain formatter-driven.
 
 - `i18n-budget.js`: added an eight-locale budget dictionary, including built-in category labels. Stored category values are not rewritten; unknown user-created category names remain untouched.
+
+- `i18n-goals-reminder.js`: added an eight-locale goal-reminder dictionary. Google Calendar remains a brand/service name; time/date values remain dynamic.
