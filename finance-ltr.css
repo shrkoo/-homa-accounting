@@ -89,3 +89,35 @@ body.homa-ltr #finance-stats-view .finance-stats-trend-card>.finance-stats-spark
 body.homa-ltr #finance-stats-view .finance-stats-bar-tooltip{direction:ltr;text-align:left}
 body.homa-ltr #finance-stats-view .finance-stats-all-rates summary:after{float:inline-end}
 body.homa-ltr #finance-stats-view .finance-stats-back{inset-inline-start:0;inset-inline-end:auto}
+
+/* Settings and Profile */
+body.homa-ltr .homa-settings-page{direction:ltr;text-align:left}
+body.homa-ltr .homa-settings-topbar{direction:ltr}
+body.homa-ltr .homa-settings-topbar h1{text-align:left}
+body.homa-ltr .homa-settings-native-list{direction:ltr}
+body.homa-ltr .homa-settings-native-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-settings-native-copy{text-align:left}
+body.homa-ltr .homa-settings-logout-row{text-align:left}
+body.homa-ltr .homa-settings-profile-avatar-edit{inset-inline-end:-4px;inset-inline-start:auto}
+body.homa-ltr .homa-settings-guide-pill{direction:ltr}
+body.homa-ltr .homa-settings-dialog{direction:ltr;text-align:left}
+body.homa-ltr .homa-more-page{direction:ltr;text-align:left}
+body.homa-ltr .homa-more-topbar{direction:ltr}
+body.homa-ltr .homa-more-topbar h1{text-align:left}
+body.homa-ltr .homa-more-card>button{direction:ltr;text-align:left}
+body.homa-ltr .homa-more-row-copy{text-align:left}
+body.homa-ltr .homa-more-profile-card{text-align:left}
+body.homa-ltr .homa-profile-menu-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-profile-menu-chevron{transform:rotate(180deg)}
+body.homa-ltr .homa-profile-editor{direction:ltr;text-align:left}
+body.homa-ltr .homa-profile-editor-back{inset-inline-start:0;inset-inline-end:auto}
+body.homa-ltr .homa-notification-settings-topbar{direction:ltr}
+body.homa-ltr .homa-notification-pref-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .homa-notification-status-chip{direction:ltr}
+body.homa-ltr .homa-more-info-page{direction:ltr;text-align:left}
+body.homa-ltr .homa-more-info-page :is(h1,h2,h3,p,li){text-align:left}
+body.homa-ltr .homa-memory-screen{direction:ltr;text-align:left}
+body.homa-ltr .memory-row-date{text-align:left}
+body.homa-ltr .memory-guide-panel{direction:ltr;text-align:left}
+body.homa-ltr .memory-guide-panel ol{padding-inline-start:22px;padding-inline-end:0}
+body.homa-ltr .homa-personal-nav{direction:inherit}
