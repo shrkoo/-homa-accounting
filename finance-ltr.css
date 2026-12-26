@@ -249,7 +249,7 @@ body.homa-ltr .finance-check-row{display:flex;flex-direction:row;direction:ltr;t
 body.homa-ltr .finance-cheque-manager-sheet{direction:ltr;text-align:left}
 body.homa-ltr .finance-checks-sheet{direction:ltr;text-align:left}
 body.homa-ltr .finance-notifications-sheet{direction:ltr;text-align:left}
-body.homa-ltr .finance-notification-item{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-notification-item{display:block;width:100%;min-width:0;direction:ltr;text-align:left;white-space:normal;overflow-wrap:normal;word-break:normal}
 body.homa-ltr .finance-more-sheet{direction:ltr;text-align:left}
 body.homa-ltr .finance-more-sheet .sheet-heading{direction:ltr}
 body.homa-ltr .finance-more-sheet .finance-more-actions{direction:ltr}
