@@ -128,28 +128,9 @@ document.addEventListener("submit",e=>{if(e.target?.id!=="fr-form")return;e.prev
 window.HomaRemindersFeature={renderPage,refresh,dueCount,pendingDueKeys,scanPending(){try{setTimeout(()=>{try{presentNextDueCard()}catch{}},400);return true}catch{return false}},today,presentDue,sync(){return syncServer().then(()=>{try{startDueCardWatch();setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{};return true})},reset(){try{syncEpoch++;if(dueCardTimer)clearInterval(dueCardTimer);dueCardTimer=null;dueCardQueue=[];dueAckMemory.clear();serverItems=null;syncPromise=null;serverLoading=false;document.getElementById("homa-reminder-due-overlay")?.remove()}catch{}},openDue(id){try{const value=String(id||"");if(!value)return false;const item=allItems().find(x=>x.source==="custom"&&String(x.id)===value);if(!item)return false;const days=delta(item.date);tab=days<=1?"near":days<=7&&days>=0?"week":"all";refresh();window.__homaReminderFocusId=value;let tries=0;const timer=setInterval(()=>{try{const root=document.querySelector("#finance-reminders-view"),node=root&&Array.from(root.querySelectorAll("[data-fr-card]")).find(x=>String(x.dataset.frCard||"").split(":")[1]===value);if(node){node.scrollIntoView({block:"center",behavior:"smooth"});node.classList.add("fr-highlight");setTimeout(()=>node.classList.remove("fr-highlight"),2000);window.__homaReminderFocusId="";clearInterval(timer)}else if(++tries>30)clearInterval(timer)}catch{clearInterval(timer)}},100);return true}catch{return false}},showAll(){try{tab="all";refresh();return true}catch{return false}}};
 try{
  if(!window.__homaRemindersNotificationOpen){window.__homaRemindersNotificationOpen=true;document.addEventListener("click",event=>{try{const node=event.target?.closest?.('[data-action="notification-open"]');if(!node)return;const type=String(node.dataset.relatedType||"");if(type==="reminder"||type==="custom-reminder"){try{const item={id:String(node.dataset.id||""),source:"custom",date:today(),time:"09:00"};acknowledgeDue(item,node.dataset.occurrenceKey||dueOccurrence(item),node.dataset.notificationId||"")}catch{}event.preventDefault();event.stopImmediatePropagation();window.HomaRemindersFeature?.openDue?.(node.dataset.id)}}catch(error){console.error("Reminder notification navigation failed",error?.name||"Error")}},true)}
- if(!window.__homaRemindersBodyMountObserver){
-  const syncReminderRootToBody=()=>{
-   try{
-    const body=document.body;if(!body)return;
-    const active=body.classList.contains("finance-reminders-active");
-    const roots=Array.from(document.querySelectorAll("#finance-reminders-view.fr-root"));
-    const direct=roots.filter(root=>root.parentElement===body);
-    if(!active){direct.forEach(root=>root.remove());return}
-    if(!roots.length)return;
-    const root=roots.find(node=>node.parentElement!==body)||direct[0]||roots[0];
-    const scrollTop=root.querySelector(".fr-scroll")?.scrollTop||0;
-    roots.forEach(node=>{if(node!==root)node.remove()});
-    if(root.parentElement!==body)body.appendChild(root);
-    const scroll=root.querySelector(".fr-scroll");if(scroll)scroll.scrollTop=scrollTop;
-   }catch(error){console.error("Reminder body mount failed",error)}
-  };
-  const observer=new MutationObserver(syncReminderRootToBody);
-  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
-  window.__homaRemindersBodyMountObserver=observer;
-  syncReminderRootToBody();
- }
+ const syncReminderRootToBody=()=>{try{const body=document.body;if(!body)return;const active=body.classList.contains("finance-reminders-active"),roots=Array.from(document.querySelectorAll("#finance-reminders-view.fr-root")),direct=roots.filter(root=>root.parentElement===body);if(!active){direct.forEach(root=>root.remove());return}if(!roots.length)return;const root=roots.find(node=>node.parentElement!==body)||direct[0]||roots[0],scrollTop=root.querySelector(".fr-scroll")?.scrollTop||0;roots.forEach(node=>{if(node!==root)node.remove()});if(root.parentElement!==body)body.appendChild(root);const scroll=root.querySelector(".fr-scroll");if(scroll)scroll.scrollTop=scrollTop;try{window.HomaI18nApply?.translateRendered?.(root)}catch{}}catch(error){console.error("Reminder root sync failed",error)}};
+ window.HomaRemindersFeature.syncRoot=syncReminderRootToBody;syncReminderRootToBody();
 }catch(error){console.error("Reminder body mount observer failed",error)}
 
-void syncServer().then(()=>{try{startDueCardWatch();setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void syncServer().then(()=>{try{setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}})});try{const appStateObserver=new MutationObserver(()=>{try{if(document.body.dataset.appState==="app"&&document.visibilityState==="visible")setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}});appStateObserver.observe(document.body,{attributes:true,attributeFilter:["data-app-state"]});window.__homaReminderAppStateObserver=appStateObserver}catch{}
+void syncServer().then(()=>{try{startDueCardWatch();setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}});document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")void syncServer().then(()=>{try{setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}})});try{document.addEventListener("homa:app-state-change",event=>{try{if((event.detail?.state||document.body.dataset.appState)==="app"&&document.visibilityState==="visible")setTimeout(()=>{try{presentNextDueCard()}catch{}},400)}catch{}})}catch{}
 })();
