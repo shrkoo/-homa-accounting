@@ -179,3 +179,26 @@ body.homa-ltr .hgr-card .hgr-date-display>span:first-child{text-align:left}
 body.homa-ltr .hgr-card .hgr-last-day span,body.homa-ltr .hgr-calendar-check span{text-align:left}
 body.homa-ltr .hgr-time-sheet{border-radius:24px 24px 0 0}
 body.homa-ltr .hgr-time-wheel:after{inset-inline:0}
+
+/* Reminders */
+body.homa-ltr #finance-reminders-view.fr-root{direction:ltr;text-align:left}
+body.homa-ltr #finance-reminders-view .fr-copy{text-align:left}
+body.homa-ltr #finance-reminders-view .fr-copy strong{direction:ltr;text-align:left}
+body.homa-ltr #finance-reminders-view .fr-list{direction:ltr}
+body.homa-ltr #finance-reminders-view .fr-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr #finance-reminders-view .fr-add{inset-inline-start:50%;inset-inline-end:auto}
+body.homa-ltr #fr-overlay .fr-sheet{direction:ltr;text-align:left;border-radius:28px 28px 0 0}
+body.homa-ltr #fr-overlay .fr-form-body{direction:ltr;text-align:left;padding-inline:14px}
+body.homa-ltr #fr-overlay .fr-form-actions{direction:ltr;padding-inline:14px}
+body.homa-ltr #fr-overlay .fr-time-open [data-fr-time-value]{inset-inline-start:50%;inset-inline-end:auto}
+body.homa-ltr .fr-time-sheet{direction:ltr;border-radius:25px 25px 0 0}
+body.homa-ltr .fr-time-wheel-list:before,body.homa-ltr .fr-time-wheel-list:after{inset-inline:0}
+body.homa-ltr .fr-guide-overlay{direction:ltr;text-align:left}
+body.homa-ltr .fr-guide-close{inset-inline-end:12px;inset-inline-start:auto}
+body.homa-ltr .fr-guide-overlay ol{padding-inline-start:22px;padding-inline-end:4px}
+body.homa-ltr .fr-confirm{direction:ltr;text-align:left}
+body.homa-ltr .fr-toast{inset-inline-start:50%;inset-inline-end:auto}
+body.homa-ltr .homa-reminder-due-overlay{direction:ltr}
+body.homa-ltr .homa-reminder-due-row{text-align:left}
+body.homa-ltr .finance-reminder-due-row{direction:ltr;text-align:left}
+body.homa-ltr .finance-reminder-due-row :is(strong,small,p){text-align:left}
