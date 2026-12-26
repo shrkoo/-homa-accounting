@@ -32,3 +32,5 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - Tests: NOT RUN, as requested. Edited JavaScript files are syntax-checked with `new Function()`; edited files are read back from GitHub after each commit.
 
 - `i18n-reminders.js`: added a new eight-locale reminder dictionary. Persian source text remains unchanged; dynamic month/date/time/amount values remain delegated to existing formatters.
+
+- `i18n-budget.js`: added an eight-locale budget dictionary, including the built-in category labels. Stored category values are not rewritten; unknown user-created category names remain untouched.
