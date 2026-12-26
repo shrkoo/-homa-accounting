@@ -218,3 +218,13 @@ Status: The legacy Settings fallback screen now uses explicit translation keys f
 - `sw.js` cache: `homa-shell-v325-legacy-settings-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining in Settings: any other dynamically generated fallback text not covered by the new keys; then continue through home, statistics, transactions, accounts, assistant, cheques, remaining dialogs and help guides.
+
+
+## Phase 4 — Home: push-notification permission and error feedback
+
+Status: Browser support, permission prompts, public-key validation, subscription registration, activation and unsubscribe errors now use `home.*` translation keys. Permission timing, subscription handling and server requests are unchanged.
+
+- Added 11 keys to `i18n-home.js`, all with fa, en, ckb, ar, tr, es, fr, de.
+- `sw.js` cache: `homa-shell-v327-home-push-feedback-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining Home work: receipt attachment/OCR feedback, dashboard/help labels and other visible Persian strings.
