@@ -8,21 +8,22 @@ try{
  const isActive=()=>body().classList.contains("homa-settings-page-active")||body().classList.contains("homa-more-page-active");
  function removePortalNav(){try{body().querySelectorAll(":scope > [data-homa-profile-portal-nav]").forEach(node=>node.remove())}catch{}}
  function cleanup(){try{body().querySelectorAll(":scope > .homa-settings-page,:scope > .homa-more-page").forEach(node=>node.remove());removePortalNav();lastSummaryPage=null}catch{}}
+ function setProfileNotificationStatus(node,value){if(!node)return;node.textContent=value;window.HomaI18nApply?.translateRendered?.(node)}
  async function refreshNotificationSummary(){
   try{
    const node=document.querySelector('[data-homa-settings-value="notifications"]');
    if(!node)return;
    const permission=("Notification"in window)?Notification.permission:"unsupported";
-   if(permission==="denied"){node.textContent="مسدود در مرورگر";return}
+   if(permission==="denied"){setProfileNotificationStatus(node,"مسدود در مرورگر");return}
    let preferred=false;try{preferred=localStorage.getItem("homa-push-enabled")==="1"}catch{}
-   if(permission!=="granted"||!preferred){node.textContent="غیرفعال";return}
+   if(permission!=="granted"||!preferred){setProfileNotificationStatus(node,"غیرفعال");return}
    let endpoint=null;
-   try{if(!navigator.serviceWorker||!("PushManager"in window)){node.textContent="نیازمند فعال‌سازی";return}const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();endpoint=subscription?.endpoint||null}catch{}
+   try{if(!navigator.serviceWorker||!("PushManager"in window)){setProfileNotificationStatus(node,"نیازمند فعال‌سازی");return}const registration=await navigator.serviceWorker.ready,subscription=await registration.pushManager.getSubscription();endpoint=subscription?.endpoint||null}catch{}
    if(!endpoint){node.textContent="نیازمند فعال‌سازی";return}
    const response=await fetch("/api/finance/push/status",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint})});
    const data=await response.json().catch(()=>({}));
-   node.textContent=response.ok&&data.subscribed?"فعال":"نیازمند فعال‌سازی";
-  }catch{try{const node=document.querySelector('[data-homa-settings-value="notifications"]');if(node)node.textContent="غیرفعال"}catch{}}
+   setProfileNotificationStatus(node,response.ok&&data.subscribed?"فعال":"نیازمند فعال‌سازی");
+  }catch{try{const node=document.querySelector('[data-homa-settings-value="notifications"]');if(node)setProfileNotificationStatus(node,"غیرفعال")}catch{}}
  }
  function sync(){
   try{
@@ -31,7 +32,7 @@ try{
    const page=root?.querySelector(selector)||body().querySelector(":scope > "+selector);
    body().querySelectorAll(":scope > .homa-settings-page,:scope > .homa-more-page").forEach(node=>{if(node!==page)node.remove()});
    if(!page)return;
-   if(page.parentNode!==body())body().appendChild(page);
+   if(page.parentNode!==body())body().appendChild(page);window.HomaI18nApply?.translateRendered?.(page);
    const rootNav=root?.querySelector(".finance-nav,.homa-personal-nav");
    if(rootNav){removePortalNav();rootNav.dataset.homaProfilePortalNav="1";body().appendChild(rootNav)}
    else if(body().classList.contains("homa-more-page-active")){
