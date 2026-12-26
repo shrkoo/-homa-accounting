@@ -87,3 +87,13 @@ Status: The main Settings page rows, subtitles, section labels, page title, prof
 - `index.html` loads the Settings dictionary after the Home dictionary; `sw.js` precaches it under `homa-shell-v312-settings-i18n-20261226`.
 - **ckb and ar: needs native review** for the Settings entries.
 - Remaining: Settings dialogs and validation/toast messages, then Statistics, Transactions/categories, Accounts, Assistant, Cheques, and remaining dialogs/help.
+
+
+## Phase 3 — Statistics screen explicit-key localization
+
+Status: Statistics headings, period tabs, chart captions, market search controls, accessible labels, trend descriptions, and built-in summary category labels now use explicit `t("stats.*")` keys. Dynamic dates, amounts, and numeric placeholders remain formatter-driven; built-in summary category names are display labels only and stored category values remain unchanged.
+
+- Added `i18n-statistics.js` with 28 keys in all eight locales.
+- `index.html` loads the Statistics dictionary after Settings; `sw.js` precaches it under `homa-shell-v313-statistics-i18n-20261226`.
+- **ckb and ar: needs native review** for the Statistics entries.
+- Remaining: Transactions/categories, Accounts, Assistant, Cheques, Settings dialogs and other remaining dialogs/help.
