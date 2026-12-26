@@ -66,15 +66,12 @@ html[dir="ltr"] body.homa-more-page-active .homa-profile-logout{text-align:left 
 html[dir="ltr"] body .homa-personal-nav[data-testid="bottom-nav"]{direction:ltr !important;inset:auto 0 0 0 !important;border-radius:18px 18px 0 0 !important}
 html[dir="ltr"] .finance-activity-stats-entry{direction:ltr}
 html[dir="ltr"] #finance-reminders-view.fr-root.fr-root .fr-copy strong{direction:ltr !important}
-html[dir="ltr"] #finance-reminders-view.fr-root.fr-root .fr-add.fr-add{left:50% !important}
+html[dir="ltr"] #finance-reminders-view.fr-root.fr-root .fr-add.fr-add{left:50% !important;right:auto !important;transform:translateX(-50%) !important;bottom:calc(var(--bottom-nav-height,72px) + 16px + env(safe-area-inset-bottom)) !important;width:min(250px,calc(100vw - 32px)) !important}
 html[dir="ltr"] #fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet.fr-sheet{border-radius:25px 25px 0 0 !important}
 html[dir="ltr"] #fr-guide.fr-guide-overlay.fr-guide-overlay.fr-guide-overlay .fr-guide-close.fr-guide-close{right:12px !important}
 html[dir="ltr"] body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root{inset:calc(env(safe-area-inset-top) + 8px) 0 calc(var(--bottom-nav-height,72px) + env(safe-area-inset-bottom)) 0 !important}
-html[dir="ltr"] body.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{right:50% !important;left:auto !important}
 html[dir="ltr"] body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root{right:0 !important;left:0 !important}
-html[dir="ltr"] body.finance-screen-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view.fr-root.fr-root .fr-add.fr-add{right:50% !important;left:auto !important}
 html[dir="ltr"] body.finance-screen-active.finance-reminders-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view#finance-reminders-view.fr-root.fr-root.fr-root{right:0 !important;left:0 !important}
-html[dir="ltr"] #finance-reminders-view.fr-root.fr-root>.fr-add.fr-add{right:50% !important;left:auto !important}
 html[dir="ltr"] #fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-time-open [data-fr-time-value]{right:50% !important}
 html[dir="ltr"] .fr-time-sheet{border-radius:25px 25px 0 0 !important;direction:ltr !important}
 html[dir="ltr"] #fr-overlay .fr-sheet{border-radius:28px 28px 0 0 !important;direction:ltr !important}
