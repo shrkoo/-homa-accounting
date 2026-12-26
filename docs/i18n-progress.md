@@ -30,3 +30,5 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - Phase 1 implementation is complete. No further Phase 1 code changes are planned; wait for Prompt 2 before starting another phase.
 - Production release is verified from the exact final `work/global-auth-redesign` commit. The pre-Phase-1 rollback deployment was `36bd8d24-3db3-4fb2-8528-e59b89845c63` (Production success, SHA `dd35dabc80b84f160a8cb2d6cc1e77bc65b1e389`).
 - Tests: NOT RUN, as requested. Edited JavaScript files are syntax-checked with `new Function()`; edited files are read back from GitHub after each commit.
+
+- `i18n-reminders.js`: added a new eight-locale reminder dictionary. Persian source text remains unchanged; dynamic month/date/time/amount values remain delegated to existing formatters.
