@@ -65,3 +65,15 @@ Status: feature dictionaries and loading/cache wiring committed. This is a dicti
 
 - Dictionary scripts register through `HomaI18nCore.add()` (available synchronously when the scripts load), avoiding a registration race before `DOMContentLoaded` installs the public `HomaI18n.add()` wrapper.
 - Final read-back validation: all 164 entries have all eight locale fields; every `fa` value is byte-identical to its source phrase. All five dictionary scripts are under 22 KB and pass JavaScript syntax validation. `sw.js` syntax passes; all five dictionaries are present in `index.html` and the service-worker asset list.
+
+
+## Phase 3 — Home screen explicit-key localization
+
+Status: Home screen source strings now call `t("home.*")`; `i18n-home.js` supplies eight locale values. Persian (`fa`) values match the existing UI text exactly. Existing numeric and currency formatting remains in the current shared formatters; no account data, category values, calculations, styles, or layout were changed.
+
+- Added `i18n-home.js` with 32 explicit keys across fa, en, ckb, ar, tr, es, fr, and de.
+- `finance-ui.js`: added a small key lookup helper and replaced the Home page labels, actions, tool grid, assistant banner, and currency confirmation copy with `t("home.*")` calls.
+- `index.html` loads the Home dictionary after the i18n core; `sw.js` precaches it under cache `homa-shell-v311-home-i18n-20261226`.
+- **ckb and ar: needs native review** for all Home entries.
+- Remaining sections: Settings, Statistics, Transactions/categories, Accounts, Assistant, Cheques, and remaining dialogs/help. Phase 2 feature dictionaries remain source-mapped; they still need explicit `t("key")` refactoring.
+- No database, stored user category labels, financial calculations, or CSS were changed.
