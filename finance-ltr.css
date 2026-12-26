@@ -121,3 +121,27 @@ body.homa-ltr .memory-row-date{text-align:left}
 body.homa-ltr .memory-guide-panel{direction:ltr;text-align:left}
 body.homa-ltr .memory-guide-panel ol{padding-inline-start:22px;padding-inline-end:0}
 body.homa-ltr .homa-personal-nav{direction:inherit}
+
+/* Budgets */
+body.homa-ltr .finance-budget-page{direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-header{direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-header h1{text-align:left}
+body.homa-ltr .finance-budget-content{direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-overview{direction:ltr}
+body.homa-ltr .finance-budget-category-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-category-row :is(.finance-budget-category-copy,.finance-budget-category-name,.finance-budget-expense-stats){text-align:left}
+body.homa-ltr .finance-budget-amount-line{direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-remaining-line{text-align:left}
+body.homa-ltr .finance-budget-remaining-block>small{text-align:left}
+body.homa-ltr .finance-budget-progress{direction:ltr}
+body.homa-ltr .finance-budget-progress>i{direction:ltr}
+body.homa-ltr .finance-budget-progress>i>em{margin-inline-start:0;margin-inline-end:auto}
+body.homa-ltr .finance-budget-category-progress{direction:ltr}
+body.homa-ltr .finance-budget-category-progress em{margin-inline-start:0;margin-inline-end:auto}
+body.homa-ltr .finance-budget-heading-title-row{direction:ltr}
+body.homa-ltr .finance-budget-heading-title-row h3{text-align:left}
+body.homa-ltr .finance-budget-month-label{text-align:left}
+body.homa-ltr .finance-budget-month-guide-row{direction:ltr}
+body.homa-ltr .finance-budget-live-summary b{direction:ltr;text-align:left}
+body.homa-ltr .finance-budget-more-categories{text-align:left}
+body.homa-ltr .finance-budget-no-expenses,body.homa-ltr .finance-budget-no-caps{text-align:left}
