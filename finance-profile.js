@@ -3,11 +3,10 @@
 try{
  if(window.__homaProfileFeatureInstalled)return;
  window.__homaProfileFeatureInstalled=true;
- let observer=null,infoPage=null,lastSummaryPage=null;
+ let infoPage=null,lastSummaryPage=null;
  const body=()=>document.body;
  const isActive=()=>body().classList.contains("homa-settings-page-active")||body().classList.contains("homa-more-page-active");
  function removePortalNav(){try{body().querySelectorAll(":scope > [data-homa-profile-portal-nav]").forEach(node=>node.remove())}catch{}}
- function stopObserver(){try{if(observer)observer.disconnect()}catch{}observer=null;try{window.__homaProfilePortalObserver=null}catch{}}
  function cleanup(){try{body().querySelectorAll(":scope > .homa-settings-page,:scope > .homa-more-page").forEach(node=>node.remove());removePortalNav();lastSummaryPage=null}catch{}}
  async function refreshNotificationSummary(){
   try{
@@ -27,8 +26,7 @@ try{
  }
  function sync(){
   try{
-   if(!isActive()){cleanup();stopObserver();return}
-   if(!observer){observer=new MutationObserver(()=>sync());observer.observe(body(),{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});window.__homaProfilePortalObserver=observer}
+   if(!isActive()){cleanup();return}
    const settingsActive=body().classList.contains("homa-settings-page-active"),selector=settingsActive?".homa-settings-page":".homa-more-page",root=document.getElementById("finance-app-root");
    const page=root?.querySelector(selector)||body().querySelector(":scope > "+selector);
    body().querySelectorAll(":scope > .homa-settings-page,:scope > .homa-more-page").forEach(node=>{if(node!==page)node.remove()});
@@ -113,6 +111,7 @@ try{
  document.addEventListener("change",event=>{if(event.target?.id==="homa-push-toggle")setTimeout(()=>{void refreshNotificationSummary()},250)});
  window.addEventListener("focus",()=>{if(body().classList.contains("homa-settings-page-active"))void refreshNotificationSummary()});
  window.HomaProfileFeature={sync,openSupport,openGuide,openAbout,refreshNotificationSummary};
+ window.addEventListener("homa:app-state-change",sync);
  sync();
 }catch{}
 })();
