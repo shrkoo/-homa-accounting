@@ -77,7 +77,7 @@
     "submit": "Enregistrer le nouveau mot de passe"
   },
   "settings": {
-    "title": "Préférences régionales",
+    "title": "Paramètres",
     "description": "Modifiez séparément la langue, la devise, le calendrier et les chiffres.",
     "country": "Pays",
     "language": "Langue",
