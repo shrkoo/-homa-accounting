@@ -1,0 +1,26 @@
+/* Homa LTR layout overrides. Every selector is scoped to body.homa-ltr. RTL styles are untouched. */
+body.homa-ltr{direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-sheet,.finance-help-sheet,.finance-assistant-sheet,.finance-activity-sheet,.finance-transfer-sheet,.finance-date-picker-sheet,.finance-account-type-picker-sheet,.finance-goals-form-sheet,.finance-goals-new-form-sheet,.finance-budget-page,.finance-goals-page,.finance-reminders-page,.fr-root,.ff-root){direction:ltr;text-align:left}
+body.homa-ltr :is(.sheet-header,.sheet-heading,.finance-sheet .sheet-heading,.finance-global-header,.homa-global-header,.finance-header,.finance-heading){direction:ltr;text-align:left}
+body.homa-ltr :is(.sheet-header,.sheet-heading,.finance-sheet .sheet-heading) :is(h1,h2,h3,strong){text-align:left}
+body.homa-ltr :is(.sheet-close,.sheet-x,.sheet-header .close,.sheet-heading .close){margin-inline-start:auto;margin-inline-end:0}
+body.homa-ltr :is(.back-button,.finance-stats-back,.homa-accounts-back,.homa-account-guide-back,.finance-transfer-back,.homa-settings-back,.homa-more-back,.homa-profile-editor-back){inset-inline-start:0;inset-inline-end:auto;direction:ltr}
+body.homa-ltr :is(.back-button,.finance-stats-back,.homa-accounts-back,.homa-account-guide-back,.finance-transfer-back,.homa-settings-back,.homa-more-back,.homa-profile-editor-back) svg{transform:none}
+body.homa-ltr :is(.finance-list,.finance-account-list,.homa-accounts-list,.finance-checks-list,.finance-stats-market-list,.finance-stats-fx-list){direction:ltr}
+body.homa-ltr :is(.finance-list,.finance-account-list,.homa-accounts-list,.finance-checks-list,.finance-stats-market-list,.finance-stats-fx-list)>:is(a,button,li,.row,.finance-tx-row,.finance-account-row,.finance-check-row,.finance-rates-row){direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-tx-row,.finance-account-row,.finance-check-row,.finance-account-entry,.homa-account-row,.homa-settings-native-row,.homa-profile-menu-row){flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-more-chevron,.finance-quick-chevron,.homa-profile-menu-chevron){transform:rotate(180deg)}
+body.homa-ltr :is(.finance-month-chips,.finance-category-chips,.finance-activity-chips,.finance-activity-section-tabs,.homa-activity-tabs,.finance-goals-reminder-options,.hgr-options){direction:ltr;flex-direction:row}
+body.homa-ltr :is(.finance-month-chip,.finance-category-chips>*,.finance-activity-chips>*,.finance-activity-section-tabs>*,.homa-activity-tabs>*){direction:ltr}
+body.homa-ltr :is(.input-wrap,.finance-amount-input-wrap,.finance-activity-search,.finance-transfer-search){direction:ltr;text-align:left}
+body.homa-ltr :is(.input-wrap,.finance-amount-input-wrap)>.field-icon{inset-inline-start:12px;inset-inline-end:auto}
+body.homa-ltr :is(.input-wrap,.finance-amount-input-wrap) input{direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-amount-line,.finance-amount-unit-line,.finance-amount-with-unit,.finance-budget-amount-line,.finance-goals-row-amount,.finance-goals-hero-amount,.finance-account-total-amount,.homa-accounts-total-amount){direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-amount-line,.finance-amount-unit-line,.finance-amount-with-unit){justify-content:flex-start}
+/* Home */
+body.homa-ltr :is(.finance-home-header,.finance-home-actions,.finance-quick-actions,.finance-balance-carousel,.finance-month-summary,.finance-home-transactions){direction:ltr;text-align:left}
+body.homa-ltr :is(.finance-home-header,.finance-home-header .finance-header-actions){flex-direction:row}
+body.homa-ltr :is(.finance-home-transactions .finance-tx-row,.finance-home-transactions .finance-transaction-row){direction:ltr;text-align:left}
+body.homa-ltr .finance-balance-card>strong{text-align:left}
+body.homa-ltr .finance-home-header .finance-icon-button i{inset-inline-start:7px;inset-inline-end:auto}
+/* Bottom navigation is intentionally excluded and keeps its existing order and placement. */
