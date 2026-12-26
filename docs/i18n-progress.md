@@ -97,3 +97,13 @@ Status: Statistics headings, period tabs, chart captions, market search controls
 - `index.html` loads the Statistics dictionary after Settings; `sw.js` precaches it under `homa-shell-v313-statistics-i18n-20261226`.
 - **ckb and ar: needs native review** for the Statistics entries.
 - Remaining: Transactions/categories, Accounts, Assistant, Cheques, Settings dialogs and other remaining dialogs/help.
+
+
+## Phase 3 — Transactions and default category labels
+
+Status: The Transactions page filters, search, empty/error states, activity tabs, and built-in category display labels now use explicit `t("transactions.*")` keys. Default category records and names in storage are unchanged; display mapping is limited to the built-in category IDs. User-created category names are returned from their saved Persian/original name and are not passed through the default-category map. Date-range numbers use the shared number formatter.
+
+- Added `i18n-transactions.js` with 47 keys in all eight locales, including all 13 built-in categories.
+- `index.html` loads the Transactions dictionary after Statistics; `sw.js` precaches it under `homa-shell-v314-transactions-i18n-20261226`.
+- **ckb and ar: needs native review** for the Transactions and category entries.
+- Remaining: Accounts, Assistant, Cheques, Settings dialogs, transaction forms/details and remaining dialogs/help.
