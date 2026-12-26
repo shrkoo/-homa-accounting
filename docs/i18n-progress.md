@@ -228,3 +228,13 @@ Status: Browser support, permission prompts, public-key validation, subscription
 - `sw.js` cache: `homa-shell-v327-home-push-feedback-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining Home work: receipt attachment/OCR feedback, dashboard/help labels and other visible Persian strings.
+
+
+## Phase 4 — Home: receipt attachment interface
+
+Status: Receipt upload validation, attachment status, preview/zoom accessibility labels, remove action, and success/failure feedback now use `home.*` translation keys. File type/size limits, upload requests, receipt IDs, and preview behavior are unchanged.
+
+- Added 13 keys to `i18n-home.js` (24 new Home keys across the two Home commits), all with fa, en, ckb, ar, tr, es, fr, de.
+- `sw.js` cache: `homa-shell-v328-home-receipt-attachment-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining Home work: OCR review warnings, transaction/transfer receipt field text, help guides and other visible Persian strings.
