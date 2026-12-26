@@ -38,3 +38,5 @@ Status: Phase 1 implementation committed; release is finalized by the last servi
 - `i18n-budget.js`: added an eight-locale budget dictionary, including built-in category labels. Stored category values are not rewritten; unknown user-created category names remain untouched.
 
 - `i18n-goals-reminder.js`: added an eight-locale goal-reminder dictionary. Google Calendar remains a brand/service name; time/date values remain dynamic.
+
+- `i18n-profile.js`: added an eight-locale profile, Settings, More, help, and FAQ dictionary. Profile/user values remain runtime data.
