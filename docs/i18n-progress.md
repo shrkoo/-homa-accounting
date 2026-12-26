@@ -238,3 +238,24 @@ Status: Receipt upload validation, attachment status, preview/zoom accessibility
 - `sw.js` cache: `homa-shell-v328-home-receipt-attachment-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining Home work: OCR review warnings, transaction/transfer receipt field text, help guides and other visible Persian strings.
+
+
+## Phase 5 — dynamic finance localization, fallback safety, and render stability
+
+Status: implementation committed on `work/global-auth-redesign`. Persian source values remain unchanged; stored user text, category names, financial data, calculations, and database behavior were not modified.
+
+### Root-cause findings and fixes
+- The literal `TextTextText` is not present as a source string in the current finance/i18n modules. The exact runtime writer cannot be proven from static source alone. In `?i18n=debug` mode, `finance-i18n-core.js` now traces matching writes from `appendChild`, `insertBefore`, `append`, `insertAdjacentHTML`, `innerHTML`, `textContent`, and `CharacterData.data`, including a stack trace. This is diagnostic only and does not run in normal mode.
+- The previous whole-body `MutationObserver` in the DOM translation layer watched child, text, and attribute changes; translation writes could schedule another full-page walk. Whole-body observers in profile, reminder mounting, and finance app-state mounting were also replaced by explicit app-state/page-render events.
+- The previous language-change path could perform duplicate translation work and a full finance refresh/render after `HomaI18n.apply()`. It now uses the active finance view's `relocalize()` path rather than refreshing/reloading its data. The old language/dir observer that forced a full finance render was removed; the active page is translated in place and its scroll container is preserved.
+- `HomaI18n.t()` and the DOM translation layer now use selected-locale → English → Persian source fallback. Unresolved dot-separated keys are cleared rather than rendered literally. The DOM layer applies this check in Persian too.
+- The `?i18n=debug` scanner outlines visible untranslated Persian/Arabic text in red and shows a count for non-Persian locales. The debug counter is mounted inside the finance root so it is removed with that page.
+
+### Remaining review
+- The exact remaining visible strings cannot be enumerated without opening the deployed app in each locale with `?i18n=debug`; no browser/device test was run as requested.
+- Known follow-up review items from the source audit: Home OCR review warnings, receipt-field labels, and help/guide copy. Arabic (`ar`) and Sorani (`ckb`) translations still need native-language review; the code-level locale coverage does not replace that review.
+- A syntax error in the goal form's deadline-validation fallback string was found during syntax-only validation and corrected before the final deployment.
+
+### Validation
+- JavaScript syntax-only checks passed for the edited scripts. No tests, CI, or Playwright were run.
+- Current service-worker cache: `homa-shell-v333-i18n-goal-validation-20261227`.
