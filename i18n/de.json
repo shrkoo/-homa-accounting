@@ -77,7 +77,7 @@
     "submit": "Neues Passwort speichern"
   },
   "settings": {
-    "title": "Regionale Einstellungen",
+    "title": "Einstellungen",
     "description": "Sprache, Währung, Kalender und Ziffern lassen sich getrennt ändern.",
     "country": "Land",
     "language": "Sprache",
