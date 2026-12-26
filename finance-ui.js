@@ -2102,7 +2102,7 @@ async function refresh(){
   if(!S.sheet)render();
  }
 }
-function openSheet(kind,item){if(!S.accounts.length&&kind!=="assistant"&&kind!=="receipt-options"&&kind!=="notifications"&&kind!=="profile"&&kind!=="new-account"&&kind!=="rates"&&kind!=="more"){kind="new-account";item=null}S.sheet={kind:kind||"expense",item:item||null};render();const amount=$("#finance-transaction-form input[name=amount]");if(amount){amount.focus({preventScroll:true});amount.scrollIntoView({block:"center",behavior:"auto"})}}
+function openSheet(kind,item){if(!S.accounts.length&&kind!=="assistant"&&kind!=="receipt-options"&&kind!=="notifications"&&kind!=="profile"&&kind!=="checks"&&kind!=="new-account"&&kind!=="rates"&&kind!=="more"){kind="new-account";item=null}S.sheet={kind:kind||"expense",item:item||null};render();const amount=$("#finance-transaction-form input[name=amount]");if(amount){amount.focus({preventScroll:true});amount.scrollIntoView({block:"center",behavior:"auto"})}}
 function toast(t){if(!t)return;document.getElementById("finance-toast")?.remove();const node=document.createElement("div");node.id="finance-toast";node.className="finance-toast";node.setAttribute("role","status");node.textContent=String(t);document.body.append(node);setTimeout(()=>node.remove(),2000)}
 
 function exportTransactionsCsv(){
