@@ -114,7 +114,7 @@ async function showWelcome(u,lockOnLoad=false,securitySnapshot=null,newAccount=f
  teardownGoogleIdentity();setOnboardingProgress(0);securityHiddenAt=0;selectedRegion=u.country||null;
  let preferredLocale=u.language||window.HomaI18n?.defaultLocale;
  try{const saved=localStorage.getItem("homa-locale");if(window.HomaI18n?.supported.includes(saved))preferredLocale=saved}catch{}
- await lang(preferredLocale);
+ const securityPromise=securitySnapshot?Promise.resolve(securitySnapshot):api("security",{},"GET");void lang(preferredLocale).catch(()=>{});
  const displayPreferences={...u,language:preferredLocale,number_locale:u.number_locale||preferredLocale,numbering_system:u.numbering_system||numberingDefault(u.number_locale||preferredLocale)};
  window.HomaRegional?.setPreferences(displayPreferences);
  $("#dashboard-loading-skeleton")?.classList.remove("hidden");
@@ -131,7 +131,7 @@ async function showWelcome(u,lockOnLoad=false,securitySnapshot=null,newAccount=f
  $("#settings-country").value=u.country||"";$("#confirm-country-defaults").classList.toggle("hidden",!!u.settings_updated_at);
  $("#account-settings").classList.add("hidden");
  try{
-  const s=securitySnapshot||await api("security",{},"GET");
+  const s=await securityPromise;
   if(transition!==authScreenTransition)return;
   const next=resolveAuthState({hasSession:true,user:u,security:s,lockOnLoad,newAccount});
   securityConfigured=!!s.configured;securityPinLength=Number(s.pinLength)===6?6:4;setPinDots("security-unlock-dots",securityPinLength);
