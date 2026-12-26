@@ -197,3 +197,13 @@ Status: Profile-photo removal feedback, sign-out confirmation, Calendar disconne
 - `sw.js` cache: `homa-shell-v323-settings-feedback-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining: profile-photo upload/readback errors and success feedback, notification error feedback, Calendar reconnect/status errors, legacy settings and remaining dialogs/help/toasts.
+
+
+## Phase 3 — Settings profile-photo, notification, and Calendar feedback
+
+Status: Profile-photo removal/upload/readback validation, profile save success/failure, notification availability, and Calendar reconnect/status feedback now use explicit translation keys. Account ownership checks, request/response validation, and server operations remain unchanged.
+
+- Added 12 keys to `i18n-settings-dialogs.js` (92 total), in all eight locales.
+- `sw.js` cache: `homa-shell-v324-settings-profile-notification-feedback-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining: older fallback settings page, other notification/profile status messages, reminder and goal sheets, assistant canned fallback text, other dialogs, toasts and guide popups.
