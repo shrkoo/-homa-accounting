@@ -112,11 +112,11 @@ const mountCalendarUI=form=>{
   if(ok){const goal=window.HomaFinanceGoalsBridge?.read?.().find(x=>String(x.id)===String(form.dataset.goalId)),r=normalize(goal?.reminder),draft=window.HomaGoalsReminder.serialize(form,goal||{}),checked=form.elements.reminderCalendarEnabled?form.elements.reminderCalendarEnabled.checked:(r.channels.calendar!==false);
    area.innerHTML='<div class="hgr-calendar-connected">✓ متصل به Google Calendar</div><label class="hgr-calendar-check"><input type="checkbox" name="reminderCalendarEnabled" '+(checked?"checked":"")+'><span>ثبت این یادآوری در Google Calendar</span></label>';
   }else area.innerHTML='<button type="button" class="hgr-calendar-connect" data-hgr-connect><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>افزودن به Google Calendar</span><small>اختیاری</small></button>';
+  try{window.HomaI18nApply?.translateRendered?.(area)}catch{}
  };
  connected();
 };
-const observer=new MutationObserver(()=>document.querySelectorAll("[data-goal-form]").forEach(form=>{try{const card=form.querySelector(".hgr-card");if(card){const freq=form.elements.reminderFrequency?.value,enabled=!!form.elements.reminderEnabled?.checked;for(const [selector,on] of [["[data-hgr-weekdays]",freq==="weekly"],["[data-hgr-monthly]",freq==="monthly"],["[data-hgr-once]",freq==="once"]]){const el=card.querySelector(selector);if(el)el.toggleAttribute("hidden",!enabled||!on)}}if(form.dataset.hgrCalendarMounted!=="true"){form.dataset.hgrCalendarMounted="true";mountCalendarUI(form)}}catch(error){const card=form.querySelector(".hgr-card");card?.querySelectorAll("[data-hgr-weekdays],[data-hgr-monthly],[data-hgr-once]").forEach(el=>{el.hidden=false;el.style.removeProperty("display")})}}));
-observer.observe(document.documentElement,{childList:true,subtree:true});
+window.HomaGoalsReminder.mount=mountCalendarUI;
 document.addEventListener("click",event=>{
  const connect=event.target.closest?.("[data-hgr-connect]"),detail=event.target.closest?.('[data-action="goal-calendar"]');
  if(!connect&&!detail)return;
