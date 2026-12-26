@@ -157,3 +157,13 @@ Status: The income/expense/transfer entry form now uses explicit `t("form.*")` k
 - `index.html` loads this dictionary after the shared dialog dictionary; `sw.js` precaches it under `homa-shell-v319-transaction-form-i18n-20261226`.
 - **ckb and ar: needs native review** for the transaction form entries.
 - Remaining: Settings dialogs and profile/notification/security/Google Calendar dialogs, rates/profile/notifications sheets, canned assistant fallback text, additional toasts and guide popups.
+
+
+## Phase 3 — Profile and notification dialogs
+
+Status: Profile editing, profile-photo validation and feedback, notification preference labels/descriptions, overlay controls, and notification state badges now use explicit `t("settingsDialogs.*")` keys. The profile fallback name is localized. Currency units continue through the shared currency formatter.
+
+- Added `i18n-settings-dialogs.js` with 36 keys in all eight locales.
+- `index.html` loads this dictionary after the transaction form dictionary; `sw.js` precaches it under `homa-shell-v320-settings-dialogs-i18n-20261226`.
+- **ckb and ar: needs native review** for the profile and notification dialog entries.
+- Remaining: financial/security/Google Calendar/About settings dialogs, rates/profile/notifications sheets, canned assistant fallback text, toasts and guide popups, other unconverted dialogs and static strings.
