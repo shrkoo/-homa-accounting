@@ -145,3 +145,37 @@ body.homa-ltr .finance-budget-month-guide-row{direction:ltr}
 body.homa-ltr .finance-budget-live-summary b{direction:ltr;text-align:left}
 body.homa-ltr .finance-budget-more-categories{text-align:left}
 body.homa-ltr .finance-budget-no-expenses,body.homa-ltr .finance-budget-no-caps{text-align:left}
+
+/* Goals */
+body.homa-ltr .finance-goals-page{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-hero{text-align:left}
+body.homa-ltr .finance-goals-hero-top{direction:ltr}
+body.homa-ltr .finance-goals-hero-copy{text-align:left}
+body.homa-ltr .finance-goals-hero-amount{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-others h2{text-align:left}
+body.homa-ltr .finance-goals-others-list .finance-goals-card{direction:ltr}
+body.homa-ltr .finance-goals-card-main{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-card-copy{text-align:left}
+body.homa-ltr .finance-goals-row-amount{direction:ltr;text-align:left}
+body.homa-ltr .finance-goal-amount-words{text-align:left}
+body.homa-ltr .finance-goals-detail-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-detail-target{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-history-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-help-sheet{direction:ltr;text-align:left}
+body.homa-ltr .finance-goals-help-scroll ol{padding-inline-start:22px;padding-inline-end:4px}
+body.homa-ltr .finance-goals-help-item{text-align:left}
+body.homa-ltr .finance-goals-reminder-heading{direction:ltr}
+body.homa-ltr .finance-goals-reminder-title-row{direction:ltr}
+body.homa-ltr .finance-goals-reminder-chip{direction:ltr}
+body.homa-ltr .finance-goals-form-guide-row{direction:ltr}
+body.homa-ltr .finance-goals-form-guide-pill{inset-inline-start:50%;inset-inline-end:auto}
+body.homa-ltr .finance-goals-icon-option{direction:ltr}
+body.homa-ltr .finance-goals-time-picker-overlay{direction:ltr}
+body.homa-ltr .finance-goals-time-picker{border-radius:24px 24px 0 0}
+body.homa-ltr .finance-goals-time-wheel-list:before,body.homa-ltr .finance-goals-time-wheel-list:after{inset-inline:0}
+body.homa-ltr .hgr-weekdays{direction:ltr}
+body.homa-ltr .hgr-monthly>.hgr-last-day{direction:ltr;text-align:left}
+body.homa-ltr .hgr-card .hgr-date-display>span:first-child{text-align:left}
+body.homa-ltr .hgr-card .hgr-last-day span,body.homa-ltr .hgr-calendar-check span{text-align:left}
+body.homa-ltr .hgr-time-sheet{border-radius:24px 24px 0 0}
+body.homa-ltr .hgr-time-wheel:after{inset-inline:0}
