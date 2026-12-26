@@ -147,3 +147,13 @@ Status: Account form fields, transaction detail sheets, transfer detail sheets, 
 - `index.html` loads the dialogs dictionary after Cheques; `sw.js` precaches it under `homa-shell-v318-dialogs-i18n-20261226`.
 - **ckb and ar: needs native review** for the dialog entries.
 - Remaining: Settings dialogs and profile/notification/security/Google Calendar dialogs, rates/profile/notifications sheets, main transaction entry form, canned assistant fallback text, additional toasts and guide popups.
+
+
+## Phase 3 — Main transaction entry form
+
+Status: The income/expense/transfer entry form now uses explicit `t("form.*")` keys for date presets, type selection, receipt controls, labels, placeholders, and guide links. The `transactionForm` record parameter was renamed internally to avoid shadowing the translation helper; data fields and form actions are unchanged. Currency names remain sourced from the shared currency formatter.
+
+- Added `i18n-transaction-form.js` with 34 keys in all eight locales.
+- `index.html` loads this dictionary after the shared dialog dictionary; `sw.js` precaches it under `homa-shell-v319-transaction-form-i18n-20261226`.
+- **ckb and ar: needs native review** for the transaction form entries.
+- Remaining: Settings dialogs and profile/notification/security/Google Calendar dialogs, rates/profile/notifications sheets, canned assistant fallback text, additional toasts and guide popups.
