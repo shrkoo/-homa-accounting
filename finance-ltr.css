@@ -71,3 +71,21 @@ body.homa-ltr .finance-activity-account-option{display:flex;flex-direction:row;d
 body.homa-ltr .finance-activity-account-option :is(svg,.icon){margin-inline-start:0;margin-inline-end:10px}
 body.homa-ltr .finance-activity-stats-entry{direction:ltr}
 body.homa-ltr .finance-activity-skeleton-row{direction:ltr}
+
+/* Statistics */
+body.homa-ltr #finance-stats-view{direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view :is(.finance-stats-title-row,.finance-stats-trend-card,.finance-stats-market-row,.finance-stats-fx-row,.finance-stats-all-currency-row){direction:ltr}
+body.homa-ltr #finance-stats-view :is(.finance-stats-title-row h2,.finance-stats-trend-copy,.finance-stats-market-note,.finance-stats-bars-caption){text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-legend{direction:ltr}
+body.homa-ltr #finance-stats-view .finance-stats-legend-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-legend-row :is(.finance-stats-legend-name,span,b){direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-market-identity{direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-market-row strong{direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-donut-layout{direction:ltr}
+body.homa-ltr #finance-stats-view .finance-stats-donut-center{inset-inline-start:50%;inset-inline-end:auto;direction:ltr}
+body.homa-ltr #finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels{direction:ltr}
+body.homa-ltr #finance-stats-view .finance-stats-trend-copy{direction:ltr;text-align:left;padding-inline-start:8px;padding-inline-end:0}
+body.homa-ltr #finance-stats-view .finance-stats-trend-card>.finance-stats-sparkline{margin-inline-start:0;margin-inline-end:auto}
+body.homa-ltr #finance-stats-view .finance-stats-bar-tooltip{direction:ltr;text-align:left}
+body.homa-ltr #finance-stats-view .finance-stats-all-rates summary:after{float:inline-end}
+body.homa-ltr #finance-stats-view .finance-stats-back{inset-inline-start:0;inset-inline-end:auto}
