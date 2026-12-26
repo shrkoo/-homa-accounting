@@ -77,7 +77,7 @@
     "submit": "Save new password"
   },
   "settings": {
-    "title": "Regional preferences",
+    "title": "Settings",
     "description": "Adjust language, currency, calendar and digits independently.",
     "country": "Country",
     "language": "Language",
