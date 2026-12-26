@@ -107,3 +107,13 @@ Status: The Transactions page filters, search, empty/error states, activity tabs
 - `index.html` loads the Transactions dictionary after Statistics; `sw.js` precaches it under `homa-shell-v314-transactions-i18n-20261226`.
 - **ckb and ar: needs native review** for the Transactions and category entries.
 - Remaining: Accounts, Assistant, Cheques, Settings dialogs, transaction forms/details and remaining dialogs/help.
+
+
+## Phase 3 — Accounts page explicit-key localization
+
+Status: The Accounts page title, total balance label, empty state, account menu actions, accessible labels, rate warning, and add-account action now use `t("accounts.*")` keys. Currency unit text continues to use the shared currency-name formatter. Account names, balances, calculations, and stored account records are unchanged.
+
+- Added `i18n-accounts.js` with 10 keys in all eight locales.
+- `index.html` loads the Accounts dictionary after Transactions; `sw.js` precaches it under `homa-shell-v315-accounts-i18n-20261226`.
+- **ckb and ar: needs native review** for the Accounts entries.
+- Remaining: Assistant, Cheques, Settings dialogs, account/transaction forms and details, and remaining dialogs/help.
