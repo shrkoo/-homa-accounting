@@ -58,7 +58,7 @@ function renderPage(){
   const toMinor=value=>{try{return BigInt(Math.max(0,Math.trunc(Number(value)||0)))}catch{return 0n}};
   const spent=toMinor(data.spent);
   const state=(used,cap)=>used*100n<cap*80n?"green":used*100n<cap*100n?"amber":"red";
-  const decimal=new Intl.NumberFormat(b.numberLocale()).formatToParts(1.1).find(part=>part.type==="decimal")?.value||".";
+  const decimal=window.HomaRegional?.decimalSeparator?.(window.HomaRegional?.preferences||{})||new Intl.NumberFormat(b.numberLocale()).formatToParts(1.1).find(part=>part.type==="decimal")?.value||".";
   const percent=(used,cap)=>{if(cap<=0n)return b.number(0)+"٪";const tenths=used*1000n/cap,whole=tenths/10n,fraction=tenths%10n;return b.number(whole)+(fraction?decimal+b.number(fraction):"")+"٪"};
   const width=(used,cap)=>{if(cap<=0n||used<=0n)return 0;const basis=used*10000n/cap;return Number(basis>10000n?10000n:basis)/100};
   const ringState=state(spent,total),ringWidth=width(spent,total),ring=2*Math.PI*96,offset=ring*(1-ringWidth/100),percentText=percent(spent,total);
