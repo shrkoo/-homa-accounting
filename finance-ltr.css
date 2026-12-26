@@ -186,7 +186,7 @@ body.homa-ltr #finance-reminders-view .fr-copy{text-align:left}
 body.homa-ltr #finance-reminders-view .fr-copy strong{direction:ltr;text-align:left}
 body.homa-ltr #finance-reminders-view .fr-list{direction:ltr}
 body.homa-ltr #finance-reminders-view .fr-row{display:flex;flex-direction:row;direction:ltr;text-align:left}
-body.homa-ltr #finance-reminders-view .fr-add{inset-inline-start:50%;inset-inline-end:auto}
+/* Reminder add action keeps the base physical 50% + translate centering in every direction. */
 body.homa-ltr #fr-overlay .fr-sheet{direction:ltr;text-align:left;border-radius:28px 28px 0 0}
 body.homa-ltr #fr-overlay .fr-form-body{direction:ltr;text-align:left;padding-inline:14px}
 body.homa-ltr #fr-overlay .fr-form-actions{direction:ltr;padding-inline:14px}
