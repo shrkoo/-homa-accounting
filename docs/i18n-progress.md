@@ -177,3 +177,13 @@ Status: Financial settings form labels and calendar choices, the security dialog
 - `sw.js` cache: `homa-shell-v321-financial-security-calendar-i18n-20261226`; the dictionary was already in the precache list.
 - **ckb and ar: needs native review**.
 - Remaining in Settings: Calendar connection status/toasts, About/Guide panel, remaining status badges, profile/notification success and error feedback. Also remaining: reminder sheets, assistant canned fallback strings, general dialogs, toasts and guide popups.
+
+
+## Phase 3 — Settings About/Guide panel and Calendar status labels
+
+Status: The About/Guide panel title, action labels, product tagline, personal-finance description, version labels, and Calendar connection status now use translation keys. HomaAi and Google Calendar brand names remain unchanged; version and connection data remain dynamically sourced.
+
+- Added 14 keys to `i18n-settings-dialogs.js` (65 total), in all eight locales.
+- `sw.js` cache: `homa-shell-v322-settings-about-calendar-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining: Calendar reconnect/error/success feedback; profile and notification action feedback; reminders sheets; assistant fallback content; remaining dialogs, toasts and guide popups.
