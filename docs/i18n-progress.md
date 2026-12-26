@@ -2,7 +2,7 @@
 
 ## Phase 1 — fallback, language application, scroll safety, and diagnostics
 
-Status: source changes committed; Production deployment pending.
+Status: Phase 1 source changes committed; final cache-bump commit and Cloudflare Production verification are the remaining release steps.
 
 ### Audit
 - Static dictionaries: `i18n/fa.json`, `i18n/en.json`, `i18n/ckb.json`, `i18n/ar.json`, `i18n/tr.json`, `i18n/es.json`, `i18n/fr.json`, and `i18n/de.json`; language metadata is in `i18n/manifest.json`. Additional source-string mappings are loaded from `i18n-catalog-1.js` and `i18n-catalog-2.js`.
@@ -22,6 +22,8 @@ Status: source changes committed; Production deployment pending.
 - `9bf2ea42ea95d16ff1033dd87eddf380069d97fc` — new i18n core.
 - `b1b4b8fdecc06442f2a83a55ac4b3b50b04b5591` — complete fallback and missing-key audit.
 - `5139f5c7854e7fbc642b124bc3800b2a1fa74922` — load core from index.
+- `d882d29040951bdea9024e52880372a4dded61bb` — track missing locale keys before English fallback.
+- `ca1eeaa72a60e89b4b92bb88e1d7c12acd96eb20` — expose missing-key tracking to the core.
 
 ### Remaining / verification
 - Update service-worker cache and precache the new file, then make the final non-skip-ci commit.
