@@ -213,7 +213,7 @@ Status: Profile-photo removal/upload/readback validation, profile save success/f
 
 Status: The legacy Settings fallback screen now uses explicit translation keys for its section headings, descriptions, language action, notification note, financial form labels, week-day choices, calendar choices, account-security note, and sign-out action. Setting values, form submission, and account actions are unchanged.
 
-- Added 21 keys to `i18n-settings-dialogs.js` (113 total), all with fa, en, ckb, ar, tr, es, fr, de.
+- Added 19 keys to `i18n-settings-dialogs.js` (111 total), all with fa, en, ckb, ar, tr, es, fr, de.
 - Reused the existing keys for currency, week start, calendar, financial save, and sign-out labels.
 - `sw.js` cache: `homa-shell-v325-legacy-settings-i18n-20261226`.
 - **ckb and ar: needs native review**.
