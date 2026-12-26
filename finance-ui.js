@@ -33,7 +33,7 @@ async function homaMarkNotificationRead(notificationId,match){try{const id=Strin
 function homaHasUnreadReminder(id,dueAt){try{return S.notifications.some(n=>!n.read_at&&String(n.related_type||"")==="reminder"&&String(n.related_id||"")===String(id)&&(!dueAt||!n.occurrence_key||String(n.occurrence_key).endsWith(":"+String(dueAt))))}catch{return false}}
 function homaStartReminderPoll(){if(homaReminderPoll)clearInterval(homaReminderPoll);void homaEnsureRemindersFeature().then(ok=>{if(ok)void window.HomaRemindersFeature?.sync?.()});void homaPollReminders(true);homaReminderPoll=setInterval(()=>void homaPollReminders(false),30000)}
 function exp(c){if(["IRT","IRR"].includes(String(c||"").toUpperCase()))return 0;try{return new Intl.NumberFormat("en",{style:"currency",currency:c}).resolvedOptions().maximumFractionDigits}catch{return 2}}
-function amountUnit(c){return c==="IRT"||prefersToman(c)?"تومان":c==="IRR"?"ریال":c}
+function amountUnit(c){const code=String(c||"").toUpperCase();return code==="IRT"||prefersToman(code)?homeCurrencyName("IRT"):code==="IRR"?homeCurrencyName("IRR"):homeCurrencyName(code)}
 function normalizeAmountDigits(value){return String(value??"").replace(/[۰-۹]/g,c=>"۰۱۲۳۴۵۶۷۸۹".indexOf(c)).replace(/[٠-٩]/g,c=>"٠١٢٣٤٥٦٧٨٩".indexOf(c)).replace(/[٫]/g,".").replace(/[٬،]/g,",")}
 function resolveAmountContext(form,input){
  const transfer=form?.id==="finance-transfer-form",accountEntry=form?.id==="finance-account-form",field=form?.elements?.namedItem(transfer?"from_account_id":"account_id"),selected=field?.value||S.selected,selectedAccount=account(selected),entryCurrency=accountEntry?String(form?.elements?.namedItem("currency")?.value||input?.dataset.amountCurrency||"").toUpperCase():"",currency=String(accountEntry?entryCurrency:(selectedAccount?.currency||input?.dataset.amountCurrency||"")).toUpperCase(),unitSelect=form?.querySelector("[data-amount-unit]"),unit=currency==="IRR"?(FINANCE_IRR_UNIT_SELECTOR_ENABLED?(unitSelect?.value||(prefersToman(currency)?"toman":"rial")):(prefersToman(currency)?"toman":"rial")):"standard",exponent=currency==="IRR"?(unit==="toman"?1:0):(Number.isInteger(Number(input?.dataset.amountExponent))?Math.max(0,Math.min(6,Number(input.dataset.amountExponent))):exp(currency));
@@ -111,7 +111,7 @@ function arNumberWords(value){
 function amountWords(minorValue,currency,exponent,unitMode){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),raw=BigInt(minorValue),negative=raw<0n,value=negative?-raw:raw,locale=loc();
  const map={fa:faNumberWords,prs:faNumberWords,ckb:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords},words=map[locale]||((v)=>formatNumber(v));
- if(unitMode==="toman"||String(currency||"").toUpperCase()==="IRT"||(unitMode!=="rial"&&prefersToman(currency))){const whole=value/10n,remainder=value%10n;return (negative?"منفی ":"")+words(whole)+" تومان"+(remainder?" و "+words(remainder)+" ریال":"")}
+ if(unitMode==="toman"||String(currency||"").toUpperCase()==="IRT"||(unitMode!=="rial"&&prefersToman(currency))){const whole=value/10n,remainder=value%10n;return (negative?homeText("منفی")+" ":"")+words(whole)+" "+homeCurrencyName("IRT")+(remainder?" "+homeText("و")+" "+words(remainder)+" "+homeCurrencyName("IRR"):"")}
  return (negative?"منفی ":"")+words(value/10n**BigInt(digits))+" "+homeCurrencyName(currency);
 }
 function amountWordsLineHTML(value,currency,exponent,unitMode){
@@ -1086,17 +1086,17 @@ function statsCurrencyCodes(){
  return [...new Set((S.globalRates||[]).filter(row=>row?.category==="currency"&&String(row.display_base||"").toUpperCase()==="USD").map(row=>String(row.display_quote||"").toUpperCase()).filter(code=>/^[A-Z]{3}$/.test(code)&&!["XDR","XSU","HRK","SLL","CUC","ZWL"].includes(code)&&!/^X(AU|AG|PT|PD)$/.test(code)&&code!=="IRR"&&(!supported||supported.has(code))&&!!STATS_CURRENCY_REGIONS[code]&&!!statsCurrencyName(code,{})&&!!statsCurrencyCountryName(code)))].sort();
 }
 function statsCurrencyName(code,prefs){
- if(STATS_SPECIAL_CURRENCY_NAMES[code])return STATS_SPECIAL_CURRENCY_NAMES[code];
- try{const name=new Intl.DisplayNames(["fa-IR"],{type:"currency"}).of(code);return name&&name!==code?name:""}catch{return ""}
+ try{const name=new Intl.DisplayNames([String(loc()||"fa"),"en"],{type:"currency"}).of(code);if(name&&name!==code)return name}catch{}
+ return STATS_SPECIAL_CURRENCY_NAMES[code]||"";
 }
 function statsCurrencyCountryName(code){
  const shared={EUR:"اتحادیه اروپا",XOF:"اتحادیه اقتصادی و پولی غرب آفریقا",XAF:"جامعه اقتصادی و پولی آفریقای مرکزی",XCD:"اتحادیه پولی کارائیب شرقی",XPF:"کالدونیای جدید، پلی‌نزی فرانسه و والیس و فوتونا"};
- if(shared[code])return shared[code];
- const region=STATS_CURRENCY_REGIONS[code];if(!region)return "";
- try{return new Intl.DisplayNames(["fa-IR"],{type:"region"}).of(region.toUpperCase())||""}catch{return ""}
+ const region=code==="EUR"?"EU":STATS_CURRENCY_REGIONS[code];
+ if(region){try{const name=new Intl.DisplayNames([String(loc()||"fa"),"en"],{type:"region"}).of(String(region).toUpperCase());if(name)return name}catch{}}
+ return shared[code]||"";
 }
 function statsCurrencyFlag(code){
- if(code==="EUR")return '<img src="/flags/eu.svg" alt="اتحادیه اروپا" loading="lazy" decoding="async">';
+ if(code==="EUR")return '<img src="/flags/eu.svg" alt="'+esc(statsCurrencyCountryName(code))+'" loading="lazy" decoding="async">';
  const region=STATS_CURRENCY_REGIONS[code];return region?'<img src="/flags/'+region+'.svg" alt="" loading="lazy" decoding="async">':"";
 }
 function statsUsdTomanBase(){
@@ -2396,14 +2396,14 @@ document.addEventListener("click",event=>{const button=event.target.closest?.('[
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&homaAccountMenuState.openId){event.preventDefault();closeHomaAccountMenus(false)}});
 window.addEventListener("popstate",()=>{if(homaAccountMenuHistoryOpen)closeHomaAccountMenus(true);if(document.getElementById("homa-account-guide-assistant"))closeAccountGuideAssistant(true)});
 window.HomaForecastBridge={
- snapshot:()=>({userId:S.userId,currency:String(account(S.selected)?.currency||S.settings?.default_currency||financeDefaultCurrency()||"USD").toUpperCase(),accounts:S.accounts.map(a=>({...a})),transactions:S.transactions.map(t=>({...t})),transfers:S.transfers.map(t=>({...t})),checks:S.checks.map(x=>({...x})),promissoryNotes:S.promissoryNotes.map(x=>({...x})),goals:financeGoalsRead(),selected:S.selected,numberLocale:numberLocale(),calendar:financeCalendar(),format:(v,c,e)=>homeMoney(String(v),c,e),words:(v,c,e)=>amountWords(String(v),c,e),digits:v=>homeFormatNumber(v),dateLabel:d=>formatDate(d,financeCalendar(),{month:"long",year:"numeric"}),balanceMinor:(currency)=>S.accounts.filter(a=>String(a.currency||"").toUpperCase()===currency).reduce((n,a)=>n+Number(a.balance_minor||0),0),exponent:(currency)=>{const a=S.accounts.find(x=>String(x.currency||"").toUpperCase()===currency);return Number(a?.currency_exponent??exp(currency))}}),
+ snapshot:()=>({userId:S.userId,currency:String(account(S.selected)?.currency||S.settings?.default_currency||financeDefaultCurrency()||"USD").toUpperCase(),accounts:S.accounts.map(a=>({...a})),transactions:S.transactions.map(t=>({...t})),transfers:S.transfers.map(t=>({...t})),checks:S.checks.map(x=>({...x})),promissoryNotes:S.promissoryNotes.map(x=>({...x})),goals:financeGoalsRead(),selected:S.selected,numberLocale:numberLocale(),calendar:financeCalendar(),format:(v,c,e)=>homeMoney(String(v),c,e),words:(v,c,e)=>amountWords(String(v),c,e),currencyName:c=>homeCurrencyName(String(c||"").toUpperCase()),wordJoiner:()=>homeText("و"),digits:v=>homeFormatNumber(v),dateLabel:d=>formatDate(d,financeCalendar(),{month:"long",year:"numeric"}),balanceMinor:(currency)=>S.accounts.filter(a=>String(a.currency||"").toUpperCase()===currency).reduce((n,a)=>n+Number(a.balance_minor||0),0),exponent:(currency)=>{const a=S.accounts.find(x=>String(x.currency||"").toUpperCase()===currency);return Number(a?.currency_exponent??exp(currency))}}),
  openGuide:()=>openFinanceGuidePopup("budget"),
  openGuideAssistant:()=>openFinanceGuideAssistant("forecast"),
  quickAdd:()=>{S.sheet={kind:"quick"};render()},
  openGoals:()=>{S.tab="goals";render()},openGoal:id=>{const g=financeGoalsRead().find(x=>String(x.id)===String(id));if(g){S.tab="goals";S.sheet={kind:"goal-detail",item:g};render()}}
 };
 window.HomaRemindersBridge={openGuideAssistant:()=>openFinanceGuideAssistant("reminders")};
-window.HomaBudgetBridge={month:()=>financeBudgetMonth(),read:()=>financeBudgetRead(),write:map=>financeBudgetWrite(map),currency:budget=>financeBudgetCurrency(budget),exponent:budget=>financeBudgetExponent(budget),unitLabel:currency=>currency==="IRR"?(prefersToman(currency)?"تومان":"ریال"):String(account(S.selected)?.unit_text||currency),inputDisplay:(value,exponent)=>amountInputDisplay(value,exponent),parse:(input,currency,exponent)=>financeBudgetParse(input,currency,exponent),money:(value,currency,exponent)=>financeBudgetMoney(value,currency,exponent),icon:index=>financeBudgetIcon(index),text:value=>financeText(value),monthLabel:month=>formatDate(month.start,month.calendar||financeCalendar(),{month:"long",year:"numeric"}),monthData:(budget,month)=>financeBudgetMonthData(budget,month),amountWords:(value,currency,exponent,unit)=>amountWords(value,currency,exponent,unit||financeBudgetUnit(currency)),number:value=>homeFormatNumber(value),numberLocale:()=>numberLocale(),afterSave:()=>{S.sheet=null;S.tab="budget";render();toast("بودجه ذخیره شد")},openGuidePopup:()=>openFinanceGuidePopup("budget"),openGuideAssistant:()=>openFinanceGuideAssistant("budget")};
+window.HomaBudgetBridge={month:()=>financeBudgetMonth(),read:()=>financeBudgetRead(),write:map=>financeBudgetWrite(map),currency:budget=>financeBudgetCurrency(budget),exponent:budget=>financeBudgetExponent(budget),unitLabel:currency=>currency==="IRR"?(prefersToman(currency)?homeCurrencyName("IRT"):homeCurrencyName("IRR")):homeCurrencyName(currency),inputDisplay:(value,exponent)=>amountInputDisplay(value,exponent),parse:(input,currency,exponent)=>financeBudgetParse(input,currency,exponent),money:(value,currency,exponent)=>financeBudgetMoney(value,currency,exponent),icon:index=>financeBudgetIcon(index),text:value=>financeText(value),monthLabel:month=>formatDate(month.start,month.calendar||financeCalendar(),{month:"long",year:"numeric"}),monthData:(budget,month)=>financeBudgetMonthData(budget,month),amountWords:(value,currency,exponent,unit)=>amountWords(value,currency,exponent,unit||financeBudgetUnit(currency)),number:value=>homeFormatNumber(value),numberLocale:()=>numberLocale(),afterSave:()=>{S.sheet=null;S.tab="budget";render();toast("بودجه ذخیره شد")},openGuidePopup:()=>openFinanceGuidePopup("budget"),openGuideAssistant:()=>openFinanceGuideAssistant("budget")};
 window.homaEnablePush=homaEnablePush;
 window.homaDisablePush=homaDisablePush;
 window.HomaToast=toast;
@@ -2432,6 +2432,10 @@ window.FINANCE_TRANSLATIONS.push(["برای انتقال وجه دست‌کم د
 window.FINANCE_TRANSLATIONS.push(["رسید به‌صورت امن ذخیره شد؛ مبلغ را بررسی و هزینه را ثبت کنید.","Receipt stored securely; review the amount and save the expense.","پسووڵە بە شێوەیەکی پارێزراو پاشەکەوت کرا؛ بڕەکە بپشکنە و خەرجییەکە تۆمار بکە.","تم حفظ الإيصال بأمان؛ راجع المبلغ وسجّل المصروف.","Fiş güvenli şekilde kaydedildi; tutarı kontrol edip gideri kaydedin.","El recibo se guardó de forma segura; revisa el importe y registra el gasto.","Le reçu a été enregistré en toute sécurité ; vérifiez le montant et enregistrez la dépense.","Der Beleg wurde sicher gespeichert; prüfen Sie den Betrag und erfassen Sie die Ausgabe."]);
 window.FINANCE_TRANSLATIONS.push(["تصویر انتخاب شد، اما ذخیره امن رسید در سرور فعال نیست؛ هزینه را دستی ثبت کنید.","Image selected, but secure receipt storage is not available on the server; enter the expense manually.","وێنە هەڵبژێردرا، بەڵام پاشەکەوتکردنی پارێزراوی پسووڵە لە سێرڤەر بەردەست نییە؛ خەرجییەکە بە دەستی تۆمار بکە.","تم اختيار الصورة، لكن التخزين الآمن للإيصال غير متاح على الخادم؛ سجّل المصروف يدويًا.","Görsel seçildi ancak sunucuda güvenli fiş depolaması etkin değil; gideri elle kaydedin.","Se seleccionó la imagen, pero el almacenamiento seguro del recibo no está disponible; registra el gasto manualmente.","Image sélectionnée, mais le stockage sécurisé du reçu n’est pas disponible ; saisissez la dépense manuellement.","Bild ausgewählt, aber die sichere Belegspeicherung ist nicht verfügbar; erfassen Sie die Ausgabe manuell."]);
 
+
+window.FINANCE_TRANSLATIONS.push(["ریال","Rial","ڕیاڵ","ريال","Rial","Rial","rial","Rial"]);
+window.FINANCE_TRANSLATIONS.push(["منفی","negative","نەرێنی","سالب","negativo","negatif","négatif","negativ"]);
+window.FINANCE_TRANSLATIONS.push(["و","and","و","و","ve","y","et","und"]);
 
 document.addEventListener("click",event=>{const bar=event.target?.closest?.(".finance-stats-bar-item"),old=document.querySelector(".finance-stats-bar-tooltip");if(!bar){old?.remove();return}old?.remove();const tooltip=document.createElement("div");tooltip.className="finance-stats-bar-tooltip";tooltip.setAttribute("role","status");tooltip.textContent=bar.getAttribute("aria-label")||bar.querySelector("title")?.textContent||"";document.body.append(tooltip);const rect=bar.getBoundingClientRect(),left=Math.max(8,Math.min(window.innerWidth-218,rect.left+rect.width/2-105)),top=Math.max(8,rect.top-44);tooltip.style.left=left+"px";tooltip.style.top=top+"px"});
 
