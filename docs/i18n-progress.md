@@ -207,3 +207,14 @@ Status: Profile-photo removal/upload/readback validation, profile save success/f
 - `sw.js` cache: `homa-shell-v324-settings-profile-notification-feedback-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining: older fallback settings page, other notification/profile status messages, reminder and goal sheets, assistant canned fallback text, other dialogs, toasts and guide popups.
+
+
+## Phase 3 — Legacy Settings screen
+
+Status: The legacy Settings fallback screen now uses explicit translation keys for its section headings, descriptions, language action, notification note, financial form labels, week-day choices, calendar choices, account-security note, and sign-out action. Setting values, form submission, and account actions are unchanged.
+
+- Added 21 keys to `i18n-settings-dialogs.js` (113 total), all with fa, en, ckb, ar, tr, es, fr, de.
+- Reused the existing keys for currency, week start, calendar, financial save, and sign-out labels.
+- `sw.js` cache: `homa-shell-v325-legacy-settings-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining in Settings: any other dynamically generated fallback text not covered by the new keys; then continue through home, statistics, transactions, accounts, assistant, cheques, remaining dialogs and help guides.
