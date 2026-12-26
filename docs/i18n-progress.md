@@ -77,3 +77,13 @@ Status: Home screen source strings now call `t("home.*")`; `i18n-home.js` suppli
 - **ckb and ar: needs native review** for all Home entries.
 - Remaining sections: Settings, Statistics, Transactions/categories, Accounts, Assistant, Cheques, and remaining dialogs/help. Phase 2 feature dictionaries remain source-mapped; they still need explicit `t("key")` refactoring.
 - No database, stored user category labels, financial calculations, or CSS were changed.
+
+
+## Phase 3 — Settings rows and subtitles
+
+Status: The main Settings page rows, subtitles, section labels, page title, profile fallbacks, and logout label now use explicit `t("settings.*")` keys. Persian (`fa`) values match the existing UI copy; the currency unit continues to come from the shared currency-name formatter. Google Calendar remains untranslated. No settings behavior, saved preferences, layout, or styling was changed.
+
+- Added `i18n-settings.js` with 31 keys in all eight locales.
+- `index.html` loads the Settings dictionary after the Home dictionary; `sw.js` precaches it under `homa-shell-v312-settings-i18n-20261226`.
+- **ckb and ar: needs native review** for the Settings entries.
+- Remaining: Settings dialogs and validation/toast messages, then Statistics, Transactions/categories, Accounts, Assistant, Cheques, and remaining dialogs/help.
