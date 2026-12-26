@@ -202,3 +202,19 @@ body.homa-ltr .homa-reminder-due-overlay{direction:ltr}
 body.homa-ltr .homa-reminder-due-row{text-align:left}
 body.homa-ltr .finance-reminder-due-row{direction:ltr;text-align:left}
 body.homa-ltr .finance-reminder-due-row :is(strong,small,p){text-align:left}
+
+/* Forecast */
+body.homa-ltr #finance-accounts-view.ff-root{direction:ltr;text-align:left}
+body.homa-ltr #finance-accounts-view.ff-root .ff-probability{direction:ltr}
+body.homa-ltr #finance-accounts-view.ff-root .ff-goal-row{direction:ltr;text-align:left}
+body.homa-ltr #finance-accounts-view.ff-root .ff-chart-unit{direction:ltr;text-align:left}
+body.homa-ltr #finance-accounts-view.ff-root .ff-tooltip{direction:ltr;text-align:left}
+body.homa-ltr #finance-accounts-view.ff-root .ff-chart{direction:ltr}
+body.homa-ltr #ff-guide-overlay .ff-guide-modal{direction:ltr;text-align:left}
+body.homa-ltr #ff-guide-overlay .ff-guide-modal ol{padding-inline-start:22px;padding-inline-end:4px}
+body.homa-ltr #ff-guide-overlay .ff-guide-close{inset-inline-end:16px;inset-inline-start:auto}
+body.homa-ltr #ff-debug-panel{inset-inline-start:10px;inset-inline-end:10px}
+body.homa-ltr .finance-forecast-header{direction:ltr;text-align:left}
+body.homa-ltr .finance-forecast-header h1{text-align:left}
+body.homa-ltr .finance-forecast-chart{direction:ltr}
+body.homa-ltr .finance-forecast-summary{direction:ltr;text-align:left}
