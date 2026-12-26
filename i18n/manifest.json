@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "defaultLocale": "fa",
   "supportedLocales": [
     "fa",
@@ -24,5 +24,6 @@
   "needsReviewLocales": [],
   "languageNameSource": "Intl.DisplayNames",
   "directionSource": "Intl.Locale script with explicit metadata for Kurdish and Arabic-script languages",
-  "legacyFiles": "Retained in repository but excluded from the UI selector"
+  "legacyFiles": "Retained in repository but excluded from the UI selector",
+  "selectorPolicy": "Only complete dictionaries registered in supportedLocales are shown."
 }
