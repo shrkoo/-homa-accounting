@@ -187,3 +187,13 @@ Status: The About/Guide panel title, action labels, product tagline, personal-fi
 - `sw.js` cache: `homa-shell-v322-settings-about-calendar-i18n-20261226`.
 - **ckb and ar: needs native review**.
 - Remaining: Calendar reconnect/error/success feedback; profile and notification action feedback; reminders sheets; assistant fallback content; remaining dialogs, toasts and guide popups.
+
+
+## Phase 3 — Settings profile, sign-out, and save feedback
+
+Status: Profile-photo removal feedback, sign-out confirmation, Calendar disconnect feedback, financial-settings save failure, and profile-name validation/save status now use explicit `settingsDialogs.*` keys. Account/session checks and server requests are unchanged.
+
+- Added 15 keys to `i18n-settings-dialogs.js` (80 total), in all eight locales.
+- `sw.js` cache: `homa-shell-v323-settings-feedback-i18n-20261226`.
+- **ckb and ar: needs native review**.
+- Remaining: profile-photo upload/readback errors and success feedback, notification error feedback, Calendar reconnect/status errors, legacy settings and remaining dialogs/help/toasts.
