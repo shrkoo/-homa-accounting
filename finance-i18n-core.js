@@ -6,7 +6,7 @@ const normalize=s=>String(s??"").normalize("NFKC").replace(/[\u200c\u200d\u200e\
 const humanize=key=>String(key||"").replace(/([a-z0-9])([A-Z])/g,"$1 $2").replace(/[._:/-]+/g," ").replace(/\s+/g," ").trim()||"Text";
 function note(key,locale){const id=locale+"::"+key;missing.add(key);(missingByLocale[locale]||(missingByLocale[locale]=new Set())).add(key);if(!warned.has(id)){warned.add(id);try{console.warn("[Homa i18n] Missing translation",locale,key)}catch{}}}
 function resolve(original,locale,entry){const key=normalize(original),lang=String(locale||document.documentElement.lang||"fa").toLowerCase(),added=extra[key]||{};if(typeof added[lang]==="string"&&added[lang].trim())return added[lang];if(typeof entry?.en==="string"&&entry.en.trim())return entry.en;if(typeof added.en==="string"&&added.en.trim())return added.en;note(key,lang);if(arabic.test(key))return original;return humanize(key)}
-window.__HomaI18nFallback=resolve;
+window.__HomaI18nFallback=resolve;window.__HomaI18nMissing=(key,locale)=>note(normalize(key),String(locale||document.documentElement.lang||"fa").toLowerCase());
 const seed={
 "سلام،":{fa:"سلام،",en:"Hello,",ckb:"سڵاو،",ar:"مرحبًا،",tr:"Merhaba,",es:"Hola,",fr:"Bonjour,",de:"Hallo,"},
 "هزینه این ماه":{fa:"هزینه این ماه",en:"Expenses this month",ckb:"خەرجییەکانی ئەم مانگە",ar:"مصروفات هذا الشهر",tr:"Bu ayki giderler",es:"Gastos de este mes",fr:"Dépenses ce mois-ci",de:"Ausgaben in diesem Monat"},
