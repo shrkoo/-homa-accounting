@@ -127,3 +127,13 @@ Status: The Assistant sheet title, welcome copy, suggestion prompts, placeholder
 - `index.html` loads the Assistant dictionary after Accounts; `sw.js` precaches it under `homa-shell-v316-assistant-i18n-20261226`.
 - **ckb and ar: needs native review** for Assistant entries.
 - Remaining: Cheques, Settings dialogs, account/transaction forms/details, canned assistant fallback text, and remaining dialogs/help.
+
+
+## Phase 3 — Cheques and promissory notes
+
+Status: The cheque manager and promissory-note sheet labels, fields, directions, statuses, due reminders, action buttons, and empty states now use explicit `t("cheques.*")` keys. Reminder-day counts use the shared number formatter; dates and amounts continue through the existing shared formatters. No cheque, promissory-note, account, or reminder records and no financial calculations were changed.
+
+- Added `i18n-cheques.js` with 46 keys in all eight locales.
+- `index.html` loads the Cheques dictionary after Assistant; `sw.js` precaches it under `homa-shell-v317-cheques-i18n-20261226`.
+- **ckb and ar: needs native review** for the Cheques entries.
+- Remaining: Accounts and transaction forms/details, Assistant fallback text, Settings dialogs, and remaining dialogs/help.
