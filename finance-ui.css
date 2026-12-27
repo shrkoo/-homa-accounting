@@ -5182,3 +5182,21 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 
 .homa-security-settings-overlay.homa-security-settings-overlay[dir="rtl"] .homa-security-pin-card.homa-security-pin-card::after{content:"‹"!important}
 .homa-security-settings-overlay.homa-security-settings-overlay[dir="rtl"] .homa-security-pin-card.homa-security-pin-card[open]::after{transform:rotate(-90deg)!important}
+/* Biometric security card: complete fingerprint glyph and consistent localized typography. */
+.homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card .biometric-toggle::before{
+ background-color:#E8F3EC!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23146B4B%22 stroke-width=%221.8%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 11v3.2c0 2.4-.7 4.3-2 6%22/%3E%3Cpath d=%22M8.2 7.1A5 5 0 0 1 17 10v3c0 1.6-.2 3.1-.7 4.5%22/%3E%3Cpath d=%22M5.6 9.4A7.8 7.8 0 0 1 12 3a7.8 7.8 0 0 1 6.4 3.3%22/%3E%3Cpath d=%22M5 13.2c0 1.3.1 2.4.3 3.5%22/%3E%3Cpath d=%22M9 13.5c0 2.2-.4 4.4-1.4 6.2%22/%3E%3Cpath d=%22M15 12.5c0 2.2-.3 4-.9 5.6%22/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:center!important;background-size:25px 25px!important;
+}
+.homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card .biometric-toggle.homa-security-biometric-card .biometric-toggle b{
+ color:#14573F!important;font-size:16px!important;font-weight:700!important;
+}
+.homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card .biometric-toggle.homa-security-biometric-card .biometric-toggle small{
+ color:#6B7F75!important;font-size:13px!important;font-weight:500!important;line-height:1.5!important;
+}
+.homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card #security-biometric-status#security-biometric-status{
+ color:#6B7F75!important;font-size:13px!important;font-weight:500!important;line-height:1.7!important;
+}
+.homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card #security-biometric-register#security-biometric-register{
+ min-height:40px!important;padding:0 14px!important;border:1px solid #CFE9DC!important;border-radius:999px!important;background:#E8F3EC!important;color:#146B4B!important;font-weight:700!important;
+}
