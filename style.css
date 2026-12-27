@@ -1571,3 +1571,8 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
 .language-sheet.language-sheet .sheet-search input:focus{
  border-color:#146B4B!important;outline:0!important;box-shadow:0 0 0 3px rgba(20,107,75,.18)!important
 }
+
+.country-sheet.country-sheet .sheet-search:focus-within,
+.language-sheet.language-sheet .sheet-search:focus-within{
+ border-color:#146B4B!important;box-shadow:0 0 0 3px rgba(20,107,75,.18)!important
+}
