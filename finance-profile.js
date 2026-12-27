@@ -70,7 +70,7 @@ try{
    closeInfoPage();
    const page=document.createElement("main");page.className="homa-more-info-page "+(kind||"");page.dir="rtl";
    page.innerHTML='<header class="homa-more-info-topbar"><button type="button" class="homa-more-back" data-homa-info-back aria-label="بازگشت">‹</button><h1>'+title+'</h1><span></span></header><div class="homa-more-info-scroll">'+content+'</div>';
-   body().appendChild(page);infoPage=page;body().classList.add("homa-more-info-active");return page;
+   body().appendChild(page);infoPage=page;body().classList.add("homa-more-info-active");window.HomaI18nApply?.translateRendered?.(page);return page;
   }catch{return null}
  }
  function openSupport(){
@@ -95,7 +95,7 @@ try{
 
  async function openAbout(){
   try{
-   let version="۱٫۰";
+   let version=(document.documentElement.lang||"fa")==="fa"?"۱٫۰":(window.HomaRegional?.formatDigits?.("1.0",window.HomaRegional.preferences)||"1.0");
    if(new URLSearchParams(location.search).get("debug")==="1"){try{const response=await fetch("/sw.js",{cache:"no-store"});if(response.ok){const source=await response.text(),match=source.match(/const CACHE=["']([^"']+)/);if(match)version=match[1]}}catch{}}
    const content='<section class="homa-about-card"><img src="/homa-icon.svg" alt="نشان HomaAi"><h2>HomaAi</h2><p>دستیار مالی هوشمند شما</p><div class="homa-about-version">نسخه <b>'+version+'</b></div></section>';
    return openInfoPage("درباره ما",content,"homa-about-page");
