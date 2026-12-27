@@ -41,7 +41,7 @@ const openTimePicker=form=>{
   const sheet=form.closest(".finance-goals-form-sheet");if(!sheet)return;
   overlay=document.createElement("div");overlay.className="hgr-time-overlay";
   const fa=n=>window.HomaRegional?.formatNumber?.(Number(n),window.HomaRegional?.preferences||{},{minimumIntegerDigits:2,maximumFractionDigits:0,useGrouping:false})??new Intl.NumberFormat(locale(),{minimumIntegerDigits:2,maximumFractionDigits:0,useGrouping:false}).format(Number(n));
-  overlay.innerHTML='<div class="hgr-time-backdrop" data-hgr-time-cancel></div><section class="hgr-time-sheet" role="dialog" aria-modal="true" aria-label="'+tx("ساعت یادآوری")+'"><div class="hgr-time-handle"></div><h3>'+tx("ساعت یادآوری")+'</h3><div class="hgr-time-preview" aria-live="polite">'+timeMarkup(String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0"))+'</div><div class="hgr-time-wheels"><div class="hgr-time-column"><strong>'+tx("ساعت")+'</strong><div class="hgr-time-wheel" data-hgr-wheel="hour"><div class="hgr-time-wheel-list"></div></div></div><b>:</b><div class="hgr-time-column"><strong>'+tx("دقیقه")+'</strong><div class="hgr-time-wheel" data-hgr-wheel="minute"><div class="hgr-time-wheel-list"></div></div></div></div><div class="hgr-time-quick">'+[["صبح","08:00"],["ظهر","12:00"],["عصر","18:00"],["شب","21:00"]].map(([label,t])=>'<button type="button" data-hgr-quick="'+t+'"><span>'+label+'</span><b>'+timeMarkup(t)+'</b></button>').join("")+'</div><div class="hgr-time-actions"><button type="button" data-hgr-time-cancel>لغو</button><button type="button" data-hgr-time-confirm>تأیید</button></div></section>';
+  overlay.innerHTML='<div class="hgr-time-backdrop" data-hgr-time-cancel></div><section class="hgr-time-sheet" role="dialog" aria-modal="true" aria-label="'+tx("ساعت یادآوری")+'"><div class="hgr-time-handle"></div><h3>'+tx("ساعت یادآوری")+'</h3><div class="hgr-time-preview" aria-live="polite">'+timeMarkup(String(hour).padStart(2,"0")+":"+String(minute).padStart(2,"0"))+'</div><div class="hgr-time-wheels"><div class="hgr-time-column"><strong>'+tx("ساعت")+'</strong><div class="hgr-time-wheel" data-hgr-wheel="hour"><div class="hgr-time-wheel-list"></div></div></div><b>:</b><div class="hgr-time-column"><strong>'+tx("دقیقه")+'</strong><div class="hgr-time-wheel" data-hgr-wheel="minute"><div class="hgr-time-wheel-list"></div></div></div></div><div class="hgr-time-quick">'+[["صبح","08:00"],["ظهر","12:00"],["عصر","18:00"],["شب","21:00"]].map(([label,t])=>'<button type="button" data-hgr-quick="'+t+'"><span>'+tx(label)+'</span><b>'+timeMarkup(t)+'</b></button>').join("")+'</div><div class="hgr-time-actions"><button type="button" data-hgr-time-cancel>'+tx("لغو")+'</button><button type="button" data-hgr-time-confirm>'+tx("تأیید")+'</button></div></section>';
   sheet.appendChild(overlay);try{window.HomaI18nApply?.translateRendered?.(overlay)}catch{}document.body.classList.add("hgr-time-picker-open");
   const close=()=>{overlay.remove();document.body.classList.remove("hgr-time-picker-open")};
   const itemHeight=44,wheelHeight=176,spacerHeight=(wheelHeight-itemHeight)/2;
@@ -72,7 +72,7 @@ window.HomaGoalsReminder.openTimePicker=openTimePicker;
 const calendarStatus=async()=>{try{const r=await fetch("/api/calendar/status",{credentials:"include",cache:"no-store"}),j=await r.json();return r.ok&&!!j.connected}catch{return false}};
 const calendarBody=g=>{const r=normalize(g?.reminder),n=next(g);if(!n||!r.enabled)return null;const suggested=window.HomaFinanceGoalsBridge?.suggested?.(g),money=suggested?window.HomaFinanceGoalsBridge?.money?.(suggested,g):"",description=[r.message,money?tx("پیشنهاد پس‌انداز:")+" "+money:""].filter(Boolean).join("\n");return {title:tx("هدف:")+" "+String(g.name||tx("هدف مالی")),description,date:n.date,time:r.time,frequency:r.frequency,weekdays:r.weekdays,monthDay:r.monthDay,lastDay:r.lastDay,deadline:g.deadline||""}};
 const saveGoal=g=>{const store=window.HomaFinanceGoalsBridge;if(!store)return false;const list=store.read(),i=list.findIndex(x=>String(x.id)===String(g.id));if(i<0)return false;list[i]=g;return store.write(list)};
-const deleteCalendarEvent=async id=>{if(!id)return true;try{const r=await fetch("/api/calendar/events/"+encodeURIComponent(id),{method:"DELETE",credentials:"include",headers:{"content-type":"application/json"}});const ok=r.ok||r.status===404||r.status===410;if(!ok)toast("ثبت در Google Calendar انجام نشد");return ok}catch{toast("ثبت در Google Calendar انجام نشد");return false}};
+const deleteCalendarEvent=async id=>{if(!id)return true;try{const r=await fetch("/api/calendar/events/"+encodeURIComponent(id),{method:"DELETE",credentials:"include",headers:{"content-type":"application/json"}});const ok=r.ok||r.status===404||r.status===410;if(!ok)toast(tx("ثبت در Google Calendar انجام نشد"));return ok}catch{toast(tx("ثبت در Google Calendar انجام نشد"));return false}};
 const signature=g=>{const r=normalize(g?.reminder);return JSON.stringify([g?.name,g?.deadline,r.enabled,r.frequency,r.time,r.weekdays,r.monthDay,r.lastDay,r.date,r.message])};
 const syncCalendarGoal=async(g,old)=>{
  try{
@@ -82,11 +82,11 @@ const syncCalendarGoal=async(g,old)=>{
   if(previousId&&signature(g)===signature(old))return;
   const body=calendarBody(g);if(!body)return;
   const response=await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
-  if(!response.ok||!result.eventId){toast("ثبت در Google Calendar انجام نشد");return}
+  if(!response.ok||!result.eventId){toast(tx("ثبت در Google Calendar انجام نشد"));return}
   g.reminder={...r,calendarEventId:result.eventId,channels:{...r.channels,calendar:true}};
   saveGoal(g);
   if(previousId&&previousId!==result.eventId)await deleteCalendarEvent(previousId);
- }catch{toast("ثبت در Google Calendar انجام نشد")}
+ }catch{toast(tx("ثبت در Google Calendar انجام نشد"))}
 };
 const resumeCalendarPending=async pending=>{
  if(!pending)return;
@@ -99,7 +99,7 @@ const connectForGoal=async(form,g)=>{
  if(form){window.HomaLastSavedGoal=null;const save=form.querySelector("[data-action=goal-save]");save?.click();g=window.HomaLastSavedGoal;if(!g)return}
  if(!g)return;
  g.reminder=normalize(g.reminder);g.reminder.channels.calendar=true;saveGoal(g);
- const body=calendarBody(g);if(!body){toast("ابتدا یادآوری را روشن و زمان آن را تنظیم کنید.");return}
+ const body=calendarBody(g);if(!body){toast(tx("ابتدا یادآوری را روشن و زمان آن را تنظیم کنید."));return}
  try{sessionStorage.setItem("homa-calendar-pending-event",JSON.stringify({goalId:g.id,body}))}catch{}
  location.href="/api/calendar/connect?return="+encodeURIComponent(location.pathname+location.search);
 };
