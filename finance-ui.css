@@ -5179,3 +5179,6 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card #security-biometric-status{margin:0!important;padding-inline-start:60px!important;color:#7B8982!important;font-size:13px!important;line-height:1.7!important}
 .homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card #security-biometric-register{justify-self:start!important;min-height:40px!important;padding:0 14px!important;border:1px solid #CFE9DC!important;border-radius:999px!important;background:#E8F3EC!important;color:#146B4B!important;font-weight:700!important}
 .homa-security-settings-overlay.homa-security-settings-overlay .homa-security-biometric-card.homa-security-biometric-card .field-hint[data-i18n]{margin:0!important;color:#7B8982!important;font-size:12px!important;line-height:1.6!important}
+
+.homa-security-settings-overlay.homa-security-settings-overlay[dir="rtl"] .homa-security-pin-card.homa-security-pin-card::after{content:"‹"!important}
+.homa-security-settings-overlay.homa-security-settings-overlay[dir="rtl"] .homa-security-pin-card.homa-security-pin-card[open]::after{transform:rotate(-90deg)!important}
