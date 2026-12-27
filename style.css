@@ -1521,3 +1521,24 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
 /* Home dashboard: keep monthly change pills comfortably inside their cards. */
 .homa-personal-home .homa-home-stat{padding-bottom:14px!important;min-height:0;height:auto;overflow:hidden}
 .homa-personal-home .homa-home-stat .homa-home-change{margin-bottom:0!important}
+
+/* Homa financial settings: custom select picker, green/white palette. */
+.homa-finance-native-source{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden!important;clip-path:inset(50%)!important}
+.homa-finance-picker-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;min-width:0!important;min-height:46px!important;padding:0 13px!important;border:1px solid #d7e5dc!important;border-radius:12px!important;background:#fff!important;color:#173b2b!important;font:600 13px Vazirmatn,sans-serif!important;text-align:start!important}
+.homa-finance-picker-trigger [data-picker-value]{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homa-finance-picker-chevron{flex:0 0 auto;color:#146B4B;font-size:18px}
+.homa-finance-picker-overlay{position:fixed!important;inset:0!important;z-index:30050!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;background:rgba(8,24,16,.48)!important}
+.homa-finance-picker-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:transparent!important}
+.homa-finance-picker-sheet{position:relative!important;z-index:1!important;display:flex!important;flex-direction:column!important;width:min(100%,560px)!important;max-height:70vh!important;max-height:70dvh!important;min-height:180px!important;overflow:hidden!important;padding:0 16px calc(14px + env(safe-area-inset-bottom))!important;border:0!important;border-radius:24px 24px 0 0!important;background:#fff!important;color:#173b2b!important;box-shadow:0 -12px 40px rgba(0,0,0,.18)!important;overscroll-behavior:contain!important}
+.homa-finance-picker-header{position:sticky!important;top:0!important;z-index:2!important;display:grid!important;grid-template-columns:1fr auto!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;padding:10px 0 12px!important;background:#fff!important;border-bottom:1px solid #e6eee9!important}
+.homa-finance-picker-handle{grid-column:1/-1;width:38px;height:4px;margin:0 auto 2px;border-radius:9px;background:#b9cbbf}
+.homa-finance-picker-header h3{margin:0!important;min-width:0!important;font-size:16px!important;font-weight:800!important;color:#173b2b!important}
+.homa-finance-picker-close{grid-column:2;grid-row:2;width:38px;height:38px;border:1px solid #d7e5dc;border-radius:50%;background:#fff;color:#146B4B;font-size:24px;line-height:1}
+.homa-finance-picker-search-wrap{flex:0 0 auto;padding:10px 0}
+.homa-finance-picker-search-wrap[hidden]{display:none!important}
+.homa-finance-picker-search-wrap input{width:100%;height:44px;padding:0 12px;border:1px solid #d7e5dc;border-radius:11px;background:#fff;color:#173b2b;font:13px Vazirmatn,sans-serif}
+.homa-finance-picker-options{display:grid;gap:5px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 0 12px;-webkit-overflow-scrolling:touch}
+.homa-finance-picker-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;padding:9px 12px;border:1px solid #edf2ee;border-radius:11px;background:#fff;color:#173b2b;font:500 13px Vazirmatn,sans-serif;text-align:start}
+.homa-finance-picker-option[aria-selected="true"]{border-color:#146B4B;background:#edf7f0;color:#146B4B;font-weight:800}
+.homa-finance-picker-check{flex:0 0 auto;color:#146B4B;opacity:0}
+.homa-finance-picker-option[aria-selected="true"] .homa-finance-picker-check{opacity:1}
