@@ -297,3 +297,35 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 - Cloudflare Pages production deployment `b96d7327-004d-41be-a173-aa2b4466c584` completed successfully for that exact commit SHA. The previously successful deployment before it was `4cc026dc8d41f6c95b7a20f94071488b5e9628c2`.
 - Rollback reference `28e6666a` is preserved; no rollback or database/data changes were made.
 - Tool boundary: this session can read/write GitHub and deploy Pages, but has no authenticated in-app browser/device session to switch locales, inspect rendered screens, or collect the runtime audit. Stages 2–5 above are therefore checkpointed with verified source facts and explicit unresolved runtime work, not marked complete.
+
+
+## 2026-12-27 — continuation: numeric/date and guide fixes
+
+### Stage 2 — shared number formatting (source fixes)
+- The transaction amount input no longer inserts a hard-coded comma as its grouping separator. It formats the integer portion through the shared regional formatter, preserving the active locale's grouping symbol, decimal separator, and numbering system.
+- Compact amount labels in the statistics donut/chart now use localized unit names (thousand, million, billion, trillion) for fa/en/ckb/ar/tr/es/fr/de rather than Persian-only labels.
+- Existing shared integration remains in the main finance formatter, budget percentages, forecast percentages/amounts, reminders, and market-number helper. Percentages use the shared percent formatter where applicable.
+- Remaining: rendered coverage across every balance/card/donut/chart/transaction/account/market/check surface is not fully proven by source inspection. Per-locale runtime verification is still needed.
+
+### Stage 3 — date display (source fix)
+- The Gregorian secondary date now uses an explicit Gregorian Intl calendar, independent of the selected display calendar. This prevents a Persian-calendar preference from leaking into the Gregorian label.
+- When the selected calendar is already Gregorian, the redundant secondary Gregorian date is hidden. When Persian or Islamic calendar is selected, the separately labeled Gregorian equivalent remains visible. The primary date keeps the localized month name, weekday, and locale digits.
+- Remaining: verify the rendered result in all eight locales and confirm the previously reported Spanish duplicate is gone on device. No runtime page session was available here.
+
+### Stage 4 — guide localization and dictionary corrections
+- Corrected locale-field alignment in the statistics, home, accounts, and transaction/memory guide dictionaries. Their Persian values now match their Persian source strings; all eight locale fields are populated for the corrected guide entries.
+- The statistics guide overlay now reads localized dictionary keys instead of hard-coded Persian markup.
+- Added localized assistant guide copy for goals, budgets, forecasts, and reminders; the assistant guide path now selects these translations. Home and account assistant guides compose their existing localized dictionary entries.
+- Localized the transfer guide, financial-memory guide overlay, goal-form guide, and financial-life-map help sheet. Goal-form instructions and compact statistics unit labels were added to their existing dictionaries.
+- Known remaining source-level Persian guide/help copy: the general form-help overlay data (including settings, income, expense, checks, profile, and quick-entry guidance) still contains Persian step strings; the goals/budget page popup's own step arrays still contain Persian strings where no exact dictionary entry exists. The OCR review warnings and some receipt-field labels noted in earlier progress entries also remain to be reviewed. User-entered account/goal names, notes, and other user content remain intentionally untranslated.
+- The HomaI18n audit was not collected separately for the eight live locales. Its source implementation reports missing keys observed during a runtime session; without opening each page and locale, exact per-language runtime leftovers and counts cannot be claimed.
+
+### Stage 5 — speed, scroll, and overlap
+- The existing in-place relocalization path still preserves page and nested scroll positions and avoids a forced full finance-root render on language/direction changes. No calculations, financial records, database code, or user content were changed in this continuation.
+- Tap latency, single-render behavior, scroll jumps/freezes, and overlap at phone widths remain unverified across all eight locales, particularly French/German text length and RTL layouts.
+
+### Current continuation checkpoint
+- Code changes through this checkpoint: 3cda6993812f8e991ff03620049ca7dc7fb2d339 on work/global-auth-redesign.
+- Service-worker cache before the final cache refresh: homa-shell-v354-regional-number-locale-20261227; a cache refresh is required for the accumulated guide/date/number changes.
+- Rollback reference 28e6666a remains preserved. No rollback or database/data changes were made.
+- Tool boundary remains: GitHub and Pages deployment are available, but no authenticated in-app browser/device session is available to traverse all eight locales or collect the live audit. Continue with runtime audit and remaining form-help copy when that session is available.
