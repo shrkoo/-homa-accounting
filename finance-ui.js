@@ -1741,12 +1741,12 @@ function toggleFinanceHelp(trigger){
 let financeGoalsGuideHistoryOpen=false;
 window.addEventListener("popstate",()=>{if(financeGoalsGuideHistoryOpen){financeGoalsGuideHistoryOpen=false;document.querySelector('.finance-guide-modal-overlay[data-guide-kind="goals"]')?.remove()}});
 function openFinanceGuidePopup(kind){
- if(["home","accounts","budget","forecast"].includes(kind)){
+ if(["home","accounts","budget","forecast","goals"].includes(kind)){
   const guide=financeGuideLocale(kind);if(!guide)return;
   const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-guide-modal-overlay";overlay.dataset.guideKind=kind;overlay.dir=document.documentElement.dir||"rtl";
   const steps=guide.steps.map((step,index)=>'<li><span class="finance-guide-step-number">'+homeFormatNumber(index+1)+'</span><span>'+esc(step)+'</span></li>').join("");
   overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="'+esc(guide.close)+'"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(guide.title)+'" dir="'+(document.documentElement.dir||"rtl")+'"><header><strong>'+esc(guide.title)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="'+esc(guide.close)+'">×</button></header><p>'+esc(guide.intro)+'</p><ol class="finance-guide-steps">'+steps+'</ol><button type="button" class="finance-guide-ai-button" data-action="finance-guide-ai" data-guide-key="'+kind+'" data-help-question="'+esc(guide.question||"")+'">'+esc(guide.ai)+'</button></section>';
-  const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});return;
+  const mounted=financeMountCachedGuide(overlay);if(kind==="goals"){history.pushState({financeGoalsGuide:true},"",location.href);financeGoalsGuideHistoryOpen=true}else registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});return;
  }
  const isGoals=kind==="goals",isAccounts=kind==="accounts",isBudget=kind==="budget",fromGoalForm=isGoals&&S.sheet?.kind==="goal-form";
  const title=homeText(isGoals?"راهنمای اهداف مالی":isAccounts?"راهنمای افزودن حساب":isBudget?"راهنمای بودجه‌بندی":"راهنمای خانه");
