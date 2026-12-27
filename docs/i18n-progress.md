@@ -384,3 +384,10 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 - Migrated the Home and Accounts guide popup and Statistics guide builder to the new dictionary.
 - Added a cached guide-overlay root shared by Home, Accounts, Statistics, and generic form help. Statistics guide text now appears immediately; its character-by-character timer was removed.
 - Remaining: Activities, Add expense, Add income, Transfer, Budget, Forecast, Goals, Reminders, Cheques/Promissory, Profile, every Settings sheet, Financial life map, Financial memory.
+
+
+### D2 — Batch 2 (Add expense, Add income, Transfer)
+- Added page-ID keyed translations in `i18n-guides-forms.js` for `expense`, `income`, and `transfer`, with all eight requested locales and English fallback.
+- Updated the shared form-help builder to prefer the page-ID dictionary for these guides. Other form help continues on the legacy source until its batch.
+- Persian title, step text, and AI question match the existing Persian form-help strings for these three pages.
+- Remaining: Activities, Budget, Forecast, Goals, Reminders, Cheques/Promissory, Profile, all Settings sheets, Financial life map, Financial memory.

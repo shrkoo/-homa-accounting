@@ -1737,7 +1737,13 @@ const FINANCE_FORM_HELP={
 };
 function toggleFinanceHelp(trigger){
  const old=document.querySelector(".finance-help-overlay");if(old){old.remove();return}
- const key=trigger.dataset.helpKey||"general",help=FINANCE_FORM_HELP[key]||FINANCE_FORM_HELP.general,label=help.title;
+ const key=trigger.dataset.helpKey||"general",guide=financeGuideLocale(key);
+ if(guide&&guide.question){
+  const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-form-help-overlay";overlay.dataset.helpKey=key;overlay.dir=document.documentElement.dir||"rtl";
+  overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="'+esc(guide.close)+'"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(guide.title)+'" dir="'+(document.documentElement.dir||"rtl")+'"><header><strong>'+esc(guide.title)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="'+esc(guide.close)+'">×</button></header><p>'+esc(guide.intro)+'</p><ol>'+guide.steps.map(item=>"<li>"+esc(item)+"</li>").join("")+'</ol><button type="button" class="secondary finance-help-ask-assistant" data-action="form-help-ai" data-help-question="'+esc(guide.question)+'">'+esc(guide.ai)+'</button></section>';
+  const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});return;
+ }
+ const help=FINANCE_FORM_HELP[key]||FINANCE_FORM_HELP.general,label=help.title;
  const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-form-help-overlay";overlay.dataset.helpKey=key;
  overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="بستن راهنما"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(label)+'" dir="rtl"><header><strong>'+esc(label)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="بستن">×</button></header><p>راهنمای کوتاه</p><ol>'+help.steps.map(item=>"<li>"+esc(item)+"</li>").join("")+'</ol><button type="button" class="secondary finance-help-ask-assistant" data-action="form-help-ai" data-help-question="'+esc(help.question)+'">راهنمای هوش مصنوعی</button></section>';
  const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});
