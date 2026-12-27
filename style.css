@@ -1542,3 +1542,23 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
 .homa-finance-picker-option[aria-selected="true"]{border-color:#146B4B;background:#edf7f0;color:#146B4B;font-weight:800}
 .homa-finance-picker-check{flex:0 0 auto;color:#146B4B;opacity:0}
 .homa-finance-picker-option[aria-selected="true"] .homa-finance-picker-check{opacity:1}
+
+/* Picker display-only palette and alignment overrides. */
+.homa-finance-picker-sheet.homa-finance-picker-sheet .homa-finance-picker-option.homa-finance-picker-option,
+.regional-picker-sheet.regional-picker-sheet .regional-picker-option.regional-picker-option{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;min-height:48px!important;text-align:start!important;color:#0F4D36!important
+}
+.homa-finance-picker-sheet.homa-finance-picker-sheet .homa-finance-picker-option[aria-selected="true"],
+.regional-picker-sheet.regional-picker-sheet .regional-picker-option.selected{
+ background:#E8F3EC!important;border:1px solid #146B4B!important;color:#0F4D36!important
+}
+.homa-finance-picker-sheet.homa-finance-picker-sheet .homa-finance-picker-check,
+.regional-picker-sheet.regional-picker-sheet .regional-picker-option.selected b{color:#146B4B!important}
+.homa-finance-picker-sheet.homa-finance-picker-sheet .homa-finance-picker-option .homa-finance-picker-check,
+.regional-picker-sheet.regional-picker-sheet .regional-picker-option b{margin-inline-start:auto!important}
+.homa-finance-picker-sheet.homa-finance-picker-sheet .homa-finance-picker-search-wrap input:focus,
+.regional-picker-sheet.regional-picker-sheet .regional-picker-search:focus{
+ border-color:#146B4B!important;outline:0!important;box-shadow:0 0 0 3px rgba(20,107,75,.18)!important
+}
+.regional-picker-sheet.regional-picker-sheet header b{color:#0F4D36!important}
+.regional-picker-sheet.regional-picker-sheet .regional-picker-option:active{background:#E8F3EC!important}
