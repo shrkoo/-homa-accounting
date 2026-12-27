@@ -19,40 +19,29 @@ let lastLocale="",hasApplied=false,inFlight=null,inFlightLocale="";
 function audit(){const result={};for(const locale of locales)result[locale]=[...(missingByLocale[locale]||[])].sort();return result}
 function debugScan(){
  try{
-  const enabled=new URLSearchParams(location.search).get("i18n")==="debug",locale=String(document.documentElement.lang||"fa");
+  const enabled=new URLSearchParams(location.search).get("i18n")==="debug",locale=String(document.documentElement.lang||"fa").toLowerCase();
   let panel=document.getElementById("homa-i18n-debug-counter");
-  if(!enabled||!debugLocales.has(locale)){
+  if(!enabled){
    document.querySelectorAll(".homa-i18n-leak-outline").forEach(el=>el.classList.remove("homa-i18n-leak-outline"));
    panel?.remove();document.getElementById("homa-i18n-debug-style")?.remove();return;
   }
   let style=document.getElementById("homa-i18n-debug-style");
   if(!style){style=document.createElement("style");style.id="homa-i18n-debug-style";style.textContent=".homa-i18n-leak-outline{outline:2px solid #f00!important;outline-offset:1px!important}";document.head.append(style)}
-  const found=new Set(),rtlArabic=locale==="ar",sorani=locale==="ckb";
-  const sourceKeys=new Set([...Object.keys(extra),...Object.values(window.HomaUiI18nKeys||{}).map(entry=>normalize(entry?.source||"")).filter(Boolean)]);
+  const found=new Set(),arabicLetters=/[\\u0621-\\u064A\\u066E-\\u06D3\\u06FA-\\u06FF]/;
   const hidden=el=>{if(!el)return true;const cs=getComputedStyle(el);return cs.display==="none"||cs.visibility==="hidden"||cs.opacity==="0"||!el.getClientRects().length};
-  const excluded=el=>!el||el.closest("[data-no-i18n],[data-user-data],[data-user-content],[data-user-value],[data-user-text],[data-user-name],[data-account-name],[data-goal-name],[data-user-note],[contenteditable],#profile,.homa-home-profile,.homa-account-identity,.finance-goals-card-copy,.finance-goals-hero-copy,.finance-goals-note,.detail-note,.finance-note-details,.finance-voice-note,script,style,noscript,[hidden],[aria-hidden=true]");
-  const inspect=(raw,el,attribute=false)=>{
-   const value=String(raw||"").replace(/\\s+/g," ").trim();
-   if(!value||locale==="fa"||excluded(el)||hidden(el))return;
-   if(!attribute&&el.closest("svg,textarea,input,select,option"))return;
-   if(attribute&&el.closest("script,style,noscript,textarea,select"))return;
-   const key=normalize(value),known=sourceKeys.has(key),persianOnly=/[پچژگ]/.test(value);
-   const persianLexicon=/(?:^|[\\s:،؛])(?:باقی‌?مانده|مصرف‌شده|بودجه|پیش‌بینی|یادآوری|هزینه|درآمد|تراکنش|تومان|ریال|قیمت|ذخیره|ویرایش|دسته|سررسید|چک|سفته|راهنما|پشتیبانی|متصل|قطع|مجوز|اشتراک|زبان|هفته|امروز|فردا|آینده|رسید|انتقال|حساب|پیوست|انتخاب|تصویر|عنوان|ساعت|فعال|غیرفعال|نامشخص|در انتظار)(?=$|[\\s:،؛])/.test(value);
-   const leakedKey=/^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)+$/i.test(value),repeatedText=/(?:Text){2,}|Text unavailable/i.test(value);
-   const likely=(rtlArabic?(known||persianOnly||persianLexicon):sorani?(known||persianLexicon):arabic.test(value))||leakedKey||repeatedText;
-   if(!likely)return;
-   const translated=window.HomaI18nApply?.translate?.(value,locale),entry=extra[key],hasLocale=typeof entry?.[locale]==="string"&&entry[locale].trim()&&normalize(entry[locale])!==key;
-   if(!leakedKey&&!repeatedText&&((translated&&translated!==value)||hasLocale))return;
-   const target=el.closest("button,a,label,p,span,small,strong,b,h1,h2,h3,h4,li,td,th,div,input,textarea,select")||el;
-   target.classList.add("homa-i18n-leak-outline");found.add(target);
-  };
-  const walker=document.createTreeWalker(document.body||document.documentElement,NodeFilter.SHOW_TEXT);
-  let node;while((node=walker.nextNode()))inspect(node.nodeValue,node.parentElement,false);
-  const attrs=["placeholder","aria-label","title","alt"],selector=attrs.map(name=>"["+name+"]").join(",");
-  document.querySelectorAll(selector).forEach(el=>{for(const name of attrs){const value=el.getAttribute(name);if(value)inspect(value,el,true)}});
-  document.querySelectorAll(".homa-i18n-leak-outline").forEach(el=>{if(!found.has(el))el.classList.remove("homa-i18n-leak-outline")});
+  const excluded=el=>!el||el.closest("[data-no-i18n],[data-user-data],[data-user-content],[data-user-value],[data-user-text],[data-user-name],[data-account-name],[data-goal-name],[data-user-note],[contenteditable],#profile,.homa-home-profile,.homa-account-identity,.finance-goals-card-copy,.finance-goals-hero-copy,.finance-goals-note,.detail-note,.finance-note-details,.finance-voice-note,script,style,noscript,[hidden],[aria-hidden=true],input,textarea,select,option");
+  const walker=document.createTreeWalker(document.body||document.documentElement,NodeFilter.SHOW_ELEMENT);
+  let el;
+  while((el=walker.nextNode())){
+   if(el.id==="homa-i18n-debug-counter"||el.id==="homa-i18n-debug-style"||el.childElementCount!==0||excluded(el)||hidden(el))continue;
+   let ownText="";
+   for(const child of el.childNodes)if(child.nodeType===Node.TEXT_NODE)ownText+=child.nodeValue||"";
+   if(!arabicLetters.test(ownText))continue;
+   el.classList.add("homa-i18n-leak-outline");found.add(el);
+  }
+  document.querySelectorAll(".homa-i18n-leak-outline").forEach(node=>{if(!found.has(node))node.classList.remove("homa-i18n-leak-outline")});
   if(!panel){panel=document.createElement("aside");panel.id="homa-i18n-debug-counter";panel.dataset.noI18n="1";panel.style.cssText="position:fixed;z-index:100001;bottom:calc(88px + env(safe-area-inset-bottom));inset-inline-start:10px;padding:6px 10px;border:1px solid #f00;border-radius:9px;background:#fff;color:#900;font:700 12px sans-serif;direction:ltr"}
-  const host=document.getElementById("finance-app-root")||document.body;if(panel.parentElement!==host)host.append(panel);
+  const host=document.getElementById("finance-app-root")||document.body;if(host&&panel.parentElement!==host)host.append(panel);
   panel.textContent=found.size+" untranslated";
  }catch(error){try{console.warn("[Homa i18n] debug scan failed",error)}catch{}}
 }
