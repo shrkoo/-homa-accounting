@@ -591,3 +591,10 @@ Counts below are raw source occurrences, not confirmed visible leaks. They inclu
 - Dictionary-field verification from the executed source catalogs: i18n-reminders.js 75 entries, i18n-goals-reminder.js 153 entries, i18n-settings.js 43 entries, and i18n-forecast.js 44 entries. Each entry had all eight locale fields; no Arabic-script characters appeared in the en/tr/es/fr/de values.
 - Production commit: 93e2840d9090f496c7b59009a196ca06a5957264. Deployment: 0f6abec1-98b1-40af-a77e-3f71f228e6bd, success. Latest HEAD and deployed SHA were checked equal. Service-worker cache: v393.
 - Remaining: legal pages privacy.html and terms.html still contain Persian and English sections only; static raw source counts are not yet a filtered visible-residue audit; live window.HomaI18n.audit() results for each locale still require an authenticated in-app browser/device session.
+
+
+### 2026-12-27 — standalone legal page locale guard
+- privacy.html and terms.html now wrap the existing Persian and English sections separately. They read the language override from ?lang=, then the app's homa-locale preference, then the browser language.
+- Persian legal copy is shown only when the selected locale is fa. All non-fa locales show the existing English legal text, so Persian legal copy is not displayed in ckb/ar/tr/es/fr/de. These legal documents are still English fallback, not native translations into those six locales.
+- Both complete HTML files were read back; their inline locale scripts passed JavaScript parsing and section tags are balanced. Existing Persian legal text was not rewritten.
+- Production commit: 6c28df347a69e5ac316560dd1e884d0e1d6647f6. Deployment: 481a133b-60f1-498d-a2df-018219bddbd2, success. Latest HEAD and deployed SHA were checked equal. Service-worker cache: v395.
