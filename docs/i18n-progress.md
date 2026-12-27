@@ -334,3 +334,46 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 ### Persian preservation follow-up
 - The amount-entry formatter retains the previous comma grouping in Persian; other interface locales use the regional grouping symbol. The Persian home/account assistant guide text also keeps its prior wording verbatim, while the other locales use the corrected localized guide entries.
 - Follow-up code checkpoint: 4dcfc679477735cb9669ccfc483039ae50140291. The cache key at that point was still v355 and required the final refresh.
+
+
+## 2026-12-27 — D guide inventory and first performance batch
+
+### D1 — source inventory (initial complete grep)
+| Page ID | File | Builder / entry point |
+|---|---|---|
+| home | finance-ui.js | `openFinanceGuidePopup("home")`, `openFinanceGuideAssistant("home")`, home `data-action="home-guide"` |
+| stats | finance-ui.js | `openStatsHelp()`, `openStatsGuideAi()` |
+| accounts | finance-ui.js | `openFinanceGuidePopup("accounts")`, `openAccountGuideAssistant()` |
+| activities | finance-ui.js | `memoryGuideMarkup()`, `memoryOpenAssistantGuide()`; generic activity help via `formHelpButton()` / `toggleFinanceHelp()` |
+| add-expense | finance-ui.js | `formHelpButton()`, `FINANCE_FORM_HELP.expense`, `toggleFinanceHelp()` |
+| add-income | finance-ui.js | `formHelpButton()`, `FINANCE_FORM_HELP.income`, `toggleFinanceHelp()` |
+| transfer | finance-ui.js | `formHelpButton()`, `FINANCE_FORM_HELP.transfer`; transfer guide event handler in finance-ui.js |
+| budget | finance-ui.js, finance-budget.js | `openFinanceGuidePopup("budget")`; budget guide button handler in finance-budget.js |
+| forecast | finance-ui.js, finance-forecast.js | `openFinanceGuideAssistant("forecast")`; forecast guide button in finance-forecast.js |
+| goals | finance-ui.js | `openFinanceGuidePopup("goals")`, `openFinanceGoalFormGuide()`, `financeGoalHelpSheet()` |
+| reminders | finance-reminders.js | `guide()` (plus `guideLegacy()`, retained legacy builder) |
+| cheques-promissory | finance-ui.js | `FINANCE_FORM_HELP.checks`, `toggleFinanceHelp()`; cheque/promissory sheet actions |
+| profile | finance-ui.js, finance-profile.js | `FINANCE_FORM_HELP.profile`; `openGuide()` in finance-profile.js |
+| settings-general | finance-ui.js | `FINANCE_FORM_HELP.settings`, `toggleFinanceHelp()` |
+| settings-notifications | finance-ui.js | `FINANCE_FORM_HELP.notifications`, `toggleFinanceHelp()` |
+| settings-financial | finance-ui.js | `formHelpButton()` / `toggleFinanceHelp()` in settings sheet |
+| settings-google-calendar | finance-ui.js, finance-goals-reminder.js | settings sheet help; Google Calendar help entry in goal reminder integration |
+| settings-security | finance-ui.js | settings sheet help via `formHelpButton()` |
+| settings-language | finance-ui.js | language sheet entry and `formHelpButton()` where rendered |
+| settings-export | finance-ui.js | export sheet entry and `formHelpButton()` where rendered |
+| settings-support | finance-profile.js | `openSupport()`, `openGuide()` |
+| financial-life-map | finance-ui.js | `financeGoalHelpSheet()`, `financeGoalsOpenAssistantGuide()` |
+| financial-memory | finance-ui.js | `memoryGuideMarkup()`, `memoryOpenAssistantGuide()` |
+
+### D3 — verified causes and first source fix
+- Confirmed expensive global work: `HomaI18nApply.translateRendered(root)` translated only the supplied subtree, then called `HomaI18nCore.debugScan()`. That scanner walks from `document.body` and queries the entire document even when debug mode is off (the disabled path still removes outlines via a document-wide selector). Removed that global scan from the sheet translation path; translation now stays scoped to the passed root.
+- Confirmed blur: budget guide applied `backdrop-filter: blur(8px)`; reminder guide applied blur up to 6px; shared guide backdrops applied blur up to 3px. Added explicit no-blur overrides, plain semi-transparent dark overlays, and transform/opacity-only transitions. Added low-motion class for `prefers-reduced-motion` or `navigator.deviceMemory <= 4`, plus matching CSS.
+- Guide builders currently create fresh overlay nodes and some guide copy uses interval-based typewriter effects. Full DOM-instance reuse and removal of every guide typewriter are not yet completed; continue in the next D batch.
+- Persian source strings and financial/business logic were not modified in this batch.
+
+### D4 — render-safety audit (not yet implemented)
+- `finance-ui.js:render()` currently removes the prior `#finance-sheet-root` before building the new view and then assigns `el.innerHTML` directly. This is a confirmed non-atomic render path. Detached staging, swap-after-success, and universal per-page loading skeletons remain outstanding.
+- Other page renderers still need individual audit before D4 can be marked complete.
+
+### D2 — remaining conversion batches
+- No page guide has yet been migrated to the new `i18n-guides-<group>.js` page-ID dictionaries in this batch. The inventory above is the migration checklist. Continue in groups of 3–4 pages, preserving Persian text exactly and providing all eight locales with English fallback.

@@ -536,3 +536,8 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 .homa-reminder-due-row-actions button:first-child{background:#1b8759;color:#fff}
 .homa-reminder-due-close-all{min-height:42px;border:1px solid rgba(120,196,151,.4);border-radius:13px;background:#1a7f59;color:#fff;font-family:inherit;font-size:13px;font-weight:700}
 @media(max-width:380px){.homa-reminder-due-row{grid-template-columns:1fr}.homa-reminder-due-row-actions{justify-content:flex-end}}
+
+/* Reminder guide uses a plain overlay; no backdrop blur. */
+#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important}
+.homa-low-motion #fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}}

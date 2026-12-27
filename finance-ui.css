@@ -4904,3 +4904,30 @@ body.finance-goals-active #finance-app-root{padding-bottom:0!important}
 .finance-notifications-sheet .finance-notification-item{overflow:visible!important}
 .finance-amount-input-wrap{min-width:0!important;max-width:100%!important}
 .finance-amount-input-wrap input{min-width:0!important;max-width:100%!important}
+
+
+/* Guide performance: keep the page crisp and animate only the guide surface. */
+.finance-help-overlay,.finance-guide-modal-overlay,#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{
+  background:rgba(13,31,22,.42)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  filter:none!important;animation:none!important;
+}
+.finance-help-backdrop,.finance-guide-modal-backdrop,#fr-guide .fr-guide-backdrop{
+  background:rgba(13,31,22,.42)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;
+}
+.finance-help-sheet,.finance-guide-modal,.finance-stats-guide-sheet,#fr-guide .finance-help-sheet{
+  filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:transform 120ms ease,opacity 120ms ease!important;
+}
+.homa-low-motion .finance-help-overlay,.homa-low-motion .finance-guide-modal-overlay,
+.homa-low-motion .finance-help-backdrop,.homa-low-motion .finance-guide-modal-backdrop,
+.homa-low-motion .finance-help-sheet,.homa-low-motion .finance-guide-modal,
+.homa-low-motion #fr-guide{
+  animation:none!important;transition:none!important;filter:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+ .finance-help-overlay,.finance-guide-modal-overlay,.finance-help-backdrop,.finance-guide-modal-backdrop,
+ .finance-help-sheet,.finance-guide-modal,#fr-guide{animation:none!important;transition:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
