@@ -433,3 +433,54 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 
 ### Next exact action
 - Continue with D2 batches of 3–4 page IDs in the requested order, then complete D3 and implement D4. After each batch, update this file with the exact branch SHA, deployment ID/status, cache key, completed IDs, and remaining IDs.
+
+
+## 2026-12-27 — strict 8-language residue continuation
+
+### Published root formatter changes
+- i18n-apply.js: digitSystem() now derives digits only from the active interface locale: fa → arabext; ckb/ar → arab; en/tr/es/fr/de → latn. Saved numbering overrides no longer override the required UI-language rule.
+- regional-settings.js: numberingSystem() now applies the same language mapping to Intl.NumberFormat, date/time, currency, and percent formatters. Calendar selection remains independent from digit selection.
+- Persian mapping remains arabext; neither change alters stored values or calculations.
+- Rollback checkpoint before this continuation: 09ef4ee2750b002bf5361ff21c8b8bd4b35f8505.
+- Published commit after first formatter change: d6bcb66e4574c3da3122433ff38de0ee3aa388f5 (Production success; exact HEAD).
+- Published commit after regional formatter change: 02bbd1036a9fbf8021df88d6b7a03f3ef13c99b5 (Production success; exact HEAD).
+- Current service-worker cache: homa-shell-v372-forecast-i18n-dictionary-20261227-ui-language-digits-20261227-regional-ui-digits-20261227.
+
+### Static scan checkpoint
+The following counts are raw source-code occurrences of Arabic-script code points and Persian digits. They are not equivalent to visible UI leakage: translation source keys and fa dictionary values are present in many files. Dictionary files must be excluded from the final non-user residue total; user-entered values are excluded as well.
+
+| File | Arabic-script chars | Persian digits |
+|---|---:|---:|
+| finance-ui.js | 33,413 | 133 |
+| finance-forecast.js | 1,082 | 57 |
+| finance-i18n-core.js | 131 | 0 |
+| i18n-guides-core.js | 2,661 | 0 |
+| i18n-guides-forms.js | 1,181 | 0 |
+| app.js | 1,142 | 28 |
+| finance-budget.js | 524 | 2 |
+| finance-goals-reminder.js | 422 | 12 |
+| finance-reminders.js | 2,063 | 12 |
+| finance-profile.js | 1,486 | 2 |
+| i18n.js | 258 | 0 |
+| i18n-apply.js | 54 | 16 |
+| regional-settings.js | 11 | 0 |
+| homa-watchdog.js | 83 | 0 |
+| premium-ui.js | 11 | 0 |
+| finance-ui.css | 34 | 0 |
+| index.html | 3,046 | 30 |
+| privacy.html | 1,550 | 16 |
+| terms.html | 1,820 | 17 |
+| finance-budget.css, finance-forecast.css, finance-goals-reminder.css, finance-reminders.css, finance-profile.css, finance-ltr.css, i18n-dir.css, design-system.css, production-theme.css, style.css | 0 | 0 |
+
+- Locale dictionary files contain expected Persian source keys/fa values and were not counted as UI residue. i18n-forecast.js contains 20 Persian digits in dictionary source values.
+- Remaining files not yet included in this scan table: remaining API/worker JS modules, regional-picker.js, sw.js, functions/api/*, and remaining HTML/CSS/JS paths in the 60-file tree. A complete all-file count is still pending.
+- window.HomaI18n.audit() exists in finance-i18n-core.js; its report is based on keys observed during a runtime session. This session has no authenticated in-app browser/device to switch through all eight locales, open every guide/page, and collect eight live reports. No per-locale audit output is claimed.
+- Guide inventory confirms the legacy FINANCE_FORM_HELP object and openFinanceGuidePopup() still contain Persian-only source arrays for checks/settings/budget/goals and related forms. i18n-guides-core.js currently has only home, accounts, and stats; i18n-guides-forms.js has expense/income/transfer. Remaining guide IDs and exact eight-locale conversion are outstanding.
+- Forecast source still contains visible Persian literals in finance-forecast.js (titleRow, range labels, probability copy, chart "now", goal status/progress copy). Matching translations exist in i18n-forecast.js for many labels, but the renderer still needs to call tx() consistently. The goal progress phrase needs a single localized placeholder template {percent}, {amount}, {total}.
+- No database, user-entered text, calculations, or financial data were changed in this continuation.
+
+### Next exact work
+1. Convert shared guide builder/fallback guide content to page-ID dictionaries for every guide listed in the inventory; preserve the fa strings byte-for-byte.
+2. Refactor all forecast visible labels to tx(); add a complete eight-locale goal-progress template with {percent}, {amount}, {total}; ensure chart month labels use the selected calendar + UI locale.
+3. Continue the 60-file source scan, excluding locale dictionaries and protected user content, and collect HomaI18n.audit() for fa/en/ckb/ar/tr/es/fr/de in a live app session.
+4. Continue one-file commits, full-file new Function() parsing for every edited JS file, service-worker versioning, and exact-HEAD Production deployment for each published step.
