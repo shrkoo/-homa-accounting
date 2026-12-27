@@ -554,7 +554,7 @@ Counts below are raw source occurrences, not confirmed visible leaks. They inclu
 | i18n-dir.css | 0 | 0 |
 | i18n-forecast.js | 6,034 | 20 |
 | i18n-goals-reminder.js | 11,111 | 0 |
-| i18n-guides-core.js | 18,155 | 7 |
+| i18n-guides-core.js | 18,280 | 7 |
 | i18n-guides-forms.js | 1,181 | 0 |
 | i18n-home.js | 6,286 | 0 |
 | i18n-profile.js | 6,202 | 0 |
@@ -581,3 +581,13 @@ Counts below are raw source occurrences, not confirmed visible leaks. They inclu
 - privacy.html and terms.html are standalone pages with Persian and English sections only; they do not load the app translation runtime. ckb/ar/tr/es/fr/de versions and language-aware section selection remain outstanding.
 - window.HomaI18n.audit() is exposed and delegates to HomaI18nCore.audit(), which reports missing keys observed during a live runtime session. It has not been collected separately for fa/en/ckb/ar/tr/es/fr/de because no authenticated in-app browser/device session is available in this tool session. No zero-key claim is made.
 - A full rendered-page audit is still required to classify remaining Persian text in shared finance dialogs, API error responses, legal pages, and dynamically inserted text. User-entered account/goal names, notes, and other user content remain excluded.
+
+
+### 2026-12-27 — shared help fallback and guide dictionary verification
+- i18n-guides-core.js: added localized AI questions for budget and goals, completing their shared guide records in all eight locales.
+- finance-ui.js: shared form-help labels now fall back to a localized general guide instead of rendering Persian fallback content when the selected UI language is not fa. The label helper likewise uses a localized title or the English word Help.
+- i18n-goals-reminder.js: added missing localized strings for the goal help-sheet heading "Delete goal" and the fallback detail hint.
+- Static guide-catalog verification: 18 guide IDs × 8 locales = 144 combinations. No missing guide record/title/intro/steps and no Arabic-script residue in en/tr/es/fr/de.
+- Dictionary-field verification from the executed source catalogs: i18n-reminders.js 75 entries, i18n-goals-reminder.js 153 entries, i18n-settings.js 43 entries, and i18n-forecast.js 44 entries. Each entry had all eight locale fields; no Arabic-script characters appeared in the en/tr/es/fr/de values.
+- Production commit: 93e2840d9090f496c7b59009a196ca06a5957264. Deployment: 0f6abec1-98b1-40af-a77e-3f71f228e6bd, success. Latest HEAD and deployed SHA were checked equal. Service-worker cache: v393.
+- Remaining: legal pages privacy.html and terms.html still contain Persian and English sections only; static raw source counts are not yet a filtered visible-residue audit; live window.HomaI18n.audit() results for each locale still require an authenticated in-app browser/device session.
