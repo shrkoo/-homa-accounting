@@ -129,7 +129,7 @@
     "resetSent": "Si existe una cuenta con este correo, se ha enviado un mensaje de recuperación. Revisa la bandeja de entrada y la carpeta de spam.",
     "passwordChanged": "Tu contraseña ha cambiado. Ya puedes iniciar sesión.",
     "saved": "Tus preferencias se han guardado.",
-    "countryDefaults": "Al cambiar de país, las preferencias regionales vuelven a los valores predeterminados del nuevo país. ¿Continuar?",
+    "countryDefaults": "Al cambiar de país, la moneda, el calendario, la zona horaria y los formatos regionales vuelven a los valores predeterminados del nuevo país. ¿Continuar?",
     "retry": "Volver a intentar",
     "privacy": "Respetamos tu privacidad.",
     "loading": "Procesando…",
