@@ -391,3 +391,45 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 - Updated the shared form-help builder to prefer the page-ID dictionary for these guides. Other form help continues on the legacy source until its batch.
 - Persian title, step text, and AI question match the existing Persian form-help strings for these three pages.
 - Remaining: Activities, Budget, Forecast, Goals, Reminders, Cheques/Promissory, Profile, all Settings sheets, Financial life map, Financial memory.
+
+
+## D continuation checkpoint — 2026-12-27
+
+### Exact deployed checkpoint
+- Branch: `work/global-auth-redesign`
+- HEAD: `0221f5886bdacc27739242b9f6f51a67557a874a`
+- Production deployment: `734c7e9a-0743-4681-a364-e8869169090f`
+- Deployment status: `success`; deployment trigger commit hash matched HEAD.
+- Service-worker cache: `homa-shell-v365-guides-forms-20261227`
+- Last completed D batches: D1 guide inventory + initial D3 blur/scoped-translation fix; D2 batch 1 (Home, Stats, Accounts); D2 batch 2 (Add expense, Add income, Transfer).
+- No CI or tests were run. Every edited JavaScript file in these batches was fetched back from GitHub and passed through `new Function(fullSource)` before its deployment.
+
+### D3 — outstanding
+- Exact causes confirmed: `translateRendered(root)` used to call a debug scanner that walks from `document.body` even outside debug mode; guide builders allocate a new overlay each open; Statistics guide had a character-by-character interval; budget overlay used 8px blur and reminders overlay used 6px blur (generic overlays also used 3px).
+- Fixed: global debug scan removed from subtree translation; guide overlays/backdrops explicitly have no blur; budget/reminder CSS overrides remove blur; reduced-motion and low-memory class suppress animations; Statistics guide timer removed; cached overlay root is reused for Home, Stats, Accounts, and generic form help.
+- Still required: remove interval/typewriter behavior from Home and Account assistant-guide flows; verify every guide builder uses the shared cached DOM rather than recreating nodes/content; ensure locale changes while a guide is open only relocalize that guide subtree and never reset page scroll.
+
+### D2 — exact remaining page IDs
+- Activities/transactions (including memory guide)
+- Budget
+- Forecast
+- Goals and goal-form guide
+- Reminders
+- Cheques and promissory notes
+- Profile
+- Settings sheets: profile, notifications, financial settings, Google Calendar, security, language, export, support
+- Financial life map
+- Financial memory
+
+### Source-level Persian leak candidates (not a live-device assertion)
+- The legacy `FINANCE_FORM_HELP` fallback still has Persian-only content for account, accounts, checks, settings, profile, quick, more, notifications, and general help. Expense, income, and transfer are now page-ID localized.
+- The legacy Goals/Budget popup arrays, goal-form guide, life-map help sheet, memory guide, reminder guide, and profile guide still need a page-ID dictionary audit.
+- Existing translation catalogs may translate some of these strings at runtime, but this session has not traversed all eight locales in an authenticated app session. Do not mark any of the above runtime-verified until each guide is opened in fa/en/ckb/ar/tr/es/fr/de.
+
+### D4 — render-safety status
+- Confirmed unsafe main-render sequence remains in `finance-ui.js:render()`: it removes the existing `#finance-sheet-root` before building the replacement and writes directly to `el.innerHTML`.
+- Still required: detached-fragment staging and swap-after-success in the main renderer and separately rendered feature pages; preserve old content on failure; add a loading skeleton to every page while loading.
+- No D4 code has been committed yet.
+
+### Next exact action
+- Continue with D2 batches of 3–4 page IDs in the requested order, then complete D3 and implement D4. After each batch, update this file with the exact branch SHA, deployment ID/status, cache key, completed IDs, and remaining IDs.
