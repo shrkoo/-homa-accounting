@@ -701,3 +701,13 @@ Important interpretation:
 - The high-count files `finance-ui.js`, `functions/api/finance/[[path]].js`, `finance-ui.js`, and the locale catalog files need controlled, smaller classification batches. Do not blanket-rewrite the large finance files.
 - No source file, legal page, service-worker cache, or deployment was changed in this checkpoint. The two legal-title fixes and the full explicit-key conversion are still pending.
 - A complete zero-hit result for all non-fa locale runtime UI source has not been achieved. The second scan must exclude intentional fa/ckb/ar dictionary values and preserved user/data/parser tokens by an explicit documented allowlist, then report both raw and eligible-UI counts.
+
+
+## Phase 4 continuation — localized legal document titles
+
+- `privacy.html` and `terms.html`: the title is now assigned from the locale already resolved by the page bootstrap, with explicit fa/en/ckb/ar/tr/es/fr/de values. The Persian title remains exactly the same for fa; non-Persian locales receive a localized title.
+- The existing English legal body remains the interim fallback for all non-fa locales. Full native translations of the legal body have **not** been added and remain outstanding.
+- Both complete HTML files were read and their inline JavaScript blocks were parsed after editing. `sw.js` cache was bumped to include `legal-title-locale-20261227`; the complete service-worker JavaScript was parsed after the cache update.
+- Commits: `c21277b1c345c9b0b465deb7c08579efb0f4d97f` (privacy title), `c711cf368fe7a9bf9652baa3d12dbe4bc15b1be1` (terms title), `f4ec0ca93777cdb37b166634a3c89c94e6805fb8` (service-worker cache).
+- The broad raw scan still reports Arabic-script characters in these files because the Persian fa title and Persian legal body are intentionally retained. For non-fa runtime title display, the title assignment uses the selected locale. No user-entered text, data, database, or financial logic was changed.
+- Remaining: classify and explicitly key eligible UI literals in the 60-file inventory; then run the second per-file count with a documented exclusion list for fa/ckb/ar locale content, user/data tokens, parser/normalizer logic, and Persian-only source fallbacks. A zero raw-source count is not a valid target while the Persian locale and source dictionaries remain in the same files.
