@@ -2,7 +2,7 @@
  "use strict";
  const allowedNumbering=new Set(["latn","arab","arabext"]);
  function uiLocale(s){const raw=String(global.document?.documentElement?.lang||s?.language||"en").toLowerCase();return ({en:"en-US",fa:"fa-IR",prs:"fa-AF",ckb:"ckb-IQ",kmr:"ckb-IQ"}[raw]||raw)}
- function numberingSystem(s){const saved=String(s?.numbering_system||"auto").toLowerCase();if(saved!=="auto"&&allowedNumbering.has(saved))return saved;const language=String(global.document?.documentElement?.lang||s?.language||"en").toLowerCase().split("-")[0];return ({fa:"arabext",prs:"arabext",ar:"arab",ckb:"arab"}[language]||"latn")}
+ function numberingSystem(s){const language=String(global.document?.documentElement?.lang||s?.language||"en").toLowerCase().split("-")[0];return ({fa:"arabext",ckb:"arab",ar:"arab"}[language]||"latn")}
  function localeTag(s,calendar){const base=uiLocale(s),nu=numberingSystem(s);try{return new Intl.Locale(base,{...(calendar?{calendar}:{}),numberingSystem:nu}).toString()}catch{return base+"-u-"+(calendar?"ca-"+calendar+"-":"")+"nu-"+nu}}
  function numberLocale(s){const override=String(s?.number_locale||"").trim();if(!override||override.toLowerCase()==="auto")return localeTag(s);const nu=numberingSystem(s);try{return new Intl.Locale(override,{numberingSystem:nu}).toString()}catch{return override+"-u-nu-"+nu}}
  function dateLocale(s,calendar){return localeTag(s,calendar||s?.calendar||"gregory")}
