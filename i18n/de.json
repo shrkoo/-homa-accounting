@@ -129,7 +129,7 @@
     "resetSent": "Wenn ein Konto zu dieser E-Mail-Adresse existiert, wurde eine Wiederherstellungs-E-Mail gesendet. Bitte prüfe Posteingang und Spam-Ordner.",
     "passwordChanged": "Ihr Passwort wurde geändert. Sie können sich jetzt anmelden.",
     "saved": "Ihre Einstellungen wurden gespeichert.",
-    "countryDefaults": "Beim Länderwechsel werden die regionalen Einstellungen auf die Vorgaben des neuen Landes zurückgesetzt. Fortfahren?",
+    "countryDefaults": "Beim Länderwechsel werden Währung, Kalender, Zeitzone und regionale Formate auf die Vorgaben des neuen Landes zurückgesetzt. Fortfahren?",
     "retry": "Erneut versuchen",
     "privacy": "Ihre Privatsphäre wird respektiert.",
     "loading": "Wird verarbeitet…",
