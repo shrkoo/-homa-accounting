@@ -269,3 +269,31 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 - Long activity chips may wrap instead of being clipped; French search/filter/reminder labels were shortened where they exceeded compact controls. Notification titles are kept as whole words.
 - The settings title key already resolves to “Settings / Paramètres / ...”; the main title was verified in the dictionary. The cheque-manager action and handler both exist (`data-action="checks"` → `openSheet("checks")`); a source-only trace does not establish why the reported tap sometimes only scrolls, so no speculative handler patch was made.
 - Arabic (`ar`) and Sorani (`ckb`) still require human linguistic review. No runtime/device test was run.
+
+
+## 2026-12-27 — continuation checkpoint (stages 2–5)
+
+### Stage 2 — shared regional number formatting
+- Current shared formatter: `regional-settings.js` (`HomaRegional.formatNumber`, `formatCurrency`, `formatPercent`, `decimalSeparator`). It uses `Intl.NumberFormat`, grouping, locale decimal separators, and the active locale's numbering system. Defaults in source: fa → arabext; ar/ckb → arab; en/tr/es/fr/de → latn. An explicit saved `numbering_system` or `number_locale` preference still takes precedence; therefore a saved regional override can intentionally differ from the language default.
+- Integration is present in the main finance formatter (`finance-ui.js`), budget percentage rendering (`finance-budget.js`), forecast values/percentages (`finance-forecast.js`), and reminder amounts/counts (`finance-reminders.js`). The latest branch already contains separate commits for the regional formatter and Persian-safe finance/budget/forecast percentage handling; current production HEAD includes those commits.
+- Not yet established: complete runtime coverage of every balance/card/donut/chart/transaction/account/market/check surface. A source scan cannot prove every rendered value uses the shared formatter, and no deployed-page runtime is available in this tool session. Keep this stage marked partial until each page is inspected.
+
+### Stage 3 — one localized date display
+- Shared date helpers exist in `regional-settings.js`: `formatDate`, `formatWeekday`, `formatMonth`, and `dateLocale`. Finance date labels call these helpers; reminders use the same regional date formatter. Gregorian calendar label is sourced through `settingsDialogs.calendarGregorian`.
+- Current finance date button still has a primary date-plus-weekday line and a secondary Gregorian date line. These represent different calendar systems when a non-Gregorian calendar is selected; they are not proven to be the duplicate Spanish rendering reported earlier. The reported repeated date string remains unresolved because the deployed UI cannot be inspected here. Do not remove the secondary Gregorian line without confirming the intended calendar behavior.
+- Runtime verification is still required for month names, weekday names, digits, calendar selection, and the translated “Gregorian” label in all eight locales.
+
+### Stage 4 — remaining Persian strings and audit
+- `window.HomaI18n.audit()` is implemented, but it reports only missing keys observed during the current runtime session. It does not itself switch through the eight locales or crawl every page.
+- Known source-review follow-ups remain: Home OCR review warnings, receipt-field labels, help/guide overlays and other visible guide copy. Existing progress notes also mark Arabic (`ar`) and Sorani (`ckb`) for native-language review. User-entered account/goal names, notes, and other stored text remain out of translation scope.
+- Per-locale audit totals and exact remaining visible strings cannot be truthfully reported until the app is opened and traversed in each locale with the debug query, and `HomaI18n.audit()` is collected separately for fa, en, ckb, ar, tr, es, fr, and de. No such runtime collection was possible in this session.
+
+### Stage 5 — speed, scroll, and overlap
+- Source contains the in-place `relocalizeFinancePage()` path and scroll-position preservation around the active-page relocalization; the old language/dir observer that forced a full finance render is already documented as removed. CSS includes bounded scrolling and reduced-motion handling for key finance sheets and lists.
+- Static inspection cannot establish tap latency, whether language switching causes one render in practice, scroll jumps/freezes, or text/control overlap at device widths. These remain unverified across all eight locales, especially long French/German strings and RTL layouts.
+
+### Exact checkpoint and tool limitation
+- Branch: `work/global-auth-redesign`; inspected HEAD: `622cd29eb12af6638c9f9752055659bec9c919d1`.
+- Cloudflare Pages production deployment `b96d7327-004d-41be-a173-aa2b4466c584` completed successfully for that exact commit SHA. The previously successful deployment before it was `4cc026dc8d41f6c95b7a20f94071488b5e9628c2`.
+- Rollback reference `28e6666a` is preserved; no rollback or database/data changes were made.
+- Tool boundary: this session can read/write GitHub and deploy Pages, but has no authenticated in-app browser/device session to switch locales, inspect rendered screens, or collect the runtime audit. Stages 2–5 above are therefore checkpointed with verified source facts and explicit unresolved runtime work, not marked complete.
