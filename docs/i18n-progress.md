@@ -606,3 +606,98 @@ Counts below are raw source occurrences, not confirmed visible leaks. They inclu
 - Guide catalog separately verified: 18 guide IDs × 8 locales = 144 combinations, with no missing guide title/intro/steps and no Arabic-script text in en/tr/es/fr/de.
 - This is a static dictionary-field audit, not a substitute for window.HomaI18n.audit() on every live page. Missing keys that are only encountered after opening a screen still require a live app session.
 - Legal page behavior: Persian content only when homa-locale or ?lang= selects fa; all other locales currently receive English fallback, not native translations.
+
+
+## Phase 4 — full Arabic-script / Persian-digit source scan (2026-12-27)
+
+Status: inventory pass completed for all 60 tracked `.js`, `.html`, and `.css` files in commit `41dffe813c4093768f2d0eb117dfa7647c4cc32d` on `work/global-auth-redesign`. The scan counted raw Arabic-script-range code points and Arabic/Persian digits per file (character hits and lines containing hits). It did not modify source files.
+
+Important interpretation:
+- These are raw source-character counts, not counts of distinct UI strings. They include intentional locale values in the eight-language `i18n-*.js` catalogs, Persian source phrases retained as keys/fallbacks, server-side Persian validation/email copy, number-normalization patterns, and other source tokens. Those must be classified before any replacement; translating or deleting them indiscriminately would break Persian, Sorani/Arabic locale values, digit parsing, or data compatibility.
+- Runtime user-entered names, notes, account labels, goals, and stored values are not available as static source text and are not part of this source inventory. `i18n/fa.json` is outside the requested JS/HTML/CSS scan and was not modified.
+- Zero means no matching source characters were found by this broad scan. Nonzero does not automatically mean an untranslated UI string. The next pass must classify each hit as UI copy, locale dictionary, user/data token, parser/normalizer, or technical content before converting only eligible UI copy to explicit `t('key')` entries.
+- This is not yet a zero-leak audit. A complete conversion of all eligible literals and a second verified zero-count scan remain outstanding.
+
+### Raw source scan — character hits / hit lines
+
+| File | Hits | Lines |
+|---|---:|---:|
+| `app.js` | 1086 | 26 |
+| `cron-worker/index.js` | 0 | 0 |
+| `design-system.css` | 0 | 0 |
+| `finance-budget.css` | 0 | 0 |
+| `finance-budget.js` | 524 | 20 |
+| `finance-forecast.css` | 0 | 0 |
+| `finance-forecast.js` | 1092 | 26 |
+| `finance-goals-reminder.css` | 0 | 0 |
+| `finance-goals-reminder.js` | 422 | 12 |
+| `finance-i18n-core.js` | 131 | 4 |
+| `finance-ltr.css` | 0 | 0 |
+| `finance-profile.css` | 0 | 0 |
+| `finance-profile.js` | 1486 | 38 |
+| `finance-reminders.css` | 0 | 0 |
+| `finance-reminders.js` | 2063 | 35 |
+| `finance-ui.css` | 34 | 1 |
+| `finance-ui.js` | 31221 | 420 |
+| `functions/api/auth/[[path]].js` | 3625 | 116 |
+| `functions/api/calendar/[[path]].js` | 585 | 14 |
+| `functions/api/cron/send-reminders.js` | 239 | 4 |
+| `functions/api/finance/[[path]].js` | 7149 | 206 |
+| `functions/api/finance/push/[[path]].js` | 344 | 5 |
+| `functions/api/health.js` | 0 | 0 |
+| `functions/api/i18n/[lang].js` | 0 | 0 |
+| `functions/api/i18n/translate.js` | 4 | 1 |
+| `functions/version.json.js` | 0 | 0 |
+| `homa-watchdog.js` | 83 | 1 |
+| `i18n-accounts.js` | 2503 | 1 |
+| `i18n-apply.js` | 54 | 2 |
+| `i18n-assistant.js` | 7474 | 1 |
+| `i18n-boot-guard.js` | 18 | 1 |
+| `i18n-budget.js` | 2449 | 1 |
+| `i18n-catalog-1.js` | 807 | 1 |
+| `i18n-catalog-2.js` | 5411 | 1 |
+| `i18n-cheques.js` | 1838 | 1 |
+| `i18n-dialogs.js` | 1478 | 1 |
+| `i18n-dir.css` | 0 | 0 |
+| `i18n-forecast.js` | 6034 | 1 |
+| `i18n-goals-reminder.js` | 11259 | 1 |
+| `i18n-guides-core.js` | 18280 | 94 |
+| `i18n-guides-forms.js` | 1181 | 16 |
+| `i18n-home.js` | 6286 | 1 |
+| `i18n-profile.js` | 6202 | 1 |
+| `i18n-reminders.js` | 4986 | 1 |
+| `i18n-settings-dialogs.js` | 8937 | 1 |
+| `i18n-settings.js` | 2085 | 13 |
+| `i18n-statistics.js` | 3456 | 1 |
+| `i18n-transaction-form.js` | 2380 | 1 |
+| `i18n-transactions.js` | 5451 | 1 |
+| `i18n.js` | 258 | 2 |
+| `index.html` | 3046 | 87 |
+| `premium-ui.js` | 11 | 1 |
+| `privacy.html` | 1550 | 12 |
+| `production-theme.css` | 0 | 0 |
+| `regional-picker.js` | 45 | 1 |
+| `regional-settings.js` | 35 | 3 |
+| `style.css` | 0 | 0 |
+| `sw.js` | 45 | 2 |
+| `terms.html` | 1820 | 13 |
+| `workers/reminder-push.js` | 146 | 3 |
+
+### Explicitly confirmed legal-page gaps
+
+- `privacy.html`: the static `<title>` is Persian; the locale bootstrap already resolves one of `fa/en/ckb/ar/tr/es/fr/de`, but currently sets only `lang`, `dir`, and `data-ui-locale`. Non-Persian users see the English legal body only.
+- `terms.html`: same issue: Persian static `<title>`; non-Persian users see the English legal body only.
+- Required follow-up: set `document.title` from the resolved locale (eight localized title strings). Keep the existing English legal body as the interim fallback for non-fa locales and record that full native legal-body translations have not yet been added. Persian body text must remain byte-identical.
+
+### Date, time, and forecast review
+
+- `regional-settings.js` provides locale-aware number/date/time formatting and selects the configured numbering system (Persian digits for fa, Latin digits for the other supported locales).
+- `finance-forecast.js` routes date labels through its date formatter and regional date helper; amount and percent labels use shared number formatting. It still contains Persian source phrases passed through `tx()`, Persian matching tokens in transaction-kind detection, and digit/percent normalization logic. These are mixed categories and require a targeted line-by-line classification; do not replace matching tokens or normalization code with display translations.
+- No date/time, forecast, calculation, account data, database, or stored user text was modified in this inventory pass.
+
+### Checkpoint and remaining work
+
+- All 60 root/worker/API source files matching `.js`, `.html`, or `.css` in the recursive tree were inventoried. Raw hits remain in the files listed above; only the zero-hit files have no raw Arabic-script/digit source matches.
+- The high-count files `finance-ui.js`, `functions/api/finance/[[path]].js`, `finance-ui.js`, and the locale catalog files need controlled, smaller classification batches. Do not blanket-rewrite the large finance files.
+- No source file, legal page, service-worker cache, or deployment was changed in this checkpoint. The two legal-title fixes and the full explicit-key conversion are still pending.
+- A complete zero-hit result for all non-fa locale runtime UI source has not been achieved. The second scan must exclude intentional fa/ckb/ar dictionary values and preserved user/data/parser tokens by an explicit documented allowlist, then report both raw and eligible-UI counts.
