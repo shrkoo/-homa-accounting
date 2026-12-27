@@ -721,3 +721,14 @@ Important interpretation:
 - Post-edit raw Arabic-script/Persian-digit counts: `finance-budget.js` 524 characters across 20 lines; `i18n-budget.js` 2,561 characters on 1 line; `sw.js` 45 characters across 2 lines. The remaining `finance-budget.js` matches are mixed: translation source keys passed to the translation bridge, intentional fa-only percent/number formatting, numeric normalization, and data/category fallbacks. They are not all untranslated UI. The dictionary file intentionally contains all locale strings, including fa/ckb/ar.
 - Commits in this batch: `4bd5df4928f0a9d2737d9e8b6623c55676f2d0df` (budget UI), `e9b961a7264acc7c2fa5d375e5988edadb5e3afc` (missing dictionary entries), `478bffc46c00dffa0156824e0058afdfc212fd4a` (service-worker cache).
 - Still outstanding: a stable-key `t('key')` conversion across all remaining eligible literals in the 60 source files; a second classified per-file audit; localized legal-body translations (English remains the non-fa interim legal body); and a full eight-locale runtime audit. The raw-character inventory is not yet zero, and this batch does not claim global completion.
+
+
+## Phase 4 continuation — goal reminder localization batch (2026-12-27)
+
+- `finance-goals-reminder.js`: added a locale-aware source-string translator using the existing `HomaI18nApply.translate` bridge and localized reminder frequency labels, weekdays, next-reminder summary, date/time labels, quick-time presets, action buttons, Calendar connection UI, and Calendar error/status messages. Goal names and custom reminder messages remain user content and are not translated.
+- Google Calendar event title/description prefixes are localized while the goal name and user-written reminder message remain unchanged.
+- `i18n-goals-reminder.js`: added translations for `یادآوری بعدی:`, `پیشنهاد پس‌انداز:`, `هدف:`, `هدف مالی`, and `متصل به Google Calendar` in all eight locales.
+- Full-file parsing succeeded for both modified JS files. `sw.js` was versioned with suffix `goal-reminder-locale-20261227` and the complete file parsed.
+- Post-edit raw counts: `finance-goals-reminder.js` 422 Arabic-script/Persian-digit characters across 12 lines (remaining hits are digit normalization, date/time formatting, and translation keys passed through the locale translator); `i18n-goals-reminder.js` 11,446 characters on one catalog line (intentional eight-language catalog data); `sw.js` 45 characters across 2 lines.
+- Commits: `db5797c9ff2396999e9d6e49ebbecee9006a904f`, `dca0dced15891a58f170ff32212d9cfeaa330d53`, `2d09c598a8f065a4647cc1580ccc9cb8af910353`, and `8f3f7f3c5f38cc4c23b837f434a1e1645a5b5f5a`.
+- Remaining raw hits are not a zero count and are not all untranslated UI. Full conversion of all eligible source literals across the remaining files and the classified second scan are still outstanding.
