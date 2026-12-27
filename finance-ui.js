@@ -109,9 +109,15 @@ function arNumberWords(value){
  const cw=x=>{const a=[];if(x>=100){a.push(h[Math.floor(x/100)]);x%=100}if(x>=20){if(x%10)a.push(o[x%10]);a.push(t[Math.floor(x/10)])}else if(x>=10)a.push(te[x-10]);else if(x)a.push(o[x]);return a.join(" و ")};
  const parts=[];let i=0;while(n>0n&&i<sc.length){const x=Number(n%1000n);if(x){let w=cw(x);if(i===1){if(x===1)w="ألف";else if(x===2)w="ألفان";else if(x>=3&&x<=10)w+=" آلاف";else w+=" "+(x%100===0?"ألف":"ألفًا")}else if(i>=2){if(x===1)w=sc[i];else if(x===2)w=sc[i]+"ان";else if(x===200)w=(i===3?"مئتا":"مئتا")+" "+sc[i];else if(x>=3&&x<=10)w+=" "+(i===2?"ملايين":i===3?"مليارات":sc[i]+"ات");else w+=" "+sc[i]+"ًا"}parts.unshift(w)}n/=1000n;i++}return parts.join(" و ");
 }
+function ckbNumberWords(value){
+ let n;try{n=BigInt(value)}catch{return ""}if(n===0n)return "سفر";
+ const ones=["","یەک","دوو","سێ","چوار","پێنج","شەش","حەوت","هەشت","نۆ"],teens=["دە","یازدە","دوازدە","سێزدە","چواردە","پازدە","شانزە","حەڤدە","هەژدە","نۆزدە"],tens=["","","بیست","سی","چل","پەنجا","شەست","حەفتا","هەشتا","نەوەد"],hundreds=["","سەد","دووسەد","سێسەد","چوارسەد","پێنجسەد","شەشسەد","حەوتسەد","هەشتسەد","نۆسەد"],scales=["","هەزار","ملیۆن","ملیار","تریلیۆن","کوادریلیۆن"];
+ const chunkWords=x=>{const parts=[];if(x>=100){parts.push(hundreds[Math.floor(x/100)]);x%=100}if(x>=10&&x<20)parts.push(teens[x-10]);else{if(Math.floor(x/10))parts.push(tens[Math.floor(x/10)]);if(x%10)parts.push(ones[x%10])}return parts.join(" و ")};
+ const parts=[];let i=0;while(n>0n&&i<scales.length){const chunk=Number(n%1000n);if(chunk){const words=chunkWords(chunk);parts.unshift(i===1?(chunk===1?scales[i]:words+" "+scales[i]):words+(scales[i]?" "+scales[i]:""))}n/=1000n;i++}return parts.join(" و ");
+}
 function amountWords(minorValue,currency,exponent,unitMode){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),raw=BigInt(minorValue),negative=raw<0n,value=negative?-raw:raw,locale=loc();
- const map={fa:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords},words=map[locale];if(!words)return "";
+ const map={fa:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords,ckb:ckbNumberWords},words=map[locale];if(!words)return "";
  if(unitMode==="toman"||String(currency||"").toUpperCase()==="IRT"||(unitMode!=="rial"&&prefersToman(currency))){const whole=value/10n,remainder=value%10n;return (negative?homeText("منفی")+" ":"")+words(whole)+" "+homeCurrencyWordsName("IRT")+(remainder?" "+homeText("و")+" "+words(remainder)+" "+homeCurrencyWordsName("IRR"):"")}
  return (negative?homeText("منفی")+" ":"")+words(value/10n**BigInt(digits))+" "+homeCurrencyWordsName(currency);
 }
