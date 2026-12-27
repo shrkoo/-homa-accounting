@@ -1562,3 +1562,12 @@ homa-trust-tagline{display:block;width:100%;margin:0;color:#111418;font-family:i
 }
 .regional-picker-sheet.regional-picker-sheet header b{color:#0F4D36!important}
 .regional-picker-sheet.regional-picker-sheet .regional-picker-option:active{background:#E8F3EC!important}
+
+.language-sheet.language-sheet .sheet-search input[hidden]{display:none!important}
+.country-sheet.country-sheet .country-option.selected{background:#E8F3EC!important;border:1px solid #146B4B!important;color:#0F4D36!important}
+.country-sheet.country-sheet .country-option.selected small,
+.country-sheet.country-sheet .country-check{color:#146B4B!important}
+.country-sheet.country-sheet .sheet-search input:focus,
+.language-sheet.language-sheet .sheet-search input:focus{
+ border-color:#146B4B!important;outline:0!important;box-shadow:0 0 0 3px rgba(20,107,75,.18)!important
+}
