@@ -5090,3 +5090,38 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header > :is(.finance-form-hel
  inset:auto!important;
  margin-inline-start:auto!important;
 }
+
+/* LTR accounts header: keep navigation, title, and guide pill in one row. */
+html[dir="ltr"] .homa-accounts-header.homa-accounts-header,
+body.homa-ltr .homa-accounts-header.homa-accounts-header{
+ display:flex!important;
+ align-items:center!important;
+ gap:8px!important;
+}
+html[dir="ltr"] .homa-accounts-header.homa-accounts-header .homa-accounts-back.homa-accounts-back,
+body.homa-ltr .homa-accounts-header.homa-accounts-header .homa-accounts-back.homa-accounts-back{
+ order:0!important;
+}
+html[dir="ltr"] .homa-accounts-header.homa-accounts-header .homa-accounts-heading.homa-accounts-heading,
+body.homa-ltr .homa-accounts-header.homa-accounts-header .homa-accounts-heading.homa-accounts-heading{
+ order:1!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+}
+html[dir="ltr"] .homa-accounts-header.homa-accounts-header .homa-accounts-heading.homa-accounts-heading h1,
+body.homa-ltr .homa-accounts-header.homa-accounts-header .homa-accounts-heading.homa-accounts-heading h1{
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ white-space:nowrap!important;
+ min-width:0!important;
+}
+html[dir="ltr"] .homa-accounts-header.homa-accounts-header>button:not(.homa-accounts-back),
+body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accounts-back){
+ order:2!important;
+ flex:0 0 auto!important;
+ max-width:38%!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ position:static!important;
+}
