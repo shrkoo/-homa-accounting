@@ -485,10 +485,10 @@ document.addEventListener("click",event=>{
   if(financeGoalsGuideHistoryOpen&&overlay?.dataset.guideKind==="goals"){financeGoalsGuideHistoryOpen=false;history.back()}else if(overlay&&history.state?.financeHelpBack===true){history.back()}
   return;
  }
- const button=path.find(node=>node instanceof Element&&(node.matches('[data-action="ai-help"],.ai-help-btn')||(node.matches("button")&&node.textContent.includes("راهنمای هوش مصنوعی"))))||target?.closest?.('[data-action="ai-help"],.ai-help-btn,button');
+ const button=path.find(node=>node instanceof Element&&(node.matches('[data-action="ai-help"],.ai-help-btn,[data-action="finance-guide-ai"],[data-action="form-help-ai"]')||(node.matches("button")&&node.textContent.includes("راهنمای هوش مصنوعی"))))||target?.closest?.('[data-action="ai-help"],.ai-help-btn,[data-action="finance-guide-ai"],[data-action="form-help-ai"],button');
  if(!button)return;
  button.disabled=false;
- if(!button.textContent.includes("راهنمای هوش مصنوعی")&&!button.matches('[data-action="ai-help"],.ai-help-btn'))return;
+ if(!button.textContent.includes("راهنمای هوش مصنوعی")&&!button.matches('[data-action="ai-help"],.ai-help-btn,[data-action="finance-guide-ai"],[data-action="form-help-ai"]'))return;
  event.preventDefault();event.stopPropagation();
  button.style.pointerEvents="auto";
  const overlay=button.closest(".finance-goals-form-guide-overlay,.finance-guide-modal-overlay,.finance-help-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay");
@@ -1717,24 +1717,12 @@ const financeGuideOverlayCache=new Map();
 function financeGuideLocale(pageId){return window.HomaGuideCatalog?.get?.(pageId,document.documentElement.lang||"fa")||null}
 function financeMountCachedGuide(source){const key=source.dataset.guideKind||source.dataset.helpKey||source.className;let cached=financeGuideOverlayCache.get(key);if(!cached){cached=source;financeGuideOverlayCache.set(key,cached)}else{cached.className=source.className;cached.dir=source.dir;cached.dataset.guideKind=source.dataset.guideKind||"";cached.dataset.helpKey=source.dataset.helpKey||"";cached.innerHTML=source.innerHTML;source.remove()}const host=document.getElementById("finance-sheet-root")||document.body;if(!cached.isConnected)host.appendChild(cached);return cached}
 function formHelpButton(label,key){
- const sheetKey=S.sheet?.kind==="new-account"?"account":S.sheet?.kind==="quick"?"quick":S.sheet?.kind==="more"?"more":S.sheet?.kind==="notifications"?"notifications":S.sheet?.kind;const inferred=key||({"راهنمای افزودن حساب":"account","راهنمای حساب‌ها":"accounts","راهنمای انتقال":"transfer","راهنمای ثبت درآمد":"income","راهنمای ثبت هزینه":"expense","راهنمای چک‌ها":"checks","راهنمای تنظیمات":"settings","راهنمای صفحه خانه":"home","راهنمای این صفحه":sheetKey||S.tab}[label]||sheetKey||S.tab||"general");
- if(!label||label==="راهنمای این صفحه"||label==="راهنمای صفحه")label=({account:"راهنمای افزودن حساب",accounts:"راهنمای حساب‌ها",transfer:"راهنمای انتقال",income:"راهنمای ثبت درآمد",expense:"راهنمای ثبت هزینه",checks:"راهنمای چک‌ها",settings:"راهنمای تنظیمات",quick:"راهنمای ثبت سریع",more:"راهنمای بیشتر",notifications:"راهنمای اعلان‌ها",home:"راهنمای صفحه خانه"}[inferred]||"راهنمای فرم مالی");
+ const sheetKey=S.sheet?.kind==="new-account"?"account":S.sheet?.kind==="quick"?"quick":S.sheet?.kind==="more"?"more":S.sheet?.kind==="notifications"?"notifications":S.sheet?.kind;
+ const inferred=key||({"راهنمای افزودن حساب":"account","راهنمای حساب‌ها":"accounts-management","راهنمای مدیریت حساب‌ها":"accounts-management","راهنمای انتقال":"transfer","راهنمای ثبت درآمد":"income","راهنمای ثبت هزینه":"expense","راهنمای چک‌ها":"checks","راهنمای تنظیمات":"settings","راهنمای صفحه خانه":"home","راهنمای این صفحه":sheetKey||S.tab}[label]||sheetKey||S.tab||"general");
+ if(!label||label==="راهنمای این صفحه"||label==="راهنمای صفحه")label=({account:"راهنمای افزودن حساب",accounts:"راهنمای حساب‌ها","accounts-management":"راهنمای مدیریت حساب‌ها",transfer:"راهنمای انتقال",income:"راهنمای ثبت درآمد",expense:"راهنمای ثبت هزینه",checks:"راهنمای چک‌ها",settings:"راهنمای تنظیمات",quick:"راهنمای ثبت سریع",more:"راهنمای بیشتر",notifications:"راهنمای اعلان‌ها",home:"راهنمای صفحه خانه"}[inferred]||"راهنمای فرم مالی");
+ const localized=financeGuideLocale(inferred);if(localized?.title)label=localized.title;else label=homeText(label);
  return '<button type="button" class="finance-form-help" data-action="form-help" data-help-key="'+esc(inferred)+'" data-help-label="'+esc(label)+'" aria-label="'+esc(label)+'" title="'+esc(label)+'">'+esc(label)+'</button>';
 }
-const FINANCE_FORM_HELP={
- account:{title:"راهنمای افزودن حساب",steps:["نام حساب را بنویسید، مثلاً «کیف پول اصلی».","نوع حساب (نقدی، بانکی، اعتباری، سرمایه‌گذاری، سایر) و ارز را انتخاب کنید.","موجودی اولیه را وارد کنید و «افزودن حساب» را بزنید."],question:"این فرم را چطور پر کنم؟"},
- accounts:{title:"راهنمای مدیریت حساب‌ها",steps:["موجودی هر حساب را در فهرست بررسی کنید؛ اطلاعات از سرور دریافت می‌شود.","برای افزودن یا ویرایش، فرم حساب را باز کنید و تغییرات را ذخیره کنید.","حذف حساب ابتدا تعداد تراکنش‌ها و اسناد را بررسی می‌کند؛ در صورت وجود، فقط با تأیید شما بایگانی امن انجام می‌شود و هیچ تراکنشی پاک نمی‌شود."],question:"چطور حساب‌هایم را مدیریت کنم؟"},
- transfer:{title:"راهنمای انتقال",steps:["حساب مبدأ و مقصد را انتخاب کنید.","مبلغ و تاریخ انتقال را بررسی کنید.","یادداشت یا رسید را در صورت نیاز اضافه کنید و ثبت را بزنید."],question:"چطور انتقال وجه را ثبت کنم؟"},
- income:{title:"راهنمای ثبت درآمد",steps:["حساب دریافت‌کننده را انتخاب کنید.","مبلغ، تاریخ و دسته‌بندی درآمد را وارد کنید.","اطلاعات را بررسی و ثبت کنید."],question:"چطور درآمد را ثبت کنم؟"},
- expense:{title:"راهنمای ثبت هزینه",steps:["حساب پرداخت‌کننده را انتخاب کنید.","مبلغ، تاریخ و دسته‌بندی هزینه را وارد کنید.","اطلاعات را بررسی و ثبت کنید."],question:"چطور هزینه را ثبت کنم؟"},
- checks:{title:"راهنمای چک‌ها",steps:["نوع چک و حساب مرتبط را انتخاب کنید.","مبلغ، تاریخ‌ها و اطلاعات چک را وارد کنید.","اطلاعات را بررسی و ثبت کنید."],question:"چطور اطلاعات چک را وارد کنم؟"},
- settings:{title:"راهنمای تنظیمات",steps:["تنظیمات موردنظر را انتخاب کنید.","مقادیر و واحدهای مالی را بررسی کنید.","تغییرات را ذخیره کنید."],question:"چطور تنظیمات مالی را تغییر بدهم؟"},
- profile:{title:"راهنمای ویرایش پروفایل",steps:["برای تغییر تصویر، «تغییر عکس» را بزنید و یک تصویر انتخاب کنید.","نام نمایشی را وارد کنید؛ نام خالی یا بیش از ۱۰۰ نویسه پذیرفته نمی‌شود.","«ذخیره تغییرات» را بزنید؛ نام و عکس در حساب شما ذخیره می‌شوند و پس از ورود دوباره باقی می‌مانند."],question:"چطور نام و عکس پروفایلم را تغییر بدهم؟"},
- quick:{title:"راهنمای ثبت سریع",steps:["نوع عملیات را انتخاب کنید.","فرم مربوط به همان عملیات را تکمیل کنید.","اطلاعات را بررسی و ثبت کنید."],question:"از ثبت سریع چطور استفاده کنم؟"},more:{title:"راهنمای بیشتر",steps:["بخش موردنظر را از فهرست انتخاب کنید.","برای هر عملیات، فرم مربوط به آن باز می‌شود.","پیش از ثبت اطلاعات، جزئیات را بررسی کنید."],question:"از بخش بیشتر چطور استفاده کنم؟"},notifications:{title:"راهنمای اعلان‌ها",steps:["اعلان‌های مالی را مرور کنید.","برای جزئیات، اعلان مربوط را انتخاب کنید.","در صورت نیاز، به بخش مرتبط بروید."],question:"این اعلان چه مفهومی دارد؟"},
- stats:{title:"راهنمای آمار",steps:["بازهٔ ماهانه، سه‌ماهه یا سالانه را برای تغییر گزارش انتخاب کنید.","توزیع هزینه‌ها، نمودار درآمد و هزینه و روند خالص را بررسی کنید.","برای نرخ‌های بازار، به‌روزرسانی را بزنید یا فهرست همهٔ نرخ‌ها را باز کنید."],question:"آمار مالی و روند هزینه‌هایم را توضیح بده."},
- "goal-reminder":{title:"راهنمای یادآوری هدف",steps:["یادآوری را روشن کنید تا گزینه‌های زمان‌بندی نمایش داده شوند.","در حالت هفتگی، یکی از روزهای هفته را انتخاب کنید.","در حالت ماهانه، روز موردنظر از ۱ تا ۳۱ را با دکمه‌های منفی و مثبت تعیین کنید.","متن زیر گزینه‌ها، زمان‌بندی انتخاب‌شده را نشان می‌دهد.","یادآوری هنگام باز بودن برنامه در همان برنامه نمایش داده می‌شود."],question:"برای تنظیم یادآوری هفتگی یا ماهانهٔ هدف مالی راهنمایی‌ام کن."}, general:{title:"راهنمای این بخش",steps:["گزینه موردنظر را انتخاب کنید.","اطلاعات لازم را با دقت وارد کنید.","پیش از ثبت، اطلاعات را بررسی کنید."],question:"این بخش را چطور استفاده کنم؟"},
- home:{title:"راهنمای صفحه خانه",steps:["موجودی و خلاصه وضعیت حساب‌ها را مشاهده کنید.","برای ثبت عملیات، نوع تراکنش را انتخاب کنید.","جزئیات را بررسی و ثبت کنید."],question:"در صفحه خانه چه کاری می‌توانم انجام دهم؟"}
-};
 function toggleFinanceHelp(trigger){
  const old=document.querySelector(".finance-help-overlay");if(old){old.remove();return}
  const key=trigger.dataset.helpKey||"general",guide=financeGuideLocale(key);
@@ -1752,11 +1740,11 @@ function toggleFinanceHelp(trigger){
 let financeGoalsGuideHistoryOpen=false;
 window.addEventListener("popstate",()=>{if(financeGoalsGuideHistoryOpen){financeGoalsGuideHistoryOpen=false;document.querySelector('.finance-guide-modal-overlay[data-guide-kind="goals"]')?.remove()}});
 function openFinanceGuidePopup(kind){
- if(kind==="home"||kind==="accounts"){
+ if(["home","accounts","budget","forecast"].includes(kind)){
   const guide=financeGuideLocale(kind);if(!guide)return;
   const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-guide-modal-overlay";overlay.dataset.guideKind=kind;overlay.dir=document.documentElement.dir||"rtl";
   const steps=guide.steps.map((step,index)=>'<li><span class="finance-guide-step-number">'+homeFormatNumber(index+1)+'</span><span>'+esc(step)+'</span></li>').join("");
-  overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="'+esc(guide.close)+'"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(guide.title)+'" dir="'+(document.documentElement.dir||"rtl")+'"><header><strong>'+esc(guide.title)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="'+esc(guide.close)+'">×</button></header><p>'+esc(guide.intro)+'</p><ol class="finance-guide-steps">'+steps+'</ol><button type="button" class="finance-guide-ai-button" data-action="finance-guide-ai" data-guide-key="'+kind+'">'+esc(guide.ai)+'</button></section>';
+  overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="'+esc(guide.close)+'"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(guide.title)+'" dir="'+(document.documentElement.dir||"rtl")+'"><header><strong>'+esc(guide.title)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="'+esc(guide.close)+'">×</button></header><p>'+esc(guide.intro)+'</p><ol class="finance-guide-steps">'+steps+'</ol><button type="button" class="finance-guide-ai-button" data-action="finance-guide-ai" data-guide-key="'+kind+'" data-help-question="'+esc(guide.question||"")+'">'+esc(guide.ai)+'</button></section>';
   const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});return;
  }
  const isGoals=kind==="goals",isAccounts=kind==="accounts",isBudget=kind==="budget",fromGoalForm=isGoals&&S.sheet?.kind==="goal-form";
