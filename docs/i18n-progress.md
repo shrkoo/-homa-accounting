@@ -377,3 +377,10 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 
 ### D2 — remaining conversion batches
 - No page guide has yet been migrated to the new `i18n-guides-<group>.js` page-ID dictionaries in this batch. The inventory above is the migration checklist. Continue in groups of 3–4 pages, preserving Persian text exactly and providing all eight locales with English fallback.
+
+
+### D2 — Batch 1 (Home, Stats, Accounts)
+- Added `i18n-guides-core.js` with page-ID keyed dictionaries for `home`, `stats`, and `accounts`; each includes explicit values for `fa,en,ckb,ar,tr,es,fr,de` and English fallback.
+- Migrated the Home and Accounts guide popup and Statistics guide builder to the new dictionary.
+- Added a cached guide-overlay root shared by Home, Accounts, Statistics, and generic form help. Statistics guide text now appears immediately; its character-by-character timer was removed.
+- Remaining: Activities, Add expense, Add income, Transfer, Budget, Forecast, Goals, Reminders, Cheques/Promissory, Profile, every Settings sheet, Financial life map, Financial memory.
