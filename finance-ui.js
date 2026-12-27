@@ -112,8 +112,8 @@ function arNumberWords(value){
 function amountWords(minorValue,currency,exponent,unitMode){
  const digits=Number.isInteger(Number(exponent))?Number(exponent):exp(currency),raw=BigInt(minorValue),negative=raw<0n,value=negative?-raw:raw,locale=loc();
  const map={fa:faNumberWords,en:enNumberWords,tr:trNumberWords,es:esNumberWords,fr:frNumberWords,de:deNumberWords,ar:arNumberWords},words=map[locale];if(!words)return "";
- if(unitMode==="toman"||String(currency||"").toUpperCase()==="IRT"||(unitMode!=="rial"&&prefersToman(currency))){const whole=value/10n,remainder=value%10n;return (negative?homeText("منفی")+" ":"")+words(whole)+" "+homeCurrencyName("IRT")+(remainder?" "+homeText("و")+" "+words(remainder)+" "+homeCurrencyName("IRR"):"")}
- return (negative?homeText("منفی")+" ":"")+words(value/10n**BigInt(digits))+" "+homeCurrencyName(currency);
+ if(unitMode==="toman"||String(currency||"").toUpperCase()==="IRT"||(unitMode!=="rial"&&prefersToman(currency))){const whole=value/10n,remainder=value%10n;return (negative?homeText("منفی")+" ":"")+words(whole)+" "+homeCurrencyWordsName("IRT")+(remainder?" "+homeText("و")+" "+words(remainder)+" "+homeCurrencyWordsName("IRR"):"")}
+ return (negative?homeText("منفی")+" ":"")+words(value/10n**BigInt(digits))+" "+homeCurrencyWordsName(currency);
 }
 function amountWordsLineHTML(value,currency,exponent,unitMode){
  const words=amountWords(value,currency,exponent,unitMode);if(!words)return "";
@@ -133,7 +133,8 @@ function formatNumber(value,locale=numberLocale(),options={}){const p=window.Hom
 function financePercent(value,maximumFractionDigits=0,minimumFractionDigits=0){if(loc()==="fa")return homeFormatNumber(value,maximumFractionDigits,minimumFractionDigits)+"٪";const p=window.HomaRegional?.preferences||{},ratio=Number(value)/100;try{return window.HomaRegional?.formatPercent?.(ratio,p,{maximumFractionDigits,minimumFractionDigits})||new Intl.NumberFormat(numberLocale(),{style:"percent",maximumFractionDigits,minimumFractionDigits}).format(ratio)}catch{return homeFormatNumber(value,maximumFractionDigits,minimumFractionDigits)+"%"}}
 function numberLocale(){const p=window.HomaRegional?.preferences||{};try{return window.HomaRegional?.numberLocale?.(p)||loc()}catch{return loc()}}
 function financeDateLocale(){const p=window.HomaRegional?.preferences||{};try{return window.HomaRegional?.dateLocale?.(p,financeCalendar())||loc()}catch{return loc()}}
-function homeCurrencyName(c){const code=String(c||"").toUpperCase();if(code==="IRT"||prefersToman(code))return homeText("تومان");if(code==="IRR")return homeText("ریال");if(code==="USDT")return homeText("تتر");const p=window.HomaRegional?.preferences||{};try{return window.HomaRegional?.currencyName?.(code,p)||code}catch{return code}}
+function homeCurrencyName(c){const code=String(c||"").toUpperCase(),language=String(loc()||"fa").split("-")[0];if(code==="IRT"||prefersToman(code))return ["fa","ar","ckb"].includes(language)?homeText("تومان"):"Toman";if(code==="IRR")return homeText("ریال");if(code==="USDT")return homeText("تتر");const p=window.HomaRegional?.preferences||{};try{return window.HomaRegional?.currencyName?.(code,p)||code}catch{return code}}
+function homeCurrencyWordsName(c){const code=String(c||"").toUpperCase();if(code==="IRT"||prefersToman(code))return homeText("تومان");if(code==="IRR")return homeText("ریال");return homeCurrencyName(code)}
 function homeCurrencyIcon(c){const flags={IRR:"🇮🇷",IRT:"🇮🇷",USD:"🇺🇸",EUR:"🇪🇺",GBP:"🇬🇧",JPY:"🇯🇵",CAD:"🇨🇦",AUD:"🇦🇺",TRY:"🇹🇷",AED:"🇦🇪",INR:"🇮🇳",CHF:"🇨🇭",CNY:"🇨🇳",AFN:"🇦🇫",PKR:"🇵🇰",SAR:"🇸🇦",QAR:"🇶🇦",KWD:"🇰🇼",RUB:"🇷🇺",KRW:"🇰🇷",BRL:"🇧🇷",MXN:"🇲🇽",SGD:"🇸🇬",NZD:"🇳🇿",SEK:"🇸🇪",NOK:"🇳🇴",DKK:"🇩🇰",PLN:"🇵🇱",THB:"🇹🇭",MYR:"🇲🇾",IDR:"🇮🇩",VND:"🇻🇳",EGP:"🇪🇬",ILS:"🇮🇱",NGN:"🇳🇬",ZAR:"🇿🇦"};return flags[c]||homeCurrencySymbol(c)}
 function latinName(value){return String(value??"").trim()}
 function homeProfileName(value){return String(value??"")}
