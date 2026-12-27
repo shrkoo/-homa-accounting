@@ -598,3 +598,11 @@ Counts below are raw source occurrences, not confirmed visible leaks. They inclu
 - Persian legal copy is shown only when the selected locale is fa. All non-fa locales show the existing English legal text, so Persian legal copy is not displayed in ckb/ar/tr/es/fr/de. These legal documents are still English fallback, not native translations into those six locales.
 - Both complete HTML files were read back; their inline locale scripts passed JavaScript parsing and section tags are balanced. Existing Persian legal text was not rewritten.
 - Production commit: 6c28df347a69e5ac316560dd1e884d0e1d6647f6. Deployment: 481a133b-60f1-498d-a2df-018219bddbd2, success. Latest HEAD and deployed SHA were checked equal. Service-worker cache: v395.
+
+
+### 2026-12-27 — static dictionary coverage audit
+- Executed 17 translation catalog scripts in isolated JavaScript contexts and inspected the registered source maps. Across 1,033 source entries, every required locale field was non-empty for fa/en/ckb/ar/tr/es/fr/de (catalog-1 intentionally contains the seven non-fa locales only). No Arabic-script characters appeared in the en/tr/es/fr/de translation values.
+- Per-catalog source-entry counts: accounts 22; assistant 26; budget 32; catalog-1 30; catalog-2 133; cheques 46; dialogs 33; home 61; profile 61; settings-dialogs 111; statistics 49; transaction-form 46; transactions 68; reminders 75; goals-reminder 153; settings 43; forecast 44.
+- Guide catalog separately verified: 18 guide IDs × 8 locales = 144 combinations, with no missing guide title/intro/steps and no Arabic-script text in en/tr/es/fr/de.
+- This is a static dictionary-field audit, not a substitute for window.HomaI18n.audit() on every live page. Missing keys that are only encountered after opening a screen still require a live app session.
+- Legal page behavior: Persian content only when homa-locale or ?lang= selects fa; all other locales currently receive English fallback, not native translations.
