@@ -129,7 +129,7 @@
     "resetSent": "Bu e-posta için bir hesap varsa kurtarma e-postası gönderildi. Lütfen gelen kutunuzu ve spam klasörünüzü kontrol edin.",
     "passwordChanged": "Şifreniz değiştirildi. Şimdi giriş yapabilirsiniz.",
     "saved": "Ayarlarınız kaydedildi.",
-    "countryDefaults": "Ülkeyi değiştirmek bölgesel ayarları yeni ülkenin varsayılanlarına döndürür. Devam edilsin mi?",
+    "countryDefaults": "Ülke değiştirildiğinde para birimi, takvim, saat dilimi ve bölgesel biçimler yeni ülkenin varsayılanlarına döner. Devam edilsin mi?",
     "retry": "Yeniden dene",
     "privacy": "Gizliliğinize saygı duyuyoruz.",
     "loading": "İşleniyor…",
