@@ -172,7 +172,7 @@ document.addEventListener("keydown",event=>{if(!activeDatePicker)return;if(event
 window.addEventListener("popstate",()=>{if(activeDatePicker){closeDatePicker(false);S.datePickerBackHandled=true}});
 
 function persianDateISO(value){return formatDate(value)}
-function gregorianReadableDate(value){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||"")))return "—";try{const prefs=window.HomaRegional?.preferences||{},locale=window.HomaRegional?.dateLocale?.(prefs,"gregory")||financeDateLocale();return new Intl.DateTimeFormat(locale,{calendar:"gregory",timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value+"T12:00:00Z"))}catch{return String(value)}}
+function gregorianReadableDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||"")))return "—";try{const prefs=window.HomaRegional?.preferences||{},locale=window.HomaRegional?.dateLocale?.(prefs,"gregory")||financeDateLocale();return new Intl.DateTimeFormat(locale,{calendar:"gregory",timeZone:"UTC",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(value+"T12:00:00Z"))}catch{return String(value)}}
 function calendarPartsISO(iso){return calendarFields(iso,financeCalendar())}
 function calendarMonthRange(iso){return calendarRangeFor(iso,financeCalendar())}
 function calendarMonthSeries(iso,count){const out=[calendarMonthRange(iso)];while(out.length<count){const d=new Date(out[out.length-1].start+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-1);const key=[d.getUTCFullYear(),String(d.getUTCMonth()+1).padStart(2,"0"),String(d.getUTCDate()).padStart(2,"0")].join("-");out.push(calendarMonthRange(key))}return out.reverse()}
