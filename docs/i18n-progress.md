@@ -329,3 +329,8 @@ Status: implementation committed on `work/global-auth-redesign`. Persian source 
 - Service-worker cache before the final cache refresh: homa-shell-v354-regional-number-locale-20261227; a cache refresh is required for the accumulated guide/date/number changes.
 - Rollback reference 28e6666a remains preserved. No rollback or database/data changes were made.
 - Tool boundary remains: GitHub and Pages deployment are available, but no authenticated in-app browser/device session is available to traverse all eight locales or collect the live audit. Continue with runtime audit and remaining form-help copy when that session is available.
+
+
+### Persian preservation follow-up
+- The amount-entry formatter retains the previous comma grouping in Persian; other interface locales use the regional grouping symbol. The Persian home/account assistant guide text also keeps its prior wording verbatim, while the other locales use the corrected localized guide entries.
+- Follow-up code checkpoint: 4dcfc679477735cb9669ccfc483039ae50140291. The cache key at that point was still v355 and required the final refresh.
