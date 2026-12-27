@@ -484,3 +484,100 @@ The following counts are raw source-code occurrences of Arabic-script code point
 2. Refactor all forecast visible labels to tx(); add a complete eight-locale goal-progress template with {percent}, {amount}, {total}; ensure chart month labels use the selected calendar + UI locale.
 3. Continue the 60-file source scan, excluding locale dictionaries and protected user content, and collect HomaI18n.audit() for fa/en/ckb/ar/tr/es/fr/de in a live app session.
 4. Continue one-file commits, full-file new Function() parsing for every edited JS file, service-worker versioning, and exact-HEAD Production deployment for each published step.
+
+
+## 2026-12-27 — strict residue continuation (after v390)
+
+### Published changes in this continuation
+- i18n-guides-core.js: repaired shared guide catalog initialization. Previously added page records were assigned through undefined objects, so the file parsed but could throw during execution. All guide records are now initialized before metadata is assigned. Executed the full file in an isolated JS context and retrieved all 8 locales for home, stats, accounts, account, accounts-management, checks, settings, profile, quick, more, notifications, goal-reminder, general, budget, and goals. Titles, intros, and step counts are present for all 8 locales.
+- finance-forecast.js: the forecast guide modal now obtains its heading, explanatory copy, formula text, and AI-guide button through the existing forecast translation lookup. The forecast screen's range tabs, probability text, goals heading, chart "now" label, goal status, and progress template already call tx(...); month labels continue to come from the regional date formatter.
+- finance-ui.js: the Settings "Guide and app information" subtitle now uses settings.guideInfo; added explicit guide-label-to-page-ID mappings for budget, forecast, and goals.
+- regional-settings.js: added HomaRegional.formatDigits(value, preferences), using the active UI language, not the selected calendar. Isolated execution confirmed: fa → Persian digits; ckb/ar → Arabic-Indic digits; en/tr/es/fr/de → Latin digits.
+- i18n-settings.js + app.js: added eight-locale translations for regional number-system labels and regional summary labels. Onboarding progress and rate-limit countdown now use the shared digit formatter; weekday summary uses the active UI locale.
+- finance-profile.js: dynamically opened support/about pages now run through HomaI18nApply.translateRendered; the About version uses localized digits while preserving the original Persian display.
+- Persian source copy in the changed guide records remains the existing Persian copy. No account/goal names, notes, stored data, calculations, or database code were changed.
+
+### Exact production checkpoints
+| Change | Production commit SHA | Deployment | Status |
+|---|---|---|---|
+| Shared guide catalog runtime repair | cf240020e1c30d31faf49924faf2ea6a0246981c | eaaf6b1a-e73e-489b-a5f6-75aec0adc4c0 | success |
+| Forecast guide modal localization | 38ff1406b203ce54854228c0361d0e4725dfad7e | a776a6e5-d739-42d4-9704-469efee42ddc | success |
+| Settings subtitle + guide mapping | d14f2aa0a084e8ac2d01d4b3f414ca4474d0f0e2 | cdc16f65-59c6-42db-905e-586e2d18028e | success |
+| Shared locale digit formatter | 9649fe80fe6c3919ddddd422785d240642fa15f2 | ae0d2461-bbe0-4de5-92ea-c60922ff0993 | success |
+| Regional labels and app digit callers | c734ddb91ed1bf70641c83d233e514cb8b67bcc2 | 51065bfb-a13a-4b15-9669-cdfa75b97338 | success |
+| Dynamic support/about localization | 7b0a2725a1b40cc710058bc8ac78138e3e7f31de | 3985e5fb-9c4f-4a9b-aec7-309503bc0d76 | success |
+
+- Latest branch HEAD checked: 7b0a2725a1b40cc710058bc8ac78138e3e7f31de; it matches the successful Production deployment above.
+- Service-worker cache is homa-shell-v390-...-dynamic-info-page-i18n-20261227.
+
+### Complete static scan — all 60 JS/HTML/CSS files
+Counts below are raw source occurrences, not confirmed visible leaks. They include Persian fa dictionary values/source phrases, Arabic and Sorani translations, regular expressions and digit-normalization code, and some server/user-data handling. They must not be reported as filtered UI residue until classified.
+
+| File | Arabic-script chars | Persian digits |
+|---|---:|---:|
+| app.js | 1,086 | 8 |
+| cron-worker/index.js | 0 | 0 |
+| design-system.css | 0 | 0 |
+| finance-budget.css | 0 | 0 |
+| finance-budget.js | 524 | 2 |
+| finance-forecast.css | 0 | 0 |
+| finance-forecast.js | 1,092 | 57 |
+| finance-goals-reminder.css | 0 | 0 |
+| finance-goals-reminder.js | 422 | 12 |
+| finance-i18n-core.js | 131 | 0 |
+| finance-ltr.css | 0 | 0 |
+| finance-profile.css | 0 | 0 |
+| finance-profile.js | 1,486 | 2 |
+| finance-reminders.css | 0 | 0 |
+| finance-reminders.js | 2,063 | 12 |
+| finance-ui.css | 34 | 0 |
+| finance-ui.js | 31,221 | 127 |
+| functions/api/auth/[[path]].js | 3,625 | 19 |
+| functions/api/calendar/[[path]].js | 585 | 0 |
+| functions/api/cron/send-reminders.js | 239 | 0 |
+| functions/api/finance/[[path]].js | 7,149 | 103 |
+| functions/api/finance/push/[[path]].js | 344 | 2 |
+| functions/api/health.js | 0 | 0 |
+| functions/api/i18n/[lang].js | 0 | 0 |
+| functions/api/i18n/translate.js | 4 | 0 |
+| functions/version.json.js | 0 | 0 |
+| homa-watchdog.js | 83 | 0 |
+| i18n-accounts.js | 2,503 | 0 |
+| i18n-apply.js | 54 | 16 |
+| i18n-assistant.js | 7,474 | 28 |
+| i18n-boot-guard.js | 18 | 0 |
+| i18n-budget.js | 2,449 | 0 |
+| i18n-catalog-1.js | 807 | 0 |
+| i18n-catalog-2.js | 5,411 | 0 |
+| i18n-cheques.js | 1,838 | 0 |
+| i18n-dialogs.js | 1,478 | 0 |
+| i18n-dir.css | 0 | 0 |
+| i18n-forecast.js | 6,034 | 20 |
+| i18n-goals-reminder.js | 11,111 | 0 |
+| i18n-guides-core.js | 18,155 | 7 |
+| i18n-guides-forms.js | 1,181 | 0 |
+| i18n-home.js | 6,286 | 0 |
+| i18n-profile.js | 6,202 | 0 |
+| i18n-reminders.js | 4,986 | 0 |
+| i18n-settings-dialogs.js | 8,937 | 10 |
+| i18n-settings.js | 2,085 | 6 |
+| i18n-statistics.js | 3,456 | 10 |
+| i18n-transaction-form.js | 2,380 | 0 |
+| i18n-transactions.js | 5,451 | 0 |
+| i18n.js | 258 | 0 |
+| index.html | 3,046 | 30 |
+| premium-ui.js | 11 | 0 |
+| privacy.html | 1,550 | 16 |
+| production-theme.css | 0 | 0 |
+| regional-picker.js | 45 | 0 |
+| regional-settings.js | 35 | 12 |
+| style.css | 0 | 0 |
+| sw.js | 45 | 0 |
+| terms.html | 1,820 | 17 |
+| workers/reminder-push.js | 146 | 0 |
+
+### Still outstanding — not marked complete
+- The static scan is complete for the 60-file tree, but the raw counts above have not been filtered into exact non-user-facing vs dictionary/source/normalization vs actual UI-residue counts. In particular, large source counts in finance-ui.js, API files, and dictionary files are not proof of visible leakage.
+- privacy.html and terms.html are standalone pages with Persian and English sections only; they do not load the app translation runtime. ckb/ar/tr/es/fr/de versions and language-aware section selection remain outstanding.
+- window.HomaI18n.audit() is exposed and delegates to HomaI18nCore.audit(), which reports missing keys observed during a live runtime session. It has not been collected separately for fa/en/ckb/ar/tr/es/fr/de because no authenticated in-app browser/device session is available in this tool session. No zero-key claim is made.
+- A full rendered-page audit is still required to classify remaining Persian text in shared finance dialogs, API error responses, legal pages, and dynamically inserted text. User-entered account/goal names, notes, and other user content remain excluded.
