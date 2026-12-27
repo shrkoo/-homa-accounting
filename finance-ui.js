@@ -498,7 +498,7 @@ document.addEventListener("click",event=>{
  clearInterval(statsHelpTypingTimer);clearInterval(homeGuideTypingTimer);
  document.querySelectorAll(".finance-help-overlay,.finance-guide-modal-overlay,.finance-goals-form-guide-overlay,.finance-stats-help-overlay,.finance-transfer-guide-overlay").forEach(node=>node.remove());
  S.sheet=null;S.moreOpen=false;render();
- requestAnimationFrame(()=>openFinanceAssistant(question));
+ requestAnimationFrame(()=>button.dataset.guideKey?openFinanceGuideAssistant(button.dataset.guideKey):openFinanceAssistant(question));
 },true);
 document.addEventListener("keydown",event=>{
  if(event.key!=="Escape")return;
