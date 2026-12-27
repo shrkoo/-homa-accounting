@@ -1769,7 +1769,7 @@ function openFinanceGuidePopup(kind){
 let homeGuideTypingTimer=null,homeGuideSeededOnly=false;
 function openFinanceGuideAssistant(kind){
  const isGoals=kind==="goals",isAccounts=kind==="accounts",isForecast=kind==="forecast",isReminders=kind==="reminders";
- const guide=isForecast?t("assistant.guideForecast"):isReminders?t("assistant.guideReminders"):kind==="budget"?t("assistant.guideBudget"):isGoals?t("assistant.guideGoals"):isAccounts?[t("accounts.guideAddIntro"),t("accounts.guideName"),t("accounts.guideTypeCurrency"),t("accounts.guideInitialBalance"),t("accounts.guideAddButton"),t("accounts.guideManage")].join("\\n"):[t("home.guideIntro"),t("home.guideBalance"),t("home.guideMonthlyCards"),t("home.guideQuickActions"),t("home.guideNavigation")].join("\\n");
+ const guide=isForecast?t("assistant.guideForecast"):isReminders?t("assistant.guideReminders"):kind==="budget"?t("assistant.guideBudget"):isGoals?t("assistant.guideGoals"):isAccounts?[t("accounts.guideAddIntro"),t("accounts.guideName"),t("accounts.guideTypeCurrency"),t("accounts.guideInitialBalance"),t("accounts.guideAddButton"),t("accounts.guideManage")].join("\n"):[t("home.guideIntro"),t("home.guideBalance"),t("home.guideMonthlyCards"),t("home.guideQuickActions"),t("home.guideNavigation")].join("\n");
  clearInterval(homeGuideTypingTimer);document.querySelector(".finance-guide-modal-overlay")?.remove();
  S.assistantPrompt="";S.assistantMessages=[{role:"assistant",text:guide}];homeGuideSeededOnly=true;S.assistantError="";S.assistantRetryQuestion="";
  openSheet("assistant");
