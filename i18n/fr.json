@@ -129,7 +129,7 @@
     "resetSent": "Si un compte existe pour cette adresse, un e-mail de récupération a été envoyé. Vérifiez votre boîte de réception et le dossier spam.",
     "passwordChanged": "Votre mot de passe a été modifié. Vous pouvez vous connecter.",
     "saved": "Vos préférences ont été enregistrées.",
-    "countryDefaults": "Changer de pays réinitialise les préférences régionales selon les réglages du nouveau pays. Continuer ?",
+    "countryDefaults": "Le changement de pays rétablit la devise, le calendrier, le fuseau horaire et les formats régionaux selon les paramètres du nouveau pays. Continuer ?",
     "retry": "Réessayer",
     "privacy": "Votre confidentialité est respectée.",
     "loading": "Traitement…",
