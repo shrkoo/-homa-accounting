@@ -5298,3 +5298,4 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-security-pin-screen.is-busy .homa-security-pin-keypad{opacity:.62;pointer-events:none}
 .homa-security-pin-screen[aria-busy="true"] .homa-security-pin-error{color:#B4452F}
 @keyframes homa-security-spin{to{transform:rotate(360deg)}}
+.homa-security-switch-button.is-busy::after{content:"";position:absolute;top:50%;left:50%;margin:-6.5px;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}
