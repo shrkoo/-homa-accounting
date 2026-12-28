@@ -64,8 +64,11 @@
   }
   filter(page);removeAiGuides();return true;
  }catch(error){console.warn("[HomaTextGuides] page render fallback",error);return false}};
- const run=()=>{try{document.querySelectorAll(".homa-more-info-page.homa-help-center-page").forEach(render);removeAiGuides()}catch(error){console.warn("[HomaTextGuides] observer fallback",error)}};
- const observer=new MutationObserver(run);observer.observe(document.body,{childList:true,subtree:true});
+ const pageSelector=".homa-more-info-page.homa-help-center-page";
+ const run=()=>{try{document.querySelectorAll(pageSelector).forEach(render)}catch(error){console.warn("[HomaTextGuides] refresh fallback",error)}};
+ let observerFrame=0;const pendingPages=new Set();
+ const observer=new MutationObserver(records=>{try{for(const record of records){const target=record.target instanceof Element?record.target:null;const owner=target?.closest(pageSelector);if(owner)pendingPages.add(owner);for(const node of record.addedNodes){if(!(node instanceof Element))continue;if(node.matches(pageSelector))pendingPages.add(node);node.querySelectorAll?.(pageSelector).forEach(page=>pendingPages.add(page));const parent=node.closest?.(pageSelector);if(parent)pendingPages.add(parent)}}if(pendingPages.size&&!observerFrame)observerFrame=requestAnimationFrame(()=>{observerFrame=0;const pages=[...pendingPages];pendingPages.clear();pages.forEach(render)})}catch(error){console.warn("[HomaTextGuides] scoped observer fallback",error)}});
+ observer.observe(document.body,{childList:true,subtree:true});
  window.addEventListener("homa:language-change",run);window.addEventListener("homa:language-prepared",run);
  window.HomaTextGuides={mount:render,refresh:run};
  run();
