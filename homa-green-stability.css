@@ -207,3 +207,39 @@ body.finance-screen-active #finance-app-root>.finance-view .finance-budget-conte
 body.finance-screen-active #finance-app-root>.finance-view .finance-forecast-content{
   padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important;
 }
+
+/* Green accents for goal icons and statistics controls; chart series are deliberately unchanged. */
+#finance-app-root .finance-goals-hero-icon,
+#finance-app-root .finance-goals-card-icon,
+#finance-sheet-root .finance-goals-detail-icon,
+#finance-sheet-root .finance-goals-icon-tile{
+  --finance-goal-icon-tint:#E3F3EA!important;--finance-goal-icon-color:#146B4B!important;
+  background:#E3F3EA!important;color:#146B4B!important;border-color:#BBDCCB!important;
+}
+#finance-app-root .finance-goals-hero-progress i em,
+#finance-app-root .finance-goals-card-progress i em,
+#finance-app-root .finance-goals-summary i em{
+  background:linear-gradient(90deg,#146B4B,#1A7F59)!important;
+}
+#finance-sheet-root .finance-goals-icon-option.selected .finance-goals-icon-tile{
+  border-color:#146B4B!important;background:#E3F3EA!important;
+}
+#finance-stats-view .finance-stats-help,
+#finance-stats-view .finance-stats-back,
+#finance-stats-view .finance-stats-calendar,
+#finance-stats-view .finance-stats-refresh,
+#finance-stats-view .finance-stats-all-toggle{
+  border-color:#BBDCCB!important;background:#E3F3EA!important;color:#146B4B!important;
+}
+#finance-stats-view .finance-stats-period button.active{
+  background:linear-gradient(110deg,#146B4B,#1A7F59)!important;color:#fff!important;
+}
+#finance-stats-view .finance-stats-more-currencies{
+  border-color:#BBDCCB!important;background:#F4FAF6!important;color:#146B4B!important;
+}
+.finance-nav,.finance-activity-sheet,.country-sheet,.finance-sheet,
+.finance-sheet-backdrop,.finance-guide-modal-overlay,.finance-guide-modal,
+.homa-settings-overlay,.homa-settings-dialog,.homa-settings-backdrop,
+.finance-tour-overlay,.finance-tour-modal,.security-lock-overlay{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
