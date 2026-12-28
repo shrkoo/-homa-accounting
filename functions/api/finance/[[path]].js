@@ -421,6 +421,22 @@ async function route(req,env,path){
  if(typeof env.DB.withSession==="function")env={...env,DB:env.DB.withSession("first-primary")};
  const user=await currentUser(req,env);if(!user)return fail("برای ادامه وارد حساب خود شوید.",401,"AUTH_REQUIRED");
  const parts=path.split("/").filter(Boolean),resource=parts[0]||"",id=parts[1]||"",url=new URL(req.url),method=req.method.toUpperCase(),t=now();
+ if(resource==="tour-progress"){
+  if(method==="GET"){
+   const row=await env.DB.prepare("SELECT progress_json,updated_at FROM user_tour_progress WHERE user_id=?").bind(user.id).first();
+   let progress={};try{const parsed=JSON.parse(row?.progress_json||"{}");if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))progress=parsed}catch{}
+   return json({progress,updated_at:Number(row?.updated_at||0)});
+  }
+  if(method==="PUT"||method==="POST"){
+   const body=await req.json().catch(()=>null),raw=body?.progress;
+   if(!raw||typeof raw!=="object"||Array.isArray(raw))return fail("وضعیت آموزش معتبر نیست.",400,"TOUR_PROGRESS_INVALID");
+   const progress={};for(const [key,value] of Object.entries(raw).slice(0,80)){if(/^[-a-z0-9_]{1,48}$/i.test(key)&&value===true)progress[key]=true}
+   const serialized=JSON.stringify(progress);if(serialized.length>12000)return fail("حجم وضعیت آموزش بیش از حد است.",413,"TOUR_PROGRESS_TOO_LARGE");
+   await env.DB.prepare("INSERT INTO user_tour_progress(user_id,progress_json,updated_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET progress_json=excluded.progress_json,updated_at=excluded.updated_at").bind(user.id,serialized,t).run();
+   return json({success:true,progress,updated_at:t});
+  }
+  return fail("روش درخواست وضعیت آموزش معتبر نیست.",405);
+ }
  if(resource==="reminders"){
   const validRepeat=v=>["once","daily","weekly","monthly"].includes(String(v||""));
   const validZone=v=>{try{new Intl.DateTimeFormat("en-US",{timeZone:String(v)}).format(new Date());return true}catch{return false}};
