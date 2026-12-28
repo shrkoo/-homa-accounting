@@ -211,7 +211,8 @@
     "settingsClose": "Cerrar",
     "settingsPinShow": "Mostrar PIN",
     "settingsPinHide": "Ocultar PIN",
-    "settingsPinBackspace": "Borrar el último dígito"
+    "settingsPinBackspace": "Borrar el último dígito",
+    "settingsBiometricDisabled": "El acceso con huella digital está desactivado."
   },
   "language": {
     "title": "Elige un idioma",
