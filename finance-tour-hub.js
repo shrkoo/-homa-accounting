@@ -20,7 +20,7 @@ try{
   }catch(error){console.warn("[HomaTour] hub fallback",error);close();return null}
  }
  const ensureRow=()=>{try{
-  const list=document.querySelector(".homa-settings-native-list");if(!list||list.querySelector('[data-homa-settings="step-by-step-tour"]'))return;
+  const list=document.querySelector(".homa-settings-native-list");if(!list)return;const existing=list.querySelector('[data-homa-settings="step-by-step-tour"]');if(existing){const label=existing.querySelector(".finance-more-label"),sub=existing.querySelector(".homa-settings-native-value");if(label)label.textContent=t("tour.settingsRow");if(sub)sub.textContent=t("tour.settingsSub");return}
   const row=document.createElement("button");row.type="button";row.className="homa-settings-native-row";row.dataset.homaSettings="step-by-step-tour";
   row.innerHTML='<span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="m9 12 2 2 4-5"/></svg></span><span class="homa-settings-native-copy"><span class="finance-more-label">'+esc(t("tour.settingsRow"))+'</span><small class="homa-settings-native-value">'+esc(t("tour.settingsSub"))+'</small></span><svg class="finance-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
   list.insertBefore(row,list.firstChild);

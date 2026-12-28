@@ -56,7 +56,8 @@
   if(!window.HomaTour)return;
   document.querySelectorAll(popupRoots).forEach(root=>{
    const dialog=root.querySelector(".finance-help-sheet,.finance-guide-modal,.fr-guide-modal,.ff-guide-modal,[role='dialog']")||root;
-   if(!dialog||dialog.querySelector("[data-tour-popup-start]"))return;
+   if(!dialog)return;
+   const existing=dialog.querySelector("[data-tour-popup-start]");if(existing){const language=String(document.documentElement.lang||"fa").split("-")[0],entry=window.HomaUiI18nKeys?.["tour.popupButton"]||{};existing.textContent=entry[language]||entry.en||entry.fa||"Step-by-step tutorial";return}
    const kind=String(root.dataset.guideKind||dialog.dataset.guideKind||"").toLowerCase();
    const known={home:"home",accounts:"accounts",activity:"activity",stats:"stats",budget:"budget",goals:"goals",forecast:"forecast",reminders:"reminders",settings:"settings",profile:"settings",notifications:"settings",expense:"record",income:"record",transfer:"record",checks:"checks",promissory:"checks",assistant:"assistant"};
    const id=known[kind]||pageTour();
