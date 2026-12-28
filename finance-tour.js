@@ -3,7 +3,7 @@ try{
  if(window.HomaTour)return;
  const WORDS=()=>window.HomaI18n;
  const lang=()=>String(document.documentElement.lang||"fa").split("-")[0].toLowerCase();
- const tr=(key)=>{try{const v=WORDS()?.t?.(key,lang());if(typeof v==="string"&&v.trim()&&v!==key)return v;const entry=window.HomaUiI18nKeys?.[key]||{};return entry[lang()]||entry.en||entry.fa||key}catch{return key}};
+ const tr=(key)=>{try{const entry=window.HomaUiI18nKeys?.[key];if(entry)return entry[lang()]||entry.en||entry.fa||key;const v=WORDS()?.t?.(key,lang());return typeof v==="string"&&v.trim()&&v!==key?v:key}catch{return key}};
  const loadCss=()=>{try{if(document.querySelector("link[data-homa-tour-v2-css]"))return;const l=document.createElement("link");l.rel="stylesheet";l.href="/finance-tour.css?v=tour-engine-20261228a";l.dataset.homaTourV2Css="1";document.head.appendChild(l)}catch{}};
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const number=v=>{try{return window.HomaRegional?.formatDigits?.(String(v),window.HomaRegional.preferences)||new Intl.NumberFormat(lang()).format(v)}catch{return String(v)}};

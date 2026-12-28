@@ -2,7 +2,7 @@
 try{
  if(window.__HomaTourHubInstalled)return;window.__HomaTourHubInstalled=true;
  const lang=()=>String(document.documentElement.lang||"fa").split("-")[0].toLowerCase();
- const t=k=>{try{const v=window.HomaI18n?.t?.(k,lang());if(typeof v==="string"&&v.trim()&&v!==k)return v;const e=window.HomaUiI18nKeys?.[k]||{};return e[lang()]||e.en||e.fa||k}catch{return k}};
+ const t=k=>{try{const e=window.HomaUiI18nKeys?.[k];if(e)return e[lang()]||e.en||e.fa||k;const v=window.HomaI18n?.t?.(k,lang());return typeof v==="string"&&v.trim()&&v!==k?v:k}catch{return k}};
  const loadCss=()=>{try{if(document.querySelector("link[data-homa-tour-v2-css]"))return;const l=document.createElement("link");l.rel="stylesheet";l.href="/finance-tour.css?v=tour-engine-20261228a";l.dataset.homaTourV2Css="1";document.head.appendChild(l)}catch{}};
  const number=n=>{try{return window.HomaRegional?.formatDigits?.(String(n),window.HomaRegional.preferences)||new Intl.NumberFormat(lang()).format(n)}catch{return String(n)}};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -33,6 +33,6 @@ try{
   if(node.hasAttribute("data-hub-close")){event.preventDefault();close();return}
   if(node.hasAttribute("data-hub-start")){event.preventDefault();const id=node.dataset.hubStart;void window.HomaTour?.start?.(id)}
  }catch(error){console.warn("[HomaTour] hub interaction fallback",error)}},true);
- document.addEventListener("homa:language-change",()=>{try{if(page?.isConnected)open();ensureRow()}catch{}});
+ document.addEventListener("homa:language-change",()=>{try{if(page?.isConnected)open();ensureRow()}catch{}});document.addEventListener("homa:language-prepared",()=>{try{if(page?.isConnected)open();ensureRow()}catch{}});
 }catch(error){try{console.warn("[HomaTour] hub install fallback",error)}catch{}}
 })();
