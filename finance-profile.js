@@ -73,25 +73,8 @@ try{
    body().appendChild(page);infoPage=page;body().classList.add("homa-more-info-active");window.HomaI18nApply?.translateRendered?.(page);return page;
   }catch{return null}
  }
- function openSupport(){
-  try{
-   const content='<section class="homa-support-faq" aria-label="پرسش‌های متداول">'+
-    '<details><summary>چطور تراکنش ثبت کنم؟</summary><p>از «ثبت سریع» یا دکمهٔ افزودن، هزینه یا درآمد را انتخاب کنید. حساب، مبلغ، تاریخ و دسته‌بندی را وارد کنید و سپس ثبت را بزنید.</p></details>'+
-    '<details><summary>چطور حساب اضافه کنم؟</summary><p>در تنظیمات، «مدیریت حساب‌ها» را باز و دکمهٔ «افزودن حساب» را بزنید. نام، نوع حساب، ارز و موجودی اولیه را وارد و ذخیره کنید.</p></details>'+
-    '<details><summary>یادآوری‌ها چطور کار می‌کنند؟</summary><p>در صفحهٔ «یادآوری‌ها» مورد جدید بسازید و تاریخ، ساعت و در صورت نیاز تکرار آن را تعیین کنید. اعلان بیرون از برنامه به اجازهٔ مرورگر و اشتراک اعلان فعال نیاز دارد.</p></details>'+
-    '<details><summary>بودجه‌بندی چیست؟</summary><p>در صفحهٔ بودجه‌ها می‌توانید برای هزینه‌ها سقف تعیین کنید. هما هزینه‌های ثبت‌شده را با بودجهٔ انتخابی مقایسه می‌کند تا روند مصرف را ببینید.</p></details>'+
-    '<details><summary>چطور اعلان‌ها را فعال کنم؟</summary><p>از تنظیمات، «تنظیمات اعلان‌ها» را باز و کلید فعال‌سازی را روشن کنید. سپس اجازهٔ اعلان مرورگر را تأیید کنید تا اشتراک این دستگاه ثبت شود.</p></details>'+
-    '<details><summary>چطور از حساب خارج شوم؟</summary><p>در تنظیمات، «خروج از حساب» را بزنید. پس از تأیید، برای ورود دوباره به ایمیل و رمز عبور نیاز دارید.</p></details>'+
-    '</section><button type="button" class="homa-support-assistant" data-action="homa-assistant">دستیار هوشمند HomaAi</button><p class="homa-support-contact">پشتیبانی: <a href="mailto:homaaiteam@gmail.com" dir="ltr">homaaiteam@gmail.com</a></p>';
-   return openInfoPage("راهنما و پشتیبانی",content,"homa-support-page");
-  }catch{return null}
- }
- function openGuide(){
-  try{
-   const content='<section class="homa-support-faq"><h2>شروع کار با هما</h2><ol><li><b>حساب‌ها:</b> از افزودن حساب، حساب بانکی یا نقدی خود را بسازید.</li><li><b>ثبت سریع:</b> هزینه، درآمد یا انتقال را ثبت کنید و حساب مربوط را انتخاب کنید.</li><li><b>فعالیت‌ها:</b> همهٔ تراکنش‌ها، یادداشت‌ها و فیلترهای تاریخ و حساب را ببینید.</li><li><b>اهداف و نقشه زندگی مالی:</b> هدف، مبلغ موردنیاز و مهلت را تعیین و پیشرفت را پیگیری کنید.</li><li><b>یادآوری‌ها:</b> برای پرداخت‌ها و کارهای مالی یادآوری بسازید.</li><li><b>هوش مصنوعی:</b> دربارهٔ وضعیت مالی خود سؤال بپرسید؛ پاسخ‌ها به داده‌های ثبت‌شده و سرویس هوشمند متصل‌اند.</li></ol></section>';
-   return openInfoPage("راهنمای هما",content,"homa-guide-page");
-  }catch{return null}
- }
+ function openSupport(){try{return openGuide()}catch{return null}}
+ function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():null}catch{return null}}
 
  async function openAbout(){
   try{
