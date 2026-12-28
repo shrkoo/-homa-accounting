@@ -312,7 +312,7 @@ html body.finance-screen-active.finance-reminders-active #finance-app-root:has(#
 @keyframes fr-skeleton-pulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
 #finance-reminders-view .fr-add{bottom:calc(env(safe-area-inset-bottom) + 76px)!important;min-height:54px!important;z-index:20!important}
 body.fr-form-open .finance-nav,body.fr-form-open .homa-home-nav,body.fr-form-open .homa-personal-nav{display:none!important}
-#fr-overlay.fr-overlay{position:fixed!important;inset:0!important;z-index:12000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important;background:rgba(17,39,26,.38)!important;backdrop-filter:blur(4px)!important;-webkit-backdrop-filter:blur(4px)!important}
+#fr-overlay.fr-overlay{position:fixed!important;inset:0!important;z-index:12000!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding:0!important; background:rgba(8,20,16,.48)!important;}
 #fr-overlay .fr-sheet{position:relative!important;display:flex!important;flex-direction:column!important;width:min(100%,560px)!important;height:min(92dvh,820px)!important;max-height:92dvh!important;min-height:0!important;overflow:hidden!important;padding:0!important;border:0!important;border-radius:28px 28px 0 0!important;background:#fff!important;box-shadow:0 -12px 45px rgba(15,54,33,.18)!important;direction:rtl!important}
 #fr-overlay .fr-sheet-grab{width:42px!important;height:4px!important;flex:0 0 4px!important;margin:9px auto 8px!important;border-radius:9px!important;background:#DCEBE2!important}
 #fr-overlay .fr-sheet-head{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:54px!important;flex:0 0 54px!important;padding:0 18px!important;border-bottom:1px solid #EEF4F0!important;background:#fff!important}
@@ -353,7 +353,7 @@ body.fr-form-open .finance-nav,body.fr-form-open .homa-home-nav,body.fr-form-ope
 #fr-overlay .fr-cancel{border:1px solid #CFE3D6!important;background:#fff!important;color:#146B4B!important}
 body.fr-form-open .finance-nav,body.fr-form-open .homa-home-nav,body.fr-form-open .homa-personal-nav{display:none!important}
 .fr-time-overlay{z-index:13020!important}
-.fr-guide-overlay{position:fixed!important;inset:0!important;z-index:14000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:22px!important;background:rgba(17,39,26,.38)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important;direction:rtl!important}
+.fr-guide-overlay{position:fixed!important;inset:0!important;z-index:14000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:22px!important;direction:rtl!important background:rgba(8,20,16,.48)!important;}
 .fr-guide-overlay .finance-help-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:transparent!important}
 .fr-guide-overlay .fr-guide-modal{position:relative!important;z-index:1!important;width:min(100%,440px)!important;max-height:86dvh!important;overflow:auto!important;padding:20px!important;border:1px solid #E2EEE6!important;border-radius:24px!important;background:#fff!important;box-shadow:0 16px 48px rgba(13,54,32,.16)!important}
 .fr-guide-overlay .fr-guide-modal>header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 12px!important}
@@ -365,7 +365,7 @@ body.fr-form-open .finance-nav,body.fr-form-open .homa-home-nav,body.fr-form-ope
 .fr-guide-overlay .finance-guide-step-number{display:flex!important;align-items:center!important;justify-content:center!important;width:27px!important;height:27px!important;flex:0 0 27px!important;border-radius:9px!important;background:#E3F3EA!important;color:#146B4B!important;font:800 12px Vazirmatn,sans-serif!important}
 .fr-guide-overlay .finance-guide-ai-button{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:48px!important;padding:9px 14px!important;border:1px solid #146B4B!important;border-radius:14px!important;background:#fff!important;color:#146B4B!important;font:800 13px Vazirmatn,sans-serif!important}
 .fr-confirm{position:fixed!important;inset:0!important;z-index:14020!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:22px!important;direction:rtl!important}
-.fr-confirm-backdrop{position:absolute!important;inset:0!important;background:rgba(17,39,26,.42)!important;backdrop-filter:blur(4px)!important}
+.fr-confirm-backdrop{position:absolute!important;inset:0!important; background:rgba(8,20,16,.48)!important;}
 .fr-confirm-card{position:relative!important;z-index:1!important;width:min(100%,340px)!important;padding:20px!important;border-radius:22px!important;background:#fff!important;box-shadow:0 15px 40px rgba(0,0,0,.16)!important}
 .fr-confirm-card h3{margin:0 0 8px!important;color:#20372A!important;font:800 16px Vazirmatn,sans-serif!important}
 .fr-confirm-card p{margin:0 0 18px!important;color:#77857C!important;font:400 12px/1.7 Vazirmatn,sans-serif!important}
@@ -437,7 +437,7 @@ body.finance-screen-active.finance-reminders-active.finance-reminders-active.fin
 @media(max-height:700px){#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet.fr-sheet{height:92dvh!important;max-height:92dvh!important}}
 
 #fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head .fr-form-help{display:flex!important;align-items:center!important;justify-content:center!important;flex-shrink:0!important;min-width:84px!important;height:36px!important;min-height:36px!important;padding:5px 16px!important;white-space:nowrap!important;border:1px solid #CFE3D6!important;border-radius:99px!important;background:#fff!important;color:#146B4B!important;font:700 12px Vazirmatn,sans-serif!important}
-#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{position:fixed!important;inset:0!important;z-index:14000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:22px!important;background:rgba(17,39,26,.38)!important;backdrop-filter:blur(6px)!important;-webkit-backdrop-filter:blur(6px)!important}
+#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{position:fixed!important;inset:0!important;z-index:14000!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:22px!important; background:rgba(8,20,16,.48)!important;}
 
 body.finance-screen-active.finance-reminders-active.finance-reminders-active.finance-reminders-active.finance-reminders-active #finance-reminders-view#finance-reminders-view#finance-reminders-view#finance-reminders-view.fr-root.fr-root.fr-root.fr-root .fr-header.fr-header .fr-help.fr-help{display:flex!important;align-items:center!important;justify-content:center!important;width:64px!important;height:44px!important;min-height:44px!important}
 #fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head .fr-form-help{height:44px!important;min-height:44px!important}
@@ -502,7 +502,7 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 
 
 .homa-reminder-due-overlay{position:fixed;inset:0;z-index:100500;display:flex;align-items:flex-end;justify-content:center;padding:18px 14px calc(18px + env(safe-area-inset-bottom));direction:rtl;animation:homaReminderDueFade .2s ease both}
-.homa-reminder-due-backdrop{position:absolute;inset:0;background:rgba(5,20,14,.66);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.homa-reminder-due-backdrop{position:absolute;inset:0; background:rgba(8,20,16,.48)!important;}
 .homa-reminder-due-card{position:relative;z-index:1;box-sizing:border-box;width:min(100%,460px);max-height:min(82dvh,680px);overflow:auto;padding:28px 22px 22px;border:1px solid rgba(39,139,91,.28);border-radius:28px;background:linear-gradient(155deg,#102d22 0%,#0b2119 100%);color:#f2fff7;box-shadow:0 24px 80px rgba(0,0,0,.42);text-align:center;animation:homaReminderDueRise .26s cubic-bezier(.2,.8,.2,1) both}
 .homa-reminder-due-close{position:absolute;top:12px;inset-inline-end:14px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#dcebe2;font-size:25px;line-height:1;cursor:pointer}
 .homa-reminder-due-bell{display:grid;place-items:center;width:64px;height:64px;margin:0 auto 15px;border-radius:50%;background:linear-gradient(145deg,#1b9b66,#116442);box-shadow:0 8px 26px rgba(20,140,88,.28)}
@@ -538,9 +538,9 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 @media(max-width:380px){.homa-reminder-due-row{grid-template-columns:1fr}.homa-reminder-due-row-actions{justify-content:flex-end}}
 
 /* Reminder guide uses a plain overlay; no backdrop blur. */
-#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important}
+#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{filter:none!important;animation:none!important background:rgba(8,20,16,.48)!important;}
 .homa-low-motion #fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important}
-@media(prefers-reduced-motion:reduce){#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important;filter:none!important background:rgba(8,20,16,.48)!important;}}
 
 /* Keep the localized reminder help pill intact while the heading can shrink. */
 #fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head{

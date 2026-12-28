@@ -228,9 +228,7 @@ html body.finance-screen-active.finance-budgets-active .finance-budget-manage{
  display:block!important;flex:0 0 56px!important;width:100%!important;min-height:56px!important;height:56px!important;margin:8px 0 0!important;padding:0 16px!important;border:0!important;border-radius:18px!important;background:#D9F0E4!important;color:#14573F!important;font:800 15px/1.5 Vazirmatn,sans-serif!important
 }
 /* The shared budget guide is a centered, blurred modal; other guide screens are untouched. */
-.finance-guide-modal-overlay[data-guide-kind="budget"]{
- position:fixed!important;z-index:2147483000!important;inset:0!important;display:grid!important;place-items:center!important;padding:20px!important;background:rgba(13,31,22,.34)!important;backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important
-}
+.finance-guide-modal-overlay[data-guide-kind="budget"]{position:fixed!important;z-index:2147483000!important;inset:0!important;display:grid!important;place-items:center!important;padding:20px!important; background:rgba(8,20,16,.48)!important;}
 .finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-backdrop{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:transparent!important
 }
@@ -445,6 +443,6 @@ html body.finance-screen-active.finance-budgets-active #finance-accounts-view .f
 }
 
 /* Guide modal must not blur the entire page. */
-.finance-guide-modal-overlay[data-guide-kind="budget"]{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important}
+.finance-guide-modal-overlay[data-guide-kind="budget"]{filter:none!important;animation:none!important background:rgba(8,20,16,.48)!important;}
 .homa-low-motion .finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet{transition:none!important}
-@media(prefers-reduced-motion:reduce){.finance-guide-modal-overlay[data-guide-kind="budget"],.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}}
+@media(prefers-reduced-motion:reduce){.finance-guide-modal-overlay[data-guide-kind="budget"],.finance-guide-modal-overlay[data-guide-kind="budget"] .finance-help-sheet{animation:none!important;transition:none!important;filter:none!important background:rgba(8,20,16,.48)!important;}}

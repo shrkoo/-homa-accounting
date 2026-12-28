@@ -19,10 +19,10 @@ let lastLocale="",hasApplied=false,inFlight=null,inFlightLocale="";
 function audit(){const result={};for(const locale of locales)result[locale]=[...(missingByLocale[locale]||[])].sort();return result}
 function debugScan(){
  try{
-  const enabled=new URLSearchParams(location.search).get("i18n")==="debug",locale=String(document.documentElement.lang||"fa").toLowerCase();
+  const enabled=new URLSearchParams(location.search).get("i18n")==="debug",locale=String(document.documentElement.lang||"fa").toLowerCase(),scanRoot=document.getElementById("finance-app-root")||document.body||document.documentElement;
   let panel=document.getElementById("homa-i18n-debug-counter");
   if(!enabled){
-   document.querySelectorAll(".homa-i18n-leak-outline").forEach(el=>el.classList.remove("homa-i18n-leak-outline"));
+   scanRoot.querySelectorAll(".homa-i18n-leak-outline").forEach(el=>el.classList.remove("homa-i18n-leak-outline"));
    panel?.remove();document.getElementById("homa-i18n-debug-style")?.remove();return;
   }
   let style=document.getElementById("homa-i18n-debug-style");
@@ -30,7 +30,7 @@ function debugScan(){
   const found=new Set(),arabicLetters=/[\\u0621-\\u064A\\u066E-\\u06D3\\u06FA-\\u06FF]/;
   const hidden=el=>{if(!el)return true;const cs=getComputedStyle(el);return cs.display==="none"||cs.visibility==="hidden"||cs.opacity==="0"||!el.getClientRects().length};
   const excluded=el=>!el||el.closest("[data-no-i18n],[data-user-data],[data-user-content],[data-user-value],[data-user-text],[data-user-name],[data-account-name],[data-goal-name],[data-user-note],[contenteditable],#profile,.homa-home-profile,.homa-account-identity,.finance-goals-card-copy,.finance-goals-hero-copy,.finance-goals-note,.detail-note,.finance-note-details,.finance-voice-note,script,style,noscript,[hidden],[aria-hidden=true],input,textarea,select,option");
-  const walker=document.createTreeWalker(document.body||document.documentElement,NodeFilter.SHOW_ELEMENT);
+  const walker=document.createTreeWalker(scanRoot,NodeFilter.SHOW_ELEMENT);
   let el;
   while((el=walker.nextNode())){
    if(el.id==="homa-i18n-debug-counter"||el.id==="homa-i18n-debug-style"||el.childElementCount!==0||excluded(el)||hidden(el))continue;
@@ -39,7 +39,7 @@ function debugScan(){
    if(!arabicLetters.test(ownText))continue;
    el.classList.add("homa-i18n-leak-outline");found.add(el);
   }
-  document.querySelectorAll(".homa-i18n-leak-outline").forEach(node=>{if(!found.has(node))node.classList.remove("homa-i18n-leak-outline")});
+  scanRoot.querySelectorAll(".homa-i18n-leak-outline").forEach(node=>{if(!found.has(node))node.classList.remove("homa-i18n-leak-outline")});
   if(!panel){panel=document.createElement("aside");panel.id="homa-i18n-debug-counter";panel.dataset.noI18n="1";panel.style.cssText="position:fixed;z-index:100001;bottom:calc(88px + env(safe-area-inset-bottom));inset-inline-start:10px;padding:6px 10px;border:1px solid #f00;border-radius:9px;background:#fff;color:#900;font:700 12px sans-serif;direction:ltr"}
   const host=document.getElementById("finance-app-root")||document.body;if(host&&panel.parentElement!==host)host.append(panel);
   panel.textContent=found.size+" untranslated";

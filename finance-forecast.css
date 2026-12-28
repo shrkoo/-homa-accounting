@@ -41,7 +41,7 @@ html body.finance-screen-active.finance-budgets-active #finance-app-root:has(.ff
 #finance-accounts-view.ff-root .ff-empty h2{margin:0;color:#14251B;font:700 15px/1.8 Vazirmatn,sans-serif}
 #finance-accounts-view.ff-root .ff-empty button{height:44px;padding:0 24px;border:0;border-radius:14px;background:#1B6B4A;color:#fff;font-weight:700}
 #finance-accounts-view.ff-root .ff-fallback{padding:20px;border-radius:18px;background:#fff}
-#ff-guide-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;background:#0B1F1A55;backdrop-filter:blur(8px)}
+#ff-guide-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px; background:rgba(8,20,16,.48)!important;}
 #ff-guide-overlay .ff-guide-modal{position:relative;width:min(100%,440px);max-height:min(80dvh,680px);overflow:auto;padding:24px;border-radius:24px;background:#fff;box-shadow:0 12px 40px #0002;color:#0B1F1A}
 #ff-guide-overlay .ff-guide-modal h2{margin:0 0 10px;font-size:19px}
 #ff-guide-overlay .ff-guide-modal p{color:#6E7B73;font-size:13px;line-height:1.8}
