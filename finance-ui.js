@@ -1758,7 +1758,7 @@ window.FINANCE_FORM_HELP.security={title:"راهنمای امنیت و قفل ب
 function toggleFinanceHelp(trigger){
  const old=document.querySelector(".finance-help-overlay");if(old){old.remove();return}
  const key=trigger.dataset.helpKey||"general",language=String(document.documentElement.lang||"fa").split("-")[0],guide=financeGuideLocale(key)||(language!=="fa"?financeGuideLocale("general"):null);
- if(guide&&(language!=="fa"||key==="quick")){
+ if(guide&&(language!=="fa"||key==="quick"||key==="security")){
   const overlay=document.createElement("div");overlay.className="finance-help-overlay finance-form-help-overlay";overlay.dataset.helpKey=key;overlay.dir=document.documentElement.dir||"rtl";
   overlay.innerHTML='<button type="button" class="finance-help-backdrop" data-action="close-finance-help" aria-label="'+esc(guide.close)+'"></button><section class="finance-help-sheet" role="dialog" aria-modal="true" aria-label="'+esc(guide.title)+'" dir="'+(document.documentElement.dir||"rtl")+'"><header><strong>'+esc(guide.title)+'</strong><button type="button" class="finance-help-close" data-action="close-finance-help" aria-label="'+esc(guide.close)+'">×</button></header><p>'+esc(guide.intro)+'</p><ol>'+guide.steps.map(item=>"<li>"+esc(item)+"</li>").join("")+'</ol><button type="button" class="secondary finance-help-ask-assistant" data-action="form-help-ai" data-help-question="'+esc(guide.question||"")+'">'+esc(guide.ai)+'</button></section>';
   const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});return;
