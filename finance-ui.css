@@ -5374,3 +5374,14 @@ body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-pag
 #finance-app-root .homa-activities-screen .finance-activity-content{
  padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important;
 }
+
+
+/* Guided tours are intentionally disabled; keep text help and FAQ content visible. */
+.homa-tour-start,.homa-tour-restart,.finance-tour-popup-start,.homa-tour-offer-start,[data-tour-start],[data-homa-tour-start]{display:none!important}
+.homa-tour-v2-layer,.homa-tour-overlay,.homa-tour-hub,.homa-tour-offer,.homa-tour-unavailable-toast{display:none!important;pointer-events:none!important}
+/* Single authoritative Stats chart geometry: 390px mobile-safe, no clipping. */
+#finance-stats-view .finance-stats-chart-section{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;box-sizing:border-box!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;width:100%!important;min-width:0!important;max-width:100%!important;height:136px!important;min-height:136px!important;max-height:136px!important;margin:0!important;padding:0!important;overflow:visible!important;box-sizing:border-box!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg{display:block!important;flex:0 0 100px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100px!important;min-height:100px!important;max-height:100px!important;overflow:visible!important;box-sizing:border-box!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels{flex:0 0 16px!important;width:100%!important;min-width:0!important;height:16px!important;min-height:16px!important;max-height:16px!important;overflow:visible!important;box-sizing:border-box!important}
+#finance-stats-view .finance-stats-chart-section .finance-stats-bars-caption{flex:0 0 auto!important;max-width:100%!important;margin:3px 0 0!important;overflow-wrap:anywhere!important}
