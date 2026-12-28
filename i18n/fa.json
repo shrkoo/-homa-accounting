@@ -211,7 +211,8 @@
     "settingsClose": "بستن",
     "settingsPinShow": "نمایش رمز",
     "settingsPinHide": "پنهان کردن رمز",
-    "settingsPinBackspace": "پاک کردن رقم آخر"
+    "settingsPinBackspace": "پاک کردن رقم آخر",
+    "settingsBiometricDisabled": "ورود با اثر انگشت غیرفعال شد."
   },
   "language": {
     "title": "انتخاب زبان",
