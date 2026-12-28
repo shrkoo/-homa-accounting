@@ -894,35 +894,29 @@ function homaSettingsFinancial(){
 
 function homaSettingsSecurity(){
  let overlay=null;try{
-  overlay=homaSettingsOverlay(t("settingsDialogs.securityTitle"),'<div class="homa-settings-native-card homa-security-sheet-content"><p class="finance-muted homa-security-subtitle">'+t("settingsDialogs.securityDescription")+'</p><div id="homa-settings-security-slot"></div></div>');
-  if(!overlay)return;
-  const securityHeader=overlay.querySelector(".homa-settings-dialog>header"),securityClose=securityHeader?.querySelector("[data-homa-settings-close]");
-  if(securityHeader&&securityClose&&!securityHeader.querySelector('[data-help-key="security"]'))securityClose.insertAdjacentHTML("beforebegin",formHelpButton(t("settingsDialogs.guide"),"security"));
+  const pin=document.querySelector("#account-dashboard>.security-change-pin"),autoNode=document.querySelector("#account-dashboard>.security-auto-lock-field"),biometric=document.getElementById("security-biometric-settings"),accountSettings=document.getElementById("account-settings"),nativeToggle=document.getElementById("security-biometric-toggle"),nativeStatus=document.getElementById("security-biometric-status"),auto=document.getElementById("security-auto-lock");
+  const pinEnabled=!!(accountSettings&&!accountSettings.classList.contains("hidden")&&biometric&&!biometric.classList.contains("hidden"));
+  const autoChoices=[["0",t("security.lockImmediately")],["30000",t("security.lock30s")],["60000",t("security.lock1m")],["300000",t("security.lock5m")]];
+  const supported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.create==="function"&&nativeToggle&&!nativeToggle.disabled);
+  const fingerprint='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#146B4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>';
+  const content='<div class="homa-security-screen-a"><div class="homa-security-guide-row">'+formHelpButton(t("settingsDialogs.guide"),"security")+'</div>'+
+   '<button type="button" class="homa-security-setting-row homa-security-pin-row" data-security-open-pin><span class="homa-security-row-copy"><strong>'+esc(t("security.pinLock"))+'</strong><small>'+esc(pinEnabled?t("security.pinChangeHint"):t("security.pinUnavailable"))+'</small></span><span class="homa-security-switch" role="switch" aria-checked="'+String(pinEnabled)+'" aria-label="'+esc(t("security.pinLock"))+'"><i></i></span></button>'+
+   '<div class="homa-security-biometric-row"><span class="homa-security-fingerprint-icon">'+fingerprint+'</span><span class="homa-security-row-copy"><strong>'+esc(t("security.biometricTitle"))+'</strong><small class="homa-security-biometric-hint">'+esc(!pinEnabled?t("security.biometricPinRequired"):!supported?t("security.settingsBiometricUnsupported"):t("security.biometricHint"))+'</small></span><button type="button" class="homa-security-switch-button" data-security-biometric-toggle role="switch" aria-checked="'+String(!!nativeToggle?.checked)+'" aria-label="'+esc(t("security.biometricTitle"))+'" '+(!pinEnabled||!supported?'disabled':'')+'><i></i></button></div>'+
+   '<div class="homa-security-divider"></div><section class="homa-security-autolock"><h4>'+esc(t("security.settingsAutoLockTitle"))+'</h4><div class="homa-security-autolock-options">'+autoChoices.map(([value,label])=>'<button type="button" data-security-auto-value="'+value+'" aria-pressed="'+String(value===String(auto?.value||"60000"))+'">'+esc(label)+'</button>').join("")+'</div></section>'+
+   '<button type="button" class="homa-security-close-button" data-homa-settings-close>'+esc(t("security.settingsClose"))+'</button><div id="homa-settings-security-legacy" hidden></div></div>';
+  overlay=homaSettingsOverlay(t("security.settingsTitle"),content);if(!overlay)return;
   overlay.classList.add("homa-security-settings-overlay");overlay.dir=document.documentElement.dir||"rtl";
-  const pin=document.querySelector("#account-dashboard>.security-change-pin"),autoNode=document.querySelector("#account-dashboard>.security-auto-lock-field"),biometric=document.getElementById("security-biometric-settings"),nodes=[pin,autoNode,biometric].filter(Boolean);
-  overlay._restoreSecurity=nodes.map(node=>({node,parent:node.parentNode,next:node.nextSibling,wasHidden:node.classList.contains("hidden")}));
-  const slot=overlay.querySelector("#homa-settings-security-slot");if(!slot)throw Error("security slot");
-  for(const node of nodes){node.classList.add("homa-security-card");node.classList.remove("hidden");slot.appendChild(node)}
-  if(pin){pin.classList.add("homa-security-pin-card");const summary=pin.querySelector("summary");if(summary)summary.dataset.securityDescription=financeText("رمز ۴ رقمی برنامه را تغییر دهید")}
-  if(autoNode){autoNode.classList.add("homa-security-auto-card");const label=autoNode.querySelector("label");if(label)label.dataset.securityDescription=financeText("پس از این مدت بی‌استفاده بودن، برنامه قفل می‌شود")}
-  if(biometric){
-   biometric.classList.add("homa-security-biometric-card");
-   const label=biometric.querySelector(".biometric-toggle"),title=label?.querySelector("b"),description=label?.querySelector("small"),toggle=biometric.querySelector("#security-biometric-toggle"),register=biometric.querySelector("#security-biometric-register"),status=biometric.querySelector("#security-biometric-status"),hint=biometric.querySelector(".field-hint[data-i18n]");
-   if(title)title.textContent=financeText("ورود با اثر انگشت");
-   if(description)description.textContent=financeText("تأیید هویت با حسگر داخلی دستگاه");
-   if(register)register.textContent=financeText("ثبت اثر انگشت این دستگاه");
-   if(hint)hint.textContent=financeText("اثر انگشت از قفل خود دستگاه استفاده می‌کند.");if(status)status.textContent=financeText(toggle?.checked?"ورود با اثر انگشت روی این حساب فعال است.":"برای فعال‌سازی، اثر انگشت یا قفل زیستی دستگاه را ثبت کنید.");
-   const supported=!!(window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.create==="function");
-   if(!supported){
-    overlay._restoreSecurityControls=[toggle,register].filter(Boolean).map(node=>({node,disabled:node.disabled}));
-    overlay._restoreSecurityStatus=status?{node:status,text:status.textContent}:null;
-    if(toggle)toggle.disabled=true;if(register)register.disabled=true;
-    if(status)status.textContent=financeText("WebAuthn در این دستگاه پشتیبانی نمی‌شود.");
-   }
-  }
-  if(!nodes.length)slot.textContent=t("settingsDialogs.securityUnavailable");
-  const auto=document.getElementById("security-auto-lock");if(auto){try{auto.value=localStorage.getItem("homa-security-auto-lock")??"60000"}catch{}}
- }catch(error){try{if(overlay)homaCloseSettingsOverlay()}catch{}toast("تنظیمات امنیتی موقتاً در دسترس نیست.")}
+  const nodes=[pin,autoNode,biometric].filter(Boolean);overlay._restoreSecurity=nodes.map(node=>({node,parent:node.parentNode,next:node.nextSibling,wasHidden:node.classList.contains("hidden")}));
+  const holder=overlay.querySelector("#homa-settings-security-legacy");if(!holder)throw Error("security legacy holder missing");for(const node of nodes)holder.appendChild(node);
+  if(auto){try{auto.value=localStorage.getItem("homa-security-auto-lock")??auto.value??"60000"}catch{}}
+  overlay.querySelector("[data-security-open-pin]")?.addEventListener("click",()=>{if(pinEnabled)homaSecurityOpenPinScreen(overlay)});
+  overlay.querySelector("[data-security-biometric-toggle]")?.addEventListener("click",()=>{if(!pinEnabled||!supported||!nativeToggle)return;nativeToggle.checked=!nativeToggle.checked;nativeToggle.dispatchEvent(new Event("change",{bubbles:true}));homaSecuritySyncSettings(overlay)});
+  overlay.querySelectorAll("[data-security-auto-value]").forEach(button=>button.addEventListener("click",()=>{if(!auto)return;auto.value=button.dataset.securityAutoValue;auto.dispatchEvent(new Event("change",{bubbles:true}));homaSecuritySyncSettings(overlay)}));
+  homaSecuritySyncSettings(overlay);
+  if(nativeStatus&&window.MutationObserver){overlay._securityStatusObserver=new MutationObserver(()=>homaSecuritySyncSettings(overlay));overlay._securityStatusObserver.observe(nativeStatus,{childList:true,subtree:true,characterData:true})}
+  if(nativeToggle&&window.MutationObserver){overlay._securityToggleObserver=new MutationObserver(()=>homaSecuritySyncSettings(overlay));overlay._securityToggleObserver.observe(nativeToggle,{attributes:true,attributeFilter:["disabled"]})}
+  overlay._securityLanguageRefresh=()=>homaSecuritySyncSettings(overlay);window.addEventListener("homa:language-change",overlay._securityLanguageRefresh);window.addEventListener("homa:language-prepared",overlay._securityLanguageRefresh);
+ }catch(error){try{if(overlay)homaCloseSettingsOverlay()}catch{}toast(t("settingsDialogs.openUnavailable"))}
 }
 
 async function homaSettingsCalendar(){
@@ -2490,6 +2484,39 @@ try{document.addEventListener("click",function(event){try{
   const transfer=document.getElementById("homa-transfer-bottom-sheet");if(transfer)transfer.style.setProperty("z-index","2147483647","important");
  }catch(error){try{console.error("Quick-add target could not open",error)}catch{}}},0);
 }catch(error){try{console.warn("Quick-add interaction fallback",error)}catch{}}},true)}catch(error){try{console.warn("Quick-add layer helper unavailable",error)}catch{}}
+
+function homaSecuritySyncSettings(overlay){
+ try{
+  if(!overlay?.isConnected)return;
+  const lang=String(document.documentElement.lang||"fa").split("-")[0],pinSwitch=overlay.querySelector(".homa-security-pin-row .homa-security-switch"),bioButton=overlay.querySelector("[data-security-biometric-toggle]"),nativeToggle=document.getElementById("security-biometric-toggle"),nativeStatus=document.getElementById("security-biometric-status"),hint=overlay.querySelector(".homa-security-biometric-hint"),account=document.getElementById("account-settings"),biometric=document.getElementById("security-biometric-settings"),pinEnabled=!!(account&&!account.classList.contains("hidden")&&biometric&&!biometric.classList.contains("hidden")),supported=!!(window.isSecureContext&&window.PublicKeyCredential&&navigator.credentials&&typeof navigator.credentials.create==="function"&&nativeToggle&&!nativeToggle.disabled);
+  pinSwitch?.setAttribute("aria-checked",String(pinEnabled));if(bioButton){bioButton.setAttribute("aria-checked",String(!!nativeToggle?.checked));bioButton.disabled=!pinEnabled||!supported||!!nativeToggle?.disabled}
+  if(hint){let status=String(nativeStatus?.textContent||"");if(/ابتدا رمز عددی را فعال کنید|ابتدا پین‌کد را فعال کنید/.test(status))status=t("security.biometricPinRequired");else if(status&&/[\u0600-\u06ff]/.test(status)&&lang!=="fa")status=t("security.settingsGenericTryAgain");hint.textContent=!pinEnabled?t("security.biometricPinRequired"):!supported?t("security.settingsBiometricUnsupported"):status||t("security.biometricHint")}
+  const auto=document.getElementById("security-auto-lock"),value=String(auto?.value||"60000");overlay.querySelectorAll("[data-security-auto-value]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.securityAutoValue===value)));overlay.dir=document.documentElement.dir||"rtl";
+ }catch{}
+}
+function homaSecurityOpenPinScreen(settingsOverlay){
+ if(!settingsOverlay?.isConnected||document.getElementById("homa-security-pin-screen"))return;
+ const guide=formHelpButton(t("settingsDialogs.guide"),"security"),screen=document.createElement("section");screen.id="homa-security-pin-screen";screen.className="homa-security-pin-screen";screen.dir=document.documentElement.dir||"rtl";screen.tabIndex=-1;
+ const digitForLanguage=value=>{const l=String(document.documentElement.lang||"fa").split("-")[0],digits=l==="fa"?"۰۱۲۳۴۵۶۷۸۹":(["ar","ckb"].includes(l)?"٠١٢٣٤٥٦٧٨٩":"0123456789");return digits[Number(value)]||String(value)};
+ screen.innerHTML='<header class="homa-security-pin-topbar"><button type="button" class="homa-security-pin-top-action" data-pin-screen-close aria-label="'+esc(t("security.settingsClose"))+'">×</button><div class="homa-security-pin-guide">'+guide+'</div><button type="button" class="homa-security-pin-top-action" data-pin-eye aria-pressed="false" aria-label="'+esc(t("security.settingsPinShow"))+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></header><div class="homa-security-pin-content"><div class="homa-security-pin-key-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#146B4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-6 0 3 3"/></svg></div><h2 data-pin-title></h2><p data-pin-subtitle></p><div class="homa-security-pin-boxes" aria-label="4-digit PIN"><span></span><span></span><span></span><span></span></div><p class="homa-security-pin-error" role="alert" aria-live="polite"></p><div class="homa-security-pin-keypad">'+[1,2,3,4,5,6,7,8,9,null,0,"delete"].map(value=>value===null?'<span class="homa-security-pin-key-spacer" aria-hidden="true"></span>':value==="delete"?'<button type="button" data-pin-key="delete" aria-label="'+esc(t("security.settingsPinBackspace"))+'"><svg viewBox="0 0 24 24" fill="none" stroke="#146B4B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H20a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H9l-6-7 6-7Z"/><path d="m12 9 6 6m0-6-6 6"/></svg></button>':'<button type="button" data-pin-key="'+value+'" data-no-i18n="1">'+digitForLanguage(value)+'</button>').join("")+'</div></div>';
+ document.body.appendChild(screen);settingsOverlay._securityPinScreen=screen;
+ const form=document.getElementById("security-change-pin-form"),oldField=document.getElementById("security-old-pin"),newField=document.getElementById("security-new-pin"),confirmField=document.getElementById("security-confirm-pin"),formError=document.getElementById("security-change-pin-error"),submit=form?.querySelector('button[type="submit"]');
+ if(!form||!oldField||!newField||!confirmField||!submit){screen.remove();settingsOverlay._securityPinScreen=null;return}
+ const state={stage:"current",current:"",next:"",entry:"",visible:false,closed:false},title=screen.querySelector("[data-pin-title]"),subtitle=screen.querySelector("[data-pin-subtitle]"),boxes=[...screen.querySelectorAll(".homa-security-pin-boxes span")],errorNode=screen.querySelector(".homa-security-pin-error"),eye=screen.querySelector("[data-pin-eye]");
+ const renderBoxes=()=>{boxes.forEach((box,index)=>{const value=state.entry[index]||"";box.textContent=value?(state.visible?digitForLanguage(value):"●"):"";box.classList.toggle("is-filled",!!value);box.classList.toggle("is-active",index===state.entry.length&&state.entry.length<4)})};
+ const refresh=()=>{screen.dir=document.documentElement.dir||"rtl";title.textContent=state.stage==="current"?t("security.settingsPinCurrentTitle"):state.stage==="confirm"?t("security.settingsPinConfirmTitle"):t("security.settingsPinNewTitle");subtitle.textContent=t("security.settingsPinSubtitle");screen.querySelectorAll("[data-pin-key]").forEach(button=>{if(button.dataset.pinKey!=="delete")button.textContent=digitForLanguage(button.dataset.pinKey)});eye.setAttribute("aria-label",t(state.visible?"security.settingsPinHide":"security.settingsPinShow"));eye.title=eye.getAttribute("aria-label");renderBoxes()};
+ const showError=message=>{errorNode.textContent=message||""},clearEntry=()=>{state.entry="";renderBoxes()};
+ const close=()=>{if(state.closed)return;state.closed=true;screen.remove();settingsOverlay._securityPinScreen=null;settingsOverlay._closeSecurityPinScreen=null;window.removeEventListener("homa:language-change",refresh);window.removeEventListener("homa:language-prepared",refresh);try{observer?.disconnect()}catch{}};
+ settingsOverlay._closeSecurityPinScreen=close;
+ const advance=()=>{if(state.stage==="current"){state.current=state.entry;state.stage="new";clearEntry();showError("");refresh();return}if(state.stage==="new"){state.next=state.entry;state.stage="confirm";clearEntry();showError("");refresh();return}if(state.stage==="confirm"){if(state.entry!==state.next){state.next="";state.stage="new";clearEntry();showError(t("security.settingsPinMismatch"));screen.classList.remove("is-shaking");void screen.offsetWidth;screen.classList.add("is-shaking");refresh();return}oldField.value=state.current;newField.value=state.next;confirmField.value=state.entry;showError("");if(formError)formError.textContent="";form.addEventListener("reset",()=>setTimeout(close,450),{once:true});submit.disabled=false;if(form.requestSubmit)form.requestSubmit(submit);else submit.click()}};
+ const append=value=>{if(state.closed||state.entry.length>=4||!/^[0-9]$/.test(value))return;state.entry+=value;showError("");renderBoxes();try{navigator.vibrate?.(8)}catch{}if(state.entry.length===4)advance()};
+ const keyboard=event=>{if(state.closed)return;if(/^[0-9]$/.test(event.key)){event.preventDefault();append(event.key)}else if(event.key==="Backspace"){event.preventDefault();state.entry=state.entry.slice(0,-1);renderBoxes()}else if(event.key==="Escape"){event.preventDefault();close()}};
+ screen.addEventListener("keydown",keyboard);
+ screen.addEventListener("click",event=>{const key=event.target.closest?.("[data-pin-key]");if(key){event.preventDefault();if(key.dataset.pinKey==="delete"){state.entry=state.entry.slice(0,-1);renderBoxes();showError("")}else append(key.dataset.pinKey);return}if(event.target.closest?.("[data-pin-screen-close]")){event.preventDefault();close();return}if(event.target.closest?.("[data-pin-eye]")){state.visible=!state.visible;eye.setAttribute("aria-pressed",String(state.visible));renderBoxes();return}const help=event.target.closest?.('.homa-security-pin-guide [data-action="form-help"]');if(help){event.preventDefault();event.stopPropagation();toggleFinanceHelp(help)}});
+ window.addEventListener("homa:language-change",refresh);window.addEventListener("homa:language-prepared",refresh);
+ const observer=window.MutationObserver?new MutationObserver(()=>{const raw=String(formError?.textContent||"").trim();if(!raw)return;let value=raw;if(/رمز عددی فعلی نادرست/.test(raw))value=t("security.currentPinInvalid");else if(/[\u0600-\u06ff]/.test(raw)&&String(document.documentElement.lang||"fa").split("-")[0]!=="fa")value=t("security.settingsGenericTryAgain");showError(value)}):null;if(observer&&formError)observer.observe(formError,{childList:true,subtree:true,characterData:true});
+ refresh();screen.focus({preventScroll:true});
+}
 })();
 
 window.FINANCE_TRANSLATIONS.push(["روند مالی هفت روز اخیر","Financial trend over the last 7 days","ڕەوتی دارایی لە ٧ ڕۆژی ڕابردوو","الاتجاه المالي خلال آخر ٧ أيام","Son 7 günün finansal eğilimi","Tendencia financiera de los últimos 7 días","Tendance financière des 7 derniers jours","Finanztrend der letzten 7 Tage"]);
