@@ -462,6 +462,41 @@ if(path==="check-email"){
   diagnosticStage="register_password_hash";
   const passwordRecord=await hashPassword(b.password);
   const now=Date.now();
+  if(action==="enable-pin"){
+  const secret=normalizePinDigits(b.secret),confirm=normalizePinDigits(b.confirm);
+  if(!isFourDigitPin(secret))return fail("رمز عددی باید دقیقاً چهار رقم باشد.",400,"secret");
+  if(secret!==confirm)return fail("تکرار رمز عددی یکسان نیست.",400,"confirm");
+  const state=await env.DB.prepare("SELECT method,onboarding_complete FROM user_security WHERE user_id=?").bind(u.id).first();
+  const pinActive=Number(u.security_disabled||0)!==1&&!!(state&&state.method==="pin"&&Number(state.onboarding_complete)===1);
+  if(pinActive)return fail("رمز عددی قبلاً فعال است.",409,"alreadyEnabled");
+  const record=await hashPassword(secret);
+  const writes=await env.DB.batch([
+   env.DB.prepare("INSERT INTO user_security(user_id,method,secret_salt,secret_hash,pin_length,failed_count,locked_until,onboarding_complete,created_at,updated_at) VALUES(?,'pin',?,?,4,0,0,1,?,?) ON CONFLICT(user_id) DO UPDATE SET method='pin',secret_salt=excluded.secret_salt,secret_hash=excluded.secret_hash,pin_length=4,failed_count=0,locked_until=0,onboarding_complete=1,updated_at=excluded.updated_at WHERE (SELECT security_disabled FROM users WHERE id=excluded.user_id)=1 OR user_security.method!='pin' OR user_security.onboarding_complete!=1").bind(u.id,record.passwordSalt,record.passwordHash,now,now),
+   env.DB.prepare("UPDATE users SET security_disabled=0 WHERE id=?").bind(u.id)
+  ]);
+  if(!Number(writes?.[0]?.meta?.changes||0))return fail("رمز عددی قبلاً فعال است.",409,"alreadyEnabled");
+  return json({success:true,configured:true,method:"pin",pinLength:4});
+ }
+ if(action==="disable-pin"){
+  const secret=normalizePinDigits(b.secret);
+  const state=await env.DB.prepare("SELECT method,secret_salt,secret_hash,failed_count,locked_until,onboarding_complete,pin_length FROM user_security WHERE user_id=?").bind(u.id).first();
+  if(!state||state.method!=="pin"||Number(state.onboarding_complete)!==1||Number(u.security_disabled||0)===1)return fail("رمز عددی برای این حساب فعال نیست.",409,"pinNotConfigured");
+  const pinLength=Number(state.pin_length)===6?6:4;
+  if(!new RegExp("^\\d{"+pinLength+"}$").test(secret))return fail("رمز عددی فعلی باید "+pinLength+" رقم باشد.",400,"secret");
+  if(Number(state.locked_until||0)>now)return fail("به‌دلیل تلاش‌های ناموفق، قفل موقتاً بسته است.",429,"rateLimit");
+  const check=await verifyPassword(secret,{password_hash:state.secret_hash,password_salt:state.secret_salt});
+  if(!check.valid){
+   const failures=Number(state.failed_count||0)+1,lockedUntil=failures>=5?now+300000:0;
+   await env.DB.prepare("UPDATE user_security SET failed_count=?,locked_until=?,updated_at=? WHERE user_id=? AND method='pin' AND onboarding_complete=1").bind(failures,lockedUntil,now,u.id).run();
+   return fail("رمز عددی فعلی صحیح نیست.",401,"invalidPin");
+  }
+  await env.DB.batch([
+   env.DB.prepare("DELETE FROM user_webauthn_credentials WHERE user_id=?").bind(u.id),
+   env.DB.prepare("UPDATE users SET security_disabled=1 WHERE id=?").bind(u.id),
+   env.DB.prepare("UPDATE user_security SET failed_count=0,locked_until=0,updated_at=? WHERE user_id=?").bind(now,u.id)
+  ]);
+  return json({success:true,configured:true,method:"none",biometricEnabled:false});
+ }
   diagnosticStage="register_atomic_insert";
   const result=await env.DB.prepare("INSERT INTO users(id,name,email,password_hash,password_salt,country,language,currency,currency_unit,calendar,timezone,week_start,date_locale,number_locale,numbering_system,auth_provider,account_type,business_name,settings_updated_at,verified,created_at) SELECT ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,? WHERE NOT EXISTS (SELECT 1 FROM users WHERE email=?)").bind(u.id,u.name,email,passwordRecord.passwordHash,passwordRecord.passwordSalt,u.country,u.language,u.currency,u.currency_unit,u.calendar,u.timezone,u.week_start,u.date_locale,u.number_locale,u.numbering_system,"password",u.account_type,u.business_name,now,now,email).run();
   if(Number(result?.meta?.changes||0)!==1)return fail("این ایمیل قبلاً ثبت شده است؛ وارد حساب شوید یا رمز خود را بازیابی کنید.",409,"email");
