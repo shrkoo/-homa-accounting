@@ -143,11 +143,17 @@ try{
    spotlight.hidden=false;spotlight.style.left=Math.max(0,r.left-pad)+"px";spotlight.style.top=Math.max(0,r.top-pad)+"px";spotlight.style.width=Math.max(0,Math.min(innerWidth,r.width+pad*2))+"px";spotlight.style.height=Math.max(0,Math.min(innerHeight,r.height+pad*2))+"px";spotlight.style.borderRadius=radius+"px";
    card.classList.remove("is-centered");card.style.transform="translateY(0)";
    const box=card.getBoundingClientRect(),safeTop=12,safeBottom=12+(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--safe-area-inset-bottom"))||0);
-   const below=innerHeight-(r.bottom+pad),above=r.top-pad;
-   if(below>=box.height+safeBottom+8){card.style.top="auto";card.style.bottom="calc(12px + env(safe-area-inset-bottom))"}
-   else if(above>=box.height+safeTop+8){card.style.top="calc(12px + env(safe-area-inset-top))";card.style.bottom="auto"}
-   else if(r.top>innerHeight/2){card.style.top="calc(12px + env(safe-area-inset-top))";card.style.bottom="auto"}
-   else{card.style.top="auto";card.style.bottom="calc(12px + env(safe-area-inset-bottom))"}
+   const below=innerHeight-(r.bottom+pad),above=r.top-pad,canBelow=below>=box.height+safeBottom+8,canAbove=above>=box.height+safeTop+8;
+   if(!canBelow&&!canAbove&&active&&active.repositionedTarget!==target){
+    active.repositionedTarget=target;
+    try{target.scrollIntoView({block:below>=above?"start":"end",inline:"nearest",behavior:"auto"})}catch{}
+    try{requestAnimationFrame(updatePosition)}catch{}
+    return;
+   }
+   if(canBelow){card.style.top="auto";card.style.bottom="calc(12px + env(safe-area-inset-bottom))"}
+   else if(canAbove){card.style.top="calc(12px + env(safe-area-inset-top))";card.style.bottom="auto"}
+   else if(below>=above){card.style.top="auto";card.style.bottom="calc(12px + env(safe-area-inset-bottom))"}
+   else{card.style.top="calc(12px + env(safe-area-inset-top))";card.style.bottom="auto"}
   }catch(error){console.warn("[HomaTour] spotlight fallback",error);try{root.querySelector("[data-tour-spotlight]").hidden=true;root.querySelector("[data-tour-card]").classList.add("is-centered")}catch{}}
  }
  function draw(){
@@ -167,6 +173,7 @@ try{
   const step=tour.steps[active.index];
   try{
    if(step.page&&active.currentPage!==step.page){const existing=document.querySelector(step.target);if(existing)active.currentPage=step.page;else{await navigatePage(step.page);active.currentPage=step.page}}
+   active.repositionedTarget=null;
    active.target=await waitTarget(step.target);
    if(!active)return;
    if(active.target)try{active.resizeObserver?.observe(active.target)}catch{}
