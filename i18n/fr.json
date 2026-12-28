@@ -184,6 +184,7 @@
     "lockTitle": "Verrouillage de sécurité Homa",
     "lockDescription": "Déverrouillez l’application pour continuer.",
     "biometricHint": "L’empreinte digitale utilise le verrouillage propre à votre appareil.",
+    "biometricPinRequired": "Activez d'abord le code PIN numérique.",
     "biometricEnabled": "La connexion par empreinte est activée pour ce compte.",
     "currentPinInvalid": "Le code numérique actuel est incorrect.",
     "pinEnter": "Saisissez votre code numérique à quatre chiffres.",
