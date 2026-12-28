@@ -97,3 +97,113 @@ body.finance-home-active #finance-app-root{
 [class*="sheet-overlay"],[class*="sheet-backdrop"],[class*="guide-overlay"],[class*="guide-modal"]{
   backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
 }
+
+/* Align the legacy authentication and onboarding surfaces with the Homa green palette. */
+:root{
+  --green:#146B4B!important;--lime:#1A7F59!important;--green-line:#BBDCCB!important;
+  --text:#20372A!important;--muted:#66766C!important;--muted-2:#87918B!important;
+  --homa-lime:#146B4B!important;--homa-lime-2:#1A7F59!important;
+  --homa-line:#DCECE2!important;--homa-line-soft:#E3F3EA!important;--homa-text:#20372A!important;
+}
+html,body{background:linear-gradient(180deg,#EAF7F0 0%,#F4FAF6 100%)!important}
+body:before{
+  background:radial-gradient(ellipse at 18% 34%,#fff 0%,transparent 34%),radial-gradient(ellipse at 82% 64%,#1A7F59 0%,transparent 32%),radial-gradient(ellipse at 50% 0%,#F4FAF6 0%,#F4FAF6 58%,transparent 78%)!important;
+  animation:none!important;will-change:auto!important;transform:none!important;
+}
+body:after{background-image:radial-gradient(#1A7F59 .45px,transparent .45px),radial-gradient(ellipse at 50% 25%,transparent 0%,#000 82%)!important}
+.logo-mark,.reset-brand-mark,.welcome-brand-mark,.security-lock-symbol,.security-review-mark,
+.dashboard-meta-icon,.choice-icon{
+  border-color:#BBDCCB!important;background:linear-gradient(145deg,#E3F3EA,#F4FAF6)!important;
+  color:#146B4B!important;box-shadow:0 6px 16px rgba(20,107,75,.12)!important;
+}
+.brand-name,.form-heading h1,.field label,.back-button,.text-link,.switch-line .text-link,
+.regional-preview b,.settings-box h3,.country-trigger,.country-sheet,.sheet-close,
+.sheet-search input,.country-option,.masked-email,.security-eyebrow,.security-lock-card,
+.dashboard-meta-copy>b,.reset-brand-copy strong,.reset-brand-copy small,.reset-brand-secure,
+.google-action,.biometric-toggle{color:#146B4B!important}
+.back-button,.language-trigger,.secondary,.country-trigger,.sheet-close,.country-option,
+.pin-keypad button,.account-choice,.security-method-choice,.google-action{
+  border-color:#D1E8DA!important;background:#F4FAF6!important;
+}
+.input-wrap,.regional-preview,.settings-box,.country-sheet,.security-lock-card,
+.form-card,.premium-security,#account-dashboard{
+  border-color:#DCECE2!important;background:linear-gradient(145deg,#fff,#F4FAF6)!important;
+  color:#20372A!important;box-shadow:0 12px 30px rgba(20,107,75,.08)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.input-wrap:focus-within,.input-wrap input:focus,.input-wrap select:focus,
+.pattern-migration-form input:focus{
+  border-color:#78B895!important;box-shadow:0 0 0 3px rgba(20,107,75,.12)!important;
+}
+.input-wrap input,.input-wrap select,.input-wrap select option,.pattern-migration-form input{color:#20372A!important}
+.remember input:checked,.account-choice.selected:after,.security-method-choice.selected:after,
+.pin-dots i.filled,.security-progress-track i,.auth-resolving-spinner{
+  background:#146B4B!important;border-color:#146B4B!important;color:#fff!important;
+}
+.primary{
+  border-color:#146B4B!important;background:linear-gradient(110deg,#146B4B,#1A7F59)!important;
+  color:#fff!important;box-shadow:0 8px 22px rgba(20,107,75,.20)!important;
+}
+.primary:hover{box-shadow:0 10px 26px rgba(20,107,75,.24)!important}
+.secondary,.language-trigger,.text-link,.country-check{color:#146B4B!important}
+.account-choice.selected,.security-method-choice.selected{
+  border-color:#146B4B!important;background:linear-gradient(145deg,#E3F3EA,#F4FAF6)!important;
+  box-shadow:0 0 0 2px rgba(20,107,75,.10)!important;
+}
+.choice-icon{background:#E3F3EA!important;color:#146B4B!important}
+.pin-keypad button{color:#146B4B!important}
+.pin-keypad button:active{background:#E3F3EA!important}
+.security-lock-overlay{background:rgba(8,24,16,.48)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.security-lock-card{background:#fff!important}
+.security-lock-card.is-scanning .security-lock-symbol:before,
+.security-lock-card.is-scanning .security-lock-symbol:after{border-color:#1A7F59!important}
+.security-lock-card.is-success .security-lock-symbol{background:linear-gradient(145deg,#146B4B,#1A7F59)!important;color:#fff!important}
+#reset-boot-screen{background:linear-gradient(180deg,#EAF7F0,#F4FAF6)!important;color:#146B4B!important}
+#reset-boot-screen .reset-boot-mark{border-color:#BBDCCB!important;background:#E3F3EA!important;color:#146B4B!important;box-shadow:0 8px 20px rgba(20,107,75,.14)!important}
+#onboarding-security .security-stage:not(.hidden){scrollbar-color:#146B4B #EAF7F0!important}
+#onboarding-security .security-stage:not(.hidden)::-webkit-scrollbar-thumb{background:#146B4B!important}
+#onboarding-security .account-choice.selected:after,#onboarding-security .security-method-choice.selected:after{color:#fff!important}
+#welcome-notice.toast-success{border-color:#BBDCCB!important;background:#EAF7F0!important;color:#146B4B!important;box-shadow:0 8px 22px rgba(20,107,75,.12)!important}
+.auth-layout button:focus-visible,.auth-layout input:focus-visible,.auth-layout select:focus-visible{outline-color:#78B895!important}
+#account-dashboard:before,#account-dashboard:after{border-color:#BBDCCB!important;background:linear-gradient(125deg,#ffffff10,transparent 34%,transparent 68%,#1A7F5940)!important}
+.biometric-toggle input{accent-color:#146B4B!important}
+/* One bounded main scroll surface for non-Home finance tabs. */
+body.finance-screen-active #account-dashboard{
+  height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+}
+body.finance-screen-active #finance-app-root{
+  display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;
+  min-height:0!important;max-height:100dvh!important;overflow:hidden!important;
+}
+body.finance-screen-active #finance-app-root>.finance-view{
+  display:block!important;flex:1 1 auto!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+  overscroll-behavior-y:contain!important;-webkit-overflow-scrolling:touch!important;
+  padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important;
+}
+body.finance-screen-active #finance-app-root>.finance-view #finance-accounts-view,
+body.finance-screen-active #finance-app-root>.finance-view #finance-stats-view,
+body.finance-screen-active #finance-app-root>.finance-view .finance-activity-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-goals-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-budget-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-forecast-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-activity-page,
+body.finance-screen-active #finance-app-root>.finance-view .homa-settings-page,
+body.finance-screen-active #finance-app-root>.finance-view .homa-more-page{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+body.finance-screen-active #finance-app-root>.finance-view #finance-stats-view .finance-stats-fx-list{
+  max-height:none!important;overflow:visible!important;
+}
+body.finance-reminders-active #finance-app-root>.finance-view #finance-reminders-view,
+body.finance-reminders-active #finance-app-root>.finance-view #finance-reminders-view .fr-scroll{
+  height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;
+}
+body.finance-screen-active #finance-app-root>.finance-view #finance-accounts-view,
+body.finance-screen-active #finance-app-root>.finance-view #finance-stats-view,
+body.finance-screen-active #finance-app-root>.finance-view .finance-activity-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-goals-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-budget-content,
+body.finance-screen-active #finance-app-root>.finance-view .finance-forecast-content{
+  padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important;
+}
