@@ -5353,3 +5353,41 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-more-info-page.homa-help-center-page input:focus-visible{outline:2px solid #1A7F59!important;outline-offset:2px!important}
 @keyframes homa-help-spin{to{transform:rotate(360deg)}}
 @media(max-width:420px){.homa-more-info-page.homa-help-center-page .homa-help-about-card{flex-wrap:wrap!important}.homa-more-info-page.homa-help-center-page .homa-help-about-card button{width:100%!important}}
+
+/* Non-Persian Activities rows: preserve the title, date, and complete amount. */
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row{
+ display:flex!important;flex-direction:row!important;align-items:center!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .activity-category-icon{
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-copy{
+ display:flex!important;flex:1 1 0%!important;flex-direction:column!important;gap:4px!important;width:auto!important;min-width:0!important;max-width:none!important;overflow:hidden!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-copy>b{
+ display:block!important;flex:0 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-copy>small{
+ display:block!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value{
+ display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:flex-end!important;justify-content:center!important;gap:2px!important;width:auto!important;min-width:max-content!important;max-width:none!important;margin-inline-start:auto!important;overflow:visible!important;direction:ltr!important;text-align:end!important;white-space:nowrap!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value .activity-amount-line{
+ display:inline-flex!important;flex:0 0 auto!important;flex-wrap:nowrap!important;align-items:baseline!important;justify-content:flex-end!important;gap:4px!important;width:max-content!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;white-space:nowrap!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value .activity-amount-line .act-amt{
+ display:inline-block!important;flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value .activity-amount-line .act-amt-unit{
+ display:inline!important;flex:0 0 auto!important;min-width:max-content!important;max-width:none!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;
+}
+html:not([lang^="fa"]) #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value .activity-amount-words{
+ display:block!important;width:100%!important;min-width:0!important;max-width:150px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-page-row .tx-value{
+ direction:ltr!important;text-align:right!important;align-items:flex-end!important;
+}
+#finance-app-root .homa-activities-screen .finance-activity-content{
+ padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important;
+}

@@ -541,3 +541,20 @@ body.fr-form-open .finance-date-picker-backdrop .finance-date-picker-close{width
 #fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;animation:none!important}
 .homa-low-motion #fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){#fr-guide.fr-guide-overlay.finance-help-overlay.finance-guide-modal-overlay{animation:none!important;transition:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}}
+
+/* Keep the localized reminder help pill intact while the heading can shrink. */
+#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head{
+ min-width:0!important;gap:8px!important;box-sizing:border-box!important;
+}
+#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head h2{
+ display:block!important;flex:1 1 auto!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head .fr-sheet-tools{
+ display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:8px!important;min-width:max-content!important;
+}
+#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head .fr-form-help{
+ display:flex!important;flex:0 0 auto!important;width:max-content!important;min-width:84px!important;max-width:none!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;
+}
+#fr-overlay.fr-overlay.fr-overlay.fr-overlay.fr-overlay .fr-sheet-head.fr-sheet-head .fr-form-close{
+ flex:0 0 44px!important;width:44px!important;min-width:44px!important;
+}
