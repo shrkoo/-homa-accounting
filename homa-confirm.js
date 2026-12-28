@@ -34,8 +34,8 @@
    })
   }
   window.homaConfirm=function(message,options){try{return show(message,options||{},false)}catch(error){return Promise.resolve().then(function(){return !!window.confirm(message)})}};
-  window.homaAlert=function(message,options){try{return show(message,options||{},true).then(function(){})}catch(error){return Promise.resolve().then(function(){window.alert(message)})}};
+  window.homaAlert=function(message){try{if(typeof window.HomaToast==="function")window.HomaToast(String(message==null?"":message))}catch(error){}return Promise.resolve()};
  }catch(error){
-  try{window.homaConfirm=function(message){return Promise.resolve().then(function(){return !!window.confirm(message)})};window.homaAlert=function(message){return Promise.resolve().then(function(){window.alert(message)})}}catch(ignore){}
+  try{window.homaConfirm=function(message){return Promise.resolve().then(function(){return !!window.confirm(message)})};window.homaAlert=function(message){try{if(typeof window.HomaToast==="function")window.HomaToast(String(message==null?"":message))}catch(error){}return Promise.resolve()}}catch(ignore){}
  }
 })(window,document);
