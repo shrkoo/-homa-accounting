@@ -3,8 +3,8 @@ const PAIRS={fa:"fa-en",en:"fa-en",ckb:"ar-ckb",ar:"ar-ckb",tr:"es-tr",es:"es-tr
 const lang=()=>String(document.documentElement.lang||"fa").split("-")[0],t=k=>(window.HomaTourI18n?.[lang()]||window.HomaTourI18n?.en||{})[k]||k;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const n=v=>{try{return window.HomaRegional?.formatNumber?.(v,window.HomaRegional.preferences||{})||new Intl.NumberFormat(lang()).format(v)}catch{return String(v)}};
-function loadLocale(){const pair=PAIRS[lang()]||"fa-en";if(promises[pair])return promises[pair];promises[pair]=new Promise(resolve=>{const s=document.createElement("script");s.src="/i18n-tour-"+pair+".js?v=stage1b-20261228";s.async=true;s.onload=()=>resolve(true);s.onerror=()=>resolve(false);document.head.appendChild(s)});return promises[pair]}
-function loadCss(){if(style)return;style=true;const l=document.createElement("link");l.rel="stylesheet";l.href="/finance-tour.css?v=help-redesign-20261228";l.onerror=()=>{style=false};document.head.appendChild(l)}
+function loadLocale(){const pair=PAIRS[lang()]||"fa-en";if(promises[pair])return promises[pair];promises[pair]=new Promise(resolve=>{const s=document.createElement("script");s.src="/i18n-tour-"+pair+".js?v=stage1c-20261228";s.async=true;s.onload=()=>resolve(true);s.onerror=()=>resolve(false);document.head.appendChild(s)});return promises[pair]}
+function loadCss(){if(style)return;style=true;const l=document.createElement("link");l.rel="stylesheet";l.href="/finance-tour.css?v=guide-tour-fix-r4-20261228";l.onerror=()=>{style=false};document.head.appendChild(l)}
 function defs(){return [
 {id:"home",icon:"⌂",title:t("home.title"),desc:t("home.desc"),steps:[
 [".homa-home-balance","home.s1t","home.s1d"],[".homa-home-stats","home.s2t","home.s2d"],[".homa-home-actions","home.s3t","home.s3d"],[".homa-home-tools","home.s4t","home.s4d"]]},
