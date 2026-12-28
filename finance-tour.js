@@ -17,7 +17,48 @@ function storageKey(){const u=window.HomaCurrentUser||{},s=String(u.id||u.email|
 function doneMap(){try{const v=JSON.parse(localStorage.getItem(storageKey())||"{}");return v&&typeof v==="object"?v:{}}catch{return {}}}
 function saveDone(id){try{const v=doneMap();v[id]=true;localStorage.setItem(storageKey(),JSON.stringify(v));return true}catch{return false}}
 function cards(page){try{const host=page.querySelector(".homa-tour-cards");if(!host)return;const done=doneMap();host.innerHTML=defs().map(d=>'<article class="homa-tour-card" data-tour-card="'+d.id+'"><span class="homa-tour-card-icon" aria-hidden="true">'+esc(d.icon)+'</span><div class="homa-tour-card-copy"><b>'+esc(d.title)+'</b><p>'+esc(d.desc)+'</p></div><div class="homa-tour-card-action">'+(done[d.id]?'<span class="homa-tour-complete">'+esc(t("ui.complete"))+'</span><button type="button" class="homa-tour-restart" data-tour-start="'+d.id+'">'+esc(t("ui.again"))+'</button>':'<button type="button" class="homa-tour-start" data-tour-start="'+d.id+'">▶ '+esc(t("ui.start"))+'</button>')+'</div></article>').join("")}catch(e){console.warn("Tour cards fallback",e)}}
-function mount(page){try{if(!page?.isConnected)return;pageRef=page;loadCss();void loadLocale().then(ok=>{if(!ok)return;try{if(!page.isConnected)return;const content=page.querySelector("[data-help-page-content]"),results=content?.querySelector("[data-help-results]");if(!content||!results){setTimeout(()=>mount(page),100);return}let layout=content.querySelector(".homa-tour-layout");if(!layout){layout=document.createElement("div");layout.className="homa-tour-layout";const training=document.createElement("section");training.className="homa-tour-section homa-tour-training";training.innerHTML='<header><h2>'+esc(t("helpPages.trainingTitle"))+'</h2><p>'+esc(t("helpPages.trainingSubtitle"))+'</p>'+(["ar","ckb"].includes(lang())?'<small class="homa-tour-review">'+esc(t("ui.review"))+'</small>':"")+'</header><div class="homa-tour-cards"></div>';const full=document.createElement("section");full.className="homa-tour-section homa-tour-full";full.innerHTML='<header><h2>'+esc(t("full.title"))+'</h2><p>'+esc(t("full.stage"))+'</p></header>';const faq=document.createElement("section");faq.className="homa-tour-section homa-tour-faq";faq.innerHTML='<h2>'+esc(t("faq.title"))+'</h2>';faq.appendChild(results);layout.append(training,faq,full);const search=content.querySelector(".homa-help-search-label"),input=content.querySelector("[data-help-search]");content.insertBefore(layout,search?.nextSibling||results);if(search)layout.insertBefore(search,training);if(input)layout.insertBefore(input,training);if(input&&!input.dataset.tourFilterBound){input.dataset.tourFilterBound="1";input.addEventListener("input",()=>setTimeout(()=>{try{const q=String(input.value||"").trim().toLocaleLowerCase(lang());for(const section of layout.querySelectorAll(".homa-tour-section"))section.hidden=!!q&&!section.textContent.toLocaleLowerCase(lang()).includes(q);layout.querySelectorAll("[data-tour-card]").forEach(card=>card.hidden=!!q&&!card.textContent.toLocaleLowerCase(lang()).includes(q))}catch{}},0))}}cards(page)}catch(e){console.warn("Tour page fallback",e)}})}catch(e){console.warn("Tour mount fallback",e)}}
+function mount(page){
+ try{
+  if(!page?.isConnected)return;
+  pageRef=page;loadCss();
+  const render=()=>{
+   try{
+    if(!page.isConnected)return;
+    const content=page.querySelector("[data-help-page-content]"),results=content?.querySelector("[data-help-results]");
+    if(!content||!results){setTimeout(render,120);return}
+    let layout=content.querySelector(".homa-tour-layout");
+    if(!layout){
+     layout=document.createElement("div");layout.className="homa-tour-layout";
+     const training=document.createElement("section");training.className="homa-tour-section homa-tour-training";
+     const title=t("helpPages.trainingTitle"),subtitle=t("helpPages.trainingSubtitle");
+     training.innerHTML='<header><h2>'+esc(title==="helpPages.trainingTitle"?(lang()==="fa"?"آموزش‌های HomaAi":"HomaAi tutorials"):title)+'</h2><p>'+esc(subtitle==="helpPages.trainingSubtitle"?"Short step-by-step tours of the app.":subtitle)+'</p>'+(["ar","ckb"].includes(lang())?'<small class="homa-tour-review">'+esc(t("ui.review"))+'</small>':"")+'</header><div class="homa-tour-cards"></div>';
+     const full=document.createElement("section");full.className="homa-tour-section homa-tour-full";
+     full.innerHTML='<header><h2>'+esc(t("full.title"))+'</h2><p>'+esc(t("full.stage"))+'</p></header>';
+     const faq=document.createElement("section");faq.className="homa-tour-section homa-tour-faq";
+     faq.innerHTML='<h2>'+esc(t("faq.title"))+'</h2>';faq.appendChild(results);
+     layout.append(training,faq,full);
+     content.insertBefore(layout,content.firstChild);
+     const search=content.querySelector(".homa-help-search-label"),input=content.querySelector("[data-help-search]");
+     if(search)layout.insertBefore(search,faq);
+     if(input)layout.insertBefore(input,faq);
+     if(input&&!input.dataset.tourFilterBound){
+      input.dataset.tourFilterBound="1";
+      input.addEventListener("input",()=>{
+       setTimeout(()=>{try{
+        const q=String(input.value||"").trim().toLocaleLowerCase(lang());
+        layout.querySelectorAll(".homa-tour-section").forEach(section=>{section.hidden=!!q&&!section.textContent.toLocaleLowerCase(lang()).includes(q)});
+        layout.querySelectorAll("[data-tour-card]").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase(lang()).includes(q)});
+       }catch{}},0)
+      })
+     }
+    }
+    cards(page);
+   }catch(e){console.warn("Tour page render fallback",e)}
+  };
+  render();
+  void loadLocale().then(()=>{if(page.isConnected)render()}).catch(()=>{if(page.isConnected)render()});
+ }catch(e){console.warn("Tour mount fallback",e)}
+}
 function tabNow(){return document.querySelector(".homa-personal-nav button.on")?.dataset.action||"settings"}
 function tab(id){document.querySelector('.homa-personal-nav [data-action="'+id+'"]')?.click()}
 function action(id){document.querySelector('[data-action="'+id+'"]')?.click()}
