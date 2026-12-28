@@ -1,7 +1,6 @@
 (()=>{try{"use strict";
 const normalize=value=>String(value??"").normalize("NFKC").replace(/ـ/g,"").replace(/[\u200c\u200d\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").replace(/\u00a0/g," ").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/[أإآ]/g,"ا").replace(/ۀ/g,"ه").replace(/[\s]+/g," ").replace(/\s+([،؛:,.!?؟])/g,"$1").replace(/([،؛:,.!?؟]){2,}/g,"$1").trim();
-function digitSystem(){return ({fa:"arabext",ckb:"arab",ar:"arab",en:"latn",fr:"latn",es:"latn",tr:"latn",de:"latn"})[active]||"latn"}
-function normalizeOutputDigits(value){try{const system=digitSystem();let out=String(value);const numeric=ch=>ch>="۰"&&ch<="۹"?ch.charCodeAt(0)-1776:ch>="٠"&&ch<="٩"?ch.charCodeAt(0)-1632:Number(ch);if(system==="latn"){out=out.replace(/[۰-۹٠-٩]/g,ch=>String(numeric(ch))).replace(/٬/g,",").replace(/٫/g,".").replace(/٪/g,"%").replace(/([0-9])،([0-9])/g,"$1,$2")}else if(system==="arab"||system==="arabext"){const digits=system==="arab"?"٠١٢٣٤٥٦٧٨٩":"۰۱۲۳۴۵۶۷۸۹";out=out.replace(/[0-9۰-۹٠-٩]/g,ch=>digits[numeric(ch)]||ch)}return out}catch{return String(value)}}
+function normalizeOutputDigits(value){try{const regional=window.HomaRegional,prefs=regional?.preferences||{language:active};return typeof regional?.formatDigits==="function"?regional.formatDigits(String(value),prefs):String(value)}catch{return String(value)}}
 
 const locales=["fa","en","fr","ar","es","tr","de","ckb"],textOriginals=new WeakMap(),attributeOriginals=new WeakMap(),ARABIC_LETTERS=/[\u0620-\u064A\u066E-\u06D3\u06D5-\u06EF\u06FA-\u06FC\u0750-\u077F\u08A0-\u08FF]/,DIGITS=/[\d\u0660-\u0669\u06F0-\u06F9]+(?:[,\u066c.\/][\d\u0660-\u0669\u06F0-\u06F9]+)*/g;
 let catalog={},active="fa";
