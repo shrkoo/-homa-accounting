@@ -184,6 +184,7 @@
     "lockTitle": "Homa security lock",
     "lockDescription": "Unlock the app to continue.",
     "biometricHint": "Biometric sign-in uses your device's own screen lock.",
+    "biometricPinRequired": "Enable the numeric PIN first.",
     "biometricEnabled": "Biometric sign-in is enabled for this account.",
     "currentPinInvalid": "The current passcode is incorrect.",
     "pinEnter": "Enter your four-digit passcode.",
