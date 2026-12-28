@@ -39,7 +39,7 @@ try{
   wrapped.__homaHelpWrapped=true;window.HomaMorePageMarkup=wrapped
  }catch(error){console.warn("[Homa help pages] menu hook fallback",error)}}
  function install(){try{
-  loadStyle();const profile=window.HomaProfileFeature;if(profile){legacyGuide=profile.openGuide;profile.openGuide=openGuide;profile.openSupport=openGuide;profile.openAbout=openAbout}
+  loadStyle();const profile=window.HomaProfileFeature;if(profile){legacyGuide=profile.openGuide;profile.openGuide=openGuide;profile.openSupport=openSupport;profile.openAbout=openAbout}
   const ensureAboutRow=()=>{try{const list=document.querySelector(".homa-settings-native-list");if(!list||list.querySelector('[data-homa-settings="about"]'))return;const row=document.createElement("button");row.type="button";row.className="homa-settings-native-row";row.dataset.homaSettings="about";row.innerHTML='<span class="finance-more-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="homa-settings-native-copy"><span class="finance-more-label">'+esc(t("helpPages.about"))+'</span><small class="homa-settings-native-value">'+esc(t("helpPages.aboutSub"))+'</small></span><svg class="finance-more-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';list.appendChild(row)}catch(error){console.warn("[Homa help pages] about row fallback",error)}};
   ensureAboutRow();const settingsObserver=new MutationObserver(ensureAboutRow);settingsObserver.observe(document.body,{childList:true,subtree:true});
   patchMoreMarkup();
@@ -52,7 +52,7 @@ try{
   const menu=target.closest("[data-homa-help-page]");if(menu){event.preventDefault();event.stopPropagation();if(menu.dataset.homaHelpPage==="guide")openGuide();else if(menu.dataset.homaHelpPage==="support")openSupport();else if(menu.dataset.homaHelpPage==="about")openAbout();return}
   const guide=target.closest("[data-homa-open-guide]");if(guide){event.preventDefault();event.stopPropagation();closePage();openGuide();return}
   const item=target.closest(".homa-help-center-page [data-help-item-index]");if(item){const page=item.closest(".homa-help-center-page");if(!page)return;event.preventDefault();event.stopImmediatePropagation();const index=Number(item.dataset.helpItemIndex);page._helpOpenIndex=page._helpOpenIndex===index?-1:index;page.querySelectorAll(".homa-help-question").forEach(article=>{const button=article.querySelector("[data-help-item-index]"),answer=article.querySelector(".homa-help-answer"),open=Number(button?.dataset.helpItemIndex)===page._helpOpenIndex;article.classList.toggle("is-open",open);button?.setAttribute("aria-expanded",String(open));answer?.setAttribute("aria-hidden",String(!open))});decorateFaq(page);return}
-  const oldRoute=target.closest('[data-action="homa-support"]');if(oldRoute){event.preventDefault();event.stopImmediatePropagation();openGuide();return}
+  const oldRoute=target.closest('[data-action="homa-support"]');if(oldRoute){event.preventDefault();event.stopImmediatePropagation();openSupport();return}
  }catch(error){console.warn("[Homa help pages] interaction fallback",error)}},true);
  window.addEventListener("popstate",()=>{try{closePage();if(faqPage&&!faqPage.isConnected){faqObserver?.disconnect();faqObserver=null;faqPage=null}}catch{}});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
