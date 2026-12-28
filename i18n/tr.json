@@ -184,6 +184,7 @@
     "lockTitle": "Homa güvenlik kilidi",
     "lockDescription": "Devam etmek için uygulamanın kilidini açın.",
     "biometricHint": "Parmak izi doğrulaması cihazınızın kendi ekran kilidini kullanır.",
+    "biometricPinRequired": "Önce sayısal PIN'i etkinleştirin.",
     "biometricEnabled": "Bu hesapta parmak iziyle giriş etkin.",
     "currentPinInvalid": "Mevcut sayısal parola yanlış.",
     "pinEnter": "Dört haneli sayısal parolanızı girin.",
