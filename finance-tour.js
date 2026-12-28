@@ -21,11 +21,11 @@ try{
    return selected||"settings";
   }catch{return "settings"}
  };
- const navigate=id=>{try{const node=document.querySelector(navSelector(id));if(node){node.click();return true}return false}catch{return false}};
+ const navigate=id=>{try{if(["home","stats","activity","accounts","settings","goals","budget","forecast","reminders"].includes(id)&&typeof window.HomaNavigateFinanceTab==="function")return !!window.HomaNavigateFinanceTab(id);if(id==="homa-assistant"&&typeof window.HomaOpenAssistant==="function"){window.HomaOpenAssistant();return true}const node=document.querySelector(navSelector(id));if(node){node.click();return true}return false}catch{return false}};
  const waitHome=()=>waitTarget(".homa-personal-home");
  const routeActions={expense:"expense",income:"income",transfer:"transfer-open",checks:"checks",budget:"finance-budget",goals:"finance-goals",forecast:"finance-forecast",reminders:"finance-reminders"};
  async function navigatePage(page){
-  if(["home","stats","activity","accounts","settings","homa-assistant"].includes(page)){navigate(page);return true}
+  if(["home","stats","activity","accounts","settings","goals","budget","forecast","reminders","homa-assistant"].includes(page)){return navigate(page)}
   if(page==="reminder-form"){await navigatePage("reminders");const add=await waitTarget('#finance-reminders-view [data-fr-action="new"]');add?.click();return !!add}
   if(page==="promissory"){await navigatePage("checks");const choice=await waitTarget('#finance-check-form [data-doc-type="promissory"]');choice?.click();return !!choice}
   const action=routeActions[page];if(!action)return false;
@@ -208,4 +208,4 @@ try{
  window.addEventListener("homa:language-prepared",()=>{try{if(active)draw()}catch{}});
  window.__homaTourLoad=Promise.resolve(window.HomaFinanceTour);
 }catch(error){try{console.warn("[HomaTour] engine startup fallback",error);if(typeof window.HomaToast==="function")window.HomaToast("آموزش متوقف شد")}catch{}}
-try{if(!window.__homaStepTourLoad){window.__homaStepTourLoad=new Promise(resolve=>{const x=document.createElement("script");x.src="/homa-step-tour.js?v=step-tour-r2-20261228";x.async=true;x.onload=()=>resolve(window.HomaStepTour||null);x.onerror=()=>resolve(null);document.head.appendChild(x)})}}catch(e){console.warn("[HomaTour] optional step tour load",e)}})();
+})();
