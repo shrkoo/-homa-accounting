@@ -184,6 +184,7 @@
     "lockTitle": "Homa-Sicherheitssperre",
     "lockDescription": "Entsperre die App, um fortzufahren.",
     "biometricHint": "Die Fingerabdruckprüfung verwendet die Gerätesperre deines Geräts.",
+    "biometricPinRequired": "Aktiviere zuerst den numerischen PIN-Code.",
     "biometricEnabled": "Die Anmeldung per Fingerabdruck ist für dieses Konto aktiviert.",
     "currentPinInvalid": "Der aktuelle Zahlencode ist falsch.",
     "pinEnter": "Gib deinen vierstelligen Zahlencode ein.",
