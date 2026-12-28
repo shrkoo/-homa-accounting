@@ -211,7 +211,8 @@
     "settingsClose": "Kapat",
     "settingsPinShow": "PIN’i göster",
     "settingsPinHide": "PIN’i gizle",
-    "settingsPinBackspace": "Son rakamı sil"
+    "settingsPinBackspace": "Son rakamı sil",
+    "settingsBiometricDisabled": "Parmak iziyle giriş kapatıldı."
   },
   "language": {
     "title": "Dil seçin",
