@@ -1,3 +1,5 @@
+window.HOMA_GUIDED_TOURS_ENABLED=false;
+(()=>{try{if(!document.querySelector('script[data-homa-diagnostics]')){const script=document.createElement("script");script.src="/homa-diagnostics.js?v=runtime-diagnostics-20261229";script.async=true;script.dataset.homaDiagnostics="1";document.head.appendChild(script)}}catch{}})();
 const $=s=>document.querySelector(s);
 function alertScopeForView(view=document.body.dataset.authView,state=document.body.dataset.appState){
  if(state==="app")return "app";
