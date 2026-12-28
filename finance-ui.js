@@ -2584,7 +2584,7 @@ function homaHelpOpenPage(kind,existingPage){
    const item=event.target.closest?.("[data-help-item-index]");if(item){event.preventDefault();const index=Number(item.dataset.helpItemIndex);page._helpOpenIndex=page._helpOpenIndex===index?-1:index;const data=page._helpData;const found=data?.categories?.flatMap(c=>c.items||[])[index];if(found)page._helpLastQuestion=found[0];homaHelpRenderResults(page);return}
    const ask=event.target.closest?.("[data-help-ask-ai]");if(ask){event.preventDefault();const data=page._helpData,question=page._helpLastQuestion||data?.categories?.[0]?.items?.[0]?.[0]||"";homaHelpClosePage(page,false);requestAnimationFrame(()=>openFinanceAssistant(question));return}
    const about=event.target.closest?.("[data-help-about-us]");if(about){event.preventDefault();homaHelpClosePage(page,false);requestAnimationFrame(()=>window.HomaProfileFeature?.openAbout?.());return}
-   const help=event.target.closest?.("[data-support-open-help]");if(help){event.preventDefault();homaHelpOpenPage("help",page);return}
+   const help=event.target.closest?.("[data-support-open-help]");if(help){event.preventDefault();homaSettingsHelpCenter();return}
   });
   page.addEventListener("input",event=>{if(event.target.matches?.("[data-help-search]")){page._helpQuery=event.target.value||"";homaHelpRenderResults(page)}});
   page._helpLanguageRefresh=()=>{if(page.isConnected){page._helpLastQuestion="";homaHelpOpenPage(page.dataset.helpKind,page)}};
