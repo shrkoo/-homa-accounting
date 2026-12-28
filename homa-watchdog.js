@@ -13,7 +13,7 @@ de:["Etwas ist schiefgelaufen","Die Seite konnte nicht richtig geladen werden. L
 };
 var card=null,loadTimer=0,errorTimer=0,observer=null;
 function language(){try{var raw=String(document.documentElement.lang||navigator.language||"en").toLowerCase();if(raw.indexOf("ckb")===0||raw.indexOf("ku")===0)return "ckb";var key=raw.slice(0,2);return messages[key]?key:"en"}catch{return "en"}}
-function textLength(){try{var value=String(document.body&&document.body.innerText||"");if(card&&card.isConnected)value=value.replace(String(card.innerText||""),"");return value.replace(/\s/g,"").length}catch{return 0}}
+function textLength(){try{var value=String(document.body&&document.body.innerText||"");document.querySelectorAll("[data-homa-health-toast],#homa-health-panel").forEach(function(node){value=value.replace(String(node.innerText||""),"")});if(card&&card.isConnected)value=value.replace(String(card.innerText||""),"");return value.replace(/\s/g,"").length}catch{return 0}}
 function removeCard(){try{if(observer){observer.disconnect();observer=null}if(card){card.remove();card=null}}catch{}}
 function show(){try{if(card||textLength()>=12||!document.body)return;var m=messages[language()];card=document.createElement("section");card.setAttribute("data-no-i18n","1");card.setAttribute("role","alert");card.style.cssText="position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:20px;background:#F4FAF6;color:#24312B;font:15px/1.7 system-ui,sans-serif;pointer-events:auto";
 var box=document.createElement("div");box.style.cssText="width:min(100%,390px);box-sizing:border-box;padding:24px;border:1px solid #DCECE2;border-radius:20px;background:#fff;text-align:center;box-shadow:0 8px 32px #143b2820";
