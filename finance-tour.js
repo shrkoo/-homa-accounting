@@ -10,6 +10,7 @@ try{
  const navSelector=id=>'.homa-personal-nav [data-action="'+String(id).replace(/["\\]/g,"")+'"]';
  const currentPage=()=>{
   try{
+   if(document.querySelector("#finance-transfer-form"))return "transfer";
    if(document.querySelector(".ff-root"))return "forecast";
    if(document.querySelector(".finance-budget-page"))return "budget";
    if(document.querySelector(".finance-goals-page"))return "goals";
@@ -58,6 +59,12 @@ try{
   {page:"expense",target:'[data-tour="record-amount"]',titleKey:"tour.amount.title",bodyKey:"tour.amount.body"},
   {page:"expense",target:'[data-tour="record-account"]',titleKey:"tour.account.title",bodyKey:"tour.account.body"},
   {page:"expense",target:'[data-tour="record-save"]',titleKey:"tour.save.title",bodyKey:"tour.save.body"}
+ ]},
+ {id:"transfer",titleKey:"tour.transfer.title",icon:"⇄",descriptionKey:"tour.transfer.description",steps:[
+  {page:"transfer",target:'[data-tour="transfer-accounts"]',titleKey:"tour.transfer.accounts.title",bodyKey:"tour.transfer.accounts.body"},
+  {page:"transfer",target:'[data-tour="transfer-amount"]',titleKey:"tour.transfer.amount.title",bodyKey:"tour.transfer.amount.body"},
+  {page:"transfer",target:'[data-tour="transfer-words"]',titleKey:"tour.transfer.words.title",bodyKey:"tour.transfer.words.body"},
+  {page:"transfer",target:'[data-tour="transfer-save"]',titleKey:"tour.transfer.save.title",bodyKey:"tour.transfer.save.body"}
  ]},
  {id:"stats",titleKey:"tour.stats.title",icon:"▥",descriptionKey:"tour.stats.description",steps:[
   {page:"stats",target:'[data-tour="stats-period"]',titleKey:"tour.period.title",bodyKey:"tour.period.body"},
