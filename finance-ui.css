@@ -5291,7 +5291,7 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 
 /* Security settings async feedback */
 .homa-security-pin-row.is-busy{opacity:.78}
-.homa-security-pin-row.is-busy .homa-security-switch::after{content:"";position:absolute;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}
+.homa-security-pin-row.is-busy .homa-security-switch::after{content:"";position:absolute;top:50%;left:50%;margin:-6.5px;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}
 .homa-security-pin-row .homa-security-switch{position:relative}
 .homa-security-biometric-row [aria-busy="true"]{opacity:.72}
 .homa-security-autolock-options button:disabled{opacity:.5!important;pointer-events:none!important}
