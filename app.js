@@ -250,6 +250,27 @@ $("#security-biometric-toggle").addEventListener("change",async e=>{
  catch(err){e.target.checked=securityBiometricEnabled;$("#security-biometric-status").textContent=err.message}
  finally{e.target.disabled=false}
 });
+window.HomaSecuritySettings={
+ getState:()=>api("security",{},"GET"),
+ enablePin:(secret,confirm)=>api("security",{action:"enable-pin",secret,confirm}),
+ disablePin:secret=>api("security",{action:"disable-pin",secret}),
+ async applyState(state){
+  securityConfigured=!!state.configured;securityMethod=state.method||"none";securityBiometricEnabled=!!state.biometricEnabled;securityPinLength=Number(state.pinLength)===6?6:4;
+  setPinDots("security-unlock-dots",securityPinLength);
+  const account=$("#account-settings"),biometric=$("#security-biometric-settings"),toggle=$("#security-biometric-toggle"),status=$("#security-biometric-status");
+  if(account)account.classList.toggle("hidden",!securityConfigured);
+  if(biometric)biometric.classList.toggle("hidden",securityMethod!=="pin");
+  if(toggle)toggle.checked=securityBiometricEnabled;
+  if(status)status.textContent=securityBiometricEnabled?$t("security.biometricEnabled"):$t("security.biometricStatus");
+  await refreshPlatformAuthenticator();
+  return state;
+ },
+ async setBiometric(enabled){
+  if(enabled)await registerDeviceBiometric();
+  else{await api("security",{action:"biometric-remove"});securityBiometricEnabled=false;if($("#security-biometric-toggle"))$("#security-biometric-toggle").checked=false;if($("#security-biometric-status"))$("#security-biometric-status").textContent=$t("security.settingsBiometricDisabled")}
+  return {biometricEnabled:securityBiometricEnabled};
+ }
+};
 $("#security-unlock-biometric").onclick=()=>void unlockWithBiometric();
 const changePinForm=$("#security-change-pin-form");if(changePinForm)changePinForm.addEventListener("submit",async e=>{e.preventDefault();const error=$("#security-change-pin-error"),oldPin=normalizePinDigits($("#security-old-pin").value),newPin=normalizePinDigits($("#security-new-pin").value),confirmPin=normalizePinDigits($("#security-confirm-pin").value);error.textContent="";if(!/^\d{4}(?:\d{2})?$/.test(oldPin)||!validFourDigitPin(newPin)){error.textContent=$t("security.pinMismatch");return}if(newPin!==confirmPin){error.textContent=$t("security.pinMismatch");return}const button=changePinForm.querySelector('button[type="submit"]');button.disabled=true;try{await api("security",{action:"change-pin",oldPin,newPin,confirmPin});changePinForm.reset();message($t("security.pinReset"),null,[],"success")}catch(err){error.textContent=err.status===401?$t("security.currentPinInvalid"):localizedAuthError(err.message)||$t("errors.generic")}finally{button.disabled=false}});
 const autoLockSelect=$("#security-auto-lock");if(autoLockSelect){try{autoLockSelect.value=String(localStorage.getItem("homa-security-auto-lock")??"60000")}catch{}autoLockSelect.addEventListener("change",()=>{try{localStorage.setItem("homa-security-auto-lock",autoLockSelect.value);message($t("messages.saved"),null,[],"success")}catch{message("ذخیره تنظیمات روی این دستگاه ممکن نیست.",null,[],"error")}})}
