@@ -211,7 +211,8 @@
     "settingsClose": "Schließen",
     "settingsPinShow": "PIN anzeigen",
     "settingsPinHide": "PIN ausblenden",
-    "settingsPinBackspace": "Letzte Ziffer löschen"
+    "settingsPinBackspace": "Letzte Ziffer löschen",
+    "settingsBiometricDisabled": "Die Anmeldung per Fingerabdruck ist deaktiviert."
   },
   "language": {
     "title": "Sprache auswählen",
