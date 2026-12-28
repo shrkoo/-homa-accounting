@@ -2570,13 +2570,13 @@ function homaHelpOpenPage(kind,existingPage){
    const help=event.target.closest?.("[data-support-open-help]");if(help){event.preventDefault();homaHelpOpenPage("help",page);return}
   });
   page.addEventListener("input",event=>{if(event.target.matches?.("[data-help-search]")){page._helpQuery=event.target.value||"";homaHelpRenderResults(page)}});
-  page._helpLanguageRefresh=()=>{if(page.isConnected)homaHelpOpenPage(page.dataset.helpKind,page)};
+  page._helpLanguageRefresh=()=>{if(page.isConnected){page._helpLastQuestion="";homaHelpOpenPage(page.dataset.helpKind,page)}};
   window.addEventListener("homa:language-change",page._helpLanguageRefresh);window.addEventListener("homa:language-prepared",page._helpLanguageRefresh);
  }
  const lang=homaHelpLanguage(),boot=homaHelpBoot[lang]||homaHelpBoot.en;
  homaHelpPageMarkup(page,lang,kind==="support"?boot.support:boot.title);
  page._helpData=null;page._helpLoadToken=(page._helpLoadToken||0)+1;const token=page._helpLoadToken;
- void homaHelpLoad(lang).then(data=>{if(!page.isConnected||page._helpLoadToken!==token||homaHelpLanguage()!==lang)return;page._helpData=data;page._helpQuery=page._helpQuery||"";if(kind==="support")homaHelpRenderSupport(page,data);else homaHelpRenderCenter(page,data)}).catch(()=>{if(!page.isConnected||page._helpLoadToken!==token)return;const content=page.querySelector("[data-help-page-content]");if(content)content.innerHTML='<div class="homa-help-load-error" role="alert"><span>'+esc(boot.error)+'</span><button type="button" data-help-retry>'+esc(boot.retry)+'</button></div>'});
+ void homaHelpLoad(lang).then(data=>{if(!page.isConnected||page._helpLoadToken!==token||homaHelpLanguage()!==lang)return;page._helpData=data;page._helpQuery=page._helpQuery||"";if(Number.isInteger(page._helpOpenIndex)&&page._helpOpenIndex>=0){const opened=data.categories?.flatMap(c=>c.items||[])[page._helpOpenIndex];if(opened)page._helpLastQuestion=opened[0]}if(kind==="support")homaHelpRenderSupport(page,data);else homaHelpRenderCenter(page,data)}).catch(()=>{if(!page.isConnected||page._helpLoadToken!==token)return;const content=page.querySelector("[data-help-page-content]");if(content)content.innerHTML='<div class="homa-help-load-error" role="alert"><span>'+esc(boot.error)+'</span><button type="button" data-help-retry>'+esc(boot.retry)+'</button></div>'});
  return page;
 }
 function homaHelpClosePage(page,fromPop){
@@ -2587,7 +2587,7 @@ function homaHelpRenderResults(page){
  const lang=page.dataset.helpLanguage||"en",query=String(page._helpQuery||"").trim().toLocaleLowerCase(lang),rows=[];let index=0;
  for(const category of data.categories||[]){const items=[];for(const pair of category.items||[]){const q=String(pair[0]||""),a=String(pair[1]||""),match=!query||(q+" "+a).toLocaleLowerCase(lang).includes(query);if(match)items.push({q,a,index});index++}if(items.length)rows.push({title:category.title,items})}
  if(!rows.length){content.innerHTML='<div class="homa-help-empty" role="status">'+esc(data.ui.noResults)+'</div>';return}
- content.innerHTML=rows.map(category=>'<section class="homa-help-category"><h2>'+esc(category.title)+'</h2>'+category.items.map(item=>{const open=page._helpOpenIndex===item.index;return '<article class="homa-help-question'+(open?' is-open':'')+'"><button type="button" data-help-item-index="'+item.index+'" aria-expanded="'+String(open)+'" aria-controls="homa-help-answer-'+item.index+'"><span>'+esc(item.q)+'</span><i aria-hidden="true">⌄</i></button><div class="homa-help-answer" id="homa-help-answer-'+item.index+'" '+(open?'':'hidden')+'><p>'+esc(item.a)+'</p></div></article>'}).join("")+'</section>').join("");
+ content.innerHTML=rows.map(category=>'<section class="homa-help-category"><h2>'+esc(category.title)+'</h2>'+category.items.map(item=>{const open=page._helpOpenIndex===item.index;return '<article class="homa-help-question'+(open?' is-open':'')+'"><button type="button" data-help-item-index="'+item.index+'" aria-expanded="'+String(open)+'" aria-controls="homa-help-answer-'+item.index+'"><span>'+esc(item.q)+'</span><i aria-hidden="true">⌄</i></button><div class="homa-help-answer" id="homa-help-answer-'+item.index+'" aria-hidden="'+String(!open)+'"><p>'+esc(item.a)+'</p></div></article>'}).join("")+'</section>').join("");
 }
 function homaHelpRenderCenter(page,data){
  const ui=data.ui,aboutVersion=t("settingsDialogs.versionOne")||"1.0",content=page.querySelector("[data-help-page-content]");if(!content)return;
