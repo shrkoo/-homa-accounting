@@ -1,7 +1,7 @@
 (()=>{"use strict";try{
  if(window.__HomaTextGuidesInstalled)return;window.__HomaTextGuidesInstalled=true;
  const topics=["auth-register","auth-forgot","auth-security","core-home","core-accounts","core-activities","core-expense","core-income","money-transfer","money-documents","money-budget","money-goals","money-forecast","money-reminders","more-stats","more-assistant","more-settings"];
- const tours={"core-home":"home","core-accounts":"accounts","core-activities":"activity","core-expense":"record","core-income":"record","money-transfer":"record","money-documents":"checks","money-budget":"budget","money-goals":"goals","money-forecast":"forecast","money-reminders":"reminders","more-stats":"stats","more-assistant":"assistant","more-settings":"settings"};
+ const tours={"core-home":"home","core-accounts":"accounts","core-activities":"activity","core-expense":"record","core-income":"record","money-transfer":"transfer","money-documents":"checks","money-budget":"budget","money-goals":"goals","money-forecast":"forecast","money-reminders":"reminders","more-stats":"stats","more-assistant":"assistant","more-settings":"settings"};
  const lang=()=>String(document.documentElement.lang||"fa").split("-")[0].toLowerCase();
  const tr=key=>{try{const e=window.HomaUiI18nKeys?.[key];if(e)return e[lang()]||e.en||e.fa||key;const v=window.HomaI18n?.t?.(key,lang());return typeof v==="string"&&v!==key?v:key}catch{return key}};
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
