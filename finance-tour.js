@@ -8,14 +8,101 @@ try{
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const number=v=>{try{return window.HomaRegional?.formatDigits?.(String(v),window.HomaRegional.preferences)||new Intl.NumberFormat(lang()).format(v)}catch{return String(v)}};
  const navSelector=id=>'.homa-personal-nav [data-action="'+String(id).replace(/["\\]/g,"")+'"]';
- const currentPage=()=>document.querySelector(".homa-personal-nav button.on")?.dataset.action||"settings";
+ const currentPage=()=>{
+  try{
+   if(document.querySelector(".ff-root"))return "forecast";
+   if(document.querySelector(".finance-budget-page"))return "budget";
+   if(document.querySelector(".finance-goals-page"))return "goals";
+   if(document.querySelector("#finance-reminders-view"))return "reminders";
+   if(document.querySelector("#finance-stats-view"))return "stats";
+   if(document.querySelector("#finance-accounts-view:not(.ff-root)"))return "accounts";
+   if(document.body.classList.contains("finance-activity-active"))return "activity";
+   const selected=document.querySelector(".homa-personal-nav button.on")?.dataset.action;
+   return selected||"settings";
+  }catch{return "settings"}
+ };
  const navigate=id=>{try{const node=document.querySelector(navSelector(id));if(node){node.click();return true}return false}catch{return false}};
- const tours=[{id:"home",titleKey:"tour.home.title",icon:"⌂",descriptionKey:"tour.home.description",steps:[
+ const waitHome=()=>waitTarget(".homa-personal-home");
+ const routeActions={expense:"expense",income:"income",transfer:"transfer-open",checks:"checks",budget:"finance-budget",goals:"finance-goals",forecast:"finance-forecast",reminders:"finance-reminders"};
+ async function navigatePage(page){
+  if(["home","stats","activity","accounts","settings","homa-assistant"].includes(page)){navigate(page);return true}
+  if(page==="reminder-form"){await navigatePage("reminders");const add=await waitTarget('#finance-reminders-view [data-fr-action="new"]');add?.click();return !!add}
+  if(page==="promissory"){await navigatePage("checks");const choice=await waitTarget('#finance-check-form [data-doc-type="promissory"]');choice?.click();return !!choice}
+  const action=routeActions[page];if(!action)return false;
+  if(currentPage()!=="home")navigate("home");
+  await waitHome();
+  const button=document.querySelector('[data-action="'+action+'"]');if(button){button.click();return true}
+  return false
+ }
+ const tours=[
+ {id:"home",titleKey:"tour.home.title",icon:"⌂",descriptionKey:"tour.home.description",steps:[
   {page:"home",target:'[data-tour="home-balance-eye"]',titleKey:"tour.home.step1.title",bodyKey:"tour.home.step1.body"},
   {page:"home",target:'[data-tour="home-stats"]',titleKey:"tour.home.step2.title",bodyKey:"tour.home.step2.body"},
   {page:"home",target:'[data-tour="home-actions"]',titleKey:"tour.home.step3.title",bodyKey:"tour.home.step3.body"},
   {page:"home",target:'[data-tour="home-assistant"]',titleKey:"tour.home.step4.title",bodyKey:"tour.home.step4.body"}
- ]}];
+ ]},
+ {id:"activity",titleKey:"tour.activity.title",icon:"≡",descriptionKey:"tour.activity.description",steps:[
+  {page:"activity",target:'[data-tour="activity-search"]',titleKey:"tour.search.title",bodyKey:"tour.search.body"},
+  {page:"activity",target:'[data-tour="activity-filters"]',titleKey:"tour.filters.title",bodyKey:"tour.filters.body"},
+  {page:"activity",target:'[data-tour="activity-row"]',titleKey:"tour.row.title",bodyKey:"tour.row.body"},
+  {page:"activity",target:'[data-tour="activity-add"]',titleKey:"tour.add.title",bodyKey:"tour.add.body"}
+ ]},
+ {id:"accounts",titleKey:"tour.accounts.title",icon:"▣",descriptionKey:"tour.accounts.description",steps:[
+  {page:"accounts",target:'[data-tour="accounts-total"]',titleKey:"tour.total.title",bodyKey:"tour.total.body"},
+  {page:"accounts",target:'[data-tour="accounts-list"]',titleKey:"tour.list.title",bodyKey:"tour.list.body"},
+  {page:"accounts",target:'[data-tour="accounts-menu"]',titleKey:"tour.menu.title",bodyKey:"tour.menu.body"},
+  {page:"accounts",target:'[data-tour="accounts-add"]',titleKey:"tour.addAccount.title",bodyKey:"tour.addAccount.body"}
+ ]},
+ {id:"record",titleKey:"tour.record.title",icon:"＋",descriptionKey:"tour.record.description",steps:[
+  {page:"expense",target:'[data-tour="record-type"]',titleKey:"tour.type.title",bodyKey:"tour.type.body"},
+  {page:"expense",target:'[data-tour="record-amount"]',titleKey:"tour.amount.title",bodyKey:"tour.amount.body"},
+  {page:"expense",target:'[data-tour="record-account"]',titleKey:"tour.account.title",bodyKey:"tour.account.body"},
+  {page:"expense",target:'[data-tour="record-save"]',titleKey:"tour.save.title",bodyKey:"tour.save.body"}
+ ]},
+ {id:"stats",titleKey:"tour.stats.title",icon:"▥",descriptionKey:"tour.stats.description",steps:[
+  {page:"stats",target:'[data-tour="stats-period"]',titleKey:"tour.period.title",bodyKey:"tour.period.body"},
+  {page:"stats",target:'[data-tour="stats-chart"]',titleKey:"tour.chart.title",bodyKey:"tour.chart.body"},
+  {page:"stats",target:'[data-tour="stats-trend"]',titleKey:"tour.trend.title",bodyKey:"tour.trend.body"}
+ ]},
+ {id:"budget",titleKey:"tour.budget.title",icon:"◔",descriptionKey:"tour.budget.description",steps:[
+  {page:"budget",target:'[data-tour="budget-overview"]',titleKey:"tour.overview.title",bodyKey:"tour.overview.body"},
+  {page:"budget",target:'[data-tour="budget-categories"]',titleKey:"tour.categories.title",bodyKey:"tour.categories.body"},
+  {page:"budget",target:'[data-tour="budget-manage"]',titleKey:"tour.manage.title",bodyKey:"tour.manage.body"}
+ ]},
+ {id:"goals",titleKey:"tour.goals.title",icon:"◎",descriptionKey:"tour.goals.description",steps:[
+  {page:"goals",target:'[data-tour="goals-overview"]',titleKey:"tour.goal.title",bodyKey:"tour.goal.body"},
+  {page:"goals",target:'[data-tour="goals-list"]',titleKey:"tour.goalsList.title",bodyKey:"tour.goalsList.body"},
+  {page:"goals",target:'[data-tour="goals-add"]',titleKey:"tour.addGoal.title",bodyKey:"tour.addGoal.body"}
+ ]},
+ {id:"forecast",titleKey:"tour.forecast.title",icon:"↗",descriptionKey:"tour.forecast.description",steps:[
+  {page:"forecast",target:'[data-tour="forecast-ranges"]',titleKey:"tour.ranges.title",bodyKey:"tour.ranges.body"},
+  {page:"forecast",target:'[data-tour="forecast-chart"]',titleKey:"tour.forecastChart.title",bodyKey:"tour.forecastChart.body"},
+  {page:"forecast",target:'[data-tour="forecast-goals"]',titleKey:"tour.forecastGoals.title",bodyKey:"tour.forecastGoals.body"}
+ ]},
+ {id:"reminders",titleKey:"tour.reminders.title",icon:"◷",descriptionKey:"tour.reminders.description",steps:[
+  {page:"reminders",target:'[data-tour="reminders-tabs"]',titleKey:"tour.tabs.title",bodyKey:"tour.tabs.body"},
+  {page:"reminders",target:'[data-tour="reminders-list"]',titleKey:"tour.remindersList.title",bodyKey:"tour.remindersList.body"},
+  {page:"reminders",target:'[data-tour="reminders-add"]',titleKey:"tour.newReminder.title",bodyKey:"tour.newReminder.body"},
+  {page:"reminder-form",target:'[data-tour="reminder-form-date"]',titleKey:"tour.reminderDate.title",bodyKey:"tour.reminderDate.body"}
+ ]},
+ {id:"settings",titleKey:"tour.settings.title",icon:"⚙",descriptionKey:"tour.settings.description",steps:[
+  {page:"settings",target:'[data-tour="settings-profile"]',titleKey:"tour.profile.title",bodyKey:"tour.profile.body"},
+  {page:"settings",target:'[data-tour="settings-notifications"]',titleKey:"tour.notifications.title",bodyKey:"tour.notifications.body"},
+  {page:"settings",target:'[data-tour="settings-financial"]',titleKey:"tour.financial.title",bodyKey:"tour.financial.body"},
+  {page:"settings",target:'[data-tour="settings-language"]',titleKey:"tour.language.title",bodyKey:"tour.language.body"}
+ ]},
+ {id:"assistant",titleKey:"tour.assistant.title",icon:"✦",descriptionKey:"tour.assistant.description",steps:[
+  {page:"homa-assistant",target:'[data-tour="assistant-prompts"]',titleKey:"tour.prompts.title",bodyKey:"tour.prompts.body"},
+  {page:"homa-assistant",target:'[data-tour="assistant-question"]',titleKey:"tour.question.title",bodyKey:"tour.question.body"},
+  {page:"homa-assistant",target:'[data-tour="assistant-send"]',titleKey:"tour.send.title",bodyKey:"tour.send.body"}
+ ]},
+ {id:"checks",titleKey:"tour.checks.title",icon:"▤",descriptionKey:"tour.checks.description",steps:[
+  {page:"checks",target:'[data-tour="checks-type"]',titleKey:"tour.docType.title",bodyKey:"tour.docType.body"},
+  {page:"checks",target:'[data-tour="checks-amount"]',titleKey:"tour.amount.title",bodyKey:"tour.amount.body"},
+  {page:"checks",target:'[data-tour="checks-due"]',titleKey:"tour.dueDate.title",bodyKey:"tour.dueDate.body"},
+  {page:"checks",target:'[data-tour="checks-save"]',titleKey:"tour.save.title",bodyKey:"tour.save.body"}
+ ]}
+];
  let active=null;
  const userId=()=>{const u=window.HomaCurrentUser||{};return String(u.id||u.user_id||u.email||"guest")};
  const storageKey=()=>"homa-tour-done:"+userId();
@@ -72,7 +159,7 @@ try{
   const tour=tours.find(x=>x.id===active.id);if(!tour)return stop();
   const step=tour.steps[active.index];
   try{
-   if(step.page&&currentPage()!==step.page)navigate(step.page);
+   if(step.page&&active.currentPage!==step.page){const existing=document.querySelector(step.target);if(existing)active.currentPage=step.page;else{await navigatePage(step.page);active.currentPage=step.page}}
    active.target=await waitTarget(step.target);
    if(!active)return;
    if(active.target)try{active.resizeObserver?.observe(active.target)}catch{}
@@ -88,7 +175,9 @@ try{
    try{a.resizeObserver?.disconnect()}catch{}
    if(a.frame)cancelAnimationFrame(a.frame);
    a.root?.remove();
-   if(a.originalPage)navigate(a.originalPage);
+   if(["expense","income","transfer","checks","promissory"].includes(a.currentPage))document.querySelector(".finance-sheet .sheet-x")?.click();
+   if(a.currentPage==="reminder-form")document.querySelector("#fr-overlay [data-fr-action='cancel']")?.click();
+   if(a.originalPage)void navigatePage(a.originalPage);
    if(a.historyPushed&&!fromBack&&history.state?.homaTourV2)history.back();
   }catch(error){console.warn("[HomaTour] stop fallback",error)}
  }
@@ -97,7 +186,7 @@ try{
    const tour=tours.find(x=>x.id===id);if(!tour)return false;
    if(active)stop();
    const originalPage=currentPage();closeHub();
-   active={id,index:0,originalPage,root:makeLayer(),target:null,frame:0,historyPushed:false};
+   active={id,index:0,originalPage,currentPage:null,root:makeLayer(),target:null,frame:0,historyPushed:false};
    const a=active;
    a.reposition=()=>updatePosition();
    a.keydown=e=>{if(e.key==="Escape"||e.key==="Backspace"){e.preventDefault();stop()}};

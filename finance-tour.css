@@ -43,3 +43,5 @@
 .homa-tour-hub-done{color:#146B4B;font-size:10px;font-weight:900}
 body.homa-tour-hub-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.homa-tour-v2-spotlight,.homa-tour-v2-card{transition:none!important}}
+
+.finance-tour-popup-start{display:flex;align-items:center;justify-content:center;width:100%;min-height:46px;margin:10px 0;padding:10px 14px;border:0;border-radius:14px;background:linear-gradient(135deg,#146B4B,#1A7F59);color:#fff;font-size:13px;font-weight:850;cursor:pointer}
