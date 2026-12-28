@@ -2,6 +2,7 @@
 let timer=0;
 const visible=el=>{try{if(!el||!el.isConnected||el.hidden||el.getAttribute("aria-hidden")==="true")return false;const s=getComputedStyle(el),r=el.getBoundingClientRect();return s.display!=="none"&&s.visibility!=="hidden"&&Number(s.opacity)!==0&&r.width>0&&r.height>0}catch{return false}};
 function unlock(){try{
+if(document.body?.dataset.appState==="locked")return;
 const lock=document.getElementById("security-lock-overlay");if(lock){lock.classList.add("hidden");lock.setAttribute("aria-hidden","true");lock.style.removeProperty("pointer-events")}
 document.querySelectorAll(".homa-tour-v2-layer,.homa-tour-overlay,.homa-tour-hub,.homa-tour-offer,.homa-tour-unavailable-toast").forEach(node=>node.remove());
 for(const el of [document.documentElement,document.body]){if(!el)continue;for(const prop of ["overflow","overflow-y","position","touch-action","pointer-events"])try{el.style.removeProperty(prop)}catch{}}
