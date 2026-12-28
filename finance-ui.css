@@ -5288,3 +5288,13 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-settings-overlay.homa-settings-overlay.homa-security-settings-overlay .homa-security-autolock-options button{min-width:0!important;padding-inline:2px!important;font-size:13px!important;line-height:1.25!important;white-space:normal!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
 #homa-security-pin-screen#homa-security-pin-screen{z-index:2147483647!important}
 @media(max-width:380px){.homa-settings-overlay.homa-settings-overlay.homa-security-settings-overlay .homa-security-autolock-options button{font-size:12px!important;line-height:1.2!important;padding-inline:1px!important}}
+
+/* Security settings async feedback */
+.homa-security-pin-row.is-busy{opacity:.78}
+.homa-security-pin-row.is-busy .homa-security-switch::after{content:"";position:absolute;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}
+.homa-security-pin-row .homa-security-switch{position:relative}
+.homa-security-biometric-row [aria-busy="true"]{opacity:.72}
+.homa-security-autolock-options button:disabled{opacity:.5!important;pointer-events:none!important}
+.homa-security-pin-screen.is-busy .homa-security-pin-keypad{opacity:.62;pointer-events:none}
+.homa-security-pin-screen[aria-busy="true"] .homa-security-pin-error{color:#B4452F}
+@keyframes homa-security-spin{to{transform:rotate(360deg)}}
