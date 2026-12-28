@@ -211,7 +211,8 @@
     "settingsClose": "Fermer",
     "settingsPinShow": "Afficher le code PIN",
     "settingsPinHide": "Masquer le code PIN",
-    "settingsPinBackspace": "Supprimer le dernier chiffre"
+    "settingsPinBackspace": "Supprimer le dernier chiffre",
+    "settingsBiometricDisabled": "La connexion par empreinte digitale est désactivée."
   },
   "language": {
     "title": "Choisir une langue",
