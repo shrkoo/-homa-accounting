@@ -1775,7 +1775,7 @@ function toggleFinanceHelp(trigger){
  const mounted=financeMountCachedGuide(overlay);registerFinanceHelpBack(mounted);mounted.querySelector(".finance-help-close")?.focus({preventScroll:true});
 }
 
-window.addEventListener("homa:language-change",()=>{const active=document.querySelector('.finance-help-overlay[data-help-key="security"]');if(!active)return;active.remove();const trigger=document.querySelector('#homa-settings-overlay [data-help-key="security"]');if(trigger)toggleFinanceHelp(trigger)});
+const refreshSecurityGuideLocale=()=>{const active=document.querySelector('.finance-help-overlay[data-help-key="security"]');if(!active)return;active.remove();const trigger=document.querySelector('#homa-settings-overlay [data-help-key="security"]');if(trigger)toggleFinanceHelp(trigger)};window.addEventListener("homa:language-change",refreshSecurityGuideLocale);window.addEventListener("homa:language-prepared",refreshSecurityGuideLocale);
 
 let financeGoalsGuideHistoryOpen=false;
 window.addEventListener("popstate",()=>{if(financeGoalsGuideHistoryOpen){financeGoalsGuideHistoryOpen=false;document.querySelector('.finance-guide-modal-overlay[data-guide-kind="goals"]')?.remove()}});
