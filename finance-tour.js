@@ -175,7 +175,7 @@ try{
    try{a.resizeObserver?.disconnect()}catch{}
    if(a.frame)cancelAnimationFrame(a.frame);
    a.root?.remove();
-   if(["expense","income","transfer","checks","promissory"].includes(a.currentPage))document.querySelector(".finance-sheet .sheet-x")?.click();
+   if(["expense","income","transfer","checks","promissory","homa-assistant"].includes(a.currentPage))document.querySelector(".finance-sheet .sheet-x")?.click();
    if(a.currentPage==="reminder-form")document.querySelector("#fr-overlay [data-fr-action='cancel']")?.click();
    if(a.originalPage)void navigatePage(a.originalPage);
    if(a.historyPushed&&!fromBack&&history.state?.homaTourV2)history.back();
