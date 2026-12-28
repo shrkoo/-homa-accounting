@@ -5385,3 +5385,27 @@ body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-pag
 #finance-stats-view .finance-stats-chart-section .finance-stats-bars-svg{display:block!important;flex:0 0 100px!important;width:100%!important;min-width:0!important;max-width:100%!important;height:100px!important;min-height:100px!important;max-height:100px!important;overflow:visible!important;box-sizing:border-box!important}
 #finance-stats-view .finance-stats-chart-section .finance-stats-bar-labels{flex:0 0 16px!important;width:100%!important;min-width:0!important;height:16px!important;min-height:16px!important;max-height:16px!important;overflow:visible!important;box-sizing:border-box!important}
 #finance-stats-view .finance-stats-chart-section .finance-stats-bars-caption{flex:0 0 auto!important;max-width:100%!important;margin:3px 0 0!important;overflow-wrap:anywhere!important}
+
+/* Homa Help page polish */
+.homa-more-info-page.homa-help-center-page .homa-help-page-content{width:min(100%,760px);margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box}
+.homa-help-center-page .homa-help-search{width:100%;min-height:46px;border:1px solid #d5e9dd;border-radius:14px;background:#fff;padding:10px 14px;color:#183d2d;box-sizing:border-box;font:500 13px/1.6 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-search-label{display:block;margin:0 3px 8px;color:#315b45;font:700 12px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-category{margin:18px 0 0}
+.homa-help-center-page .homa-help-category>h2{display:flex;align-items:center;gap:8px;margin:0 3px 10px;color:#146b4b;font:800 14px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-category>h2 span{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:9px;background:#eaf7f0;color:#1a7f59}
+.homa-help-center-page .homa-help-question{margin:0 0 9px;border:1px solid #e1eee6;border-radius:15px;background:#fff;box-shadow:0 3px 12px #163c2810;overflow:hidden}
+.homa-help-center-page .homa-help-question>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;padding:12px 14px;border:0;background:transparent;color:#1b3d2c;text-align:start;font:700 12px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-question>button i{flex:0 0 auto;color:#1a7f59;font-style:normal;transition:transform .22s ease}
+.homa-help-center-page .homa-help-question.is-open>button i{transform:rotate(180deg)}
+.homa-help-center-page .homa-help-answer{display:grid;grid-template-rows:0fr;padding:0 14px;transition:grid-template-rows .24s ease,padding .24s ease}
+.homa-help-center-page .homa-help-question.is-open .homa-help-answer{grid-template-rows:1fr;padding:0 14px 14px}
+.homa-help-center-page .homa-help-answer-inner{min-height:0;overflow:hidden}
+.homa-help-center-page .homa-help-answer p{margin:0;color:#365445;white-space:pre-line;font:500 12px/2 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-tip{display:flex;align-items:flex-start;gap:8px;margin:10px 0;padding:9px 11px;border-radius:11px;background:#eaf7f0;color:#245b40;font:500 11px/1.9 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-tip b{flex:0 0 auto;color:#146b4b;font-weight:800}
+.homa-help-center-page .homa-help-ai-question{display:block;width:100%;min-height:39px;margin:8px 0 0;border:1px solid #cfe7d8;border-radius:11px;background:#f5fbf7;color:#146b4b;font:700 11px/1.7 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-slogan-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;margin:24px 0 4px;padding:19px 14px;border:1px solid #d7eadf;border-radius:17px;background:#f4faf6;text-align:center}
+.homa-help-center-page .homa-help-slogan-card img{width:42px;height:42px;object-fit:contain}
+.homa-help-center-page .homa-help-slogan-card p{margin:0;color:#146b4b;font:800 13px/1.9 Vazirmatn,Tahoma,sans-serif}
+.homa-help-center-page .homa-help-empty{margin:18px 0;padding:16px;border-radius:13px;background:#f4faf6;color:#557363;text-align:center;font:500 12px/1.8 Vazirmatn,Tahoma,sans-serif}
+@media(prefers-reduced-motion:reduce){.homa-help-center-page .homa-help-answer,.homa-help-center-page .homa-help-question>button i{transition:none}}

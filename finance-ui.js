@@ -2549,84 +2549,19 @@ function homaSecurityOpenPinScreen(settingsOverlay,mode="change"){
  refresh();screen.focus({preventScroll:true});
 }
 
-const homaHelpBoot={
- fa:{title:"راهنما",support:"پشتیبانی",loading:"راهنما در حال آماده‌شدن است…",retry:"بارگذاری دوباره",back:"بازگشت",error:"بارگذاری راهنما انجام نشد."},
- en:{title:"Help Center",support:"Support",loading:"Getting the Help Center ready…",retry:"Try again",back:"Back",error:"The Help Center could not load."},
- fr:{title:"Centre d'aide",support:"Assistance",loading:"Préparation du centre d’aide…",retry:"Réessayer",back:"Retour",error:"Le centre d’aide n’a pas pu se charger."},
- de:{title:"Hilfe-Center",support:"Support",loading:"Hilfe-Center wird vorbereitet…",retry:"Erneut versuchen",back:"Zurück",error:"Das Hilfe-Center konnte nicht geladen werden."},
- es:{title:"Centro de ayuda",support:"Soporte",loading:"Preparando el centro de ayuda…",retry:"Intentar de nuevo",back:"Volver",error:"No se pudo cargar el centro de ayuda."},
- tr:{title:"Yardım Merkezi",support:"Destek",loading:"Yardım Merkezi hazırlanıyor…",retry:"Tekrar dene",back:"Geri",error:"Yardım Merkezi yüklenemedi."},
- ar:{title:"مركز المساعدة",support:"الدعم",loading:"جارٍ تجهيز مركز المساعدة…",retry:"إعادة المحاولة",back:"رجوع",error:"تعذر تحميل مركز المساعدة."},
- ckb:{title:"ناوەندی ڕێنمایی",support:"پشتگیری",loading:"ناوەندی ڕێنمایی ئامادە دەکرێت…",retry:"دووبارە هەوڵ بدەرەوە",back:"گەڕانەوە",error:"ناوەندی ڕێنمایی بار نەکرا."}
-};
-function homaHelpLanguage(){const lang=String(document.documentElement.lang||"fa").toLowerCase().split("-")[0];return homaHelpBoot[lang]?lang:"en"}
-function homaHelpDirection(lang){return ["fa","ar","ckb"].includes(lang)?"rtl":"ltr"}
-function homaHelpPair(lang){return ({fa:"fa-en",en:"fa-en",fr:"fr-de",de:"fr-de",es:"es-tr",tr:"es-tr",ar:"ar-ckb",ckb:"ar-ckb"})[lang]||"fa-en"}
-function homaHelpLoad(lang){
- try{
-  if(window.HomaHelpCenter?.[lang])return Promise.resolve(window.HomaHelpCenter[lang]);
-  const pair=homaHelpPair(lang),pending=window.__homaHelpDataPromises||(window.__homaHelpDataPromises={});
-  if(pending[pair])return pending[pair].then(()=>window.HomaHelpCenter?.[lang]||Promise.reject(new Error("missing locale")));
-  const descriptor=document.querySelector('script[data-homa-help-pair="'+pair+'"]'),src=descriptor?.getAttribute("data-src");
-  if(!src)return Promise.reject(new Error("missing help data source"));
-  pending[pair]=new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.async=true;script.dataset.homaHelpPair=pair;script.onload=()=>window.HomaHelpCenter?.[lang]?resolve(window.HomaHelpCenter[lang]):reject(new Error("missing locale"));script.onerror=()=>reject(new Error("help data load failed"));document.head.appendChild(script)});
-  return pending[pair].catch(error=>{delete pending[pair];throw error});
- }catch(error){return Promise.reject(error)}
-}
-function homaHelpPageMarkup(page,lang,title){
- const boot=homaHelpBoot[lang]||homaHelpBoot.en;
- page.dir=homaHelpDirection(lang);page.dataset.helpLanguage=lang;
- page.innerHTML='<header class="homa-more-info-topbar homa-help-topbar"><button type="button" class="homa-more-back" data-help-page-back aria-label="'+esc(boot.back)+'">‹</button><h1>'+esc(title)+'</h1><span></span></header><div class="homa-more-info-scroll homa-help-scroll"><div class="homa-help-page-content" data-help-page-content><div class="homa-help-loading" role="status"><span class="homa-help-spinner" aria-hidden="true"></span><span>'+esc(boot.loading)+'</span></div></div></div>';
-}
-function homaHelpOpenPage(kind,existingPage){
- let page=existingPage||document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page");
- const isNew=!page;
- if(!page){page=document.createElement("main");page.className="homa-more-info-page homa-help-center-page";document.body.appendChild(page);document.body.classList.add("homa-more-info-active");try{history.pushState({...history.state,homaHelpPage:true},"",location.href)}catch{}}
- page.classList.toggle("homa-help-center-page",kind==="help");page.classList.toggle("homa-support-page",kind==="support");page.dataset.helpKind=kind;
- if(isNew){
-  page.addEventListener("click",event=>{
-   const back=event.target.closest?.("[data-help-page-back]");if(back){event.preventDefault();homaHelpClosePage(page,false);return}
-   const retry=event.target.closest?.("[data-help-retry]");if(retry){event.preventDefault();homaHelpOpenPage(page.dataset.helpKind,page);return}
-   const item=event.target.closest?.("[data-help-item-index]");if(item){event.preventDefault();const index=Number(item.dataset.helpItemIndex);page._helpOpenIndex=page._helpOpenIndex===index?-1:index;const data=page._helpData;const found=data?.categories?.flatMap(c=>c.items||[])[index];if(found)page._helpLastQuestion=found[0];homaHelpRenderResults(page);return}
-   const ask=event.target.closest?.("[data-help-ask-ai]");if(ask){event.preventDefault();const data=page._helpData,question=page._helpLastQuestion||data?.categories?.[0]?.items?.[0]?.[0]||"";homaHelpClosePage(page,false);requestAnimationFrame(()=>openFinanceAssistant(question));return}
-   const about=event.target.closest?.("[data-help-about-us]");if(about){event.preventDefault();homaHelpClosePage(page,false);requestAnimationFrame(()=>window.HomaProfileFeature?.openAbout?.());return}
-   const help=event.target.closest?.("[data-support-open-help]");if(help){event.preventDefault();homaSettingsHelpCenter();return}
-  });
-  page.addEventListener("input",event=>{if(event.target.matches?.("[data-help-search]")){page._helpQuery=event.target.value||"";homaHelpRenderResults(page)}});
-  page._helpLanguageRefresh=()=>{if(page.isConnected){page._helpLastQuestion="";homaHelpOpenPage(page.dataset.helpKind,page)}};
-  window.addEventListener("homa:language-change",page._helpLanguageRefresh);window.addEventListener("homa:language-prepared",page._helpLanguageRefresh);
- }
- const lang=homaHelpLanguage(),boot=homaHelpBoot[lang]||homaHelpBoot.en;
- homaHelpPageMarkup(page,lang,kind==="support"?boot.support:boot.title);
- page._helpData=null;page._helpLoadToken=(page._helpLoadToken||0)+1;const token=page._helpLoadToken;
- void homaHelpLoad(lang).then(data=>{if(!page.isConnected||page._helpLoadToken!==token||homaHelpLanguage()!==lang)return;page._helpData=data;page._helpQuery=page._helpQuery||"";if(Number.isInteger(page._helpOpenIndex)&&page._helpOpenIndex>=0){const opened=data.categories?.flatMap(c=>c.items||[])[page._helpOpenIndex];if(opened)page._helpLastQuestion=opened[0]}if(kind==="support")homaHelpRenderSupport(page,data);else homaHelpRenderCenter(page,data)}).catch(()=>{if(!page.isConnected||page._helpLoadToken!==token)return;const content=page.querySelector("[data-help-page-content]");if(content)content.innerHTML='<div class="homa-help-load-error" role="alert"><span>'+esc(boot.error)+'</span><button type="button" data-help-retry>'+esc(boot.retry)+'</button></div>'});
- return page;
-}
-function homaHelpClosePage(page,fromPop){
- if(!page)return;try{page.remove();window.removeEventListener("homa:language-change",page._helpLanguageRefresh);window.removeEventListener("homa:language-prepared",page._helpLanguageRefresh);if(!document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page"))document.body.classList.remove("homa-more-info-active");if(!fromPop&&history.state?.homaHelpPage)history.back()}catch{}
-}
-function homaHelpRenderResults(page){
- const data=page._helpData,content=page.querySelector("[data-help-results]");if(!data||!content)return;
- const lang=page.dataset.helpLanguage||"en",query=String(page._helpQuery||"").trim().toLocaleLowerCase(lang),rows=[];let index=0;
- for(const category of data.categories||[]){const items=[];for(const pair of category.items||[]){const q=String(pair[0]||""),a=String(pair[1]||""),match=!query||(q+" "+a).toLocaleLowerCase(lang).includes(query);if(match)items.push({q,a,index});index++}if(items.length)rows.push({title:category.title,items})}
- if(!rows.length){content.innerHTML='<div class="homa-help-empty" role="status">'+esc(data.ui.noResults)+'</div>';return}
- content.innerHTML=rows.map(category=>'<section class="homa-help-category"><h2>'+esc(category.title)+'</h2>'+category.items.map(item=>{const open=page._helpOpenIndex===item.index;return '<article class="homa-help-question'+(open?' is-open':'')+'"><button type="button" data-help-item-index="'+item.index+'" aria-expanded="'+String(open)+'" aria-controls="homa-help-answer-'+item.index+'"><span>'+esc(item.q)+'</span><i aria-hidden="true">⌄</i></button><div class="homa-help-answer" id="homa-help-answer-'+item.index+'" aria-hidden="'+String(!open)+'"><p>'+esc(item.a)+'</p></div></article>'}).join("")+'</section>').join("");
-}
-function homaHelpRenderCenter(page,data){
- const ui=data.ui,aboutVersion=t("settingsDialogs.versionOne")||"1.0",content=page.querySelector("[data-help-page-content]");if(!content)return;
- content.innerHTML='<label class="homa-help-search-label" for="homa-help-search">'+esc(ui.searchLabel)+'</label><input id="homa-help-search" class="homa-help-search" data-help-search type="search" placeholder="'+esc(ui.search)+'" value="'+esc(page._helpQuery||"")+'" autocomplete="off"><div class="homa-help-results" data-help-results aria-live="polite"></div><section class="homa-help-about-card"><img src="/homa-icon.svg" alt="HomaAi"><div><b>HomaAi</b><p>'+esc(t("brand.trustTagline"))+'</p><small>'+esc(ui.version)+' '+esc(aboutVersion)+'</small></div><button type="button" data-help-about-us>'+esc(ui.aboutUs)+'</button></section><button type="button" class="homa-help-ask-button" data-help-ask-ai>'+esc(ui.askAI)+'</button>';
- const search=content.querySelector("[data-help-search]");if(search)search.value=page._helpQuery||"";homaHelpRenderResults(page);try{window.HomaFinanceTour?.mount?.(page)}catch{}
-}
-function homaHelpRenderSupport(page,data){
- const ui=data.ui,content=page.querySelector("[data-help-page-content]");if(!content)return;
- const subject=encodeURIComponent(ui.emailSubject||"HomaAi support");
- content.innerHTML='<p class="homa-support-intro">'+esc(ui.supportIntro)+'</p><section class="homa-support-email-card"><b>'+esc(ui.supportTitle)+'</b><a class="homa-support-email-button" href="mailto:homaaiteam@gmail.com?subject='+subject+'" data-no-i18n="1">'+esc(ui.sendEmail)+'</a><span class="homa-support-email-address" dir="ltr" data-no-i18n="1">homaaiteam@gmail.com</span></section><section class="homa-support-tips-card"><h2>'+esc(ui.beforeWrite)+'</h2><ol><li>'+esc(ui.tip1)+'</li><li>'+esc(ui.tip2)+'</li><li>'+esc(ui.tip3)+'</li></ol></section><button type="button" class="homa-support-help-button" data-support-open-help>'+esc(ui.helpCenter)+'</button><p class="homa-support-reply-time">'+esc(ui.replyTime)+'</p>';
-}
-function homaSettingsHelpCenter(){return homaHelpOpenPage("help")}
-function homaSettingsSupport(){return homaHelpOpenPage("support")}
-window.addEventListener("popstate",()=>{const page=document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page");if(page)homaHelpClosePage(page,true)});
-window.addEventListener("keydown",event=>{if(event.key==="Escape"){const page=document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page");if(page){event.preventDefault();homaHelpClosePage(page,false)}}});
-setTimeout(()=>{try{if(window.HomaProfileFeature){window.HomaProfileFeature.openSupport=homaSettingsSupport;window.HomaProfileFeature.openGuide=homaSettingsHelpCenter}}catch{}},0);
+const HOMA_SLOGAN="هوشمندی‌ای که می‌توان به آن اعتماد کرد";
+const homaHelpBoot={fa:{title:"راهنما",loading:"راهنما در حال آماده‌شدن است…",retry:"بارگذاری دوباره",back:"بازگشت",error:"بارگذاری راهنما انجام نشد."},en:{title:"Help Center",loading:"Loading help…",retry:"Retry",back:"Back",error:"Help could not load."},fr:{title:"Centre d'aide",loading:"Chargement…",retry:"Réessayer",back:"Retour",error:"Erreur de chargement."},de:{title:"Hilfe-Center",loading:"Wird geladen…",retry:"Erneut versuchen",back:"Zurück",error:"Laden fehlgeschlagen."},es:{title:"Ayuda",loading:"Cargando…",retry:"Reintentar",back:"Volver",error:"No se pudo cargar."},tr:{title:"Yardım",loading:"Yükleniyor…",retry:"Tekrar dene",back:"Geri",error:"Yüklenemedi."},ar:{title:"المساعدة",loading:"جارٍ التحميل…",retry:"إعادة المحاولة",back:"رجوع",error:"تعذر التحميل."},ckb:{title:"ڕێنمایی",loading:"بارکردن…",retry:"دووبارە هەوڵ بدەرەوە",back:"گەڕانەوە",error:"بار نەکرا."}};
+function homaHelpLanguage(){const l=String(document.documentElement.lang||"fa").toLowerCase().split("-")[0];return homaHelpBoot[l]?l:"fa"}
+function homaHelpDirection(l){return ["fa","ar","ckb"].includes(l)?"rtl":"ltr"}
+function homaHelpPair(l){return ({fa:"fa-en",en:"fa-en",fr:"fr-de",de:"fr-de",es:"es-tr",tr:"es-tr",ar:"ar-ckb",ckb:"ar-ckb"})[l]||"fa-en"}
+function homaHelpLoad(l){try{if(window.HomaHelpCenter?.[l])return Promise.resolve(window.HomaHelpCenter[l]);const pair=homaHelpPair(l),pending=window.__homaHelpDataPromises||(window.__homaHelpDataPromises={});if(pending[pair])return pending[pair].then(()=>window.HomaHelpCenter?.[l]||window.HomaHelpCenter?.fa);const node=document.querySelector('script[data-homa-help-pair="'+pair+'"]'),src=node?.getAttribute("data-src");if(!src)return Promise.resolve(window.HomaHelpCenter?.fa);pending[pair]=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=()=>resolve(window.HomaHelpCenter?.[l]||window.HomaHelpCenter?.fa);s.onerror=reject;document.head.appendChild(s)});return pending[pair].catch(()=>window.HomaHelpCenter?.fa)}catch{return Promise.resolve(window.HomaHelpCenter?.fa)}}
+function homaHelpPageMarkup(page,l){const b=homaHelpBoot[l]||homaHelpBoot.fa;page.dir=homaHelpDirection(l);page.dataset.helpLanguage=l;page.innerHTML='<header class="homa-more-info-topbar homa-help-topbar"><button type="button" class="homa-more-back" data-help-page-back aria-label="'+esc(b.back)+'">‹</button><h1>'+esc(b.title)+'</h1><span></span></header><div class="homa-more-info-scroll homa-help-scroll"><div class="homa-help-page-content" data-help-page-content><div class="homa-help-loading" role="status">'+esc(b.loading)+'</div></div></div>'}
+function homaHelpOpenPage(existing){let page=existing||document.querySelector(".homa-more-info-page.homa-help-center-page"),fresh=!page;if(!page){page=document.createElement("main");page.className="homa-more-info-page homa-help-center-page";document.body.appendChild(page);document.body.classList.add("homa-more-info-active")}if(fresh){page.addEventListener("click",e=>{const back=e.target.closest?.("[data-help-page-back]");if(back){e.preventDefault();homaHelpClosePage(page);return}const retry=e.target.closest?.("[data-help-retry]");if(retry){e.preventDefault();homaHelpOpenPage(page);return}const item=e.target.closest?.("[data-help-item-index]");if(item){e.preventDefault();const i=+item.dataset.helpItemIndex;page._helpOpenIndex=page._helpOpenIndex===i?-1:i;page._helpLastQuestion=page._helpData?.categories?.flatMap(c=>c.items||[])?.[i]?.[0]||"";homaHelpRenderResults(page);return}if(e.target.closest?.("[data-help-ask-ai]")){e.preventDefault();const q=page._helpLastQuestion||page._helpData?.categories?.flatMap(c=>c.items||[])?.[page._helpOpenIndex]?.[0]||"";homaHelpClosePage(page);requestAnimationFrame(()=>{try{S.assistantPrompt="لطفاً ساده توضیح بده: "+q;S.assistantMessages=[];S.assistantError="";S.assistantRetryQuestion="";openSheet("assistant");requestAnimationFrame(()=>{const input=$("#finance-assistant-form [name=question]");if(input){input.focus({preventScroll:true});input.setSelectionRange(input.value.length,input.value.length)}})}catch{openFinanceAssistant("لطفاً ساده توضیح بده: "+q)}})}});page.addEventListener("input",e=>{if(e.target.matches?.("[data-help-search]")){page._helpQuery=e.target.value||"";homaHelpRenderResults(page)}})}const l=homaHelpLanguage(),b=homaHelpBoot[l]||homaHelpBoot.fa;homaHelpPageMarkup(page,l);page._helpData=null;const token=page._helpToken=(page._helpToken||0)+1;void homaHelpLoad(l).then(d=>{if(!page.isConnected||page._helpToken!==token)return;page._helpData=d||window.HomaHelpCenter?.fa;if(page._helpData){page._helpQuery=page._helpQuery||"";homaHelpRenderCenter(page,page._helpData)}}).catch(()=>{if(page.isConnected&&page._helpToken===token){const c=page.querySelector("[data-help-page-content]");if(c)c.innerHTML='<p role="alert">'+esc(b.error)+'</p><button type="button" data-help-retry>'+esc(b.retry)+'</button>'}});return page}
+function homaHelpClosePage(page){if(!page)return;try{page.remove();if(!document.querySelector(".homa-more-info-page.homa-help-center-page"))document.body.classList.remove("homa-more-info-active")}catch{}}
+function homaHelpRenderResults(page){const d=page._helpData,c=page.querySelector("[data-help-results]");if(!d||!c)return;const l=page.dataset.helpLanguage||"fa",q=String(page._helpQuery||"").trim().toLocaleLowerCase(l),rows=[];let i=0;for(const cat of d.categories||[]){const items=[];for(const p of cat.items||[]){const question=String(p[0]||""),answer=String(p[1]||""),tip=String(p[2]||d.ui?.defaultTip||"آرام و قدم‌به‌قدم پیش برو.");if(!q||(question+" "+answer+" "+tip).toLocaleLowerCase(l).includes(q))items.push({question,answer,tip,index:i});i++}if(items.length)rows.push({title:cat.title,items})}if(!rows.length){c.innerHTML='<div class="homa-help-empty">'+esc(d.ui?.noResults||"پرسشی پیدا نشد.")+'</div>';return}c.innerHTML=rows.map(cat=>'<section class="homa-help-category"><h2><span aria-hidden="true">✦</span>'+esc(cat.title)+'</h2>'+cat.items.map(x=>{const open=page._helpOpenIndex===x.index;return '<article class="homa-help-question'+(open?' is-open':'')+'"><button type="button" data-help-item-index="'+x.index+'" aria-expanded="'+open+'"><span>'+esc(x.question)+'</span><i aria-hidden="true">⌄</i></button><div class="homa-help-answer" aria-hidden="'+(!open)+'"><div class="homa-help-answer-inner"><p>'+esc(x.answer)+'</p><aside class="homa-help-tip"><b>نکته</b><span>'+esc(x.tip)+'</span></aside><button type="button" class="homa-help-ai-question" data-help-ask-ai>پرسش از دستیار هوشمند</button></div></div></article>'}).join("")+'</section>').join("")}
+function homaHelpRenderCenter(page,data){const c=page.querySelector("[data-help-page-content]");if(!c)return;const ui=data.ui||{},tag=t("brand.trustTagline"),slogan=tag&&tag!=="brand.trustTagline"?tag:HOMA_SLOGAN;c.innerHTML='<label class="homa-help-search-label" for="homa-help-search">'+esc(ui.searchLabel||"جست‌وجو در راهنما")+'</label><input id="homa-help-search" class="homa-help-search" data-help-search type="search" placeholder="'+esc(ui.search||"جست‌وجو…")+'" value="'+esc(page._helpQuery||"")+'" autocomplete="off"><div class="homa-help-results" data-help-results aria-live="polite"></div><section class="homa-help-slogan-card"><img src="/homa-icon.svg" alt="Homa"><p>'+esc(slogan)+'</p></section>';homaHelpRenderResults(page)}
+function homaSettingsHelpCenter(){return homaHelpOpenPage()}
+try{if(window.HomaProfileFeature)window.HomaProfileFeature.openGuide=homaSettingsHelpCenter}catch{}
 
 })();
 
