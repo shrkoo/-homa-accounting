@@ -2474,6 +2474,7 @@ window.HomaBudgetBridge={month:()=>financeBudgetMonth(),read:()=>financeBudgetRe
 window.homaEnablePush=homaEnablePush;
 window.homaDisablePush=homaDisablePush;
 window.HomaToast=toast;
+window.HomaSettingsHelpCenter=homaSettingsHelpCenter;
 window.HomaRefreshPushStatus=homaRefreshPushStatus;
 window.HomaSettingsRefreshSummaryBadges=homaSettingsRefreshSummaryBadges;
 document.addEventListener("homa:language-change",()=>{try{document.querySelectorAll("#finance-app-root form input[data-amount-events-bound='true']").forEach(input=>{try{formatAmountInput(input)}catch{}})}catch{}});
