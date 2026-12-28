@@ -119,4 +119,4 @@ try{
  window.addEventListener("homa:language-prepared",()=>{try{if(active)draw()}catch{}});
  window.__homaTourLoad=Promise.resolve(window.HomaFinanceTour);
 }catch(error){try{console.warn("[HomaTour] engine startup fallback",error);if(typeof window.HomaToast==="function")window.HomaToast("آموزش متوقف شد")}catch{}}
-})();
+try{if(!window.__homaStepTourLoad){window.__homaStepTourLoad=new Promise(resolve=>{const x=document.createElement("script");x.src="/homa-step-tour.js?v=step-tour-r2-20261228";x.async=true;x.onload=()=>resolve(window.HomaStepTour||null);x.onerror=()=>resolve(null);document.head.appendChild(x)})}}catch(e){console.warn("[HomaTour] optional step tour load",e)}})();
