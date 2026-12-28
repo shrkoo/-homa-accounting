@@ -211,7 +211,8 @@
     "settingsClose": "داخستن",
     "settingsPinShow": "پیشاندانی PIN",
     "settingsPinHide": "شاردنەوەی PIN",
-    "settingsPinBackspace": "سڕینەوەی ژمارەی دوا"
+    "settingsPinBackspace": "سڕینەوەی ژمارەی دوا",
+    "settingsBiometricDisabled": "چوونەژوورەوە بە پەنجەمۆر ناچالاک کرا."
   },
   "language": {
     "title": "زمان هەڵبژێرە",
