@@ -1,6 +1,7 @@
 (()=>{
 "use strict";
 const tx=source=>window.HomaI18nApply?.translate?.(source,document.documentElement.lang||"fa")||source;
+const fetchBounded=async(url,options={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{return await fetchBounded(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}};
 const toast=message=>{try{const text=String(tx(String(message||""))||"");if(typeof window.HomaToast==="function"){window.HomaToast(text);return}let node=document.getElementById("homa-goals-toast");if(!node){node=document.createElement("div");node.id="homa-goals-toast";node.setAttribute("role","status");node.style.cssText="position:fixed;z-index:2147482000;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:520px;margin:auto;padding:12px 16px;border-radius:14px;background:#146b4b;color:#fff;text-align:center;font:600 13px/1.7 Vazirmatn,Tahoma,sans-serif";document.body.appendChild(node)}node.textContent=text;clearTimeout(node._homaTimer);node._homaTimer=setTimeout(()=>node.remove(),2400)}catch{}};
 const zone=()=>window.HomaRegional?.preferences?.timezone||window.HomaRegional?.preferences?.time_zone||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const persian=()=>activeCalendar()==="persian";
@@ -70,10 +71,10 @@ const openTimePicker=form=>{
 
 window.HomaGoalsReminder.openTimePicker=openTimePicker;
 
-const calendarStatus=async()=>{try{const r=await fetch("/api/calendar/status",{credentials:"include",cache:"no-store"}),j=await r.json();return r.ok&&!!j.connected}catch{return false}};
+const calendarStatus=async()=>{try{const r=await fetchBounded("/api/calendar/status",{credentials:"include",cache:"no-store"}),j=await r.json();return r.ok&&!!j.connected}catch{return false}};
 const calendarBody=g=>{const r=normalize(g?.reminder),n=next(g);if(!n||!r.enabled)return null;const suggested=window.HomaFinanceGoalsBridge?.suggested?.(g),money=suggested?window.HomaFinanceGoalsBridge?.money?.(suggested,g):"",description=[r.message,money?tx("پیشنهاد پس‌انداز:")+" "+money:""].filter(Boolean).join("\n");return {title:tx("هدف:")+" "+String(g.name||tx("هدف مالی")),description,date:n.date,time:r.time,frequency:r.frequency,weekdays:r.weekdays,monthDay:r.monthDay,lastDay:r.lastDay,deadline:g.deadline||""}};
 const saveGoal=g=>{const store=window.HomaFinanceGoalsBridge;if(!store)return false;const list=store.read(),i=list.findIndex(x=>String(x.id)===String(g.id));if(i<0)return false;list[i]=g;return store.write(list)};
-const deleteCalendarEvent=async id=>{if(!id)return true;try{const r=await fetch("/api/calendar/events/"+encodeURIComponent(id),{method:"DELETE",credentials:"include",headers:{"content-type":"application/json"}});const ok=r.ok||r.status===404||r.status===410;if(!ok)toast(tx("ثبت در Google Calendar انجام نشد"));return ok}catch{toast(tx("ثبت در Google Calendar انجام نشد"));return false}};
+const deleteCalendarEvent=async id=>{if(!id)return true;try{const r=await fetchBounded("/api/calendar/events/"+encodeURIComponent(id),{method:"DELETE",credentials:"include",headers:{"content-type":"application/json"}});const ok=r.ok||r.status===404||r.status===410;if(!ok)toast(tx("ثبت در Google Calendar انجام نشد"));return ok}catch{toast(tx("ثبت در Google Calendar انجام نشد"));return false}};
 const signature=g=>{const r=normalize(g?.reminder);return JSON.stringify([g?.name,g?.deadline,r.enabled,r.frequency,r.time,r.weekdays,r.monthDay,r.lastDay,r.date,r.message])};
 const syncCalendarGoal=async(g,old)=>{
  try{
@@ -82,7 +83,7 @@ const syncCalendarGoal=async(g,old)=>{
   if(!await calendarStatus())return;
   if(previousId&&signature(g)===signature(old))return;
   const body=calendarBody(g);if(!body)return;
-  const response=await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
+  const response=await fetchBounded("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(body)}),result=await response.json().catch(()=>({}));
   if(!response.ok||!result.eventId){toast(tx("ثبت در Google Calendar انجام نشد"));return}
   g.reminder={...r,calendarEventId:result.eventId,channels:{...r.channels,calendar:true}};
   saveGoal(g);
@@ -91,8 +92,8 @@ const syncCalendarGoal=async(g,old)=>{
 };
 const resumeCalendarPending=async pending=>{
  if(!pending)return;
- if(!pending.body){await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(pending)}).then(async r=>{if(!r.ok)throw Error("calendar post failed")});return}
- const response=await fetch("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(pending.body)}),result=await response.json().catch(()=>({}));
+ if(!pending.body){await fetchBounded("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(pending)}).then(async r=>{if(!r.ok)throw Error("calendar post failed")});return}
+ const response=await fetchBounded("/api/calendar/events",{method:"POST",credentials:"include",headers:{"content-type":"application/json"},body:JSON.stringify(pending.body)}),result=await response.json().catch(()=>({}));
  if(!response.ok||!result.eventId)throw Error("calendar post failed");
  const store=window.HomaFinanceGoalsBridge;if(store&&pending.goalId){const list=store.read(),g=list.find(x=>String(x.id)===String(pending.goalId));if(g){g.reminder=normalize(g.reminder);g.reminder.calendarEventId=result.eventId;g.reminder.channels.calendar=true;store.write(list)}}
 };
