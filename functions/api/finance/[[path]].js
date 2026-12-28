@@ -437,6 +437,36 @@ async function route(req,env,path){
   }
   return fail("روش درخواست وضعیت آموزش معتبر نیست.",405);
  }
+ if(resource==="memory-notes"){
+  const cleanNote=v=>{const title=String(v.title||"").trim().slice(0,120),body=String(v.body||"").trim().slice(0,3000);return title&&body?{title,body}:null};
+  if(method==="GET"){
+   if(id){const item=await env.DB.prepare("SELECT id,title,body,created_at,updated_at FROM financial_memory_notes WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!item)return fail("یادداشت پیدا نشد.",404,"NOT_FOUND");return json({item})}
+   return json({items:await rows(env,"SELECT id,title,body,created_at,updated_at FROM financial_memory_notes WHERE user_id=? AND deleted_at IS NULL ORDER BY updated_at DESC LIMIT ?",[user.id,Math.min(limit,200)])});
+  }
+  if(method==="POST"){
+   const body=await req.json().catch(()=>null),item=cleanNote(body||{});if(!item)return fail("عنوان و متن یادداشت را وارد کنید.");const noteId=String(body.id||crypto.randomUUID());if(!/^[-A-Za-z0-9_:.]{1,120}$/.test(noteId))return fail("شناسه یادداشت معتبر نیست.");await env.DB.prepare("INSERT INTO financial_memory_notes(id,user_id,title,body,created_at,updated_at) VALUES(?,?,?,?,?,?)").bind(noteId,user.id,item.title,item.body,t,t).run();return json({item:await env.DB.prepare("SELECT id,title,body,created_at,updated_at FROM financial_memory_notes WHERE id=? AND user_id=?").bind(noteId,user.id).first()},201);
+  }
+  if(!id)return fail("شناسه یادداشت لازم است.");
+  const old=await env.DB.prepare("SELECT id,title,body FROM financial_memory_notes WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("یادداشت پیدا نشد.",404,"NOT_FOUND");
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_memory_notes SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+  if(method==="PATCH"||method==="PUT"){const body=await req.json().catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات یادداشت معتبر نیست.");const item=cleanNote({...old,...body});if(!item)return fail("عنوان و متن یادداشت را وارد کنید.");await env.DB.prepare("UPDATE financial_memory_notes SET title=?,body=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(item.title,item.body,t,id,user.id).run();return json({item:await env.DB.prepare("SELECT id,title,body,created_at,updated_at FROM financial_memory_notes WHERE id=? AND user_id=?").bind(id,user.id).first()})}
+  return fail("روش درخواست یادداشت معتبر نیست.",405);
+ }
+ if(resource==="recurring-items"){
+  const cleanItem=v=>{const title=String(v.title||"").trim().slice(0,120),amount=v.amount==null||v.amount===""?null:String(v.amount).trim().slice(0,80),currency=v.currency==null||v.currency===""?null:String(v.currency).toUpperCase(),frequency=String(v.frequency||"monthly"),due=String(v.next_due_on||""),note=typeof v.note==="string"?v.note.trim().slice(0,500):null,active=v.active===false||v.active===0?0:1;if(!title||!["daily","weekly","monthly","yearly"].includes(frequency)||!isoDate(due)||amount!==null&&!/^-?\\d{1,24}(?:[.,]\\d{1,8})?$/.test(amount)||currency!==null&&!/^[A-Z]{3}$/.test(currency))return null;return{title,amount,currency,frequency,next_due_on:due,note,active}};
+  if(method==="GET"){
+   if(id){const item=await env.DB.prepare("SELECT id,title,amount,currency,frequency,next_due_on,note,active,created_at,updated_at FROM financial_recurring_items WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!item)return fail("مورد تکرارشونده پیدا نشد.",404,"NOT_FOUND");return json({item})}
+   return json({items:await rows(env,"SELECT id,title,amount,currency,frequency,next_due_on,note,active,created_at,updated_at FROM financial_recurring_items WHERE user_id=? AND deleted_at IS NULL ORDER BY next_due_on ASC,updated_at DESC LIMIT ?",[user.id,Math.min(limit,200)])});
+  }
+  if(method==="POST"){
+   const body=await req.json().catch(()=>null),item=cleanItem(body||{});if(!item)return fail("اطلاعات مورد تکرارشونده معتبر نیست.");const itemId=String(body.id||crypto.randomUUID());if(!/^[-A-Za-z0-9_:.]{1,120}$/.test(itemId))return fail("شناسه مورد معتبر نیست.");await env.DB.prepare("INSERT INTO financial_recurring_items(id,user_id,title,amount,currency,frequency,next_due_on,note,active,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)").bind(itemId,user.id,item.title,item.amount,item.currency,item.frequency,item.next_due_on,item.note,item.active,t,t).run();return json({item:await env.DB.prepare("SELECT id,title,amount,currency,frequency,next_due_on,note,active,created_at,updated_at FROM financial_recurring_items WHERE id=? AND user_id=?").bind(itemId,user.id).first()},201);
+  }
+  if(!id)return fail("شناسه مورد تکرارشونده لازم است.");
+  const old=await env.DB.prepare("SELECT id,title,amount,currency,frequency,next_due_on,note,active FROM financial_recurring_items WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(id,user.id).first();if(!old)return fail("مورد تکرارشونده پیدا نشد.",404,"NOT_FOUND");
+  if(method==="DELETE"){await env.DB.prepare("UPDATE financial_recurring_items SET deleted_at=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(t,t,id,user.id).run();return json({success:true})}
+  if(method==="PATCH"||method==="PUT"){const body=await req.json().catch(()=>null);if(!body||typeof body!=="object"||Array.isArray(body))return fail("اطلاعات مورد تکرارشونده معتبر نیست.");const item=cleanItem({...old,...body});if(!item)return fail("اطلاعات مورد تکرارشونده معتبر نیست.");await env.DB.prepare("UPDATE financial_recurring_items SET title=?,amount=?,currency=?,frequency=?,next_due_on=?,note=?,active=?,updated_at=? WHERE id=? AND user_id=? AND deleted_at IS NULL").bind(item.title,item.amount,item.currency,item.frequency,item.next_due_on,item.note,item.active,t,id,user.id).run();return json({item:await env.DB.prepare("SELECT id,title,amount,currency,frequency,next_due_on,note,active,created_at,updated_at FROM financial_recurring_items WHERE id=? AND user_id=?").bind(id,user.id).first()})}
+  return fail("روش درخواست مورد تکرارشونده معتبر نیست.",405);
+ }
  if(resource==="reminders"){
   const validRepeat=v=>["once","daily","weekly","monthly"].includes(String(v||""));
   const validZone=v=>{try{new Intl.DateTimeFormat("en-US",{timeZone:String(v)}).format(new Date());return true}catch{return false}};
