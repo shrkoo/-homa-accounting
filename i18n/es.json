@@ -184,6 +184,7 @@
     "lockTitle": "Bloqueo de seguridad de Homa",
     "lockDescription": "Desbloquea la aplicación para continuar.",
     "biometricHint": "La huella digital utiliza el bloqueo propio de tu dispositivo.",
+    "biometricPinRequired": "Activa primero el PIN numérico.",
     "biometricEnabled": "El acceso con huella está activado para esta cuenta.",
     "currentPinInvalid": "El código numérico actual no es correcto.",
     "pinEnter": "Introduce tu código numérico de cuatro dígitos.",
