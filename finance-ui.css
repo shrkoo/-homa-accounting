@@ -5383,3 +5383,9 @@ body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-pag
 @media(prefers-reduced-motion:reduce){.homa-help-center-page .homa-help-answer,.homa-help-center-page .homa-help-question>button i{transition:none}}
 
 .homa-more-info-page.homa-help-center-page button:focus-visible,.homa-more-info-page.homa-help-center-page input:focus-visible{outline:2px solid #1A7F59!important;outline-offset:2px!important}
+
+/* Final Help accordion override: retain content-sized answers despite legacy max-height rules. */
+.homa-more-info-page.homa-help-center-page .homa-help-answer{max-height:0!important;display:grid!important;grid-template-rows:0fr!important;overflow:hidden!important;padding:0 14px!important;border-top:0!important}
+.homa-more-info-page.homa-help-center-page .homa-help-question.is-open .homa-help-answer{max-height:1200px!important;grid-template-rows:1fr!important;padding:0 14px 14px!important;border-top:1px solid #E1EEE6!important}
+.homa-more-info-page.homa-help-center-page .homa-help-answer-inner{min-height:0!important;overflow:hidden!important}
+.homa-more-info-page.homa-help-center-page .homa-help-answer p{margin:0!important;padding:0!important;color:#365445!important;white-space:pre-line!important;font:500 12px/2 Vazirmatn,Tahoma,sans-serif!important}
