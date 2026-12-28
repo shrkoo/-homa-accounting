@@ -50,6 +50,9 @@ const entries={
 "helpPages.frequencyYearly":{fa:"سالانه",en:"Yearly",ckb:"ساڵانە",ar:"سنوي",tr:"Yıllık",es:"Anual",fr:"Annuel",de:"Jährlich"},
 "helpPages.memorySaved":{fa:"ذخیره شد.",en:"Saved.",ckb:"پاشەکەوت کرا.",ar:"تم الحفظ.",tr:"Kaydedildi.",es:"Guardado.",fr:"Enregistré.",de:"Gespeichert."},
 "helpPages.memoryError":{fa:"ذخیره انجام نشد. دوباره تلاش کنید.",en:"Could not save. Please try again.",ckb:"پاشەکەوت نەکرا. دووبارە هەوڵ بدە.",ar:"تعذر الحفظ. حاول مرة أخرى.",tr:"Kaydedilemedi. Tekrar deneyin.",es:"No se pudo guardar. Inténtalo de nuevo.",fr:"Enregistrement impossible. Réessayez.",de:"Speichern fehlgeschlagen. Bitte erneut versuchen."},
+"helpPages.memoryNoteCancel":{fa:"انصراف",en:"Cancel",ckb:"پاشگەزبوونەوە",ar:"إلغاء",tr:"İptal",es:"Cancelar",fr:"Annuler",de:"Abbrechen"},
+"helpPages.active":{fa:"فعال",en:"Active",ckb:"چالاک",ar:"نشط",tr:"Etkin",es:"Activo",fr:"Actif",de:"Aktiv"},
+"helpPages.inactive":{fa:"غیرفعال",en:"Inactive",ckb:"ناچالاک",ar:"غير نشط",tr:"Etkin değil",es:"Inactivo",fr:"Inactif",de:"Inaktiv"},
 "helpPages.guideUnavailable":{fa:"راهنما اکنون در دسترس نیست.",en:"The guide is currently unavailable.",ckb:"ڕێنما ئێستا بەردەست نییە.",ar:"الدليل غير متاح حاليًا.",tr:"Kılavuz şu anda kullanılamıyor.",es:"La guía no está disponible en este momento.",fr:"Le guide est actuellement indisponible.",de:"Die Anleitung ist derzeit nicht verfügbar."}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
