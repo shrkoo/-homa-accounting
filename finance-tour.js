@@ -117,12 +117,12 @@ try{
  const saveDone=id=>{try{const v=doneMap();v[id]=Date.now();localStorage.setItem(storageKey(),JSON.stringify(v));return true}catch{return false}};
  const isDone=id=>!!doneMap()[id];
  const waitTarget=selector=>new Promise(resolve=>{
-  let settled=false,observer=null,timer=0;
-  const finish=node=>{if(settled)return;settled=true;try{observer?.disconnect()}catch{}clearTimeout(timer);resolve(node||null)};
+  let settled=false,observer=null,timer=0,frame=0;
+  const finish=node=>{if(settled)return;settled=true;try{observer?.disconnect()}catch{}if(frame)cancelAnimationFrame(frame);clearTimeout(timer);resolve(node||null)};
   try{
    const find=()=>{try{return document.querySelector(selector)}catch{return null}};
    const first=find();if(first){finish(first);return}
-   observer=new MutationObserver(()=>{const found=find();if(found)finish(found)});
+   observer=new MutationObserver(()=>{if(settled||frame)return;frame=requestAnimationFrame(()=>{frame=0;const found=find();if(found)finish(found)})});
    observer.observe(document.body||document.documentElement,{childList:true,subtree:true,attributes:true});
    timer=setTimeout(()=>finish(find()),3000);
   }catch{finish(null)}
