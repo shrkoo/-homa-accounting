@@ -5281,21 +5281,7 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-security-pin-screen.is-busy .homa-security-pin-keypad{opacity:.62;pointer-events:none}
 .homa-security-pin-screen[aria-busy="true"] .homa-security-pin-error{color:#B4452F}
 @keyframes homa-security-spin{to{transform:rotate(360deg)}}
-.homa-security-switch-button.is-busy{position:relative}.homa-security-switch-button.is-busy::after{content:"";position:absolute;top:50%;left:50%;margin:-6.5px;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}
-/* HomaAi Help Center and Support full-screen pages */
-.homa-more-info-page.homa-help-center-page,
-.homa-more-info-page.homa-support-page{position:fixed!important;inset:0!important;z-index:2147482000!important;display:flex!important;flex-direction:column!important;width:100%!important;height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#E8F3EC!important;color:#0F4D36!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-help-center-page .homa-more-info-topbar,
-.homa-more-info-page.homa-support-page .homa-more-info-topbar{position:relative!important;z-index:2!important;display:grid!important;grid-template-columns:48px minmax(0,1fr) 48px!important;align-items:center!important;gap:8px!important;flex:0 0 auto!important;min-height:64px!important;padding:calc(8px + env(safe-area-inset-top)) 14px 8px!important;border-bottom:1px solid #CFE9DC!important;background:#fff!important;color:#0F4D36!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-help-center-page .homa-more-info-topbar h1,
-.homa-more-info-page.homa-support-page .homa-more-info-topbar h1{min-width:0!important;margin:0!important;color:#0F4D36!important;font:800 19px/1.4 Vazirmatn,Tahoma,sans-serif!important;text-align:center!important;overflow-wrap:anywhere!important}
-.homa-more-info-page.homa-help-center-page .homa-more-back,
-.homa-more-info-page.homa-support-page .homa-more-back{display:grid!important;place-items:center!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;border:1px solid #CFE9DC!important;border-radius:14px!important;background:#E8F3EC!important;color:#146B4B!important;font:700 28px/1 Arial,sans-serif!important}
-.homa-more-info-page.homa-help-center-page .homa-more-info-scroll,
-.homa-more-info-page.homa-support-page .homa-more-info-scroll{flex:1 1 auto!important;min-height:0!important;width:100%!important;max-width:none!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;padding:14px 16px calc(112px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-help-center-page .homa-help-page-content,
-.homa-more-info-page.homa-support-page .homa-help-page-content{display:flex!important;flex-direction:column!important;gap:14px!important;width:100%!important;max-width:720px!important;min-width:0!important;margin:0 auto!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-help-center-page .homa-help-search-label{display:block!important;margin:0 2px -8px!important;color:#0F4D36!important;font:700 13px/1.5 Vazirmatn,Tahoma,sans-serif!important}
+.homa-security-switch-button.is-busy{position:relative}.homa-security-switch-button.is-busy::after{content:"";position:absolute;top:50%;left:50%;margin:-6.5px;width:13px;height:13px;border:2px solid #E8F3EC;border-top-color:#146B4B;border-radius:50%;animation:homa-security-spin .75s linear infinite}.homa-more-info-page.homa-help-center-page .homa-help-search-label{display:block!important;margin:0 2px -8px!important;color:#0F4D36!important;font:700 13px/1.5 Vazirmatn,Tahoma,sans-serif!important}
 .homa-more-info-page.homa-help-center-page .homa-help-search{display:block!important;width:100%!important;min-width:0!important;min-height:50px!important;padding:12px 16px!important;border:1px solid #CFE9DC!important;border-radius:16px!important;outline:none!important;background:#fff!important;color:#0F4D36!important;font:500 15px/1.5 Vazirmatn,Tahoma,sans-serif!important;box-sizing:border-box!important}
 .homa-more-info-page.homa-help-center-page .homa-help-search:focus{border-color:#146B4B!important;box-shadow:0 0 0 3px #E8F3EC!important}
 .homa-more-info-page.homa-help-center-page .homa-help-results{display:flex!important;flex-direction:column!important;gap:14px!important;min-width:0!important}
@@ -5320,21 +5306,7 @@ body.homa-ltr .homa-accounts-header.homa-accounts-header>button:not(.homa-accoun
 .homa-more-info-page.homa-help-center-page .homa-help-about-card button{flex:0 0 auto!important;min-height:44px!important;padding:8px 12px!important;border:1px solid #CFE9DC!important;border-radius:13px!important;background:#E8F3EC!important;color:#146B4B!important;font:700 12px/1.5 Vazirmatn,Tahoma,sans-serif!important}
 .homa-more-info-page.homa-help-center-page .homa-help-ask-button{display:block!important;width:100%!important;min-height:52px!important;margin:0 0 8px!important;padding:12px 18px!important;border:1px solid #146B4B!important;border-radius:16px!important;background:#146B4B!important;color:#fff!important;font:800 15px/1.5 Vazirmatn,Tahoma,sans-serif!important}
 .homa-more-info-page.homa-help-center-page .homa-help-loading{display:flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-height:140px!important;color:#146B4B!important;font:600 14px/1.6 Vazirmatn,Tahoma,sans-serif!important}
-.homa-more-info-page.homa-help-center-page .homa-help-spinner{display:block!important;width:20px!important;height:20px!important;border:2px solid #CFE9DC!important;border-top-color:#146B4B!important;border-radius:50%!important;animation:homa-help-spin .75s linear infinite!important}
-.homa-more-info-page.homa-support-page .homa-support-intro{margin:4px 2px!important;color:#0F4D36!important;font:600 15px/1.8 Vazirmatn,Tahoma,sans-serif!important;overflow-wrap:anywhere!important}
-.homa-more-info-page.homa-support-page .homa-support-email-card,
-.homa-more-info-page.homa-support-page .homa-support-tips-card{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important;padding:18px!important;border:1px solid #CFE9DC!important;border-radius:20px!important;background:#fff!important;box-shadow:0 3px 12px rgba(20,107,75,.045)!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-support-page .homa-support-email-card>b,
-.homa-more-info-page.homa-support-page .homa-support-tips-card h2{margin:0!important;color:#0F4D36!important;font:800 15px/1.5 Vazirmatn,Tahoma,sans-serif!important}
-.homa-more-info-page.homa-support-page .homa-support-email-button{display:grid!important;place-items:center!important;width:100%!important;min-height:50px!important;padding:10px 16px!important;border:1px solid #146B4B!important;border-radius:15px!important;background:#146B4B!important;color:#fff!important;text-decoration:none!important;font:800 14px/1.5 Vazirmatn,Tahoma,sans-serif!important;box-sizing:border-box!important}
-.homa-more-info-page.homa-support-page .homa-support-email-address{display:block!important;color:#146B4B!important;font:700 14px/1.6 Arial,sans-serif!important;text-align:center!important;overflow-wrap:anywhere!important}
-.homa-more-info-page.homa-support-page .homa-support-tips-card ol{display:flex!important;flex-direction:column!important;gap:12px!important;margin:0!important;padding-inline-start:22px!important;color:#52685D!important;font:500 14px/1.8 Vazirmatn,Tahoma,sans-serif!important}
-.homa-more-info-page.homa-support-page .homa-support-help-button{display:block!important;width:100%!important;min-height:50px!important;padding:10px 16px!important;border:1px solid #146B4B!important;border-radius:15px!important;background:#fff!important;color:#146B4B!important;font:800 14px/1.5 Vazirmatn,Tahoma,sans-serif!important}
-.homa-more-info-page.homa-support-page .homa-support-reply-time{margin:0!important;color:#6B7F75!important;text-align:center!important;font:500 12px/1.7 Vazirmatn,Tahoma,sans-serif!important}
-.homa-more-info-page.homa-help-center-page button:focus-visible,
-.homa-more-info-page.homa-support-page button:focus-visible,
-.homa-more-info-page.homa-help-center-page input:focus-visible{outline:2px solid #1A7F59!important;outline-offset:2px!important}
-@keyframes homa-help-spin{to{transform:rotate(360deg)}}
+.homa-more-info-page.homa-help-center-page .homa-help-spinner{display:block!important;width:20px!important;height:20px!important;border:2px solid #CFE9DC!important;border-top-color:#146B4B!important;border-radius:50%!important;animation:homa-help-spin .75s linear infinite!important}@keyframes homa-help-spin{to{transform:rotate(360deg)}}
 @media(max-width:420px){.homa-more-info-page.homa-help-center-page .homa-help-about-card{flex-wrap:wrap!important}.homa-more-info-page.homa-help-center-page .homa-help-about-card button{width:100%!important}}
 
 /* Non-Persian Activities rows: preserve the title, date, and complete amount. */
@@ -5409,3 +5381,5 @@ body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-pag
 .homa-help-center-page .homa-help-slogan-card p{margin:0;color:#146b4b;font:800 13px/1.9 Vazirmatn,Tahoma,sans-serif}
 .homa-help-center-page .homa-help-empty{margin:18px 0;padding:16px;border-radius:13px;background:#f4faf6;color:#557363;text-align:center;font:500 12px/1.8 Vazirmatn,Tahoma,sans-serif}
 @media(prefers-reduced-motion:reduce){.homa-help-center-page .homa-help-answer,.homa-help-center-page .homa-help-question>button i{transition:none}}
+
+.homa-more-info-page.homa-help-center-page button:focus-visible,.homa-more-info-page.homa-help-center-page input:focus-visible{outline:2px solid #1A7F59!important;outline-offset:2px!important}
