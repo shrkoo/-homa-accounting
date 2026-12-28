@@ -211,7 +211,8 @@
     "settingsClose": "Close",
     "settingsPinShow": "Show PIN",
     "settingsPinHide": "Hide PIN",
-    "settingsPinBackspace": "Delete last digit"
+    "settingsPinBackspace": "Delete last digit",
+    "settingsBiometricDisabled": "Fingerprint sign-in is turned off."
   },
   "language": {
     "title": "Choose a language",
