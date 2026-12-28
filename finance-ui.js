@@ -2609,14 +2609,14 @@ function homaHelpRenderResults(page){
 function homaHelpRenderCenter(page,data){
  const ui=data.ui,aboutVersion=t("settingsDialogs.versionOne")||"1.0",content=page.querySelector("[data-help-page-content]");if(!content)return;
  content.innerHTML='<label class="homa-help-search-label" for="homa-help-search">'+esc(ui.searchLabel)+'</label><input id="homa-help-search" class="homa-help-search" data-help-search type="search" placeholder="'+esc(ui.search)+'" value="'+esc(page._helpQuery||"")+'" autocomplete="off"><div class="homa-help-results" data-help-results aria-live="polite"></div><section class="homa-help-about-card"><img src="/homa-icon.svg" alt="HomaAi"><div><b>HomaAi</b><p>'+esc(t("brand.trustTagline"))+'</p><small>'+esc(ui.version)+' '+esc(aboutVersion)+'</small></div><button type="button" data-help-about-us>'+esc(ui.aboutUs)+'</button></section><button type="button" class="homa-help-ask-button" data-help-ask-ai>'+esc(ui.askAI)+'</button>';
- const search=content.querySelector("[data-help-search]");if(search)search.value=page._helpQuery||"";homaHelpRenderResults(page);
+ const search=content.querySelector("[data-help-search]");if(search)search.value=page._helpQuery||"";homaHelpRenderResults(page);try{window.HomaFinanceTour?.mount?.(page)}catch{}
 }
 function homaHelpRenderSupport(page,data){
  const ui=data.ui,content=page.querySelector("[data-help-page-content]");if(!content)return;
  const subject=encodeURIComponent(ui.emailSubject||"HomaAi support");
  content.innerHTML='<p class="homa-support-intro">'+esc(ui.supportIntro)+'</p><section class="homa-support-email-card"><b>'+esc(ui.supportTitle)+'</b><a class="homa-support-email-button" href="mailto:homaaiteam@gmail.com?subject='+subject+'" data-no-i18n="1">'+esc(ui.sendEmail)+'</a><span class="homa-support-email-address" dir="ltr" data-no-i18n="1">homaaiteam@gmail.com</span></section><section class="homa-support-tips-card"><h2>'+esc(ui.beforeWrite)+'</h2><ol><li>'+esc(ui.tip1)+'</li><li>'+esc(ui.tip2)+'</li><li>'+esc(ui.tip3)+'</li></ol></section><button type="button" class="homa-support-help-button" data-support-open-help>'+esc(ui.helpCenter)+'</button><p class="homa-support-reply-time">'+esc(ui.replyTime)+'</p>';
 }
-function homaSettingsHelpCenter(){return homaHelpOpenPage("help")}
+function homaSettingsHelpCenter(){const page=homaHelpOpenPage("help");try{if(!window.__homaTourLoad){window.__homaTourLoad=new Promise(resolve=>{const script=document.createElement("script");script.src="/finance-tour.js?v=stage1-20261228";script.async=true;script.onload=()=>resolve(window.HomaFinanceTour||null);script.onerror=()=>resolve(null);document.head.appendChild(script)})}window.__homaTourLoad.then(tour=>tour?.mount?.(page))}catch{}return page}
 function homaSettingsSupport(){return homaHelpOpenPage("support")}
 window.addEventListener("popstate",()=>{const page=document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page");if(page)homaHelpClosePage(page,true)});
 window.addEventListener("keydown",event=>{if(event.key==="Escape"){const page=document.querySelector(".homa-more-info-page.homa-help-center-page,.homa-more-info-page.homa-support-page");if(page){event.preventDefault();homaHelpClosePage(page,false)}}});
