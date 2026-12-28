@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
 const tx=source=>window.HomaI18nApply?.translate?.(source,document.documentElement.lang||"fa")||source;
-const fetchBounded=async(url,options={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{return await fetchBounded(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}};
+const fetchBounded=async(url,options={})=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);try{return await fetch(url,{...options,signal:controller.signal})}finally{clearTimeout(timer)}};
 const toast=message=>{try{const text=String(tx(String(message||""))||"");if(typeof window.HomaToast==="function"){window.HomaToast(text);return}let node=document.getElementById("homa-goals-toast");if(!node){node=document.createElement("div");node.id="homa-goals-toast";node.setAttribute("role","status");node.style.cssText="position:fixed;z-index:2147482000;bottom:calc(24px + env(safe-area-inset-bottom));left:16px;right:16px;max-width:520px;margin:auto;padding:12px 16px;border-radius:14px;background:#146b4b;color:#fff;text-align:center;font:600 13px/1.7 Vazirmatn,Tahoma,sans-serif";document.body.appendChild(node)}node.textContent=text;clearTimeout(node._homaTimer);node._homaTimer=setTimeout(()=>node.remove(),2400)}catch{}};
 const zone=()=>window.HomaRegional?.preferences?.timezone||window.HomaRegional?.preferences?.time_zone||Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const persian=()=>activeCalendar()==="persian";
