@@ -23,6 +23,7 @@ const entries={
 "helpPages.appVersion":{fa:"نسخه برنامه",en:"App version",ckb:"وەشانی بەرنامە",ar:"إصدار التطبيق",tr:"Uygulama sürümü",es:"Versión de la aplicación",fr:"Version de l’application",de:"App-Version"},
 "helpPages.language":{fa:"زبان فعلی",en:"Current language",ckb:"زمانی ئێستا",ar:"اللغة الحالية",tr:"Geçerli dil",es:"Idioma actual",fr:"Langue actuelle",de:"Aktuelle Sprache"},
 "helpPages.browser":{fa:"مرورگر",en:"Browser",ckb:"وێبگەڕ",ar:"المتصفح",tr:"Tarayıcı",es:"Navegador",fr:"Navigateur",de:"Browser"},
+"helpPages.showMe":{fa:"نشانم بده",en:"Show me",ckb:"پیشانم بدە",ar:"أرني",tr:"Bana göster",es:"Muéstramelo",fr:"Montrez-moi",de:"Zeig es mir"},
 "helpPages.guideUnavailable":{fa:"راهنما اکنون در دسترس نیست.",en:"The guide is currently unavailable.",ckb:"ڕێنما ئێستا بەردەست نییە.",ar:"الدليل غير متاح حاليًا.",tr:"Kılavuz şu anda kullanılamıyor.",es:"La guía no está disponible en este momento.",fr:"Le guide est actuellement indisponible.",de:"Die Anleitung ist derzeit nicht verfügbar."}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
