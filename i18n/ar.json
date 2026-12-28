@@ -211,7 +211,8 @@
     "settingsClose": "إغلاق",
     "settingsPinShow": "إظهار الرمز",
     "settingsPinHide": "إخفاء الرمز",
-    "settingsPinBackspace": "حذف الرقم الأخير"
+    "settingsPinBackspace": "حذف الرقم الأخير",
+    "settingsBiometricDisabled": "تم إيقاف تسجيل الدخول ببصمة الإصبع."
   },
   "language": {
     "title": "اختر اللغة",
