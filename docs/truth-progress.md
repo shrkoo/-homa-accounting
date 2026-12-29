@@ -97,3 +97,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 1621–1720 = 38,093; 1721–1820 = 25,717; added = 63,810 UTF-8 bytes.
 - Cumulative source inspected through line 1820 = 405,452 UTF-8 bytes.
 - PART 2 still open. Next ranges should focus on locating `transactionForm`, `submitTransaction`, and the central click/action dispatcher; once found, inspect only the surrounding function ranges, but preserve sequential reading from the current cursor.
+
+
+### Read ranges 1821–2020 (details)
+- Lines 1821–1920: home guide assistant seeded content; transfer guide steps are source account, destination account, amount, optional receipt, then save. Transfer account hint requires at least two accounts and offers creation of a matching-currency account if needed. Home shadow-root action proxy forwards data-action clicks to the main document.
+- Lines 1921–2020: mostly large translation/CSS strings and transfer sheet/viewer state helpers; no expense/income form markup or transaction submit validation found in this range.
+- Byte counts: 1821–1920 = 17,725; 1921–2020 = 57,878; added = 75,603 UTF-8 bytes.
+- Cumulative source inspected through line 2020 = 481,055 UTF-8 bytes.
+- PART 2 still open; next sequential ranges need to reach the transaction form renderer and main action handler. Do not copy generic guide text as proof of the form's actual fields.
