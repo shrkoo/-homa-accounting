@@ -6,3 +6,6 @@
 .homa-help-page-topbar{direction:ltr!important}.homa-help-page-topbar h1{text-align:center!important}.homa-help-page[dir="rtl"] .homa-help-page-topbar h1{direction:rtl!important}.homa-help-page[dir="ltr"] .homa-help-page-topbar h1{direction:ltr!important}
 
 .homa-help-answer-steps{margin:8px 0 0;padding-inline-start:24px;color:#294c3b;font:500 12px/1.9 Vazirmatn,Tahoma,sans-serif}.homa-help-answer-steps li{padding-inline-start:3px;margin:0 0 5px}.homa-help-center-page .homa-help-answer{padding:10px 12px 14px}
+
+/* Help footer brand mark uses the same black tile as the H tab. */
+.homa-more-info-page.homa-help-center-page .homa-help-about-mark{background:#0B1F1A!important;color:#FFFFFF!important;}
