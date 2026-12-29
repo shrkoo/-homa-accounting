@@ -89,3 +89,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 1421–1520 = 11,641; 1521–1620 = 25,717; added = 37,358 UTF-8 bytes.
 - Cumulative source inspected through line 1620 = 341,642 UTF-8 bytes.
 - PART 2 still needs the main transaction form markup and its submit handler, plus the delegated home-action routing.
+
+
+### Read ranges 1621–1820 (details)
+- Lines 1621–1720: receipt input tracking and submit readiness; transaction kind/category user edits; receipt confidence markers; built-in expense/income category definitions and category choice chips. Built-in categories are expense: رستوران، خرید، سوپرمارکت، اینترنت، حمل و نقل، قبض، سلامت، تفریح، سایر; income: حقوق، فروش، پاداش، سایر درآمدها. Transfer detail sheet begins in this range.
+- Lines 1721–1820: help overlay/catalog routing and page-specific guide selection, plus the start of the home/accounts/budget guide behavior. The full transaction form renderer and submit validation were not in these ranges.
+- Byte counts: 1621–1720 = 38,093; 1721–1820 = 25,717; added = 63,810 UTF-8 bytes.
+- Cumulative source inspected through line 1820 = 405,452 UTF-8 bytes.
+- PART 2 still open. Next ranges should focus on locating `transactionForm`, `submitTransaction`, and the central click/action dispatcher; once found, inspect only the surrounding function ranges, but preserve sequential reading from the current cursor.
