@@ -52,7 +52,7 @@ The Home group adds 12 questions to each language. The remaining count differenc
 - Group 8 — Financial features (goals, budgets, cheques, promissory notes and personal reminders): all 10 questions per language expanded to at least six steps and registered in the loader.
 
 ## In progress
-- Group 9 — Cheques, reminders and forecast.
+- Group 9 — Settings rows (profile, language/region, notifications, security, calendar, export and support): all 11 questions per language expanded to at least six steps and registered in the loader.
 
 ## Remaining
 - Group 3 — Expense, Income and Transfer
@@ -131,4 +131,12 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - All answers contain 7–8 numbered steps. Files remain below 60 KB.
 - Loader registration and service-worker asset versions use `features-group8-20261229`.
 - Visible question counts after Group 8: fa 138; en 138; fr 138; de 138; es 138; tr 138; ar 138; ckb 138.
+- Tests/CI: not run. node --check: not run.
+
+
+## Group 9 validation
+- 11 questions per language; the existing 11 stable IDs were preserved across all eight languages.
+- All answers contain 6–7 numbered steps. Files remain below 60 KB.
+- The existing `settings-batch9` source assets are registered as `settings-group9-20261229`; the previous plan's group label was corrected to match the actual batch contents.
+- Visible question counts after Group 9: fa 149; en 149; fr 149; de 149; es 149; tr 149; ar 149; ckb 149.
 - Tests/CI: not run. node --check: not run.
