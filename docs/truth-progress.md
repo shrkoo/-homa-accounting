@@ -105,3 +105,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 1821–1920 = 17,725; 1921–2020 = 57,878; added = 75,603 UTF-8 bytes.
 - Cumulative source inspected through line 2020 = 481,055 UTF-8 bytes.
 - PART 2 still open; next sequential ranges need to reach the transaction form renderer and main action handler. Do not copy generic guide text as proof of the form's actual fields.
+
+
+### Read ranges 2021–2220 (details)
+- Lines 2021–2120: account-type picker exposes exact options from account form: نقدی، بانکی، پول دیجیتال; transfer sheet opens with `transferForm(item)`, close/backdrop controls, help action, account pickers, date picker, and form submit binding. `render()` chooses `transactionForm(S.sheet.kind, S.sheet.item)` for transaction sheets and binds form buttons.
+- Lines 2121–2220: finance refresh loads accounts/categories/settings/transfers/notifications/checks/promissory notes and transactions. `submit(e)` begins: expense/income transaction form requires valid amount, selected account, and date; POST creates, PATCH edits; payload includes kind, account, category, merchant, amount, currency, date, title (max 60), note, receipt id/source. Account form validates name, 3-letter currency code, opening balance. Transfer submit validates source/destination, distinct accounts, and same currency; remainder continues next range.
+- Byte counts: 2021–2120 = 30,339; 2121–2220 = 14,907; added = 45,246 UTF-8 bytes.
+- Cumulative source inspected through line 2220 = 526,301 UTF-8 bytes.
+- PART 2 still needs the rest of transfer validation/save behavior, transaction form markup (field order and labels), and action routing from Home.
