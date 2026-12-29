@@ -33,8 +33,11 @@ Before Group 2 (after Group 1): fa 40, en 54, fr 55, de 54, es 55, tr 55, ar 56,
 After Group 2 registration: fa 52, en 66, fr 67, de 66, es 67, tr 67, ar 68, ckb 68.
 The Home group adds 12 questions to each language. The remaining count differences originate in the earlier base dictionaries and duplicate overlap in Group 1. This parity issue is not yet resolved; do not claim parity complete.
 
+## Completed
+- Group 3 — Expense, Income and Transfer: all 12 questions per language rewritten to at least 6 numbered steps and registered in the loader.
+
 ## In progress
-- Group 3 — Expense, Income and Transfer.
+- Group 4 — Accounts.
 
 ## Remaining
 - Group 3 — Expense, Income and Transfer
@@ -59,3 +62,15 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - Parity is NOT complete: Persian missing-question mapping and app-truth-supported additions still need completion. No parity deployment has been made; sw.js cache intentionally unchanged.
 - Group 3 remains unregistered and unrevised; its current 4-step answers are not compliant with the 6–12-step requirement.
 - Tests/CI: not run. node --check: not run.
+
+
+## Parity correction — 2026-12-29
+- Base tuple shape remains `[question, answer, tip]`; no IDs were added to base data.
+- Before correction, base counts: fa 33; en/fr/de/es/tr/ar/ckb 47 each.
+- Added 15 Persian questions supported by `docs/app-truth.md` in the matching topic categories. Added one common account-activity question to all seven other languages so the Persian-only count difference is balanced without deleting additional base content.
+- After correction, base counts: fa 48; en 48; fr 48; de 48; es 48; tr 48; ar 48; ckb 48.
+- The previously approved Group 1 duplicates remain removed from the base dictionaries; Group 1 retains the fuller answers. No other base questions were deleted.
+- The earlier extra FAQ logout wording remains a separate base tuple; it was not silently removed.
+- Visible counts after Groups 1–3: fa 80; en 80; fr 80; de 80; es 80; tr 80; ar 80; ckb 80.
+- Group 3 answers retain the tuple order `[question, answer, tip, example, id]`; 12 stable IDs per language; all four files remain below 60 KB.
+- Persian prohibited-letter and non-Persian Arabic-script checks must be verified before deployment. Tests/CI: not run. node --check: not run.
