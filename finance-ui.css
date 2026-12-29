@@ -766,6 +766,7 @@ html,body,#finance-app-root,#finance-sheet-root,.finance-sheet,.finance-transact
 .finance-chat-error{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid #f0d1d1;border-radius:13px;background:#fff5f5;color:#a83232;font:600 11px/1.8 Vazirmatn,sans-serif;overflow-wrap:anywhere}
 .finance-chat-error button{min-height:38px;padding:6px 13px;border:0;border-radius:10px;background:#a83232;color:#fff;font:700 11px Vazirmatn,sans-serif}
 @keyframes homa-chat-pulse{from{opacity:.55}to{opacity:1}}
+@keyframes homa-help-answer-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:420px){.finance-assistant-sheet{border-radius:18px 18px 0 0!important}.finance-assistant-sheet .finance-chat-prompts{max-width:100%;overflow-x:auto!important}.finance-assistant-sheet .finance-chat-form input{font-size:13px!important}}
 
 .finance-promissory-reminders{padding:12px 14px;margin:10px 0;border:1px solid rgba(90,210,140,.2);border-radius:14px;background:rgba(30,130,80,.09)}
@@ -5384,7 +5385,7 @@ body.homa-ltr #finance-app-root .homa-activities-screen .finance-transaction-pag
 .homa-more-info-page.homa-help-center-page .homa-help-question.is-open{background:#E8F3EC!important;border-color:#1A7F59!important}
 .homa-more-info-page.homa-help-center-page .homa-help-question>button i{flex:0 0 26px!important;width:26px!important;height:26px!important;display:grid!important;place-items:center!important;border-radius:50%!important;background:#E8F3EC!important;color:#146B4B!important;font-style:normal!important;transition:transform .18s ease!important}
 .homa-more-info-page.homa-help-center-page .homa-help-question.is-open>button i{transform:rotate(180deg)!important}
-.homa-more-info-page.homa-help-center-page .homa-help-answer{display:block!important;padding:0 14px 14px!important;background:transparent!important}
+.homa-more-info-page.homa-help-center-page .homa-help-answer{display:block!important;animation:homa-help-answer-in .18s ease-out!important;padding:0 14px 14px!important;background:transparent!important}
 .homa-more-info-page.homa-help-center-page .homa-help-answer-inner{display:flex!important;flex-direction:column!important;gap:10px!important;min-width:0!important}
 .homa-more-info-page.homa-help-center-page .homa-help-answer-steps{display:flex!important;flex-direction:column!important;gap:8px!important;margin:0!important;padding:0!important;list-style:none!important}
 .homa-more-info-page.homa-help-center-page .homa-help-answer-steps li{display:flex!important;align-items:flex-start!important;gap:9px!important;color:#0F4D36!important;font-size:13px!important;line-height:1.8!important}
