@@ -175,3 +175,19 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - This confirms the dictionary pass recorded above. The PART 2 source cursor remains `finance-ui.js` lines 1–2620 (659,050 UTF-8 bytes); the sequential read is complete and later targeted lookups verified the transaction form renderer and submit behavior.
 - PART 2 remains complete and committed as `89ae458b4106d827a0474767758282a0a5f65ec8`; no app source changes or deployment were made in this re-validation pass.
 - Next: PART 3 — accounts and activities, starting with the already named `i18n-accounts.js` and `i18n-transactions.js`, then the relevant account/activity code paths.
+
+
+## PART 3 inspection and documentation — 2026-12-29
+- Requested account/activity dictionaries were fetched again: `i18n-accounts.js`, `i18n-transactions.js`, and `i18n-dialogs.js`. Exact Persian labels used in PART 3 were confirmed from the `fa` values.
+- `finance-ui.js` blob SHA remains `a03f8e5dea54b32ad07df08931815334989c5d7c`; complete blob length is 720,390 characters / 2,601 lines. Sequential inspection previously reached the actual EOF; line requests after 2,620 were empty. No later sequential source bytes exist.
+- Targeted code re-reads in this pass confirmed:
+  - Lines 795–820: Activities page builder, search matching, filters, account picker, date range fields, ordering and 20-item pagination.
+  - Lines 987–1000: account form builder, exact field order, required attributes, defaults, and account type options.
+  - Lines 1094 onward (account page builder): total balance, trend, account rows, empty state, add-account button and per-account action menu.
+  - Lines 2212–2215: account POST/PATCH submission and local validations/messages.
+  - Lines 2233–2234: account-to-activity navigation, transaction detail/edit/delete and transfer edit/delete dispatch.
+  - Lines 2331 onward: account usage inspection and safe archive confirmation; account action sheet.
+- PART 3 documentation added to `docs/app-truth.md`: account list and summary, account add/edit form, account usage check/archive, Activities search/filter/pagination, transaction/transfer row actions. Unverified server-side details and ordinary transfer-specific filter affordance remain marked `UNSURE`.
+- PART 3 app-truth commit: `1acafcffa892cd0ed131f3ae1c8fa4cdd3008c39` (message includes `[skip ci]`). Docs only; no deployment.
+- Source byte range read remains sequentially `finance-ui.js` lines 1–2,620 requested, with actual non-empty file ending at line 2,601; prior cumulative estimate through last non-empty sequential range remains 659,050 UTF-8 bytes. This pass used targeted rereads within those already-read lines; no additional sequential range beyond EOF.
+- Next: PART 4 — goals and budget. Use `i18n-goals-reminder.js` and `i18n-budget.js` for exact labels, then re-check the relevant goal/budget renderers, forms, validation and action handlers in `finance-ui.js`. PARTS 5–6 remain pending; their screen coverage must be determined from the remaining dictionaries and code, with unsupported details marked `UNSURE`.
