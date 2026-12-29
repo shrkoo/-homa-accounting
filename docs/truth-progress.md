@@ -113,3 +113,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 2021–2120 = 30,339; 2121–2220 = 14,907; added = 45,246 UTF-8 bytes.
 - Cumulative source inspected through line 2220 = 526,301 UTF-8 bytes.
 - PART 2 still needs the rest of transfer validation/save behavior, transaction form markup (field order and labels), and action routing from Home.
+
+
+### Read ranges 2221–2420 (details)
+- Lines 2221–2320: transfer submit completes validation and POST/PATCH payload: amount required/positive; source and destination required, distinct, same currency; receipt must finish uploading before save; optional title capped at 60 and note plus country/bank/counterparty details capped at 1000. Success closes transfer sheet, refreshes data, and reports create/edit success. The same range starts the central click dispatcher: transaction kind selection toggles expense/income or opens transfer sheet; date presets, category chips, form help, transfer account picker, receipt actions, navigation tabs, and Home action routing.
+- Lines 2321–2420: account action sheet options are «ویرایش»، «حذف حساب»، «انصراف»; edit opens account form; delete performs usage check then safe archive preserving records. This is PART 3 evidence.
+- Byte counts: 2221–2320 = 59,939; 2321–2420 = 9,001; added = 68,940 UTF-8 bytes.
+- Cumulative source inspected through line 2420 = 595,241 UTF-8 bytes.
+- PART 2 still needs exact `transactionForm(kind,item)` markup, including field order and actual expense/income controls. Main click dispatcher continues beyond line 2420 and needs the Home actions' specific routes.
