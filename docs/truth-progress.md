@@ -81,3 +81,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 1221–1320 = 20,908; 1321–1420 = 11,333; added = 32,241 UTF-8 bytes.
 - Cumulative source inspected through line 1420 = 304,284 UTF-8 bytes.
 - PART 2 still needs exact expense/income form markup and submit handler; transfer form already confirmed, but validation and save handler must be found. Home action delegation also remains to be mapped.
+
+
+### Read ranges 1421–1620 (details)
+- Lines 1421–1520: receipt extraction normalization, country/currency inference, sender/recipient classification, receipt amount/date certainty and review rules. Transaction form receipt fields may prefill only when confidence rules permit; uncertain values are marked for user review.
+- Lines 1521–1620: receipt application to expense/income form and transfer review. Transfer receipt validation requires amount/date review, source and destination account selection, distinct accounts, currency confirmation; bank/country details may be marked uncertain. Receipt upload accepts JPEG/PNG/WebP up to 20 MB original, compresses before storage; form must already be open. Receipt action creates stored attachment and preview, with retry/error messages.
+- Byte counts: 1421–1520 = 11,641; 1521–1620 = 25,717; added = 37,358 UTF-8 bytes.
+- Cumulative source inspected through line 1620 = 341,642 UTF-8 bytes.
+- PART 2 still needs the main transaction form markup and its submit handler, plus the delegated home-action routing.
