@@ -201,3 +201,17 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - PART 4 app-truth commit: `d6dde33405fb09ca23a93b4081a502804aa7cbda` (message includes `[skip ci]`). Docs only; no deployment.
 - finance-ui.js sequential read remains lines 1–2,620 requested with actual EOF at line 2,601; cumulative sequential UTF-8 byte estimate remains 659,050. PART 4 work used targeted rereads within the already-read source range, plus complete reads of the two small feature modules above.
 - Next: PART 5 — statistics and AI assistant. Start with `i18n-statistics.js` and `i18n-assistant.js`, then confirm their screen renderers, input fields, buttons, filters, and validation/action paths. PART 6 remains pending; determine its scope from the remaining page dictionaries and code rather than assuming it.
+
+
+## PART 5 inspection and documentation — 2026-12-29
+- Re-fetched `i18n-statistics.js` and `i18n-assistant.js`; extracted the exact Persian `fa` labels and prompts from their keyed entries.
+- Targeted `finance-ui.js` reads confirmed:
+  - Lines 1120–1186: market-rate helpers, currency/crypto quotes, all-currency search/list paging, statistics guide and safe-render fallback.
+  - Lines 1187–1265: statistics page; period tabs, anchor date, expense-category donut, income/expense bars, cumulative daily expense trend and market section.
+  - Lines 1266–1345: assistant canned guidance helper, financial context payload, POST question flow, chat sheet, suggested prompts, 500-character question field, voice input and submit binding.
+  - Lines 1845–1854: statistics guide overlay and AI-guide action.
+  - Lines around 2233 and 2280–2290: period/date and market action dispatch, currency list toggle, more-currency paging and AI guide action.
+- PART 5 documented in `docs/app-truth.md`: statistics date/period controls, charts and market search; assistant chat, suggested prompts, form controls, request context, retry and voice-input messages. Server-side AI implementation and unsupported market/statistics details are marked `UNSURE`.
+- PART 5 app-truth commit: `4a65bca96c5d984e5e1590357b6fad9ece934584` (message includes `[skip ci]`). Docs only; no deployment.
+- finance-ui.js remains sequentially inspected through requested lines 1–2,620 (actual EOF line 2,601); cumulative sequential byte estimate remains 659,050 UTF-8 bytes. PART 5 reads are targeted rereads within the already-inspected file; no new sequential bytes after EOF.
+- Next: PART 6 — remaining screen groups: cheques/promissory notes, reminders, forecast, settings/profile and troubleshooting/help. Begin with `i18n-cheques.js`, `i18n-reminders.js`, `i18n-forecast.js`, `i18n-settings.js`, `i18n-settings-dialogs.js`, and `i18n-profile.js`; inspect any dedicated feature modules as well as their finance-ui.js routes. Keep all unverified behavior `UNSURE`.
