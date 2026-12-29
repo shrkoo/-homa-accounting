@@ -168,3 +168,10 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Source inspection cursor: `finance-ui.js` sequentially read through line 2620; requests for 2621–2820 returned empty. Inspected range: lines 1–2620; recorded source-byte estimate in earlier entries (approx. 659 KB cumulatively).
 - PART 2 complete: Home, expense, income and transfer forms documented; unverified chart details and server-side messages marked UNSURE.
 - Next part: PART 3 — add/edit account, Accounts page, Activities search/filters/row actions. Start with `i18n-accounts.js`, `i18n-transactions.js`, then inspect the relevant `finance-ui.js` account/activity functions and any account-specific helpers in chunks.
+
+
+### Re-validation pass — 2026-12-29
+- Re-fetched all 15 requested root-level Persian UI dictionaries on `work/global-auth-redesign`: `i18n-home.js`, `i18n-transaction-form.js`, `i18n-transactions.js`, `i18n-accounts.js`, `i18n-dialogs.js`, `i18n-settings.js`, `i18n-settings-dialogs.js`, `i18n-statistics.js`, `i18n-assistant.js`, `i18n-cheques.js`, `i18n-reminders.js`, `i18n-budget.js`, `i18n-forecast.js`, `i18n-goals-reminder.js`, and `i18n-profile.js`. All 15 fetches succeeded; Persian values use the `fa` field (many entries also carry `source` and translations).
+- This confirms the dictionary pass recorded above. The PART 2 source cursor remains `finance-ui.js` lines 1–2620 (659,050 UTF-8 bytes); the sequential read is complete and later targeted lookups verified the transaction form renderer and submit behavior.
+- PART 2 remains complete and committed as `89ae458b4106d827a0474767758282a0a5f65ec8`; no app source changes or deployment were made in this re-validation pass.
+- Next: PART 3 — accounts and activities, starting with the already named `i18n-accounts.js` and `i18n-transactions.js`, then the relevant account/activity code paths.
