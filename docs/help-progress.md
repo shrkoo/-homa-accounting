@@ -48,8 +48,11 @@ The Home group adds 12 questions to each language. The remaining count differenc
 ## Completed
 - Group 7 — AI assistant: all 12 questions per language expanded to at least six steps and registered in the loader.
 
+## Completed
+- Group 8 — Financial features (goals, budgets, cheques, promissory notes and personal reminders): all 10 questions per language expanded to at least six steps and registered in the loader.
+
 ## In progress
-- Group 8 — Financial features (goals and budget).
+- Group 9 — Cheques, reminders and forecast.
 
 ## Remaining
 - Group 3 — Expense, Income and Transfer
@@ -120,4 +123,12 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - All answers contain 6–7 numbered steps. Files remain below 60 KB.
 - Loader registration and service-worker asset versions use `ai-group7-20261229`.
 - Visible question counts after Group 7: fa 128; en 128; fr 128; de 128; es 128; tr 128; ar 128; ckb 128.
+- Tests/CI: not run. node --check: not run.
+
+
+## Group 8 validation
+- 10 questions per language; the existing 10 stable IDs were preserved across all eight languages.
+- All answers contain 7–8 numbered steps. Files remain below 60 KB.
+- Loader registration and service-worker asset versions use `features-group8-20261229`.
+- Visible question counts after Group 8: fa 138; en 138; fr 138; de 138; es 138; tr 138; ar 138; ckb 138.
 - Tests/CI: not run. node --check: not run.
