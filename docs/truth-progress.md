@@ -129,3 +129,9 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 2421–2520 = 18,296; 2521–2620 = 45,513; added = 63,809 UTF-8 bytes.
 - Cumulative source inspected through line 2620 = 659,050 UTF-8 bytes.
 - PART 2 still needs the exact expense/income form renderer. Transaction submit behavior and transfer form are confirmed. The central action dispatcher confirms Home action IDs for expense, income, transfer-open and receipt scan, but their final branches are still to be checked.
+
+
+### Read ranges 2621–2820 (details)
+- Requested sequential ranges 2621–2720 and 2721–2820 returned empty content, establishing that `finance-ui.js` ends before line 2621.
+- Added bytes: 0. Cumulative inspected source remains 659,050 UTF-8 bytes through the last non-empty range ending at line 2620.
+- Next action: inspect already-covered earlier ranges where `transactionForm(kind,item)` may be defined (notably around the account/transaction dialog builders), using targeted smaller line windows; do not assume the function exists in another file until verified.
