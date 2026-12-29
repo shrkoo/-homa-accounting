@@ -160,3 +160,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Transfer renderer `transferForm(item)` exact field order: hidden id/request_id/receipt_id; receipt attach/select image; required «از حساب» and «به حساب» selectors; optional title (max 60); required amount with IRR unit selector where applicable; required date (defaults today); optional note (max 1000); submit «ثبت انتقال» or edit «ذخیره تغییرات».
 - Transfer submit validation: source required, destination required, they must differ, currencies must match, positive amount required; receipt upload must succeed before saving. Payload carries source/destination IDs, amount, date, optional title, note and receipt ID. New transfer POST; edit PATCH.
 - Next: update `docs/app-truth.md` with verified PART 2 (Home, expense, income, transfer) and commit it. The source cursor remains at line 2620; no further sequential source lines remain.
+
+
+## PART 2 committed
+- `docs/app-truth.md` PART 2 added and verified on branch. Commit: `89ae458b4106d827a0474767758282a0a5f65ec8`.
+- GitHub compare from the prior progress commit reports exactly one modified file: `docs/app-truth.md`, 119 additions, 0 deletions. No deployment required; docs-only commit.
+- Source inspection cursor: `finance-ui.js` sequentially read through line 2620; requests for 2621–2820 returned empty. Inspected range: lines 1–2620; recorded source-byte estimate in earlier entries (approx. 659 KB cumulatively).
+- PART 2 complete: Home, expense, income and transfer forms documented; unverified chart details and server-side messages marked UNSURE.
+- Next part: PART 3 — add/edit account, Accounts page, Activities search/filters/row actions. Start with `i18n-accounts.js`, `i18n-transactions.js`, then inspect the relevant `finance-ui.js` account/activity functions and any account-specific helpers in chunks.
