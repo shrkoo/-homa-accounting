@@ -55,15 +55,7 @@ The Home group adds 12 questions to each language. The remaining count differenc
 - Group 9 — Settings rows (profile, language/region, notifications, security, calendar, export and support): all 11 questions per language expanded to at least six steps and registered in the loader.
 
 ## Remaining
-- Group 3 — Expense, Income and Transfer
-- Group 4 — Accounts
-- Group 5 — Activities
-- Group 6 — Statistics
-- Group 7 — AI assistant
-- Group 8 — Goals and Budget
-- Group 9 — Cheques, Reminders and Forecast
-- Group 10 — Settings rows
-- Group 11 — Troubleshooting
+- No further batch groups remain in the current repository ASSETS list. Cheques, promissory notes and personal reminders are covered in Group 8; settings are Group 9; troubleshooting is Group 10.
 
 ## Tuple format
 Keep the existing loader order: `[question, answer, tip, example, id]`. Do not change the loader's tuple interpretation.
@@ -139,4 +131,12 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - All answers contain 6–7 numbered steps. Files remain below 60 KB.
 - The existing `settings-batch9` source assets are registered as `settings-group9-20261229`; the previous plan's group label was corrected to match the actual batch contents.
 - Visible question counts after Group 9: fa 149; en 149; fr 149; de 149; es 149; tr 149; ar 149; ckb 149.
+- Tests/CI: not run. node --check: not run.
+
+
+## Group 10 validation
+- 10 questions per language; the existing 10 stable IDs were preserved across all eight languages.
+- All answers contain 6–7 numbered steps. Files remain below 60 KB.
+- Loader registration and service-worker asset versions use `troubleshooting-group10-20261229`.
+- Visible question counts after Group 10: fa 159; en 159; fr 159; de 159; es 159; tr 159; ar 159; ckb 159.
 - Tests/CI: not run. node --check: not run.
