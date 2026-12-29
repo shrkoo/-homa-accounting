@@ -65,3 +65,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Range byte counts: 821-920=30942, 921-1020=28328; added this message: 59270 UTF-8 bytes.
 - Cumulative inspected finance-ui.js source through line 1020: 200,074 UTF-8 bytes (prior 1–820: 169,132 bytes; current ranges: 59270).
 - PART 2 remains open: need locate expense/income/transfer form render and submit handlers, and connect home action IDs to their actual handlers before writing the final verified screen instructions.
+
+
+### Read ranges 1021–1220 (details)
+- Lines 1021–1120: transfer-account selector logic; incompatible identical source/destination choices are cleared rather than auto-swapped. Transfer form fields confirmed: receipt attachment, source account, destination account, optional title (max 60), required amount, optional IRR unit selector (feature-flagged), date, optional note (max 1000), submit button `ثبت انتقال` or `ذخیره انتقال`. Receipt attach button is `انتخاب تصویر رسید`. This range contains the actual transfer form renderer `transferForm(item)`.
+- Lines 1121–1220: statistics rendering begins, including period calculations, expense categories and charts; not needed for PART 2.
+- Byte counts: 1021–1120 = 24,523 UTF-8 bytes; 1121–1220 = 19,118 bytes; added this message = 43,641 bytes.
+- Correct cumulative source read through line 1220 = 272,043 UTF-8 bytes (1–420 126,505; 421–520 22,398; 521–620 20,229; 621–720 41,404; 721–820 20,229; 821–920 30,942; 921–1020 28,328; 1021–1120 24,523; 1121–1220 19,118). Note: prior progress entry's cumulative number at line 1020 was understated; corrected total here.
+- PART 2 status: transfer form structure confirmed; still need form submission validation and home action routing, plus expense/income form markup and submit logic.
