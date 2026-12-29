@@ -37,11 +37,17 @@ The remaining dictionaries were fetched but use a different key/value layout; th
 
 ## finance-ui.js sequential read
 - Source blob SHA: `a03f8e5dea54b32ad07df08931815334989c5d7c`
-- Read range: lines 1–420 (the API line range returned 420 lines).
-- Exact UTF-8 bytes returned: 126,505 (larger than the requested ~40 KB chunk; split into smaller line ranges next).
-- Covered code areas: global finance state and helpers; API wrapper; push notification enable/disable/status; assistant-response notification preference; reminder polling and notification routing; beginning of transaction/home render and home action markup; beginning of goals local/server persistence and goal calculations.
+- Read range: lines 1–620 (first range 1–420 plus ranges 421–520 and 521–620).
+- Exact UTF-8 bytes returned: 169,132 total (1–420: 126,505; 421–520: 22,398; 521–620: 20,229). The first response exceeded ~40 KB; subsequent ranges are ~20–22 KB.
+- Covered code areas: global finance state and helpers; API wrapper; push notification enable/disable/status; assistant-response notification preference; reminder polling and notification routing; transaction/home render and home action markup; goals local/server persistence and calculations; goal reminder occurrence/snooze/calendar export and reminder form markup; assistant/help open and routing; goal page markup, summary/hero/cards, add/delete/detail action identifiers, and goal amount/deadline calculations.
 - Confirmed home action identifiers in markup: `expense`, `transfer-open`, `income`, `scan-receipt`, `finance-goals`, `finance-budget`, `finance-forecast`, `finance-reminders`, `checks`, `homa-assistant`; visible labels are dictionary-backed as listed above.
 - Confirmed the source is much denser than typical: 420 lines yielded 126,505 UTF-8 bytes. Next read must use smaller line ranges, inspect each range in order, and record exact byte totals/ranges before proceeding.
 
 ## Next
 Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. Record each additional range here before ending each inspection message. Only append verified screen facts to `docs/app-truth.md`; mark unsupported details `UNSURE`.
+
+
+### Read ranges 421–620 (details)
+- Lines 421–520: goal reminder due calculation/card and controls (`goal-reminder-deposit`, `goal-reminder-later`, `goal-reminder-skip`); snooze/skip state; Google Calendar event creation; legacy goal reminder form controls including enable switch, frequency radios, weekdays, month day, one-time date, time picker, pre-deadline options, custom message, and Calendar action. Assistant open/help functions and delegated help behavior.
+- Lines 521–620: goal page help sheet, goal summary/hero/cards, action IDs `goal-open`, `goal-delete`, `goal-reminder-deposit`, `goal-reminder-snooze`, `goal-new`, `goal-help`; goal form amount parsing and date validation helpers.
+- PART 2 still requires the transaction form render/submit validation and click-action handlers before the expense, income, and transfer instructions can be finalized.
