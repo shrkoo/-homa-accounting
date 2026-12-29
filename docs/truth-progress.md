@@ -135,3 +135,9 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Requested sequential ranges 2621–2720 and 2721–2820 returned empty content, establishing that `finance-ui.js` ends before line 2621.
 - Added bytes: 0. Cumulative inspected source remains 659,050 UTF-8 bytes through the last non-empty range ending at line 2620.
 - Next action: inspect already-covered earlier ranges where `transactionForm(kind,item)` may be defined (notably around the account/transaction dialog builders), using targeted smaller line windows; do not assume the function exists in another file until verified.
+
+
+### Targeted lookup after sequential read
+- Re-read lines 880–1040 to verify account/profile builders and nearby transaction form location; those windows contain Settings/profile and account form plus transfer helpers, not the expense/income renderer.
+- Repository tree lists no separate `finance-transaction*.js` implementation file; the likely renderer must be found in an earlier range of `finance-ui.js` or embedded in a separate inline page module.
+- Next: search the already-inspected source windows for exact identifiers `function transactionForm`, `finance-transaction-form`, and `data-transaction-kind`, then read only the matched function context.
