@@ -49,3 +49,13 @@ The Home group adds 12 questions to each language. The remaining count differenc
 
 ## Tuple format
 Keep the existing loader order: `[question, answer, tip, example, id]`. Do not change the loader's tuple interpretation.
+
+## Base parity cleanup — in progress (2026-12-29)
+- Removed Group 1 duplicate sign-up/login and forgotten-PIN questions from base tuples while preserving the original three-field tuple format and retaining the fuller Group 1 answers.
+- Removed: fa 3; en 2; fr 2; de 2; es 2; tr 2; ar 2; ckb 2.
+- Removed Persian questions: «چطور ثبت‌نام کنم؟»، «چطور وارد حسابم شوم؟»، «اگر PIN را فراموش کردم چه کنم؟».
+- Removed English/French/German/Spanish/Turkish/Arabic/Sorani equivalents for combined sign-up/login and forgotten PIN where present.
+- Current base question counts after duplicate removal: fa 33; en 47; fr 47; de 47; es 47; tr 47; ar 47; ckb 47.
+- Parity is NOT complete: Persian missing-question mapping and app-truth-supported additions still need completion. No parity deployment has been made; sw.js cache intentionally unchanged.
+- Group 3 remains unregistered and unrevised; its current 4-step answers are not compliant with the 6–12-step requirement.
+- Tests/CI: not run. node --check: not run.
