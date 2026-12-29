@@ -70,7 +70,10 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - Added 15 Persian questions supported by `docs/app-truth.md` in the matching topic categories. Added one common account-activity question to all seven other languages so the Persian-only count difference is balanced without deleting additional base content.
 - After correction, base counts: fa 48; en 48; fr 48; de 48; es 48; tr 48; ar 48; ckb 48.
 - The previously approved Group 1 duplicates remain removed from the base dictionaries; Group 1 retains the fuller answers. No other base questions were deleted.
-- The earlier extra FAQ logout wording remains a separate base tuple; it was not silently removed.
+- Final exact overlap check found one remaining approved Group 1 duplicate in Persian base: «چطور حساب تازه بسازم؟». It was removed, and the shared account-activity question was added to Persian as well. The two distinct logout phrasings remain because both are present in the other language base dictionaries.
 - Visible counts after Groups 1–3: fa 80; en 80; fr 80; de 80; es 80; tr 80; ar 80; ckb 80.
 - Group 3 answers retain the tuple order `[question, answer, tip, example, id]`; 12 stable IDs per language; all four files remain below 60 KB.
 - Persian prohibited-letter and non-Persian Arabic-script checks must be verified before deployment. Tests/CI: not run. node --check: not run.
+
+- Final approved exact-overlap cleanup: removed Persian base question «چطور حساب تازه بسازم؟» (Group 1 retains the fuller 6–12-step answer). Added Persian equivalent of the common account-activity filter question. Final base count remains 48 in every language.
+- Final cache name: `homa-shell-v503-help-group3-final-parity-20261229`.
