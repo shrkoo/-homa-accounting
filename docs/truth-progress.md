@@ -121,3 +121,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 2221–2320 = 59,939; 2321–2420 = 9,001; added = 68,940 UTF-8 bytes.
 - Cumulative source inspected through line 2420 = 595,241 UTF-8 bytes.
 - PART 2 still needs exact `transactionForm(kind,item)` markup, including field order and actual expense/income controls. Main click dispatcher continues beyond line 2420 and needs the Home actions' specific routes.
+
+
+### Read ranges 2421–2620 (details)
+- Lines 2421–2520: account menu portal positioning/open/close; budget action handler; bridges for forecast, reminders and budget; Home/account guide integration; notification preference switches. Quick-add menu routes expense, income, transfer, and new-account rows to the same forms used elsewhere.
+- Lines 2521–2620: remainder contains security/settings helpers and Help Center rendering/legacy fallback code. The returned range was large; no expense/income transaction form markup confirmed in the visible portion. Avoid relying on Help Center's generic fallback as app behavior.
+- Byte counts: 2421–2520 = 18,296; 2521–2620 = 45,513; added = 63,809 UTF-8 bytes.
+- Cumulative source inspected through line 2620 = 659,050 UTF-8 bytes.
+- PART 2 still needs the exact expense/income form renderer. Transaction submit behavior and transfer form are confirmed. The central action dispatcher confirms Home action IDs for expense, income, transfer-open and receipt scan, but their final branches are still to be checked.
