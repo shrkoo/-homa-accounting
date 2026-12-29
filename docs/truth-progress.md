@@ -215,3 +215,19 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - PART 5 app-truth commit: `4a65bca96c5d984e5e1590357b6fad9ece934584` (message includes `[skip ci]`). Docs only; no deployment.
 - finance-ui.js remains sequentially inspected through requested lines 1–2,620 (actual EOF line 2,601); cumulative sequential byte estimate remains 659,050 UTF-8 bytes. PART 5 reads are targeted rereads within the already-inspected file; no new sequential bytes after EOF.
 - Next: PART 6 — remaining screen groups: cheques/promissory notes, reminders, forecast, settings/profile and troubleshooting/help. Begin with `i18n-cheques.js`, `i18n-reminders.js`, `i18n-forecast.js`, `i18n-settings.js`, `i18n-settings-dialogs.js`, and `i18n-profile.js`; inspect any dedicated feature modules as well as their finance-ui.js routes. Keep all unverified behavior `UNSURE`.
+
+
+## PART 6 inspection and documentation — 2026-12-29
+- Re-fetched all remaining requested page dictionaries: `i18n-cheques.js`, `i18n-reminders.js`, `i18n-forecast.js`, `i18n-settings.js`, `i18n-settings-dialogs.js`, and `i18n-profile.js`. Their Persian labels were matched against the rendered controls.
+- `finance-ui.js` targeted rereads confirmed:
+  - Lines 414–419: cheque and promissory sheet markup, form field order, status rows, settle/delete controls.
+  - Lines 2202–2207: cheque/promissory account, amount and date validation; POST payloads and success messages.
+  - Line 2233: settle cheque/promissory actions, deletion, route changes to reminders/forecast/settings/profile/help/about.
+  - Lines 861–913: Settings page rows, profile editor, notification preference view, financial/regional settings and security overlay.
+  - Lines 2558–2568: help-data loading, category preparation/order, question search/results, example/tip display, Ask AI and About card.
+- Read complete dedicated modules: `finance-reminders.js` (137 lines, SHA `af023692509ba51862cf4514b20b156c796a8e10`), `finance-forecast.js` (118 lines, SHA `be89f0f5c43e9d8e94a0f484c8e1de7e4c8a1790`), and `finance-profile.js` (101 lines, SHA `bbb64b7affa547b7e4ad4e5d9587f45bc168bb31`). These confirmed personal reminder form/list/repeat/delete behavior, forecast calculations/range/chart/goal rendering, and profile menu/about/support routes.
+- Read `index.html` settings-region controls and Help Center script registrations. Read `help-center-batch-troubleshooting-fa-en.js` (SHA `e0df0bc06ecc4f2f35f68304bd14fda6500fe6e1`), confirming ten Persian troubleshooting/privacy questions and corresponding English questions.
+- PART 6 documented in `docs/app-truth.md`: cheque/promissory forms and settlement, personal and linked reminders, forecast ranges/charts/goals, Settings/Profile rows and forms, notification/security/regional settings, Help Center structure and ten troubleshooting questions. Unverified server details and uncertain controls remain marked `UNSURE`.
+- PART 6 app-truth commit: `ca0f4e44ec5b8735622cbcb4aa7a7c4a929226d3` (message includes `[skip ci]`). Docs only; no deployment.
+- finance-ui.js sequential read remains lines 1–2,620 requested with actual EOF at line 2,601; cumulative sequential UTF-8 byte estimate remains 659,050. PART 6 used targeted rereads inside the already-inspected range; no new sequential bytes after EOF. The dedicated feature modules listed above were read in full.
+- All six app-truth parts (PART 1–PART 6) are now documented. Remaining work, if requested, is a final cross-part consistency audit (IDs/labels/unknown markers) rather than additional screen discovery.
