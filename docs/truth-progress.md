@@ -141,3 +141,12 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Re-read lines 880–1040 to verify account/profile builders and nearby transaction form location; those windows contain Settings/profile and account form plus transfer helpers, not the expense/income renderer.
 - Repository tree lists no separate `finance-transaction*.js` implementation file; the likely renderer must be found in an earlier range of `finance-ui.js` or embedded in a separate inline page module.
 - Next: search the already-inspected source windows for exact identifiers `function transactionForm`, `finance-transaction-form`, and `data-transaction-kind`, then read only the matched function context.
+
+
+### Confirmed expense/income form renderer
+- Located `transactionForm(kind, tx)` in `finance-ui.js` around lines 1700–1820 (exact function starts before the transaction form markup in this window).
+- Expense/income field order: hidden id/kind/receipt_id; transaction type buttons «هزینه»، «درآمد»، «انتقال»; receipt attachment; optional title (max 60); required amount with currency/unit display; category choice chips; required date with presets «امروز»، «دیروز»، «پریروز»، «انتخاب تاریخ»; account selector only when more than one account (otherwise hidden selected account); optional merchant/sender/recipient name (max 160); optional note (max 1000) with voice-note action; save button. The form has a separate form-error region.
+- The expense/income submit handler is in `submit(e)`: requires positive parseable amount, selected account and date; POST for new, PATCH for edit; saves kind/account/category/merchant/amount/currency/date/title/note/receipt. Amount errors: «مبلغ معتبر نیست.» or «مبلغ را وارد کنید.»; account error: «یک حساب انتخاب کنید.»; date error: «تاریخ را انتخاب کنید.»
+- Receipt button opens file picker (JPEG/PNG/WebP); uploaded image preview can be enlarged or removed. Original selected file size is limited to 20 MB before compression/storage; attachment is saved separately before transaction submit.
+- Dictionary `i18n-transaction-form.js` confirms Persian labels and date presets; `i18n-dialogs.js` confirms «حساب»، «دسته‌بندی»، «تاریخ»، «یادداشت»، «مبلغ» and save labels.
+- Next: verify Home metric labels/actions and exact action dispatch; confirm transfer form field order/submit validation, then write PART 2.
