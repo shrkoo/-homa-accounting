@@ -73,3 +73,11 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Byte counts: 1021–1120 = 24,523 UTF-8 bytes; 1121–1220 = 19,118 bytes; added this message = 43,641 bytes.
 - Correct cumulative source read through line 1220 = 272,043 UTF-8 bytes (1–420 126,505; 421–520 22,398; 521–620 20,229; 621–720 41,404; 721–820 20,229; 821–920 30,942; 921–1020 28,328; 1021–1120 24,523; 1121–1220 19,118). Note: prior progress entry's cumulative number at line 1020 was understated; corrected total here.
 - PART 2 status: transfer form structure confirmed; still need form submission validation and home action routing, plus expense/income form markup and submit logic.
+
+
+### Read ranges 1221–1420 (details)
+- Lines 1221–1320: statistics period tabs are `ماهانه`, `سه‌ماهه`, `سالانه`; calendar/date anchor control; donut expense-category chart; bar chart; cumulative daily expense trend; currency market list, show-all/search/load-more. Transaction detail sheet includes account, category, date, type, note, optional receipt download, edit and delete controls. Assistant POSTs question plus finance context to `/api/finance/assistant`, shows loading/error/retry; question input max 500, required; send button; voice input button; three suggested prompts. PART 7 evidence.
+- Lines 1321–1420: voice input uses browser SpeechRecognition; errors for unsupported speech, blocked mic, recognition failure/unavailable. Receipt camera/gallery selection, image compression/crop and AI scan stages. Receipt workflow not in PART 2.
+- Byte counts: 1221–1320 = 20,908; 1321–1420 = 11,333; added = 32,241 UTF-8 bytes.
+- Cumulative source inspected through line 1420 = 304,284 UTF-8 bytes.
+- PART 2 still needs exact expense/income form markup and submit handler; transfer form already confirmed, but validation and save handler must be found. Home action delegation also remains to be mapped.
