@@ -42,8 +42,11 @@ The Home group adds 12 questions to each language. The remaining count differenc
 ## Completed
 - Group 5 — Activities: all 12 questions per language expanded to at least six steps and registered in the loader.
 
+## Completed
+- Group 6 — Statistics: all 12 questions per language expanded to at least six steps and registered in the loader.
+
 ## In progress
-- Group 6 — Statistics.
+- Group 7 — AI assistant.
 
 ## Remaining
 - Group 3 — Expense, Income and Transfer
@@ -98,4 +101,12 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 - All answers contain 6–7 numbered steps. Files remain below 60 KB.
 - Loader registration and service-worker asset versions use `activities-group5-20261229`.
 - Visible question counts after Group 5: fa 104; en 104; fr 104; de 104; es 104; tr 104; ar 104; ckb 104.
+- Tests/CI: not run. node --check: not run.
+
+
+## Group 6 validation
+- 12 questions per language; the existing 12 stable IDs were preserved across all eight languages.
+- All answers contain 6–7 numbered steps. Files remain below 60 KB.
+- Loader registration and service-worker asset versions use `stats-group6-20261229`.
+- Visible question counts after Group 6: fa 116; en 116; fr 116; de 116; es 116; tr 116; ar 116; ckb 116.
 - Tests/CI: not run. node --check: not run.
