@@ -150,3 +150,13 @@ Continue PART 2 with smaller sequential `finance-ui.js` ranges after line 420. R
 - Receipt button opens file picker (JPEG/PNG/WebP); uploaded image preview can be enlarged or removed. Original selected file size is limited to 20 MB before compression/storage; attachment is saved separately before transaction submit.
 - Dictionary `i18n-transaction-form.js` confirms Persian labels and date presets; `i18n-dialogs.js` confirms «حساب»، «دسته‌بندی»، «تاریخ»، «یادداشت»، «مبلغ» and save labels.
 - Next: verify Home metric labels/actions and exact action dispatch; confirm transfer form field order/submit validation, then write PART 2.
+
+
+### Home actions and transfer form confirmed
+- `home()` renders: brand/header; notifications bell; profile/avatar button; greeting and monthly-status text; Home guide button; total-balance card with hide/show balance control, same-currency aggregate and optional currency breakdown; six-month/daily trend chart; current-month expense and income cards; quick actions; finance tools; HomaAi assistant card.
+- Home quick action labels/IDs: «ثبت هزینه» → `expense`; «انتقال وجه» → `transfer-open`; «ثبت درآمد» → `income`; «پیوست رسید» → `scan-receipt`. Receipt action opens the expense form; it does not itself immediately launch the camera/gallery.
+- Home statistic cards «هزینه این ماه» and «درآمد این ماه» route to Activities filtered to that type from the first day of the current month through today. Balance eye toggles hide/show and persists the preference; bell opens notifications; avatar opens profile/photo actions.
+- Home tools: «اهداف مالی» → goals; «بودجه‌بندی» → budget; «پیش‌بینی مالی» → forecast; «یادآوری مالی» → reminders; «ثبت چک» → cheque manager; assistant card → assistant.
+- Transfer renderer `transferForm(item)` exact field order: hidden id/request_id/receipt_id; receipt attach/select image; required «از حساب» and «به حساب» selectors; optional title (max 60); required amount with IRR unit selector where applicable; required date (defaults today); optional note (max 1000); submit «ثبت انتقال» or edit «ذخیره تغییرات».
+- Transfer submit validation: source required, destination required, they must differ, currencies must match, positive amount required; receipt upload must succeed before saving. Payload carries source/destination IDs, amount, date, optional title, note and receipt ID. New transfer POST; edit PATCH.
+- Next: update `docs/app-truth.md` with verified PART 2 (Home, expense, income, transfer) and commit it. The source cursor remains at line 2620; no further sequential source lines remain.
