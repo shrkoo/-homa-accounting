@@ -36,8 +36,11 @@ The Home group adds 12 questions to each language. The remaining count differenc
 ## Completed
 - Group 3 — Expense, Income and Transfer: all 12 questions per language rewritten to at least 6 numbered steps and registered in the loader.
 
+## Completed
+- Group 4 — Accounts: all 12 questions per language expanded to six steps and registered in the loader.
+
 ## In progress
-- Group 4 — Accounts.
+- Group 5 — Activities.
 
 ## Remaining
 - Group 3 — Expense, Income and Transfer
@@ -77,3 +80,11 @@ Keep the existing loader order: `[question, answer, tip, example, id]`. Do not c
 
 - Final approved exact-overlap cleanup: removed Persian base question «چطور حساب تازه بسازم؟» (Group 1 retains the fuller 6–12-step answer). Added Persian equivalent of the common account-activity filter question. Final base count remains 48 in every language.
 - Final cache name: `homa-shell-v503-help-group3-final-parity-20261229`.
+
+
+## Group 4 validation
+- 12 questions per language; the existing 12 stable IDs were preserved across all eight languages.
+- All answers now contain six numbered steps. Files remain below 60 KB.
+- Loader registration and service-worker asset versions use `accounts-group4-20261229`.
+- Visible question counts after Group 4: fa 92; en 92; fr 92; de 92; es 92; tr 92; ar 92; ckb 92.
+- Tests/CI: not run. node --check: not run.
