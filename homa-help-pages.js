@@ -14,9 +14,23 @@ try{
  async function appVersion(){try{const response=await fetch("/sw.js",{cache:"no-store",signal:AbortSignal.timeout(8000)});if(response.ok){const source=await response.text(),match=source.match(/const CACHE\s*=\s*["']homa-shell-v?([^-"']+)/);if(match)return match[1]}}catch{}return"1.0"}
  function openSupport(){try{return openGuide()}catch(error){console.warn("[Homa help pages] support route fallback",error);return null}}
  function openAbout(){try{
-  const language=lang(),dictionary=window.HomaAboutI18n||{},copy=dictionary[language]||dictionary.en||dictionary.fa||{},version=window.HomaRegional?.formatDigits?.(copy.version||"1.0",window.HomaRegional.preferences)||copy.version||"1.0";
-  const content='<section class="homa-help-about-hero"><img src="/homa-icon.svg" alt="'+esc(copy.logoAlt||"HomaAi logo")+'"><h2>'+esc(copy.appName||"HomaAi")+'</h2><p>'+esc(copy.description||"Personal finance management with HomaAi.")+'</p><div class="homa-help-about-version">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></div></section>';
-  const page=shell(copy.title||t("helpPages.about"),content,"about");if(page)page.style.zIndex="10010";return page
+  const language=lang(),dictionary=window.HomaAboutI18n||{},copy=dictionary[language]||dictionary.en||dictionary.fa||{};
+  const version=window.HomaRegional?.formatDigits?.("1.0",window.HomaRegional.preferences)||"1.0";
+  const paragraphs=items=>(Array.isArray(items)?items:[]).map(item=>'<p>'+esc(item)+'</p>').join("");
+  const list=items=>'<ul>'+((Array.isArray(items)?items:[]).map(item=>'<li>'+esc(item)+'</li>').join(""))+'</ul>';
+  const card=(title,body)=>'<section class="homa-help-about-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
+  const history=Array.isArray(copy.history)?copy.history.map(item=>'<li><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></li>').join(""):"";
+  const support=Array.isArray(copy.support)&&copy.support.length?card(copy.supportTitle||"",list(copy.support)):"";
+  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><span class="homa-help-about-version">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></span><small class="homa-help-about-build" data-homa-about-build>'+esc(copy.buildLabel||"Build")+': homa-shell-v521-about-router-layer-r2-20261230</small></section>'+
+  card(copy.storyTitle,paragraphs(copy.story))+
+  card(copy.featuresTitle,list(copy.features))+
+  card(copy.regionTitle,paragraphs(copy.region))+
+  card(copy.securityTitle,paragraphs(copy.security))+
+  card(copy.historyTitle,'<ol class="homa-help-about-history">'+history+'</ol>')+
+  support+
+  card(copy.buildTitle,'<p class="homa-help-about-build-detail">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></p><p class="homa-help-about-build-detail" data-homa-about-build-detail>homa-shell-v521-about-router-layer-r2-20261230</p>')+
+  '<footer class="homa-help-about-footer"><p>'+esc(copy.made||"Made by the HomaAi team")+'</p><small>'+esc(copy.copyright||"© 2026 HomaAi")+'</small></footer>';
+  const page=shell(copy.title||t("helpPages.about"),content,"about");if(page){page.style.zIndex="10010";const updateBuild=async()=>{try{const response=await fetch("/sw.js",{cache:"no-store"});if(!response.ok)return;const source=await response.text(),match=source.match(/const CACHE\\s*=\\s*["']([^"']+)/);if(!match)return;const value=match[1];page.querySelectorAll("[data-homa-about-build]").forEach(node=>node.textContent=(copy.buildLabel||"Build")+": "+value);const detail=page.querySelector("[data-homa-about-build-detail]");if(detail)detail.textContent=value}catch{}};void updateBuild()}return page
  }catch(error){console.warn("[Homa help pages] about fallback",error);return null}}
  window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():legacyGuide?.()||null}catch(error){console.warn("[Homa help pages] guide fallback",error);return null}}
