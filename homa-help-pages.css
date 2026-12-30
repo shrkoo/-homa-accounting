@@ -262,3 +262,90 @@ body .homa-help-admin-page .homa-support-news-card{min-width:0!important;overflo
 @media(max-width:380px){body .homa-help-admin-page .homa-admin-module-heading{align-items:stretch!important;flex-direction:column!important}body .homa-help-admin-page .homa-admin-module-heading>button{width:100%!important}}
 
 body .homa-help-admin-page .homa-admin-shell{display:grid;gap:14px;min-width:0;padding:14px;overflow-x:hidden}body .homa-help-admin-page .homa-admin-top{display:flex;align-items:center;gap:10px;min-width:0}body .homa-help-admin-page .homa-admin-top h2{margin:0;color:#153d2d;font:800 16px Vazirmatn,Tahoma,sans-serif}body .homa-help-admin-page .homa-admin-top button{min-height:44px;padding:0 14px;border:0;border-radius:12px;background:#eaf7f0;color:#146b4b;font:700 13px Vazirmatn,Tahoma,sans-serif}body .homa-help-admin-page .homa-admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body .homa-help-admin-page .homa-admin-tile{display:grid;gap:8px;align-content:start;min-width:0;min-height:116px;padding:14px;text-align:start;border:1px solid #dcebe2;border-radius:16px;background:#fff;color:#173b2c}body .homa-help-admin-page .homa-admin-tile-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#eaf7f0;color:#146b4b;font-size:21px}body .homa-help-admin-page .homa-admin-tile strong{font:800 13px Vazirmatn,Tahoma,sans-serif}body .homa-help-admin-page .homa-admin-tile small{font:500 11px/1.6 Vazirmatn,Tahoma,sans-serif;color:#66776d}body .homa-help-admin-page .homa-admin-readonly-list,body .homa-help-admin-page .homa-admin-stats-grid{display:grid;gap:9px;min-width:0}body .homa-help-admin-page .homa-admin-readonly-list article,body .homa-help-admin-page .homa-admin-stats-grid article{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding:14px;border:1px solid #e0ebe4;border-radius:14px;background:#fff;color:#173b2c}body .homa-help-admin-page .homa-admin-readonly-list strong{overflow-wrap:anywhere;font:700 12px Vazirmatn,Tahoma,sans-serif}body .homa-help-admin-page .homa-admin-readonly-list span,body .homa-help-admin-page .homa-admin-stats-grid span{font:500 12px Vazirmatn,Tahoma,sans-serif;color:#66776d}body .homa-help-admin-page .homa-admin-stats-grid strong{font:800 23px Vazirmatn,Tahoma,sans-serif;color:#146b4b}@media(max-width:360px){body .homa-help-admin-page .homa-admin-grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* News management polish: shared support/admin components, no horizontal overflow. */
+body .homa-help-admin-page .homa-help-page-scroll,
+body .homa-help-support-page .homa-help-page-scroll{overflow-x:hidden!important}
+body .homa-help-admin-page .homa-support-news-card,
+body .homa-help-support-page .homa-support-news-card{position:relative;min-width:0;box-sizing:border-box;cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+body .homa-help-admin-page .homa-support-news-card:active,
+body .homa-help-support-page .homa-support-news-card:active{transform:scale(.99)}
+body .homa-help-admin-page .homa-support-news-copy,
+body .homa-help-support-page .homa-support-news-copy{flex:1;min-width:0;overflow-wrap:anywhere;word-break:normal}
+body .homa-help-admin-page .homa-support-news-copy h3,
+body .homa-help-support-page .homa-support-news-copy h3{font-size:13px;line-height:1.75}
+body .homa-help-admin-page .homa-support-news-admin{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+body .homa-help-admin-page .homa-support-news-admin>button{display:inline-flex;align-items:center;justify-content:center;min-width:78px;min-height:40px;padding:7px 13px;border:1px solid transparent;border-radius:12px;font:700 11px/1.4 Vazirmatn,Tahoma,sans-serif;cursor:pointer;touch-action:manipulation}
+body .homa-help-admin-page .homa-support-news-admin>.homa-news-edit-button{border-color:#cfe8d8;background:#e6f5eb;color:#146b4b}
+body .homa-help-admin-page .homa-support-news-admin>.homa-news-delete-button{border-color:#f3d4d5;background:#fff0f0;color:#c64c53}
+body .homa-help-admin-page .homa-admin-module{padding:0!important}
+body .homa-help-admin-page .homa-admin-module-heading{padding:2px 0 4px}
+body .homa-help-admin-page .homa-admin-module-heading>button{min-height:50px!important;padding-inline:20px!important;border-radius:15px!important;background:linear-gradient(135deg,#146b4b,#1a7f59)!important;box-shadow:0 6px 16px rgba(20,107,75,.18)}
+body .homa-help-admin-page .homa-support-news-list{gap:11px}
+body .homa-help-admin-page .homa-support-news-card{padding:14px;border-radius:18px;box-shadow:0 4px 14px rgba(11,31,26,.055)}
+body .homa-help-admin-page .homa-support-news-sheet,
+body .homa-help-support-page .homa-support-news-sheet{position:fixed!important;z-index:13000!important;inset:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;min-width:0!important;overflow:hidden!important}
+body .homa-help-admin-page .homa-support-news-sheet-backdrop,
+body .homa-help-support-page .homa-support-news-sheet-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border:0!important;background:rgba(5,22,14,.48)!important;backdrop-filter:blur(3px)}
+body .homa-help-admin-page .homa-support-news-sheet-panel,
+body .homa-help-support-page .homa-support-news-sheet-panel{position:relative!important;display:flex!important;flex-direction:column!important;width:min(100%,560px)!important;max-width:560px!important;max-height:min(88dvh,760px)!important;min-width:0!important;margin:0!important;padding:0 0 env(safe-area-inset-bottom)!important;overflow:hidden!important;border:1px solid #e1ece5!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;background:#fff!important;color:#0b1f1a!important;box-shadow:0 -12px 36px rgba(0,0,0,.18)!important;box-sizing:border-box!important}
+body .homa-help-admin-page .homa-support-news-sheet-header,
+body .homa-help-support-page .homa-support-news-sheet-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;flex:0 0 auto!important;min-height:62px!important;padding:7px 16px!important;border-bottom:1px solid #e5eee8!important;background:#fff!important}
+body .homa-help-admin-page .homa-support-news-sheet-header h3,
+body .homa-help-support-page .homa-support-news-sheet-header h3{margin:0!important;color:#153d2d!important;font:800 15px/1.5 Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-support-news-sheet-header button,
+body .homa-help-support-page .homa-support-news-sheet-header button{display:grid!important;place-items:center!important;flex:0 0 42px!important;width:42px!important;height:42px!important;min-height:42px!important;padding:0!important;border:1px solid #dcebe1!important;border-radius:13px!important;background:#eaf7f0!important;color:#146b4b!important;font:400 25px/1 Arial,sans-serif!important}
+body .homa-help-admin-page .homa-support-news-sheet-scroll,
+body .homa-help-support-page .homa-support-news-sheet-scroll{display:grid!important;gap:15px!important;min-height:0!important;padding:17px 16px!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+body .homa-help-admin-page .homa-support-news-sheet-scroll label,
+body .homa-help-support-page .homa-support-news-sheet-scroll label{display:grid!important;gap:7px!important;min-width:0!important;color:#294a39!important;font:700 12px/1.6 Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-support-news-sheet-scroll input,
+body .homa-help-admin-page .homa-support-news-sheet-scroll textarea,
+body .homa-help-support-page .homa-support-news-sheet-scroll input,
+body .homa-help-support-page .homa-support-news-sheet-scroll textarea{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:48px!important;margin:0!important;padding:11px 12px!important;box-sizing:border-box!important;border:1px solid #d4e6da!important;border-radius:13px!important;outline:none!important;background:#f9fcfa!important;color:#0b1f1a!important;font:500 13px/1.8 Vazirmatn,Tahoma,sans-serif!important;box-shadow:inset 0 1px 2px rgba(11,31,26,.025)!important}
+body .homa-help-admin-page .homa-support-news-sheet-scroll textarea,
+body .homa-help-support-page .homa-support-news-sheet-scroll textarea{min-height:132px!important;resize:vertical!important}
+body .homa-help-admin-page .homa-support-news-sheet-scroll input:focus,
+body .homa-help-admin-page .homa-support-news-sheet-scroll textarea:focus,
+body .homa-help-support-page .homa-support-news-sheet-scroll input:focus,
+body .homa-help-support-page .homa-support-news-sheet-scroll textarea:focus{border-color:#1a7f59!important;background:#fff!important;box-shadow:0 0 0 3px rgba(26,127,89,.1)!important}
+body .homa-help-admin-page .homa-news-calendar-pair,
+body .homa-help-support-page .homa-news-calendar-pair{display:block;margin-top:1px;color:#6b8174;font:500 10px/1.9 Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+body .homa-help-admin-page .homa-support-news-sheet-footer,
+body .homa-help-support-page .homa-support-news-sheet-footer{flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;border-top:1px solid #e5eee8!important;background:#fff!important}
+body .homa-help-admin-page .homa-support-news-sheet-footer button,
+body .homa-help-support-page .homa-support-news-sheet-footer button{display:block!important;width:100%!important;min-height:52px!important;padding:0 18px!important;border:0!important;border-radius:15px!important;background:linear-gradient(135deg,#146b4b,#1a7f59)!important;color:#fff!important;font:800 14px Vazirmatn,Tahoma,sans-serif!important;box-shadow:0 6px 16px rgba(20,107,75,.17)!important}
+body .homa-help-admin-page .homa-support-news-confirm,
+body .homa-help-admin-page .homa-support-news-detail,
+body .homa-help-support-page .homa-support-news-detail{position:fixed;z-index:13100;inset:0;display:grid;place-items:center;padding:20px;box-sizing:border-box}
+body .homa-help-admin-page .homa-support-news-confirm-backdrop,
+body .homa-help-admin-page .homa-support-news-detail-backdrop,
+body .homa-help-support-page .homa-support-news-detail-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(5,22,14,.5);backdrop-filter:blur(3px)}
+body .homa-help-admin-page .homa-support-news-confirm-panel,
+body .homa-help-admin-page .homa-support-news-detail-panel,
+body .homa-help-support-page .homa-support-news-detail-panel{position:relative;display:grid;gap:12px;width:min(100%,440px);max-height:min(78dvh,680px);min-width:0;margin:0;padding:18px;overflow:auto;box-sizing:border-box;border:1px solid #e0ece4;border-radius:22px;background:#fff;color:#0b1f1a;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+body .homa-help-admin-page .homa-support-news-confirm-panel{text-align:center;justify-items:center}
+body .homa-help-admin-page .homa-news-confirm-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#fff0f0;color:#c64c53;font:800 22px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-confirm-panel h3{margin:0;color:#153d2d;font:800 15px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-confirm-panel p{margin:0;color:#60756a;font:500 12px/1.8 Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-confirm-panel>div{display:flex;gap:9px;width:100%;margin-top:5px}
+body .homa-help-admin-page .homa-support-news-confirm-panel>div button{flex:1;min-height:46px;border:1px solid #dcebe1;border-radius:13px;background:#eaf7f0;color:#146b4b;font:700 12px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-confirm-panel>div .homa-news-confirm-delete{border-color:#f3d4d5;background:#fff0f0;color:#c64c53}
+body .homa-help-admin-page .homa-support-news-detail-panel,
+body .homa-help-support-page .homa-support-news-detail-panel{gap:0;padding:0;overflow:hidden}
+body .homa-help-admin-page .homa-support-news-detail-panel>header,
+body .homa-help-support-page .homa-support-news-detail-panel>header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:0 16px;border-bottom:1px solid #e4eee7;background:#146b4b;color:#fff}
+body .homa-help-admin-page .homa-support-news-detail-panel>header span,
+body .homa-help-support-page .homa-support-news-detail-panel>header span{font:700 12px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-detail-panel>header button,
+body .homa-help-support-page .homa-support-news-detail-panel>header button{width:40px;height:40px;border:1px solid rgba(255,255,255,.35);border-radius:12px;background:transparent;color:#fff;font:400 25px Arial,sans-serif}
+body .homa-help-admin-page .homa-support-news-detail-content,
+body .homa-help-support-page .homa-support-news-detail-content{display:grid;gap:12px;padding:20px;overflow:auto;overscroll-behavior:contain}
+body .homa-help-admin-page .homa-support-news-detail-content time,
+body .homa-help-support-page .homa-support-news-detail-content time{color:#72867a;font:500 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-support-news-detail-content h2,
+body .homa-help-support-page .homa-support-news-detail-content h2{margin:0;color:#146b4b;font:800 18px/1.8 Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+body .homa-help-admin-page .homa-support-news-detail-content p,
+body .homa-help-support-page .homa-support-news-detail-content p{margin:0;color:#294a39;font:500 13px/2.1 Vazirmatn,Tahoma,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:380px){body .homa-help-admin-page .homa-admin-module-heading{gap:8px}body .homa-help-admin-page .homa-support-news-sheet-panel,body .homa-help-support-page .homa-support-news-sheet-panel{max-height:92dvh!important}body .homa-help-admin-page .homa-support-news-sheet-scroll,body .homa-help-support-page .homa-support-news-sheet-scroll{padding:14px 12px!important}}
