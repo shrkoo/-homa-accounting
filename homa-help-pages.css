@@ -34,3 +34,31 @@
 .homa-help-about-page .homa-help-about-footer p{margin:0;color:#146B4B;font:700 11px/1.8 Vazirmatn,Tahoma,sans-serif}
 .homa-help-about-page .homa-help-about-footer small{color:#929d95;font:500 9px/1.7 Vazirmatn,Tahoma,sans-serif}
 @media(max-width:380px){.homa-help-about-page .homa-help-page-scroll{padding-inline:10px}.homa-help-about-page .homa-help-about-section{padding:14px}.homa-help-about-page .homa-help-about-logo{width:90px;height:90px}}
+
+/* About screen green palette and readable bilingual feature rows. */
+.homa-help-about-page{background:#F1F8F4!important;color:#0B1F1A!important}
+.homa-help-about-page .homa-help-page-topbar{background:#146B4B!important;border-bottom:1px solid #0f5a3e!important;color:#fff!important}
+.homa-help-about-page .homa-help-page-topbar h1{color:#fff!important}
+.homa-help-about-page .homa-help-page-back{background:transparent!important;border:1px solid rgba(255,255,255,.9)!important;color:#fff!important}
+.homa-help-about-page .homa-help-page-scroll{background:#F1F8F4!important;padding-bottom:calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px)!important}
+.homa-help-about-page .homa-help-about-logo{background:#0B1F1A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.homa-help-about-page .homa-help-about-hero .homa-help-about-subtitle{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-version{background:#E3F3EA!important;border-color:#cfe7d8!important;color:#146B4B!important}
+.homa-help-about-page .homa-help-about-version b{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-section{background:#fff!important;border-color:#dcebe1!important;color:#0B1F1A!important}
+.homa-help-about-page .homa-help-about-section h3{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-section p{color:#0B1F1A!important}
+.homa-help-about-page .homa-help-about-section ul,.homa-help-about-page .homa-help-about-history{color:#0B1F1A!important}
+.homa-help-about-page .homa-help-about-section li::marker,.homa-help-about-page .homa-help-about-history li::marker{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-features{list-style:disc!important;gap:11px!important}
+.homa-help-about-page .homa-help-about-features li{display:grid;gap:2px;padding-inline-start:3px}
+.homa-help-about-page .homa-help-about-features li b{color:#146B4B!important;font-weight:800}
+.homa-help-about-page .homa-help-about-features li span{color:#0B1F1A!important;line-height:1.9}
+.homa-help-about-page .homa-help-about-history b{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-history span{color:#0B1F1A!important}
+.homa-help-about-page .homa-help-about-build-detail{color:#0B1F1A!important}
+.homa-help-about-page .homa-help-about-build-detail b{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-footer p{color:#146B4B!important}
+.homa-help-about-page .homa-help-about-footer small{color:#64796d!important}
+.homa-help-about-page[dir="rtl"] .homa-help-about-features,.homa-help-about-page[dir="rtl"] .homa-help-about-history{padding-right:20px;padding-left:0}
+.homa-help-about-page[dir="ltr"] .homa-help-about-features,.homa-help-about-page[dir="ltr"] .homa-help-about-history{padding-left:20px;padding-right:0}
