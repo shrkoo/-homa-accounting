@@ -116,7 +116,14 @@ const entries={
 "support.newsDeleted":{fa:"خبر حذف شد.",en:"News deleted.",ckb:"هەواڵ سڕایەوە.",ar:"تم حذف الخبر.",tr:"Haber silindi.",es:"Noticia eliminada.",fr:"Actualité supprimée.",de:"Nachricht gelöscht."},
 "support.newsError":{fa:"ذخیره خبر انجام نشد. دوباره تلاش کنید.",en:"Could not save news. Try again.",ckb:"هەواڵ پاشەکەوت نەکرا. دووبارە هەوڵ بدە.",ar:"تعذر حفظ الخبر. حاول مرة أخرى.",tr:"Haber kaydedilemedi. Tekrar deneyin.",es:"No se pudo guardar la noticia. Inténtalo de nuevo.",fr:"Impossible d’enregistrer l’actualité. Réessayez.",de:"Nachricht konnte nicht gespeichert werden. Bitte erneut versuchen."},
 "support.newsForbidden":{fa:"دسترسی انتشار خبر مجاز نیست.",en:"You are not allowed to manage news.",ckb:"ڕێگەپێدانی بەڕێوەبردنی هەواڵت نییە.",ar:"ليس لديك إذن لإدارة الأخبار.",tr:"Haber yönetme izniniz yok.",es:"No tienes permiso para gestionar noticias.",fr:"Vous n’avez pas l’autorisation de gérer les actualités.",de:"Keine Berechtigung zur Nachrichtenverwaltung."},
-"support.newsConfirmDelete":{fa:"این خبر حذف شود؟",en:"Delete this news item?",ckb:"ئەم هەواڵە بسڕدرێتەوە؟",ar:"هل تريد حذف هذا الخبر؟",tr:"Bu haber silinsin mi?",es:"¿Eliminar esta noticia?",fr:"Supprimer cette actualité ?",de:"Diese Nachricht löschen?"}
+"support.newsConfirmDelete":{fa:"این خبر حذف شود؟",en:"Delete this news item?",ckb:"ئەم هەواڵە بسڕدرێتەوە؟",ar:"هل تريد حذف هذا الخبر؟",tr:"Bu haber silinsin mi?",es:"¿Eliminar esta noticia?",fr:"Supprimer cette actualité ?",de:"Diese Nachricht löschen?"},
+"support.calendarPersian":{fa:"شمسی",en:"Persian",ckb:"هەتاوی",ar:"شمسي",tr:"Pers takvimi",es:"Persa",fr:"persan",de:"Persisch"},
+"support.calendarGregorian":{fa:"میلادی",en:"Gregorian",ckb:"زایینی",ar:"ميلادي",tr:"Miladi",es:"Gregoriano",fr:"grégorien",de:"Gregorianisch"},
+"support.newsConfirmTitle":{fa:"حذف خبر",en:"Delete news",ckb:"سڕینەوەی هەواڵ",ar:"حذف الخبر",tr:"Haberi sil",es:"Eliminar noticia",fr:"Supprimer l’actualité",de:"Nachricht löschen"},
+"support.newsCancel":{fa:"انصراف",en:"Cancel",ckb:"پاشگەزبوونەوە",ar:"إلغاء",tr:"Vazgeç",es:"Cancelar",fr:"Annuler",de:"Abbrechen"},
+"support.newsNew":{fa:"خبر تازه",en:"New update",ckb:"هەواڵی نوێ",ar:"تحديث جديد",tr:"Yeni haber",es:"Nueva noticia",fr:"Nouvelle actualité",de:"Neuigkeit"},
+"support.newsDismiss":{fa:"بستن خبر",en:"Dismiss news",ckb:"داخستنی هەواڵ",ar:"إغلاق الخبر",tr:"Haberi kapat",es:"Cerrar noticia",fr:"Fermer l’actualité",de:"Nachricht schließen"},
+"support.newsReadMore":{fa:"مشاهده خبر",en:"Read update",ckb:"خوێندنەوەی هەواڵ",ar:"عرض الخبر",tr:"Haberi görüntüle",es:"Ver noticia",fr:"Lire l’actualité",de:"Neuigkeit ansehen"}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
 }catch(error){try{console.warn("[Homa help pages] dictionary fallback",error)}catch{}}})();
