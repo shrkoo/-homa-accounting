@@ -123,7 +123,8 @@ const entries={
 "support.newsCancel":{fa:"انصراف",en:"Cancel",ckb:"پاشگەزبوونەوە",ar:"إلغاء",tr:"Vazgeç",es:"Cancelar",fr:"Annuler",de:"Abbrechen"},
 "support.newsNew":{fa:"خبر تازه",en:"New update",ckb:"هەواڵی نوێ",ar:"تحديث جديد",tr:"Yeni haber",es:"Nueva noticia",fr:"Nouvelle actualité",de:"Neuigkeit"},
 "support.newsDismiss":{fa:"بستن خبر",en:"Dismiss news",ckb:"داخستنی هەواڵ",ar:"إغلاق الخبر",tr:"Haberi kapat",es:"Cerrar noticia",fr:"Fermer l’actualité",de:"Nachricht schließen"},
-"support.newsReadMore":{fa:"مشاهده خبر",en:"Read update",ckb:"خوێندنەوەی هەواڵ",ar:"عرض الخبر",tr:"Haberi görüntüle",es:"Ver noticia",fr:"Lire l’actualité",de:"Neuigkeit ansehen"}
+"support.newsReadMore":{fa:"مشاهده خبر",en:"Read update",ckb:"خوێندنەوەی هەواڵ",ar:"عرض الخبر",tr:"Haberi görüntüle",es:"Ver noticia",fr:"Lire l’actualité",de:"Neuigkeit ansehen"},
+"support.newsTime":{fa:"ساعت انتشار",en:"Publication time",ckb:"کاتی بڵاوکردنەوە",ar:"وقت النشر",tr:"Yayın saati",es:"Hora de publicación",fr:"Heure de publication",de:"Veröffentlichungszeit"}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
 }catch(error){try{console.warn("[Homa help pages] dictionary fallback",error)}catch{}}})();
