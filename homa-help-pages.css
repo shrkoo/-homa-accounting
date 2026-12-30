@@ -349,3 +349,26 @@ body .homa-help-support-page .homa-support-news-detail-content h2{margin:0;color
 body .homa-help-admin-page .homa-support-news-detail-content p,
 body .homa-help-support-page .homa-support-news-detail-content p{margin:0;color:#294a39;font:500 13px/2.1 Vazirmatn,Tahoma,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:380px){body .homa-help-admin-page .homa-admin-module-heading{gap:8px}body .homa-help-admin-page .homa-support-news-sheet-panel,body .homa-help-support-page .homa-support-news-sheet-panel{max-height:92dvh!important}body .homa-help-admin-page .homa-support-news-sheet-scroll,body .homa-help-support-page .homa-support-news-sheet-scroll{padding:14px 12px!important}}
+
+/* News calendar picker and publication time; scoped to existing Homa news surfaces. */
+.homa-news-date-field{position:relative;min-width:0}
+.homa-news-date-field>button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:10px 12px;border:1px solid #cfe4d6;border-radius:12px;background:#fff;color:#0B1F1A;text-align:start;font:600 13px/1.6 Vazirmatn,Tahoma,sans-serif}
+.homa-news-date-field>input[data-homa-news-date]{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+.homa-support-news-sheet-scroll input[data-homa-news-time]{direction:ltr;text-align:start}
+.homa-news-calendar-sheet{position:fixed;z-index:14000;inset:0;display:grid;place-items:center;padding:16px}
+.homa-news-calendar-backdrop{position:absolute;inset:0;border:0;background:rgba(0,0,0,.46)}
+.homa-news-calendar-panel{position:relative;display:grid;gap:12px;width:min(100%,390px);max-height:min(86vh,680px);overflow:auto;padding:16px;border:1px solid #dcebe1;border-radius:22px;background:#fff;color:#0B1F1A;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.homa-news-calendar-panel header,.homa-news-calendar-month{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.homa-news-calendar-panel header b{font:800 14px Vazirmatn,Tahoma,sans-serif}
+.homa-news-calendar-panel header button,.homa-news-calendar-month button{display:grid;place-items:center;min-width:42px;min-height:42px;border:1px solid #dcebe1;border-radius:12px;background:#f4faf6;color:#146B4B;font-size:22px}
+.homa-news-calendar-switch{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.homa-news-calendar-switch button{min-height:42px;border:1px solid #dcebe1;border-radius:12px;background:#f4faf6;color:#146B4B;font:700 11px Vazirmatn,Tahoma,sans-serif}
+.homa-news-calendar-switch button.active,.homa-news-calendar-days button.active{border-color:#146B4B;background:#146B4B;color:#fff}
+.homa-news-calendar-month b{font:800 13px Vazirmatn,Tahoma,sans-serif}
+.homa-news-calendar-grid{min-width:0}
+.homa-news-calendar-weekdays,.homa-news-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.homa-news-calendar-weekdays span{padding:7px 0;color:#718379;font:600 10px Vazirmatn,Tahoma,sans-serif}
+.homa-news-calendar-days button,.homa-news-calendar-days span{display:grid;place-items:center;min-width:0;min-height:40px;border:1px solid transparent;border-radius:11px;background:transparent;color:#0B1F1A;font:600 12px Vazirmatn,Tahoma,sans-serif}
+.homa-news-calendar-days button:active{background:#e3f3ea}
+.homa-news-calendar-panel footer button{width:100%;min-height:46px;border:0;border-radius:13px;background:#146B4B;color:#fff;font:800 12px Vazirmatn,Tahoma,sans-serif}
+.homa-home-news-poster-copy time{color:rgba(255,255,255,.82);font:500 10px/1.5 Vazirmatn,Tahoma,sans-serif}
