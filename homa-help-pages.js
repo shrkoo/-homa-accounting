@@ -80,7 +80,7 @@ try{
   if(!page.isConnected||adminSection!==section)return;
   if(section==="users"){
    const rows=Array.isArray(data.users)?data.users:[];
-   host.innerHTML=rows.length?'<div class="homa-admin-readonly-list">'+rows.map(u=>'<article><div class="homa-admin-user-main"><strong>'+esc(u.name||u.email||"—")+'</strong><span dir="ltr">'+esc(u.email||"—")+'</span></div><div class="homa-admin-user-meta"><span>'+esc(u.role||t("helpPages.adminUserRole"))+'</span><small>'+esc(t("helpPages.adminJoined"))+': '+esc(adminDate(u.created_at))+'</small></div></article>').join("")+'</div>':'<div class="homa-admin-state">'+esc(t("helpPages.adminNoUsers"))+'</div>';
+   host.innerHTML=rows.length?'<div class="homa-admin-readonly-list">'+rows.map(u=>'<article><div class="homa-admin-user-main"><strong>'+esc(u.name||u.email||"—")+'</strong><span dir="ltr">'+esc(u.email||"—")+'</span></div><div class="homa-admin-user-meta"><span>'+esc(u.role==="founder"?t("helpPages.adminFounderRole"):t("helpPages.adminUserRole"))+'</span><small>'+esc(t("helpPages.adminJoined"))+': '+esc(adminDate(u.created_at))+'</small></div></article>').join("")+'</div>':'<div class="homa-admin-state">'+esc(t("helpPages.adminNoUsers"))+'</div>';
   }else{
    host.innerHTML='<div class="homa-admin-stats-grid"><article><strong>'+esc(String(data.users??0))+'</strong><span>'+esc(t("helpPages.adminUsers"))+'</span></article><article><strong>'+esc(String(data.news??0))+'</strong><span>'+esc(t("helpPages.adminNews"))+'</span></article></div>';
   }
