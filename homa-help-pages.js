@@ -11,7 +11,7 @@ try{
  function closePage(){try{document.querySelectorAll("body > .homa-help-page").forEach(node=>node.remove());document.body.classList.remove("homa-help-page-active");}catch{}}
  function shell(title,content,kind){try{closePage();const page=document.createElement("main");page.className="homa-help-page homa-help-"+kind+"-page";page.dir=dir();page.innerHTML='<header class="homa-help-page-topbar"><button type="button" class="homa-help-page-back" data-homa-help-back aria-label="'+esc(t("helpPages.back"))+'">‹</button><h1>'+esc(title)+'</h1><span></span></header><div class="homa-help-page-scroll">'+content+'</div>';document.body.appendChild(page);document.body.classList.add("homa-help-page-active");return page}catch(error){console.warn("[Homa help pages] page fallback",error);return null}}
  function browserName(){try{const ua=navigator.userAgent||"";if(/Edg\//.test(ua))return"Microsoft Edge";if(/OPR\//.test(ua))return"Opera";if(/SamsungBrowser\//.test(ua))return"Samsung Internet";if(/Firefox\//.test(ua))return"Firefox";if(/Chrome\//.test(ua))return"Chrome";if(/Safari\//.test(ua))return"Safari";return"Unknown"}catch{return"Unknown"}}
- function openSupport(){try{return openGuide()}catch(error){console.warn("[Homa help pages] support route fallback",error);return null}}
+ function openSupport(){try{const email="shrko3062@gmail.com",subject=encodeURIComponent("پشتیبانی HomaAi"),content='<section class="homa-help-support-card"><h2>'+esc(t("helpPages.support"))+'</h2><p>'+esc("برای ارتباط با تیم HomaAi، ایمیل بزنید.")+'</p><a class="homa-help-support-email" href="mailto:'+email+'?subject='+subject+'" dir="ltr">'+email+'</a><a class="homa-help-support-button" href="mailto:'+email+'?subject='+subject+'">'+esc("ارسال ایمیل به پشتیبانی")+'</a></section>';return shell(t("helpPages.support"),content,"support")}catch(error){console.warn("[Homa help pages] support route fallback",error);return null}}
  function openAbout(){try{
   const language=lang(),dictionary=window.HomaAboutI18n||{},copy=dictionary[language]||dictionary.en||dictionary.fa||{};
   const format=value=>window.HomaRegional?.formatDigits?.(String(value),window.HomaRegional.preferences)||String(value);
@@ -30,6 +30,7 @@ try{
   '<footer class="homa-help-about-footer"><p>'+esc(copy.made||"Made by the HomaAi team")+'</p><small>'+esc(copy.copyright||"© 2026 HomaAi")+'</small></footer>';
   const page=shell(copy.title||t("helpPages.about"),content,"about");if(page)page.style.zIndex="10010";return page
  }catch(error){console.warn("[Homa help pages] about fallback",error);return null}}
+  window.HomaSupport=window.HomaSupport||{};window.HomaSupport.open=openSupport;
   window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():legacyGuide?.()||null}catch(error){console.warn("[Homa help pages] guide fallback",error);return null}}
  function menuRow(kind,icon){return '<button type="button" class="homa-help-menu-row" data-homa-help-page="'+kind+'"><span class="homa-help-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span><span class="homa-help-menu-copy"><b>'+esc(t("helpPages."+kind))+'</b><small>'+esc(t("helpPages."+kind+"Sub"))+'</small></span><svg class="homa-help-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>'}
@@ -51,7 +52,7 @@ try{
   const back=target.closest("[data-homa-help-back]");if(back){event.preventDefault();event.stopPropagation();closePage();return}
   const menu=target.closest("[data-homa-help-page]");if(menu){event.preventDefault();event.stopPropagation();if(menu.dataset.homaHelpPage==="guide")openGuide();else if(menu.dataset.homaHelpPage==="support")openSupport();else if(menu.dataset.homaHelpPage==="about")openAbout();return}
   const guide=target.closest("[data-homa-open-guide]");if(guide){event.preventDefault();event.stopPropagation();closePage();openGuide();return}
-  const oldRoute=target.closest('[data-action="homa-support"]');if(oldRoute){event.preventDefault();event.stopImmediatePropagation();openSupport();return}
+
  }catch(error){console.warn("[Homa help pages] interaction fallback",error)}},true);
  window.addEventListener("popstate",()=>{try{closePage()}catch{}});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",install,{once:true});else install();
