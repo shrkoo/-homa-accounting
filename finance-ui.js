@@ -958,6 +958,7 @@ document.addEventListener("click",async event=>{
   else if(action==="financial")homaSettingsFinancial();
   else if(action==="security")homaSettingsSecurity();
   else if(action==="calendar")await homaSettingsCalendar();
+  else if(action==="about"){event.preventDefault();event.stopImmediatePropagation();try{const open=window.HomaAbout?.open;if(typeof open==="function")open();else window.HomaProfileFeature?.openAbout?.()}catch(error){try{console.warn("[Homa Settings] About screen fallback",error)}catch{}}}
   else if(action==="guide")homaSettingsHelpCenter();
   else if(action==="logout")showAccountInAppDialog({title:t("settingsDialogs.logoutTitle"),message:t("settingsDialogs.logoutMessage"),confirmLabel:t("settingsDialogs.logout"),onConfirm:async()=>{const button=document.getElementById("logout");if(!button)throw Error(t("settingsDialogs.logoutUnavailable"));button.click()}});
   return;
