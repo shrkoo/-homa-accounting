@@ -105,7 +105,7 @@ try{
   const guide=target.closest("[data-homa-open-guide]");if(guide){event.preventDefault();event.stopPropagation();closePage();openGuide();return}
 
  }catch(error){console.warn("[Homa help pages] interaction fallback",error)}},true);
- window.addEventListener("homa:language-change",()=>{try{if(document.querySelector("body > .homa-help-support-page"))openSupport()}catch(error){console.warn("[Homa support] language refresh fallback",error)}});window.addEventListener("homa:language-prepared",()=>{try{if(document.querySelector("body > .homa-help-support-page"))openSupport()}catch(error){console.warn("[Homa support] language refresh fallback",error)}});
+ const refreshSupportLanguage=()=>{try{if(!document.querySelector("body > .homa-help-support-page"))return;const visit=sessionStorage.getItem("homa.support.news.visit.v1")||"",page=openSupport();if(visit&&page){sessionStorage.setItem("homa.support.news.visit.v1",visit);page.dataset.homaNewsVisit=visit}}catch(error){console.warn("[Homa support] language refresh fallback",error)}};window.addEventListener("homa:language-change",refreshSupportLanguage);window.addEventListener("homa:language-prepared",refreshSupportLanguage);
  window.addEventListener("popstate",()=>{try{closePage()}catch{}});
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{install();void handleDirectAdminRoute()},{once:true});else{install();void handleDirectAdminRoute()}
 }catch(error){try{console.warn("[Homa help pages] startup fallback",error)}catch{}}})();
