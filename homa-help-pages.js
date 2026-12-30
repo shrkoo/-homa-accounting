@@ -20,7 +20,7 @@ try{
   const features=items=>'<ul class="homa-help-about-features">'+((Array.isArray(items)?items:[]).map(item=>'<li><b>'+esc(item?.[0]||"")+'</b><span>'+esc(item?.[1]||"")+'</span></li>').join(""))+'</ul>';
   const card=(title,body)=>'<section class="homa-help-about-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
   const history=Array.isArray(copy.history)?copy.history.map(item=>'<li><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></li>').join(""):"";
-  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><p class="homa-help-about-slogan">'+esc(copy.slogan||"")+"</p><span class="homa-help-about-version">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></span></section>'+
+  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><p class="homa-help-about-slogan">'+esc(copy.slogan||"")+'</p><span class="homa-help-about-version">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></span></section>'+
   card(copy.storyTitle,paragraphs(copy.story))+
   card(copy.featuresTitle,features(copy.features))+
   card(copy.regionTitle,paragraphs(copy.region))+
