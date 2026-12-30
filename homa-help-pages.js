@@ -16,7 +16,7 @@ try{
  function openAbout(){try{
   const language=lang(),dictionary=window.HomaAboutI18n||{},copy=dictionary[language]||dictionary.en||dictionary.fa||{},version=window.HomaRegional?.formatDigits?.(copy.version||"1.0",window.HomaRegional.preferences)||copy.version||"1.0";
   const content='<section class="homa-help-about-hero"><img src="/homa-icon.svg" alt="'+esc(copy.logoAlt||"HomaAi logo")+'"><h2>'+esc(copy.appName||"HomaAi")+'</h2><p>'+esc(copy.description||"Personal finance management with HomaAi.")+'</p><div class="homa-help-about-version">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></div></section>';
-  return shell(copy.title||t("helpPages.about"),content,"about")
+  const page=shell(copy.title||t("helpPages.about"),content,"about");if(page)page.style.zIndex="10010";return page
  }catch(error){console.warn("[Homa help pages] about fallback",error);return null}}
  window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():legacyGuide?.()||null}catch(error){console.warn("[Homa help pages] guide fallback",error);return null}}
