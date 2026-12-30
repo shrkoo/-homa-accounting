@@ -18,7 +18,7 @@ async function handle(request,env){
  if(request.method!=="GET")return fail("Method not allowed",405);
  if(!env?.DB)return fail("Service unavailable",503);
  const auth=await requireAdmin(request,env);if(auth.response)return auth.response;
- const zone=String(auth.user.timezone||"UTC"),current=now(),today=localStart(dateKey(current,zone),zone),week=current-7*86400000,chartStart=localStart(dateKey(current-6*86400000,zone),zone),errors={};
+ const current=now();let zone=String(auth.user.timezone||"UTC");try{new Intl.DateTimeFormat("en",{timeZone:zone}).format(current)}catch{zone="UTC"}const today=localStart(dateKey(current,zone),zone),week=current-7*86400000,chartStart=localStart(dateKey(current-6*86400000,zone),zone),errors={};
  const [users,chart,countries,plans,activity]=await Promise.all([
   section("counts",async()=>{const row=await env.DB.prepare("SELECT COUNT(*) AS total,SUM(CASE WHEN created_at>=? THEN 1 ELSE 0 END) AS today,SUM(CASE WHEN created_at>=? THEN 1 ELSE 0 END) AS week,SUM(CASE WHEN last_seen_at>=? THEN 1 ELSE 0 END) AS active_now,SUM(CASE WHEN last_seen_at>=? THEN 1 ELSE 0 END) AS active_today FROM users").bind(today,week,current-300000,today).first();return {total:Number(row?.total||0),today:Number(row?.today||0),week:Number(row?.week||0),active_now:Number(row?.active_now||0),active_today:Number(row?.active_today||0)}},errors),
   section("chart",async()=>{const rows=await env.DB.prepare("SELECT created_at FROM users WHERE created_at>=?").bind(chartStart).all(),counts={};for(const row of rows.results||[]){const key=dateKey(Number(row.created_at||0),zone);counts[key]=(counts[key]||0)+1}const by_day=[];for(let i=6;i>=0;i--){const key=dateKey(current-i*86400000,zone);by_day.push({day:key,count:Number(counts[key]||0)})}return {by_day}},errors),
@@ -28,4 +28,4 @@ async function handle(request,env){
  ]);
  return json({users,chart,countries,plans,activity,errors});
 }
-export async function onRequest({request,env}){try{return await handle(request,env)}catch(error){console.error("[admin/dashboard]",String(error?.message||error).slice(0,160));return fail("Admin dashboard service unavailable",500)}}
+export async function onRequest({request,env}){try{return await handle(request,env)}catch(error){console.error("[admin/dashboard]",String(error?.message||error).slice(0,160));return json({error:"Admin dashboard service unavailable",section:"dashboard"},500)}}
