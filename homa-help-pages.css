@@ -246,3 +246,17 @@ body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scr
 body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll textarea{min-height:120px!important;resize:vertical!important}
 body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-footer{position:sticky!important;bottom:0!important;padding:12px 16px!important;border-top:1px solid #e3eee7!important;background:#fff!important}
 body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-footer button{width:100%!important;min-height:48px!important;border:0!important;border-radius:14px!important;background:#146B4B!important;color:#fff!important;font:800 13px Vazirmatn,Tahoma,sans-serif!important}
+
+/* Founder-only admin panel; reuses the existing support/news visual language. */
+body .homa-help-admin-page .homa-help-page-scroll{overflow-x:hidden!important;overscroll-behavior-x:none!important}
+body .homa-help-admin-page .homa-admin-module{display:grid!important;gap:12px!important;min-width:0!important;padding:14px!important}
+body .homa-help-admin-page .homa-admin-module-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-width:0!important}
+body .homa-help-admin-page .homa-admin-module-heading>div{min-width:0!important}
+body .homa-help-admin-page .homa-admin-module-heading h2{margin:0!important;color:#0B1F1A!important;font:800 15px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-admin-module-heading p{margin:4px 0 0!important;color:#557064!important;font:500 11px/1.7 Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-admin-module-heading>button{flex:0 0 auto!important;min-height:46px!important;padding:0 14px!important;border:0!important;border-radius:13px!important;background:#146B4B!important;color:#fff!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-support-news-list{min-width:0!important;overflow-wrap:anywhere!important}
+body .homa-help-admin-page .homa-support-news-admin{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:8px!important}
+body .homa-help-admin-page .homa-support-news-admin>button{min-height:42px!important;padding:6px 13px!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-admin-page .homa-support-news-card{min-width:0!important;overflow-wrap:anywhere!important}
+@media(max-width:380px){body .homa-help-admin-page .homa-admin-module-heading{align-items:stretch!important;flex-direction:column!important}body .homa-help-admin-page .homa-admin-module-heading>button{width:100%!important}}
