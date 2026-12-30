@@ -7,7 +7,7 @@ try{
  const esc=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const dir=()=>document.documentElement.dir==="ltr"?"ltr":"rtl";
  let legacyGuide=null,settingsFrame=0;
- function loadStyle(){try{if(document.querySelector('link[data-homa-help-pages-css]'))return;const link=document.createElement("link");link.rel="stylesheet";link.href="/homa-help-pages.css?v=about-green-theme-r2-20261230";link.dataset.homaHelpPagesCss="1";document.head.appendChild(link)}catch{}}
+ function loadStyle(){try{if(document.querySelector('link[data-homa-help-pages-css]'))return;const link=document.createElement("link");link.rel="stylesheet";link.href="/homa-help-pages.css?v=about-slogan-history-r1-20261230";link.dataset.homaHelpPagesCss="1";document.head.appendChild(link)}catch{}}
  function closePage(){try{document.querySelectorAll("body > .homa-help-page").forEach(node=>node.remove());document.body.classList.remove("homa-help-page-active");}catch{}}
  function shell(title,content,kind){try{closePage();const page=document.createElement("main");page.className="homa-help-page homa-help-"+kind+"-page";page.dir=dir();page.innerHTML='<header class="homa-help-page-topbar"><button type="button" class="homa-help-page-back" data-homa-help-back aria-label="'+esc(t("helpPages.back"))+'">‹</button><h1>'+esc(title)+'</h1><span></span></header><div class="homa-help-page-scroll">'+content+'</div>';document.body.appendChild(page);document.body.classList.add("homa-help-page-active");return page}catch(error){console.warn("[Homa help pages] page fallback",error);return null}}
  function browserName(){try{const ua=navigator.userAgent||"";if(/Edg\//.test(ua))return"Microsoft Edge";if(/OPR\//.test(ua))return"Opera";if(/SamsungBrowser\//.test(ua))return"Samsung Internet";if(/Firefox\//.test(ua))return"Firefox";if(/Chrome\//.test(ua))return"Chrome";if(/Safari\//.test(ua))return"Safari";return"Unknown"}catch{return"Unknown"}}
@@ -20,7 +20,7 @@ try{
   const features=items=>'<ul class="homa-help-about-features">'+((Array.isArray(items)?items:[]).map(item=>'<li><b>'+esc(item?.[0]||"")+'</b><span>'+esc(item?.[1]||"")+'</span></li>').join(""))+'</ul>';
   const card=(title,body)=>'<section class="homa-help-about-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
   const history=Array.isArray(copy.history)?copy.history.map(item=>'<li><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></li>').join(""):"";
-  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><span class="homa-help-about-version">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></span></section>'+
+  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><p class="homa-help-about-slogan">'+esc(copy.slogan||"")+"</p><span class="homa-help-about-version">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></span></section>'+
   card(copy.storyTitle,paragraphs(copy.story))+
   card(copy.featuresTitle,features(copy.features))+
   card(copy.regionTitle,paragraphs(copy.region))+
