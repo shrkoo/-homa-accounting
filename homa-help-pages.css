@@ -221,3 +221,28 @@
 
 /* Support, About and guide fallback must cover the app shell and bottom navigation. */
 body .homa-help-page.homa-help-page{z-index:12000!important;position:fixed!important;inset:0!important;display:flex!important;visibility:visible!important;opacity:1!important;background:#fff!important;}
+
+/* Support news and social refresh — isolated appended overrides only. */
+body .homa-help-support-page.homa-help-support-page .homa-support-hero{background:#E8F5EE!important;color:#000!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-brand,body .homa-help-support-page.homa-help-support-page .homa-support-hero h2,body .homa-help-support-page.homa-help-support-page .homa-support-hero p{color:#000!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-app-icon{background:#fff!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-social-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-social-card{min-height:56px!important;min-width:0!important;box-sizing:border-box!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-section{display:grid!important;gap:9px!important;min-width:0!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-heading>button{min-height:44px!important;padding:0 13px!important;border:0!important;border-radius:13px!important;background:#146B4B!important;color:#fff!important;font:700 11px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-admin{display:flex!important;gap:7px!important;margin-top:5px!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-admin>button{min-height:32px!important;padding:4px 9px!important;border:1px solid #cfe4d6!important;border-radius:10px!important;background:#E8F5EE!important;color:#146B4B!important;font:700 10px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-empty{margin:0!important;padding:12px!important;color:#557064!important;font:500 11px/1.8 Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet{position:fixed!important;z-index:13000!important;inset:0!important;display:flex!important;align-items:flex-end!important;justify-content:center!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-backdrop{position:absolute!important;inset:0!important;background:rgba(0,0,0,.42)!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-panel{position:relative!important;display:flex!important;flex-direction:column!important;width:100%!important;max-width:560px!important;max-height:min(86vh,760px)!important;padding-bottom:env(safe-area-inset-bottom)!important;border-radius:22px 22px 0 0!important;background:#fff!important;color:#0B1F1A!important;box-shadow:0 -8px 30px rgba(0,0,0,.16)!important;overflow:hidden!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-header{display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:58px!important;padding:0 17px!important;border-bottom:1px solid #e3eee7!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-header h3{margin:0!important;color:#0B1F1A!important;font:800 15px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-header button{width:44px!important;height:44px!important;border:0!important;background:transparent!important;color:#146B4B!important;font-size:26px!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll{display:grid!important;gap:14px!important;min-height:0!important;padding:16px!important;overflow-y:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll label{display:grid!important;gap:7px!important;color:#0B1F1A!important;font:700 12px Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll input,body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll textarea{width:100%!important;box-sizing:border-box!important;min-height:46px!important;padding:11px!important;border:1px solid #cfe4d6!important;border-radius:12px!important;background:#fff!important;color:#0B1F1A!important;font:500 13px/1.7 Vazirmatn,Tahoma,sans-serif!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-scroll textarea{min-height:120px!important;resize:vertical!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-footer{position:sticky!important;bottom:0!important;padding:12px 16px!important;border-top:1px solid #e3eee7!important;background:#fff!important}
+body .homa-help-support-page.homa-help-support-page .homa-support-news-sheet-footer button{width:100%!important;min-height:48px!important;border:0!important;border-radius:14px!important;background:#146B4B!important;color:#fff!important;font:800 13px Vazirmatn,Tahoma,sans-serif!important}
