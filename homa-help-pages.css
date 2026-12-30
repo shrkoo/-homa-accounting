@@ -9,3 +9,28 @@
 
 /* Help footer brand mark uses the same black tile as the H tab. */
 .homa-more-info-page.homa-help-center-page .homa-help-about-mark{background:#0B1F1A!important;color:#FFFFFF!important;}
+
+/* About screen: one scroll surface, green-and-white editorial cards. */
+.homa-help-about-page .homa-help-page-scroll{padding:16px 14px calc(var(--bottom-nav-height,88px) + env(safe-area-inset-bottom) + 24px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.homa-help-about-page .homa-help-about-hero{display:grid;justify-items:center;gap:9px;margin:4px auto 14px;padding:24px 18px 20px;border:1px solid #e1ece5;border-radius:22px;background:#fff;text-align:center}
+.homa-help-about-page .homa-help-about-logo{display:grid;place-items:center;width:96px;height:96px;border-radius:28px;background:#0B1F1A;color:#fff;font:900 66px/1 Inter,Arial,sans-serif;letter-spacing:-5px}
+.homa-help-about-page .homa-help-about-hero h2{margin:2px 0 0;color:#173e2e;font:900 25px/1.35 Inter,Arial,sans-serif;direction:ltr}
+.homa-help-about-page .homa-help-about-hero .homa-help-about-subtitle{margin:0;color:#146B4B;font:800 13px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-version{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:6px 12px;border:1px solid #dcebe1;border-radius:999px;background:#EAF7F0;color:#146B4B;font:700 11px/1.4 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-version b{font-weight:900}
+.homa-help-about-page .homa-help-about-build{max-width:100%;overflow-wrap:anywhere;color:#8a968e;font:500 9px/1.7 Inter,Arial,sans-serif;direction:ltr;text-align:center}
+.homa-help-about-page .homa-help-about-section{display:grid;gap:9px;margin:0 auto 10px;padding:16px;border:1px solid #e1ece5;border-radius:18px;background:#fff;color:#294a39}
+.homa-help-about-page .homa-help-about-section h3{margin:0;color:#146B4B;font:800 14px/1.7 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-section p{margin:0;color:#52675b;font:500 12px/2 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-section ul,.homa-help-about-page .homa-help-about-history{display:grid;gap:7px;margin:0;padding-inline-start:20px;color:#52675b;font:500 12px/1.9 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-section li{padding-inline-start:2px}
+.homa-help-about-page .homa-help-about-history{gap:12px}
+.homa-help-about-page .homa-help-about-history li{display:grid;gap:2px}
+.homa-help-about-page .homa-help-about-history b{color:#24533b;font-weight:800}
+.homa-help-about-page .homa-help-about-history span{color:#65776b}
+.homa-help-about-page .homa-help-about-build-detail{overflow-wrap:anywhere;color:#7c8a80!important;font:500 10px/1.8 Inter,Vazirmatn,Arial,sans-serif!important;direction:ltr;text-align:start}
+.homa-help-about-page .homa-help-about-build-detail b{color:#146B4B}
+.homa-help-about-page .homa-help-about-footer{display:grid;gap:4px;padding:10px 4px 0;text-align:center}
+.homa-help-about-page .homa-help-about-footer p{margin:0;color:#146B4B;font:700 11px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-help-about-page .homa-help-about-footer small{color:#929d95;font:500 9px/1.7 Vazirmatn,Tahoma,sans-serif}
+@media(max-width:380px){.homa-help-about-page .homa-help-page-scroll{padding-inline:10px}.homa-help-about-page .homa-help-about-section{padding:14px}.homa-help-about-page .homa-help-about-logo{width:90px;height:90px}}
