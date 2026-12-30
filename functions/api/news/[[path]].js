@@ -1,12 +1,11 @@
-const FOUNDER_EMAILS=["homaaiteam@gmail.com"];
-const ADMIN_DEFAULT="homaaiteam@gmail.com";
+const FOUNDER_EMAIL="homaaiteam@gmail.com";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const fail=(error,status)=>json({error},status);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=s=>crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(hex);
 function sessionToken(req){const c=String(req.headers.get("Cookie")||"").split(";").find(x=>x.trim().startsWith("homa_session="));return c?c.trim().slice(13):""}
 async function currentUser(req,env){const token=sessionToken(req);return token?env.DB.prepare("SELECT u.id,u.email FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1").bind(await sha(token),Date.now()).first():null}
-async function requireAdmin(req,env){const user=await currentUser(req,env);if(!user)return {response:fail("Authentication required",401)};const configured=String(env.ADMIN_EMAILS||"").split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);const list=new Set([...FOUNDER_EMAILS,ADMIN_DEFAULT,...configured]);return list.has(String(user.email||"").trim().toLowerCase())?{user}:{response:fail("Forbidden",403)}}
+async function requireAdmin(req,env){const user=await currentUser(req,env);if(!user)return {response:fail("Authentication required",401)};return String(user.email||"").trim().toLowerCase()===FOUNDER_EMAIL?{user}:{response:fail("Forbidden",403)}}
 function validDate(v){return typeof v==="string"&&v.length<=40&&!Number.isNaN(Date.parse(v))&&/^\d{4}-\d{2}-\d{2}T/.test(v)}
 function validText(v,n){return typeof v==="string"&&v.trim().length>0&&v.trim().length<=n}
 function validTranslations(v){if(v==null)return null;if(!v||typeof v!=="object"||Array.isArray(v))return undefined;const out={};for(const [l,x] of Object.entries(v)){if(!/^(fa|en|ckb|ar|tr|es|fr|de)$/.test(l)||!x||typeof x!=="object")return undefined;const title=String(x.title??"").trim(),body=String(x.body??"").trim();if(title.length>120||body.length>600)return undefined;out[l]={title,body}}return JSON.stringify(out)}
