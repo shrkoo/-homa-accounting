@@ -95,6 +95,7 @@ const entries={
 "support.versionLabel":{fa:"نسخه برنامه",en:"App version",ckb:"وەشانی بەرنامە",ar:"إصدار التطبيق",tr:"Uygulama sürümü",es:"Versión de la aplicación",fr:"Version de l’application",de:"App-Version"},
 "support.languageLabel":{fa:"زبان فعلی",en:"Current language",ckb:"زمانی ئێستا",ar:"اللغة الحالية",tr:"Geçerli dil",es:"Idioma actual",fr:"Langue actuelle",de:"Aktuelle Sprache"},
 "support.browserLabel":{fa:"مرورگر",en:"Browser",ckb:"وێبگەڕ",ar:"المتصفح",tr:"Tarayıcı",es:"Navegador",fr:"Navigateur",de:"Browser"}
+,"support.openFailed":{fa:"صفحه پشتیبانی باز نشد. دوباره تلاش کنید.",en:"Could not open Support. Try again.",ckb:"پەڕەی پشتگیری نەکرایەوە. دووبارە هەوڵ بدە.",ar:"تعذر فتح صفحة الدعم. حاول مرة أخرى.",tr:"Destek sayfası açılamadı. Tekrar deneyin.",es:"No se pudo abrir Soporte. Inténtalo de nuevo.",fr:"Impossible d’ouvrir l’assistance. Réessayez.",de:"Support konnte nicht geöffnet werden. Bitte erneut versuchen."}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
 }catch(error){try{console.warn("[Homa help pages] dictionary fallback",error)}catch{}}})();
