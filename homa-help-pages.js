@@ -14,24 +14,23 @@ try{
  function openSupport(){try{return openGuide()}catch(error){console.warn("[Homa help pages] support route fallback",error);return null}}
  function openAbout(){try{
   const language=lang(),dictionary=window.HomaAboutI18n||{},copy=dictionary[language]||dictionary.en||dictionary.fa||{};
-  const version=window.HomaRegional?.formatDigits?.("1.0",window.HomaRegional.preferences)||"1.0";
+  const format=value=>window.HomaRegional?.formatDigits?.(String(value),window.HomaRegional.preferences)||String(value);
+  const version=format("1.0"),build=format("523");
   const paragraphs=items=>(Array.isArray(items)?items:[]).map(item=>'<p>'+esc(item)+'</p>').join("");
-  const list=items=>'<ul>'+((Array.isArray(items)?items:[]).map(item=>'<li>'+esc(item)+'</li>').join(""))+'</ul>';
+  const features=items=>'<ul class="homa-help-about-features">'+((Array.isArray(items)?items:[]).map(item=>'<li><b>'+esc(item?.[0]||"")+'</b><span>'+esc(item?.[1]||"")+'</span></li>').join(""))+'</ul>';
   const card=(title,body)=>'<section class="homa-help-about-section"><h3>'+esc(title)+'</h3>'+body+'</section>';
   const history=Array.isArray(copy.history)?copy.history.map(item=>'<li><b>'+esc(item[0])+'</b><span>'+esc(item[1])+'</span></li>').join(""):"";
-  const support=Array.isArray(copy.support)&&copy.support.length?card(copy.supportTitle||"",list(copy.support)):"";
-  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><span class="homa-help-about-version">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></span><small class="homa-help-about-build" data-homa-about-build>'+esc(copy.buildLabel||"Build")+': homa-shell-v522-about-full-i18n-r1-20261230</small></section>'+
+  const content='<section class="homa-help-about-hero"><div class="homa-help-about-logo" role="img" aria-label="'+esc(copy.logoAlt||"HomaAi")+'" dir="ltr">H</div><h2>'+esc(copy.appName||"HomaAi")+'</h2><p class="homa-help-about-subtitle">'+esc(copy.subtitle||"")+'</p><span class="homa-help-about-version">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></span></section>'+
   card(copy.storyTitle,paragraphs(copy.story))+
-  card(copy.featuresTitle,list(copy.features))+
+  card(copy.featuresTitle,features(copy.features))+
   card(copy.regionTitle,paragraphs(copy.region))+
   card(copy.securityTitle,paragraphs(copy.security))+
   card(copy.historyTitle,'<ol class="homa-help-about-history">'+history+'</ol>')+
-  support+
-  card(copy.buildTitle,'<p class="homa-help-about-build-detail">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></p><p class="homa-help-about-build-detail" data-homa-about-build-detail>homa-shell-v522-about-full-i18n-r1-20261230</p>')+
+  card(copy.buildTitle,'<p class="homa-help-about-build-detail">'+esc(copy.version||"Version")+' <b>'+esc(version)+'</b></p><p class="homa-help-about-build-detail">'+esc(copy.build||"Build")+' <b>'+esc(build)+'</b></p>')+
   '<footer class="homa-help-about-footer"><p>'+esc(copy.made||"Made by the HomaAi team")+'</p><small>'+esc(copy.copyright||"© 2026 HomaAi")+'</small></footer>';
-  const page=shell(copy.title||t("helpPages.about"),content,"about");if(page){page.style.zIndex="10010";const updateBuild=async()=>{try{const response=await fetch("/sw.js",{cache:"no-store"});if(!response.ok)return;const source=await response.text(),match=source.match(/const CACHE="([^"]+)/);if(!match)return;const value=match[1];page.querySelectorAll("[data-homa-about-build]").forEach(node=>node.textContent=(copy.buildLabel||"Build")+": "+value);const detail=page.querySelector("[data-homa-about-build-detail]");if(detail)detail.textContent=value}catch{}};void updateBuild()}return page
+  const page=shell(copy.title||t("helpPages.about"),content,"about");if(page)page.style.zIndex="10010";return page
  }catch(error){console.warn("[Homa help pages] about fallback",error);return null}}
- window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
+  window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():legacyGuide?.()||null}catch(error){console.warn("[Homa help pages] guide fallback",error);return null}}
  function menuRow(kind,icon){return '<button type="button" class="homa-help-menu-row" data-homa-help-page="'+kind+'"><span class="homa-help-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span><span class="homa-help-menu-copy"><b>'+esc(t("helpPages."+kind))+'</b><small>'+esc(t("helpPages."+kind+"Sub"))+'</small></span><svg class="homa-help-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>'}
  function patchMoreMarkup(){try{
