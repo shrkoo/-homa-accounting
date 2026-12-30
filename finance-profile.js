@@ -73,7 +73,7 @@ try{
    body().appendChild(page);infoPage=page;body().classList.add("homa-more-info-active");window.HomaI18nApply?.translateRendered?.(page);return page;
   }catch{return null}
  }
- function openSupport(){try{return openGuide()}catch{return null}}
+ function openSupport(){try{return window.HomaSupport?.open?.()||null}catch{return null}}
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():null}catch{return null}}
 
  async function openAbout(){
