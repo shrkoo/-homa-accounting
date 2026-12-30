@@ -18,6 +18,7 @@ try{
   const content='<section class="homa-help-about-hero"><img src="/homa-icon.svg" alt="'+esc(copy.logoAlt||"HomaAi logo")+'"><h2>'+esc(copy.appName||"HomaAi")+'</h2><p>'+esc(copy.description||"Personal finance management with HomaAi.")+'</p><div class="homa-help-about-version">'+esc(copy.versionLabel||"Version")+' <b>'+esc(version)+'</b></div></section>';
   return shell(copy.title||t("helpPages.about"),content,"about")
  }catch(error){console.warn("[Homa help pages] about fallback",error);return null}}
+ window.HomaAbout=window.HomaAbout||{};window.HomaAbout.open=openAbout;
  function openGuide(){try{return typeof window.HomaSettingsHelpCenter==="function"?window.HomaSettingsHelpCenter():legacyGuide?.()||null}catch(error){console.warn("[Homa help pages] guide fallback",error);return null}}
  function menuRow(kind,icon){return '<button type="button" class="homa-help-menu-row" data-homa-help-page="'+kind+'"><span class="homa-help-menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true">'+icon+'</svg></span><span class="homa-help-menu-copy"><b>'+esc(t("helpPages."+kind))+'</b><small>'+esc(t("helpPages."+kind+"Sub"))+'</small></span><svg class="homa-help-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>'}
  function patchMoreMarkup(){try{
