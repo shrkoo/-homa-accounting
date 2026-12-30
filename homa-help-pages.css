@@ -218,3 +218,6 @@
 .homa-help-support-page[dir="ltr"] .homa-support-section>h2,.homa-help-support-page[dir="ltr"] .homa-support-section-title{text-align:left}
 .homa-help-support-page[dir="ltr"] .homa-support-chevron{transform:scaleX(-1)}
 @media(max-width:360px){.homa-support-hero h2{font-size:17px}.homa-support-email-copy small{font-size:13px}.homa-support-social-card{gap:6px;padding-inline:7px}.homa-support-social-icon{flex-basis:32px;width:32px;height:32px}}
+
+/* Support, About and guide fallback must cover the app shell and bottom navigation. */
+body .homa-help-page.homa-help-page{z-index:12000!important;position:fixed!important;inset:0!important;display:flex!important;visibility:visible!important;opacity:1!important;background:#fff!important;}
