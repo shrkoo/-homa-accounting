@@ -157,7 +157,14 @@ const entries={
 "helpPages.adminUnknownCountry":{fa:"نامشخص",en:"Unknown",ckb:"نەزانراو",ar:"غير معروف",tr:"Bilinmiyor",es:"Desconocido",fr:"Inconnu",de:"Unbekannt"},
 "helpPages.adminPrev":{fa:"قبلی",en:"Previous",ckb:"پێشوو",ar:"السابق",tr:"Önceki",es:"Anterior",fr:"Précédent",de:"Zurück"},
 "helpPages.adminNext":{fa:"بعدی",en:"Next",ckb:"دواتر",ar:"التالي",tr:"Sonraki",es:"Siguiente",fr:"Suivant",de:"Weiter"},
-"support.newsConfirm":{fa:"تأیید",en:"Confirm",ckb:"پەسەندکردن",ar:"تأكيد",tr:"Onayla",es:"Confirmar",fr:"Confirmer",de:"Bestätigen"}
+"support.newsConfirm":{fa:"تأیید",en:"Confirm",ckb:"پەسەندکردن",ar:"تأكيد",tr:"Onayla",es:"Confirmar",fr:"Confirmer",de:"Bestätigen"},
+
+"helpPages.adminOverview":{fa:"نمای کلی کاربران",en:"User overview",ckb:"پوختەی بەکارهێنەران",ar:"نظرة عامة على المستخدمين",tr:"Kullanıcı özeti",es:"Resumen de usuarios",fr:"Aperçu des utilisateurs",de:"Benutzerübersicht"},
+"helpPages.adminCaptionTotal":{fa:"همه حساب‌های ثبت‌شده",en:"All registered accounts",ckb:"هەموو هەژمارە تۆمارکراوەکان",ar:"جميع الحسابات المسجلة",tr:"Kaydedilen tüm hesaplar",es:"Todas las cuentas registradas",fr:"Tous les comptes enregistrés",de:"Alle registrierten Konten"},
+"helpPages.adminCaptionToday":{fa:"کاربرانی که امروز ثبت‌نام کرده‌اند",en:"Users who signed up today",ckb:"ئەو بەکارهێنەرانەی ئەمڕۆ خۆیان تۆمار کردووە",ar:"المستخدمون الذين سجلوا اليوم",tr:"Bugün kaydolan kullanıcılar",es:"Usuarios registrados hoy",fr:"Utilisateurs inscrits aujourd’hui",de:"Heute registrierte Benutzer"},
+"helpPages.adminCaptionWeek":{fa:"کاربرانی که در ۷ روز اخیر ثبت‌نام کرده‌اند",en:"Users who signed up in the last 7 days",ckb:"ئەو بەکارهێنەرانەی لە ٧ ڕۆژی ڕابردوودا تۆمار بوون",ar:"المستخدمون الذين سجلوا خلال آخر ٧ أيام",tr:"Son 7 günde kaydolan kullanıcılar",es:"Usuarios registrados en los últimos 7 días",fr:"Utilisateurs inscrits au cours des 7 derniers jours",de:"In den letzten 7 Tagen registrierte Benutzer"},
+"helpPages.adminCaptionNow":{fa:"کاربرانی که در ۵ دقیقه گذشته فعال بوده‌اند",en:"Users active in the last 5 minutes",ckb:"ئەو بەکارهێنەرانەی لە ٥ خولەکی ڕابردوودا چالاک بوون",ar:"المستخدمون النشطون خلال آخر ٥ دقائق",tr:"Son 5 dakikada etkin olan kullanıcılar",es:"Usuarios activos en los últimos 5 minutos",fr:"Utilisateurs actifs au cours des 5 dernières minutes",de:"Benutzer, die in den letzten 5 Minuten aktiv waren"},
+"helpPages.adminCaptionActiveToday":{fa:"کاربرانی که امروز فعالیت داشته‌اند",en:"Users active today",ckb:"ئەو بەکارهێنەرانەی ئەمڕۆ چالاک بوون",ar:"المستخدمون النشطون اليوم",tr:"Bugün etkin olan kullanıcılar",es:"Usuarios activos hoy",fr:"Utilisateurs actifs aujourd’hui",de:"Heute aktive Benutzer"}
 };
 if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
 }catch(error){try{console.warn("[Homa help pages] dictionary fallback",error)}catch{}}})();
