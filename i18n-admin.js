@@ -7,4 +7,4 @@ de:{search:"Name, E-Mail oder Land suchen",all:"Alle",new7:"Neu · 7 Tage",activ
 es:{search:"Buscar nombre, correo o país",all:"Todos",new7:"Nuevos · 7 días",activeToday:"Activos hoy",inactive30:"Inactivos · 30 días",pro:"Pro",blocked:"Bloqueados",newest:"Más recientes",lastActive:"Última actividad",more:"Más",joined:"Registro",lastSeen:"Última actividad",unknownCountry:"País desconocido",free:"Gratis"},
 tr:{search:"Ad, e-posta veya ülke ara",all:"Tümü",new7:"Son 7 gün yeni",activeToday:"Bugün aktif",inactive30:"30 gündür etkin değil",pro:"Pro",blocked:"Engellendi",newest:"En yeni",lastActive:"Son etkinlik",more:"Daha fazla",joined:"Kayıt tarihi",lastSeen:"Son etkinlik",unknownCountry:"Bilinmeyen ülke",free:"Ücretsiz"},
 ar:{search:"ابحث بالاسم أو البريد أو البلد",all:"الكل",new7:"جديد خلال ٧ أيام",activeToday:"نشط اليوم",inactive30:"غير نشط منذ ٣٠ يوماً",pro:"احترافي",blocked:"محظور",newest:"الأحدث",lastActive:"آخر نشاط",more:"المزيد",joined:"تاريخ التسجيل",lastSeen:"آخر نشاط",unknownCountry:"بلد غير معروف",free:"مجاني"}
-}})();
+});})();
