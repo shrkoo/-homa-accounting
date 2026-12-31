@@ -684,3 +684,6 @@ body .homa-help-admin-page .homa-admin-skeleton-wide{min-height:160px!important}
 body .homa-help-admin-page .homa-admin-state button{min-height:44px!important;background:#146B4B!important;color:#fff!important;border-radius:13px!important}
 @media(min-width:560px){body .homa-help-admin-page .homa-admin-kpi-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}body .homa-help-admin-page .homa-admin-quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(max-width:360px){body .homa-help-admin-page .homa-admin-shell{padding:8px!important}body .homa-help-admin-page .homa-admin-top{gap:6px!important}body .homa-help-admin-page .homa-admin-chart14{gap:2px!important}body .homa-help-admin-page .homa-admin-chart-column>small{font-size:7px!important}}
+
+body .homa-help-admin-page .homa-admin-loading-skeleton{display:grid!important;gap:12px!important;min-width:0!important}
+body .homa-help-admin-page .homa-admin-sr-loading{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
