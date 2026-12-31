@@ -569,3 +569,14 @@ body .homa-help-admin-page .homa-admin-users-top .homa-admin-help-pill{margin-in
 body .homa-help-admin-page .homa-admin-top{display:flex;align-items:center;gap:8px;min-width:0}
 body .homa-help-admin-page .homa-admin-top h2{flex:1;min-width:0}
 body .homa-help-admin-page .homa-admin-help-pill{flex:0 0 auto;min-width:58px;min-height:36px;padding:0 12px;border:1px solid #cfe4d7;border-radius:999px;background:#eaf7f0;color:#146b4b;font:700 11px Vazirmatn,Tahoma,sans-serif}
+
+
+/* Admin home entry cards: primary destinations above the unchanged dashboard. */
+body .homa-help-admin-page .homa-admin-entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px;min-width:0}
+body .homa-help-admin-page .homa-admin-entry-tile{display:flex;align-items:center;gap:11px;min-width:0;min-height:112px;padding:14px;border:1px solid #cfe5d6;border-radius:20px;background:#fff;box-shadow:0 5px 16px rgba(20,107,75,.06);text-align:start;touch-action:manipulation}
+body .homa-help-admin-page .homa-admin-entry-tile .homa-admin-tile-icon{flex:0 0 44px;width:44px;height:44px;border-radius:14px;font-size:24px}
+body .homa-help-admin-page .homa-admin-entry-copy{display:grid;gap:5px;min-width:0}
+body .homa-help-admin-page .homa-admin-entry-copy strong{font:900 13px/1.5 Vazirmatn,Tahoma,sans-serif;color:#146b4b}
+body .homa-help-admin-page .homa-admin-entry-copy small{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;font:600 10px/1.6 Vazirmatn,Tahoma,sans-serif;color:#607267}
+body .homa-help-admin-page .homa-admin-secondary-grid{margin-top:12px}
+@media(max-width:360px){body .homa-help-admin-page .homa-admin-entry-grid{grid-template-columns:1fr}body .homa-help-admin-page .homa-admin-entry-tile{min-height:86px}}
