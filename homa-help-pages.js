@@ -8,7 +8,7 @@ try{
  const dir=()=>document.documentElement.dir==="ltr"?"ltr":"rtl";
  const HOMA_FOUNDER_EMAIL="homaaiteam@gmail.com";
  let legacyGuide=null,settingsFrame=0;
- const isFounderAccount=()=>String(window.HomaCurrentUser?.email||"").trim().toLowerCase()===HOMA_FOUNDER_EMAIL;
+ const isFounderAccount=()=>{const user=window.HomaCurrentUser;return !!user?.id&&String(user.email||"").trim().toLowerCase()===HOMA_FOUNDER_EMAIL};
  function loadStyle(){try{if(document.querySelector('link[data-homa-help-pages-css]'))return;const link=document.createElement("link");link.rel="stylesheet";link.href="/homa-help-pages.css?v=founder-only-admin-20261231";link.dataset.homaHelpPagesCss="1";document.head.appendChild(link)}catch{}}
  function closePage(){try{const hadSupport=!!document.querySelector("body > .homa-help-support-page");document.querySelectorAll("body > .homa-help-page").forEach(node=>node.remove());document.body.classList.remove("homa-help-page-active");if(hadSupport)sessionStorage.removeItem("homa.support.news.visit.v1")}catch{}}
  function shell(title,content,kind){try{closePage();const page=document.createElement("main");page.className="homa-help-page homa-help-"+kind+"-page";page.style.zIndex="12000";page.dir=dir();page.innerHTML='<header class="homa-help-page-topbar"><button type="button" class="homa-help-page-back" data-homa-help-back aria-label="'+esc(t("helpPages.back"))+'">‹</button><h1>'+esc(title)+'</h1><span></span></header><div class="homa-help-page-scroll">'+content+'</div>';document.body.appendChild(page);document.body.classList.add("homa-help-page-active");return page}catch(error){console.warn("[Homa help pages] page fallback",error);return null}}
