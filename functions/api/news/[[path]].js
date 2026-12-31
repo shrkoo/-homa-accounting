@@ -1,11 +1,11 @@
-const FOUNDER_EMAIL="homaaiteam@gmail.com";
+import { requireFounderAdmin } from "../_shared/admin-auth.js";
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
 const fail=(error,status)=>json({error},status);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
 const sha=s=>crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(hex);
 function sessionToken(req){const c=String(req.headers.get("Cookie")||"").split(";").find(x=>x.trim().startsWith("homa_session="));return c?c.trim().slice(13):""}
 async function currentUser(req,env){const token=sessionToken(req);return token?env.DB.prepare("SELECT u.id,u.email,u.timezone FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? LIMIT 1").bind(await sha(token),Date.now()).first():null}
-async function requireAdmin(req,env){const user=await currentUser(req,env);if(!user)return {response:fail("Authentication required",401)};return String(user.email||"").trim().toLowerCase()===FOUNDER_EMAIL?{user}:{response:fail("Forbidden",403)}}
+
 function validDate(v){return typeof v==="string"&&v.length<=40&&!Number.isNaN(Date.parse(v))&&/^\d{4}-\d{2}-\d{2}T/.test(v)}
 function validText(v,n){return typeof v==="string"&&v.trim().length>0&&v.trim().length<=n}
 function validTranslations(v){if(v==null)return null;if(!v||typeof v!=="object"||Array.isArray(v))return undefined;const out={};for(const [l,x] of Object.entries(v)){if(!/^(fa|en|ckb|ar|tr|es|fr|de)$/.test(l)||!x||typeof x!=="object")return undefined;const title=String(x.title??"").trim(),body=String(x.body??"").trim();if(title.length>120||body.length>600)return undefined;out[l]={title,body}}return JSON.stringify(out)}
@@ -14,7 +14,7 @@ async function ensureNewsViewsTable(env){await env.DB.prepare("CREATE TABLE IF N
 async function handle(req,env,params){const path=Array.isArray(params?.path)?params.path.filter(Boolean):String(params?.path||"").split("/").filter(Boolean);
  if(path[0]==="views"&&(req.method==="GET"&&path.length===1||req.method==="POST"&&path.length===2)){const auth=await currentUser(req,env);if(!auth)return fail("Authentication required",401);await ensureNewsViewsTable(env);if(req.method==="GET"){const rows=await env.DB.prepare("SELECT news_id,view_count FROM app_news_user_views WHERE user_id=?").bind(auth.id).all();return json({views:Object.fromEntries((rows.results||[]).map(r=>[String(r.news_id),Number(r.view_count||0)]))})}const id=path[1];if(!/^[A-Za-z0-9_-]{1,100}$/.test(id))return fail("Not found",404);const b=await req.json().catch(()=>null),visit=String(b?.visit_id||"");if(!/^[A-Za-z0-9_-]{8,100}$/.test(visit))return fail("Invalid visit",400);const exists=await env.DB.prepare("SELECT id FROM app_news WHERE id=? AND is_published=1").bind(id).first();if(!exists)return fail("Not found",404);await env.DB.prepare("INSERT INTO app_news_user_views(user_id,news_id,view_count,last_visit_id,updated_at) VALUES(?,?,1,?,?) ON CONFLICT(user_id,news_id) DO UPDATE SET view_count=view_count+1,last_visit_id=excluded.last_visit_id,updated_at=excluded.updated_at WHERE app_news_user_views.last_visit_id<>excluded.last_visit_id").bind(auth.id,id,visit,new Date().toISOString()).run();const row=await env.DB.prepare("SELECT view_count FROM app_news_user_views WHERE user_id=? AND news_id=?").bind(auth.id,id).first();return json({success:true,view_count:Number(row?.view_count||0)})}
  if(req.method==="GET"&&path.length===1&&["admin-access","admin-users","admin-stats","admin-dashboard"].includes(path[0])){
-  const auth=await requireAdmin(req,env);if(auth.response)return auth.response;
+  const auth=await requireFounderAdmin(req,env);if(auth.response)return auth.response;
   if(path[0]==="admin-access")return json({allowed:true});
   const now=Date.now();let zone=String(auth.user.timezone||"UTC");
   try{new Intl.DateTimeFormat("en",{timeZone:zone}).format(now)}catch{zone="UTC"}
