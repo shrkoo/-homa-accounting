@@ -725,3 +725,34 @@ body .homa-help-admin-page .homa-admin-progress-row>i{grid-column:1/-1;display:b
 body .homa-help-admin-page .homa-admin-progress-row>i>b{display:block;height:100%;border-radius:99px;background:#1A7F59}
 body .homa-help-admin-page .homa-admin-text-link{min-height:40px;margin-top:8px;padding:0 10px;border:0;border-radius:10px;background:#E3F3EA;color:#146B4B;font:800 11px Vazirmatn,Tahoma,sans-serif}
 @media(max-width:420px){body .homa-help-admin-page .homa-admin-chart-bars{gap:4px}body .homa-help-admin-page .homa-admin-chart-column>span{font-size:8px}body .homa-help-admin-page .homa-admin-chart-column>i>b{width:12px}}
+
+/* Read-only extended admin statistics */
+body .homa-help-admin-page .homa-admin-extended-stats{display:grid;gap:14px;margin:14px 0;padding:14px;border:1px solid #D5EBDD;border-radius:16px;background:#F7FCF8;color:#0B1F1A;direction:inherit}
+body .homa-help-admin-page .homa-admin-extended-stats>header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+body .homa-help-admin-page .homa-admin-extended-stats>header h3{margin:0;font:900 15px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-extended-stats>header small{display:block;margin-top:4px;color:#577468;font:600 10px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-extended-stats>header button{min-height:34px;padding:0 12px;border:1px solid #B9DCC7;border-radius:10px;background:#EAF7F0;color:#146B4B;font:800 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body .homa-help-admin-page .homa-admin-stat-metrics .homa-admin-metric{min-width:0;padding:10px;border:1px solid #E1EFE5;border-radius:12px;background:#fff}
+body .homa-help-admin-page .homa-admin-stat-metrics .homa-admin-metric strong{font:900 18px Vazirmatn,Tahoma,sans-serif;color:#146B4B}
+body .homa-help-admin-page .homa-admin-stat-metrics .homa-admin-metric span{font:700 10px Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+body .homa-help-admin-page .homa-admin-stat-chart,.homa-help-admin-page .homa-admin-stat-breakdown,.homa-help-admin-page .homa-admin-stat-features{padding:12px;border:1px solid #E1EFE5;border-radius:12px;background:#fff;min-width:0}
+body .homa-help-admin-page .homa-admin-stat-chart h4,.homa-help-admin-page .homa-admin-stat-breakdown h4,.homa-help-admin-page .homa-admin-stat-features h4{margin:0 0 10px;font:850 12px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-bars{height:92px;display:flex;align-items:flex-end;gap:3px;overflow:hidden;border-bottom:1px solid #D5EBDD}
+body .homa-help-admin-page .homa-admin-stat-bars>i{flex:1;min-width:2px;max-width:12px;border-radius:4px 4px 0 0;background:#1A7F59}
+body .homa-help-admin-page .homa-admin-stat-chart-legend{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;color:#577468;font:700 10px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-breakdown-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body .homa-help-admin-page .homa-admin-stat-breakdown>div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #EEF5F0;font:700 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-breakdown>div:last-child{border:0}
+body .homa-help-admin-page .homa-admin-stat-breakdown>div>b{color:#146B4B}
+body .homa-help-admin-page .homa-admin-stat-features>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;border-bottom:1px solid #EEF5F0;font:700 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-features>div:last-child{border:0}
+body .homa-help-admin-page .homa-admin-stat-features>div>b{color:#146B4B;text-align:end}
+body .homa-help-admin-page .homa-admin-stat-features>div>b small{display:block;color:#577468;font-size:9px}
+body .homa-help-admin-page .homa-admin-stat-features .homa-admin-stat-reason{grid-column:1/-1;color:#8A5A18;font:600 10px Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+body .homa-help-admin-page .homa-admin-stat-unavailable{display:grid;gap:8px}
+body .homa-help-admin-page .homa-admin-stat-unavailable p{display:grid;gap:4px;margin:0;padding:10px;border-radius:10px;background:#F1F6F2;font:700 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-unavailable small{color:#577468;font:600 10px/1.7 Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-stat-error{border-color:#E7D7B5;background:#FFFBF2}
+@media(max-width:520px){body .homa-help-admin-page .homa-admin-stat-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}body .homa-help-admin-page .homa-admin-stat-breakdown-grid{grid-template-columns:1fr}}
+@media(max-width:360px){body .homa-help-admin-page .homa-admin-stat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
