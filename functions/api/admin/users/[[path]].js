@@ -1,4 +1,4 @@
-import { requireFounderAdmin } from "../_shared/admin-auth.js";
+import { requireFounderAdmin } from "../../_shared/admin-auth.js";
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...headers}});
 const fail=(error,status)=>json({error},status);
 
