@@ -756,3 +756,20 @@ body .homa-help-admin-page .homa-admin-stat-unavailable small{color:#577468;font
 body .homa-help-admin-page .homa-admin-stat-error{border-color:#E7D7B5;background:#FFFBF2}
 @media(max-width:520px){body .homa-help-admin-page .homa-admin-stat-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}body .homa-help-admin-page .homa-admin-stat-breakdown-grid{grid-template-columns:1fr}}
 @media(max-width:360px){body .homa-help-admin-page .homa-admin-stat-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Admin user-management chips, incremental pagination and read-only details */
+body .homa-help-admin-page .homa-admin-filter-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+body .homa-help-admin-page .homa-admin-filter-chips button{min-height:32px;padding:0 12px;border:1px solid #D5EBDD;border-radius:999px;background:#fff;color:#355B49;font:750 11px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-filter-chips button.is-active{border-color:#146B4B;background:#EAF7F0;color:#146B4B}
+body .homa-help-admin-page .homa-admin-pagination [data-homa-admin-page="-1"][hidden]{display:none}
+body .homa-help-admin-page .homa-admin-pagination [data-homa-admin-page="1"]{min-width:100px}
+body .homa-help-admin-page .homa-admin-detail-extra{display:grid;gap:10px;margin:14px 0;padding:13px;border:1px solid #D5EBDD;border-radius:14px;background:#F7FCF8;color:#0B1F1A}
+body .homa-help-admin-page .homa-admin-detail-extra h3,body .homa-help-admin-page .homa-admin-detail-extra h4{margin:0;font:850 12px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-detail-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+body .homa-help-admin-page .homa-admin-detail-extra-grid>span{display:grid;gap:4px;padding:9px;border-radius:10px;background:#fff;font:700 10px Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+body .homa-help-admin-page .homa-admin-detail-extra-grid>span>b{color:#577468;font-size:9px}
+body .homa-help-admin-page .homa-admin-detail-extra ol{display:grid;gap:6px;margin:0;padding-inline-start:20px}
+body .homa-help-admin-page .homa-admin-detail-extra li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #E1EFE5;font:700 10px Vazirmatn,Tahoma,sans-serif}
+body .homa-help-admin-page .homa-admin-detail-extra li time{color:#577468;white-space:nowrap;font-size:9px}
+body .homa-help-admin-page .homa-admin-detail-extra>small{color:#577468;font:600 10px/1.7 Vazirmatn,Tahoma,sans-serif}
+@media(max-width:380px){body .homa-help-admin-page .homa-admin-detail-extra-grid{grid-template-columns:1fr}}
