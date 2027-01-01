@@ -44,9 +44,9 @@ async function readDatabase(env){
   const info=infoByName.get(name)||{columns:[],columns_error:"Column metadata unavailable"};
   return {name,row_count:count,newest_at:row.newest_at??null,columns:info.columns,columns_error:info.columns_error||null};
  }).sort((a,b)=>(b.row_count??-1)-(a.row_count??-1)||a.name.localeCompare(b.name));
- const pageCount=Number(firstValue(pageCountResult,"page_count"));
- const pageSize=Number(firstValue(pageSizeResult,"page_size"));
- const sizeAvailable=Number.isFinite(pageCount)&&pageCount>=0&&Number.isFinite(pageSize)&&pageSize>0;
+ const pageCountRaw=firstValue(pageCountResult,"page_count"),pageSizeRaw=firstValue(pageSizeResult,"page_size");
+ const pageCount=Number(pageCountRaw),pageSize=Number(pageSizeRaw);
+ const sizeAvailable=pageCountRaw!==null&&pageCountRaw!==undefined&&pageSizeRaw!==null&&pageSizeRaw!==undefined&&Number.isFinite(pageCount)&&pageCount>=0&&Number.isFinite(pageSize)&&pageSize>0;
  return {
   database_size:sizeAvailable?{available:true,bytes:pageCount*pageSize,page_count:pageCount,page_size:pageSize,limit_bytes:DATABASE_LIMIT_BYTES}:{available:false,reason:pageCountResult?.__error||pageSizeResult?.__error||"PRAGMA page_count or page_size could not be read."},
   table_count:Number(firstValue(tableCountResult,"count")??allNames.length),total_rows:totalRows,biggest_table:tables[0]?.name||null,empty_tables:tables.filter(item=>item.row_count===0).length,
