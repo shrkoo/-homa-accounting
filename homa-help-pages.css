@@ -773,3 +773,57 @@ body .homa-help-admin-page .homa-admin-detail-extra li{display:flex;justify-cont
 body .homa-help-admin-page .homa-admin-detail-extra li time{color:#577468;white-space:nowrap;font-size:9px}
 body .homa-help-admin-page .homa-admin-detail-extra>small{color:#577468;font:600 10px/1.7 Vazirmatn,Tahoma,sans-serif}
 @media(max-width:380px){body .homa-help-admin-page .homa-admin-detail-extra-grid{grid-template-columns:1fr}}
+
+/* Founder database overview: metadata only, never row contents. */
+.homa-admin-db-page{display:grid;gap:12px;min-width:0}
+.homa-admin-db-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.homa-admin-db-summary>article{display:grid;align-content:start;gap:6px;min-width:0;padding:13px;border:1px solid #e0ece4;border-radius:16px;background:#fff}
+.homa-admin-db-summary>article small{color:#738278;font:600 10px/1.6 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-summary>article strong{overflow-wrap:anywhere;color:#17452f;font:900 19px/1.4 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-summary>article strong.is-name{font-size:12px}
+.homa-admin-db-summary .homa-admin-db-updated{grid-column:1/-1}
+.homa-admin-db-summary .homa-admin-db-updated strong{font-size:11px}
+.homa-admin-db-updated button{justify-self:start;padding:6px 11px;border:1px solid #cfe5d6;border-radius:10px;background:#eff8f2;color:#176b4d;font:700 10px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-size{display:grid;gap:8px;padding:14px;border:1px solid #dcebe1;border-radius:17px;background:#f8fcf9}
+.homa-admin-db-size>div{display:grid;gap:4px}
+.homa-admin-db-size strong{color:#17452f;font:800 12px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-size small{color:#718277;font:600 10px/1.7 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-size>b{justify-self:end;color:#176b4d;font:900 12px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-size>i,.homa-admin-db-share>i{display:block;overflow:hidden;height:8px;border-radius:999px;background:#e2eee6}
+.homa-admin-db-size>i>span,.homa-admin-db-share>i>span{display:block;height:100%;border-radius:inherit;background:#23845a}
+.homa-admin-db-size.is-unavailable{background:#fff;border-color:#e4e9e5}
+.homa-admin-db-size.is-unavailable>b{justify-self:start;color:#718277}
+.homa-admin-db-note,.homa-admin-db-empty{margin:0;padding:10px 12px;border-radius:12px;background:#f4faf6;color:#6b7e71;font:600 10px/1.8 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-search{display:grid;gap:6px;color:#456452;font:700 11px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-search input{width:100%;height:43px;padding:0 12px;border:1px solid #dce9e0;border-radius:12px;background:#fff;color:#173e2e;font:500 12px Vazirmatn,Tahoma,sans-serif;outline:none}
+.homa-admin-db-search input:focus{border-color:#69a984;box-shadow:0 0 0 3px #e4f2e9}
+.homa-admin-db-table-list{display:grid;gap:7px}
+.homa-admin-db-table-row{display:flex;align-items:center;gap:10px;width:100%;min-width:0;padding:12px;border:1px solid #e1ece5;border-radius:14px;background:#fff;color:#173e2e;text-align:start;cursor:pointer}
+.homa-admin-db-table-copy{display:grid;flex:1;min-width:0;gap:3px}
+.homa-admin-db-table-copy strong{overflow-wrap:anywhere;color:#17452f;font:800 11px/1.5 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-table-copy small{color:#7a887f;font:500 9px/1.6 Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-share{display:grid;flex:0 0 62px;gap:5px;text-align:end}
+.homa-admin-db-share>b{color:#4b6a56;font:700 9px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-share>i{height:5px}
+.homa-admin-db-share>i>span{background:#5a9b70}
+.homa-admin-db-chevron{color:#8aa394;font-size:20px;line-height:1}
+.homa-admin-db-detail[hidden]{display:none!important}
+.homa-admin-db-detail{position:fixed;inset:0;z-index:19000;display:flex;align-items:flex-end;justify-content:center}
+.homa-admin-db-sheet-backdrop{position:absolute;inset:0;background:#10291d80}
+.homa-admin-db-sheet{position:relative;z-index:1;width:min(100%,560px);max-height:min(78vh,680px);overflow:auto;padding:18px 16px calc(22px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fff;box-shadow:0 -10px 40px #10291d26}
+.homa-admin-db-sheet>header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.homa-admin-db-sheet h3{margin:0;color:#17452f;font:900 15px Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+.homa-admin-db-sheet header p{margin:5px 0 0;color:#738278;font:600 10px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-sheet header button{width:36px;height:36px;border:1px solid #e0ebe3;border-radius:12px;background:#f5faf6;color:#326448;font-size:22px}
+.homa-admin-db-sheet h4{margin:0 0 9px;color:#41644e;font:800 11px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-columns{display:grid;gap:6px}
+.homa-admin-db-columns>div{display:flex;justify-content:space-between;gap:12px;padding:10px 11px;border:1px solid #e5eee7;border-radius:10px;background:#fbfdfb}
+.homa-admin-db-columns strong{color:#234b34;font:700 11px Vazirmatn,Tahoma,sans-serif;overflow-wrap:anywhere}
+.homa-admin-db-columns span{color:#78877d;font:600 10px Vazirmatn,Tahoma,sans-serif;direction:ltr}
+.homa-admin-db-loading{display:grid;gap:10px}
+.homa-admin-db-loading>span{color:#728277;font:600 10px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-loading .homa-admin-db-summary>i,.homa-admin-db-skeleton-wide{display:block;min-height:74px;border-radius:15px;background:linear-gradient(90deg,#edf4ef,#f7faf7,#edf4ef);background-size:200% 100%;animation:homaAdminDbPulse 1.4s ease-in-out infinite}
+.homa-admin-db-skeleton-wide{min-height:130px}
+@keyframes homaAdminDbPulse{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@media(min-width:520px){.homa-admin-db-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.homa-admin-db-summary .homa-admin-db-updated{grid-column:span 3}}
+@media(prefers-reduced-motion:reduce){.homa-admin-db-loading .homa-admin-db-summary>i,.homa-admin-db-skeleton-wide{animation:none}}
