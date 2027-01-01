@@ -1,0 +1,19 @@
+(()=>{"use strict";
+const api=window.HomaI18n;
+if(!api)return;
+const dictionaries={
+fa:{all:"همه",reminder:"یادآوری",goal:"هدف",budget:"بودجه",other:"سایر",today:"امروز",yesterday:"دیروز",help:"راهنمای اعلان‌ها",markAllRead:"همه را خوانده‌شده کن",showMore:"نمایش بیشتر",empty:"اعلانی در این بخش نیست",emptyAll:"اعلانی ندارید",typeReminder:"یادآوری",typeGoal:"هدف",typeBudget:"بودجه",typeCheck:"چک",typeInstallment:"قسط",typeSystem:"سیستم"},
+en:{all:"All",reminder:"Reminders",goal:"Goals",budget:"Budget",other:"Other",today:"Today",yesterday:"Yesterday",help:"Notification guide",markAllRead:"Mark all as read",showMore:"Show more",empty:"No notifications in this filter",emptyAll:"No notifications",typeReminder:"Reminder",typeGoal:"Goal",typeBudget:"Budget",typeCheck:"Cheque",typeInstallment:"Installment",typeSystem:"System"},
+ckb:{all:"هەموو",reminder:"بیرخستنەوە",goal:"ئامانج",budget:"بودجە",other:"هی تر",today:"ئەمڕۆ",yesterday:"دوێنێ",help:"ڕێنمایی ئاگادارکردنەوەکان",markAllRead:"هەمووی وەک خوێندراوە نیشان بکە",showMore:"زیاتر پیشان بدە",empty:"لەو بەشەدا ئاگادارکردنەوە نییە",emptyAll:"هیچ ئاگادارکردنەوەیەک نییە",typeReminder:"بیرخستنەوە",typeGoal:"ئامانج",typeBudget:"بودجە",typeCheck:"چەک",typeInstallment:"قیست",typeSystem:"سیستەم"},
+ar:{all:"الكل",reminder:"التذكيرات",goal:"الأهداف",budget:"الميزانية",other:"أخرى",today:"اليوم",yesterday:"أمس",help:"دليل الإشعارات",markAllRead:"تحديد الكل كمقروء",showMore:"عرض المزيد",empty:"لا توجد إشعارات في هذا القسم",emptyAll:"لا توجد إشعارات",typeReminder:"تذكير",typeGoal:"هدف",typeBudget:"ميزانية",typeCheck:"شيك",typeInstallment:"قسط",typeSystem:"النظام"},
+tr:{all:"Tümü",reminder:"Hatırlatmalar",goal:"Hedefler",budget:"Bütçe",other:"Diğer",today:"Bugün",yesterday:"Dün",help:"Bildirim rehberi",markAllRead:"Tümünü okundu işaretle",showMore:"Daha fazla göster",empty:"Bu filtrede bildirim yok",emptyAll:"Bildirim yok",typeReminder:"Hatırlatma",typeGoal:"Hedef",typeBudget:"Bütçe",typeCheck:"Çek",typeInstallment:"Taksit",typeSystem:"Sistem"},
+es:{all:"Todas",reminder:"Recordatorios",goal:"Objetivos",budget:"Presupuesto",other:"Otros",today:"Hoy",yesterday:"Ayer",help:"Guía de notificaciones",markAllRead:"Marcar todo como leído",showMore:"Mostrar más",empty:"No hay notificaciones en este filtro",emptyAll:"No hay notificaciones",typeReminder:"Recordatorio",typeGoal:"Objetivo",typeBudget:"Presupuesto",typeCheck:"Cheque",typeInstallment:"Cuota",typeSystem:"Sistema"},
+fr:{all:"Tout",reminder:"Rappels",goal:"Objectifs",budget:"Budget",other:"Autres",today:"Aujourd’hui",yesterday:"Hier",help:"Guide des notifications",markAllRead:"Tout marquer comme lu",showMore:"Afficher plus",empty:"Aucune notification dans ce filtre",emptyAll:"Aucune notification",typeReminder:"Rappel",typeGoal:"Objectif",typeBudget:"Budget",typeCheck:"Chèque",typeInstallment:"Échéance",typeSystem:"Système"},
+de:{all:"Alle",reminder:"Erinnerungen",goal:"Ziele",budget:"Budget",other:"Sonstige",today:"Heute",yesterday:"Gestern",help:"Benachrichtigungshilfe",markAllRead:"Alle als gelesen markieren",showMore:"Mehr anzeigen",empty:"Keine Benachrichtigungen in diesem Filter",emptyAll:"Keine Benachrichtigungen",typeReminder:"Erinnerung",typeGoal:"Ziel",typeBudget:"Budget",typeCheck:"Scheck",typeInstallment:"Rate",typeSystem:"System"}
+};
+const store={};
+const original=api.t.bind(api);
+api.add=function(namespace,values){store[String(namespace)]=values||{};};
+api.t=function(key,locale){const parts=String(key||"").split("."),namespace=parts.shift(),entry=store[namespace],language=String(locale||document.documentElement.lang||api.defaultLocale||"fa").toLowerCase().split("-")[0],value=entry?.[language]?.[parts.join(".")];return typeof value==="string"&&value.trim()?value:original(key,locale);};
+api.add("notifications",dictionaries);
+})();
