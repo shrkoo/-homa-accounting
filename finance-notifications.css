@@ -1,0 +1,36 @@
+.finance-notifications-sheet .homa-notification-actions{display:flex;justify-content:flex-end;margin:0 0 12px}
+.finance-notifications-sheet .homa-notification-mark-all{border:1px solid #cfe5d8;background:#edf7f1;color:#176b4d;border-radius:999px;padding:8px 13px;font:700 11px inherit;cursor:pointer}
+.finance-notifications-sheet .homa-notification-list{display:flex;flex-direction:column;gap:12px;padding:0 0 18px}
+.finance-notifications-sheet .homa-notification-day{display:flex;flex-direction:column;gap:8px}
+.finance-notifications-sheet .homa-notification-day-title{position:sticky;top:0;z-index:3;margin:0;padding:9px 12px;border:1px solid #e0eee6;border-radius:12px;background:rgba(246,251,247,.97);color:#315f49;font-size:12px;font-weight:800;backdrop-filter:blur(8px)}
+.finance-notifications-sheet .homa-notification-card{position:relative;display:flex;align-items:flex-start;gap:10px;width:100%;padding:12px;border:1px solid #e3ebe5;border-radius:16px;background:#fff;color:#203329;text-align:start;cursor:pointer;box-shadow:0 2px 8px rgba(20,70,43,.035)}
+.finance-notifications-sheet .homa-notification-card.is-unread{background:#f1f8f3;border-color:#cfe5d6}
+.finance-notifications-sheet .homa-notification-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;font-size:19px;font-weight:800;background:#e4f2e9;color:#176b4d}
+.finance-notifications-sheet .homa-notification-icon.type-goal{background:#dff1e5;color:#176b4d}
+.finance-notifications-sheet .homa-notification-icon.type-reminder{background:#e8f3e8;color:#3b784c}
+.finance-notifications-sheet .homa-notification-icon.type-check{background:#e3efe7;color:#285d42}
+.finance-notifications-sheet .homa-notification-icon.type-budget{background:#edf4e5;color:#55783c}
+.finance-notifications-sheet .homa-notification-icon.type-transfer{background:#e1f0e9;color:#236a55}
+.finance-notifications-sheet .homa-notification-icon.type-security{background:#e8eee8;color:#465e4d}
+.finance-notifications-sheet .homa-notification-icon.type-system{background:#eef3ed;color:#647766}
+.finance-notifications-sheet .homa-notification-main{display:flex;min-width:0;flex:1;flex-direction:column;align-items:flex-start;gap:5px}
+.finance-notifications-sheet .homa-notification-meta{display:flex;align-items:center;gap:6px}
+.finance-notifications-sheet .homa-notification-type{display:inline-flex;padding:3px 8px;border-radius:999px;background:#e8f3eb;color:#236747;font-size:10px;font-weight:800;line-height:1.5}
+.finance-notifications-sheet .homa-notification-type.type-goal{background:#dff1e5;color:#176b4d}
+.finance-notifications-sheet .homa-notification-type.type-reminder{background:#e9f3e8;color:#3b784c}
+.finance-notifications-sheet .homa-notification-type.type-check{background:#e3efe7;color:#285d42}
+.finance-notifications-sheet .homa-notification-type.type-budget{background:#edf4e5;color:#55783c}
+.finance-notifications-sheet .homa-notification-type.type-transfer{background:#e1f0e9;color:#236a55}
+.finance-notifications-sheet .homa-notification-type.type-security{background:#e8eee8;color:#465e4d}
+.finance-notifications-sheet .homa-notification-type.type-system{background:#eef3ed;color:#647766}
+.finance-notifications-sheet .homa-notification-title{display:block;max-width:100%;overflow:hidden;color:#1c3427;font-size:13px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.finance-notifications-sheet .homa-notification-body{display:-webkit-box;overflow:hidden;color:#627267;font-size:11px;line-height:1.8;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.finance-notifications-sheet .homa-notification-times{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:3px;color:#78877b;font-size:10px;font-weight:600;direction:rtl}
+.finance-notifications-sheet .homa-notification-times time{color:#355b43;font-variant-numeric:tabular-nums}
+.finance-notifications-sheet .homa-notification-unread-dot{position:absolute;inset-inline-start:8px;top:10px;width:7px;height:7px;border-radius:50%;background:#1b8757;box-shadow:0 0 0 3px #dcefe3}
+.finance-notifications-sheet .homa-notification-empty{display:flex;align-items:center;flex-direction:column;gap:8px;padding:30px 16px;color:#53705d;text-align:center}
+.finance-notifications-sheet .homa-notification-empty>span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#e9f4ec;color:#24714c;font-size:27px}
+.finance-notifications-sheet .homa-notification-empty strong{font-size:14px;color:#284b35}
+.finance-notifications-sheet .homa-notification-empty p{margin:0;font-size:11px;line-height:1.8;color:#75877a}
+.finance-notifications-sheet .homa-notification-due-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+@media(prefers-reduced-motion:no-preference){.finance-notifications-sheet .homa-notification-card{transition:background .16s ease,border-color .16s ease}.finance-notifications-sheet .homa-notification-card:active{background:#eaf5ed}}
