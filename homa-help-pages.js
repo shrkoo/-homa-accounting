@@ -140,8 +140,7 @@ try{
  ["helpPages.adminNoNews",["هنوز خبری منتشر نشده","No news published yet","هێشتا هیچ هەواڵێک بڵاو نەکراوەتەوە","لم يتم نشر أي أخبار بعد","Henüz haber yayımlanmadı","Aún no hay noticias publicadas","Aucune actualité publiée pour le moment","Noch keine Nachrichten veröffentlicht"]],
  ["helpPages.adminAccessDenied",["دسترسی ندارید","Access denied","دەستگەیشتنت نییە","تم رفض الوصول","Erişim reddedildi","Acceso denegado","Accès refusé","Zugriff verweigert"]],
  ["helpPages.adminServerError",["خطای سرور","Server error","هەڵەی ڕاژەکار","خطأ في الخادم","Sunucu hatası","Error del servidor","Erreur du serveur","Serverfehler"]],
- ["helpPages.adminNetworkError",["خطای اتصال","Connection error","هەڵەی پەیوەندی","خطأ في الاتصال","Bağlantı hatası","Error de conexión","Erreur de connexion","Verbindungsfehler"]]
-
+ ["helpPages.adminNetworkError",["خطای اتصال","Connection error","هەڵەی پەیوەندی","خطأ في الاتصال","Bağlantı hatası","Error de conexión","Erreur de connexion","Verbindungsfehler"]],
  ["helpPages.verified",["تأیید شده","Verified","پشتڕاستکراو","تم التحقق","Doğrulandı","Verificado","Vérifié","Verifiziert"]],
  ["helpPages.blocked",["مسدود","Blocked","بلۆککراو","محظور","Engellendi","Bloqueado","Bloqué","Gesperrt"]],
  ["helpPages.adminKpiNowCaption",["۵ دقیقه اخیر","Last 5 minutes","٥ خولەکی ڕابردوو","آخر ٥ دقائق","Son 5 dakika","Últimos 5 minutos","5 dernières minutes","Letzte 5 Minuten"]],
