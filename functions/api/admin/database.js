@@ -46,11 +46,11 @@ function maskEmail(value){const email=String(value||"").trim(),at=email.lastInde
 async function recentRows(db,table,selectSql){try{const result=await safeAll(db,selectSql);return {status:"ok",items:(result.results||[]).map(row=>({id:String(row.id||"").slice(0,8),created_at:row.created_at??null,updated_at:row.updated_at??row.created_at??null,creator:maskEmail(row.creator_email),source:row.source==null?null:String(row.source),status:row.status==null?null:String(row.status)}))}}catch(error){return {status:"error",items:[],...errorInfo(error)}}}
 async function readRecent(env){
  const queries={
-  users:"SELECT u.id,u.created_at,u.created_at AS updated_at,u.email AS creator_email,u.auth_provider AS source,u.status AS status FROM users u ORDER BY u.created_at DESC LIMIT 10",
-  transactions:"SELECT t.id,t.created_at,t.updated_at,u.email AS creator_email,t.source AS source,t.kind AS status FROM financial_transactions t LEFT JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 10",
-  transfers:"SELECT t.id,t.created_at,t.updated_at,u.email AS creator_email,NULL AS source,NULL AS status FROM financial_transfers t LEFT JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC LIMIT 10",
-  reminders:"SELECT r.id,r.created_at,r.updated_at,u.email AS creator_email,NULL AS source,r.status AS status FROM financial_reminders r LEFT JOIN users u ON u.id=r.user_id ORDER BY r.created_at DESC LIMIT 10",
-  notifications:"SELECT n.id,n.created_at,n.created_at AS updated_at,u.email AS creator_email,n.related_type AS source,CASE WHEN n.read_at IS NULL THEN 'unread' ELSE 'read' END AS status FROM user_notifications n LEFT JOIN users u ON u.id=n.user_id ORDER BY n.created_at DESC LIMIT 10"
+  users:"SELECT u.id,u.created_at,u.created_at AS updated_at,NULL AS creator_email,u.auth_provider AS source,u.status AS status FROM users u ORDER BY u.created_at DESC LIMIT 10",
+  transactions:"SELECT t.id,t.created_at,t.updated_at,NULL AS creator_email,t.source AS source,t.kind AS status FROM financial_transactions t ORDER BY t.created_at DESC LIMIT 10",
+  transfers:"SELECT t.id,t.created_at,t.updated_at,NULL AS creator_email,NULL AS source,NULL AS status FROM financial_transfers t ORDER BY t.created_at DESC LIMIT 10",
+  reminders:"SELECT r.id,r.created_at,r.updated_at,NULL AS creator_email,NULL AS source,r.status AS status FROM financial_reminders r ORDER BY r.created_at DESC LIMIT 10",
+  notifications:"SELECT n.id,n.created_at,n.created_at AS updated_at,NULL AS creator_email,n.related_type AS source,CASE WHEN n.read_at IS NULL THEN 'unread' ELSE 'read' END AS status FROM user_notifications n ORDER BY n.created_at DESC LIMIT 10"
  };
  const entries=await Promise.all(Object.entries(queries).map(async([name,sql])=>[name,await recentRows(env.DB,name,sql)]));return Object.fromEntries(entries)
 }
