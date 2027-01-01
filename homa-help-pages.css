@@ -872,3 +872,6 @@ body .homa-help-admin-page .homa-admin-detail-extra>small{color:#577468;font:600
 .homa-admin-db-sheet{background:#fff}
 @media(min-width:520px){.homa-admin-db-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.homa-admin-db-overview-meta{grid-template-columns:1fr 1fr}.homa-admin-db-recent-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.homa-admin-db-summary>article{padding:9px}.homa-admin-db-summary>article strong{font-size:16px}.homa-admin-db-panel{padding:10px}.homa-admin-db-recent-row time{font-size:8px}}
+
+.homa-admin-db-retry-inline{justify-self:start;border:0;border-radius:9px;padding:5px 9px;background:#edf6ef;color:#246b47;font:700 9px Vazirmatn,Tahoma,sans-serif}
+.homa-admin-db-recent-card .homa-admin-db-section-error{margin-top:4px}
