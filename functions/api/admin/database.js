@@ -10,10 +10,11 @@ function quoteIdentifier(value){return '"'+String(value).replace(/"/g,'""')+'"'}
 function firstValue(result,key){if(result&&typeof result==="object"&&Object.prototype.hasOwnProperty.call(result,key))return result[key];const row=result?.results?.[0];return row?.[key]??null}
 
 async function readDatabase(env){
- const [pageCountResult,pageSizeResult,tableResult]=await Promise.all([
+ const [pageCountResult,pageSizeResult,tableResult,tableCountResult]=await Promise.all([
   env.DB.prepare("PRAGMA page_count").first(),
   env.DB.prepare("PRAGMA page_size").first(),
-  env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name LIMIT 61").all()
+  env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name LIMIT 61").all(),
+  env.DB.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").first()
  ]);
  const allNames=(tableResult?.results||[]).map(row=>String(row.name||"")).filter(Boolean);
  const truncated=allNames.length>MAX_TABLES;
@@ -47,7 +48,7 @@ async function readDatabase(env){
  const sizeAvailable=Number.isFinite(pageCount)&&pageCount>=0&&Number.isFinite(pageSize)&&pageSize>0;
  return {
   database_size:sizeAvailable?{available:true,bytes:pageCount*pageSize,page_count:pageCount,page_size:pageSize,limit_bytes:DATABASE_LIMIT_BYTES}:{available:false,reason:"PRAGMA page_count or page_size could not be read."},
-  table_count:allNames.length,total_rows:totalRows,biggest_table:tables[0]?.name||null,empty_tables:tables.filter(item=>item.row_count===0).length,
+  table_count:Number(firstValue(tableCountResult,"count")??allNames.length),total_rows:totalRows,biggest_table:tables[0]?.name||null,empty_tables:tables.filter(item=>item.row_count===0).length,
   tables,truncated,table_limit:MAX_TABLES,updated_at:Date.now()
  };
 }
@@ -56,8 +57,8 @@ export async function onRequest({request,env}){
  const auth=await requireFounderAdmin(request,env);if(auth.response)return auth.response;
  if(request.method!=="GET")return json({error:"Method not allowed"},405);
  if(!env?.DB)return json({error:"Database binding unavailable"},503);
- const now=Date.now();
- if(cachedResult&&now-cachedAt<CACHE_TTL_MS)return json({...cachedResult,cached:true,updated_at:cachedAt});
+ const now=Date.now(),forceRefresh=new URL(request.url).searchParams.get("refresh")==="1";
+ if(!forceRefresh&&cachedResult&&now-cachedAt<CACHE_TTL_MS)return json({...cachedResult,cached:true,updated_at:cachedAt});
  let timeoutId=null;
  try{
   const timeout=new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("DATABASE_METADATA_TIMEOUT")),8000)});
