@@ -29,13 +29,15 @@ async function readOverview(env){
   notifications:"SELECT COUNT(*) AS count FROM user_notifications"
  };
  const countEntries=await Promise.all(Object.entries(definitions).map(async([key,sql])=>{try{const row=await safeFirst(env.DB,sql);return [key,{value:Number(row?.count||0),status:"ok"}]}catch(error){return [key,{value:null,status:"error",...errorInfo(error)}]}}));
- const [databaseSize,dbHealth,receiptsHealth,lastWrite]=await Promise.all([
+ const [databaseSize,dbHealth,receiptsHealth,lastWrite,receiptLastWrite]=await Promise.all([
   readDatabaseSize(env.DB),
   databaseHealth(env.DB),
   env.RECEIPTS_DB?databaseHealth(env.RECEIPTS_DB,true):Promise.resolve({status:"error",error_code:"BINDING_UNAVAILABLE",reason:"RECEIPTS_DB binding is unavailable"}),
-  (async()=>{try{const row=await safeFirst(env.DB,"SELECT MAX(value) AS last_write_at FROM (SELECT MAX(updated_at) AS value FROM users UNION ALL SELECT MAX(updated_at) FROM financial_accounts UNION ALL SELECT MAX(updated_at) FROM financial_transactions UNION ALL SELECT MAX(updated_at) FROM financial_transfers UNION ALL SELECT MAX(updated_at) FROM goals UNION ALL SELECT MAX(updated_at) FROM financial_reminders UNION ALL SELECT MAX(created_at) FROM user_notifications UNION ALL SELECT MAX(updated_at) FROM push_subscriptions UNION ALL SELECT MAX(updated_at) FROM financial_checks UNION ALL SELECT MAX(updated_at) FROM financial_promissory_notes)");return row?.last_write_at??null}catch{return null}})()
+  (async()=>{try{const row=await safeFirst(env.DB,"SELECT MAX(value) AS last_write_at FROM (SELECT MAX(updated_at) AS value FROM users UNION ALL SELECT MAX(updated_at) FROM financial_accounts UNION ALL SELECT MAX(updated_at) FROM financial_transactions UNION ALL SELECT MAX(updated_at) FROM financial_transfers UNION ALL SELECT MAX(updated_at) FROM goals UNION ALL SELECT MAX(updated_at) FROM financial_reminders UNION ALL SELECT MAX(created_at) FROM user_notifications UNION ALL SELECT MAX(updated_at) FROM push_subscriptions UNION ALL SELECT MAX(updated_at) FROM financial_checks UNION ALL SELECT MAX(updated_at) FROM financial_promissory_notes)");return row?.last_write_at??null}catch{return null}})(),
+  (async()=>{if(!env.RECEIPTS_DB)return null;try{const row=await safeFirst(env.RECEIPTS_DB,"SELECT MAX(created_at) AS last_write_at FROM receipt_images");return row?.last_write_at??null}catch{return null}})()
  ]);
- return {counts:Object.fromEntries(countEntries),database_size:databaseSize,last_write_at:lastWrite,health:{DB:dbHealth,RECEIPTS_DB:receiptsHealth}};
+ const lastWriteValues=[lastWrite,receiptLastWrite].map(Number).filter(Number.isFinite);
+ return {counts:Object.fromEntries(countEntries),database_size:databaseSize,last_write_at:lastWriteValues.length?Math.max(...lastWriteValues):null,health:{DB:dbHealth,RECEIPTS_DB:receiptsHealth}};
 }
 async function readTableInfo(db,name){const result=await safeAll(db,"PRAGMA table_info("+quoteIdentifier(name)+")");return (result.results||[]).map(row=>({name:String(row.name||""),type:String(row.type||"")}))}
 async function readOneTable(db,name){try{const columns=await readTableInfo(db,name),hasCreated=columns.some(col=>col.name==="created_at"),hasUpdated=columns.some(col=>col.name==="updated_at");let newest="NULL";if(hasCreated&&hasUpdated)newest='MAX(COALESCE("updated_at","created_at"))';else if(hasCreated)newest='MAX("created_at")';else if(hasUpdated)newest='MAX("updated_at")';const row=await safeFirst(db,"SELECT COUNT(*) AS row_count, "+newest+" AS newest_at FROM "+quoteIdentifier(name));return {name,row_count:Number(row?.row_count??0),newest_at:row?.newest_at??null,columns}}catch(error){return {name,row_count:null,newest_at:null,columns:[],status:"error",...errorInfo(error)}}}
