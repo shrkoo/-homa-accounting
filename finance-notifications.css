@@ -1,5 +1,5 @@
 .finance-notifications-sheet .homa-notification-actions{display:flex;justify-content:flex-end;margin:0 0 12px}
-.finance-notifications-sheet .homa-notification-mark-all{border:1px solid #cfe5d8;background:#edf7f1;color:#176b4d;border-radius:999px;padding:8px 13px;font:700 11px inherit;cursor:pointer}
+.finance-notifications-sheet .homa-notification-mark-all{border:1px solid #cfe5d8;background:#edf7f1;color:#176b4d;border-radius:999px;padding:8px 13px;font:700 11px system-ui,sans-serif;cursor:pointer}
 .finance-notifications-sheet .homa-notification-list{display:flex;flex-direction:column;gap:12px;padding:0 0 18px}
 .finance-notifications-sheet .homa-notification-day{display:flex;flex-direction:column;gap:8px}
 .finance-notifications-sheet .homa-notification-day-title{position:sticky;top:0;z-index:3;margin:0;padding:9px 12px;border:1px solid #e0eee6;border-radius:12px;background:rgba(246,251,247,.97);color:#315f49;font-size:12px;font-weight:800;backdrop-filter:blur(8px)}
