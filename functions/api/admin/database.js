@@ -10,9 +10,10 @@ function quoteIdentifier(value){return '"'+String(value).replace(/"/g,'""')+'"'}
 function firstValue(result,key){if(result&&typeof result==="object"&&Object.prototype.hasOwnProperty.call(result,key))return result[key];const row=result?.results?.[0];return row?.[key]??null}
 
 async function readDatabase(env){
+ const safePragma=async sql=>{try{return await env.DB.prepare(sql).first()}catch(error){return {__error:String(error?.message||"PRAGMA unavailable").slice(0,160)}}};
  const [pageCountResult,pageSizeResult,tableResult,tableCountResult]=await Promise.all([
-  env.DB.prepare("PRAGMA page_count").first(),
-  env.DB.prepare("PRAGMA page_size").first(),
+  safePragma("PRAGMA page_count"),
+  safePragma("PRAGMA page_size"),
   env.DB.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name LIMIT 61").all(),
   env.DB.prepare("SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").first()
  ]);
@@ -47,7 +48,7 @@ async function readDatabase(env){
  const pageSize=Number(firstValue(pageSizeResult,"page_size"));
  const sizeAvailable=Number.isFinite(pageCount)&&pageCount>=0&&Number.isFinite(pageSize)&&pageSize>0;
  return {
-  database_size:sizeAvailable?{available:true,bytes:pageCount*pageSize,page_count:pageCount,page_size:pageSize,limit_bytes:DATABASE_LIMIT_BYTES}:{available:false,reason:"PRAGMA page_count or page_size could not be read."},
+  database_size:sizeAvailable?{available:true,bytes:pageCount*pageSize,page_count:pageCount,page_size:pageSize,limit_bytes:DATABASE_LIMIT_BYTES}:{available:false,reason:pageCountResult?.__error||pageSizeResult?.__error||"PRAGMA page_count or page_size could not be read."},
   table_count:Number(firstValue(tableCountResult,"count")??allNames.length),total_rows:totalRows,biggest_table:tables[0]?.name||null,empty_tables:tables.filter(item=>item.row_count===0).length,
   tables,truncated,table_limit:MAX_TABLES,updated_at:Date.now()
  };
