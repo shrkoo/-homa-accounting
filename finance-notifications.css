@@ -34,3 +34,36 @@
 .finance-notifications-sheet .homa-notification-empty p{margin:0;font-size:11px;line-height:1.8;color:#75877a}
 .finance-notifications-sheet .homa-notification-due-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
 @media(prefers-reduced-motion:no-preference){.finance-notifications-sheet .homa-notification-card{transition:background .16s ease,border-color .16s ease}.finance-notifications-sheet .homa-notification-card:active{background:#eaf5ed}}
+
+/* Notification sheet: opaque surface, one contained scroll region, regional typography. */
+.finance-notifications-sheet{background:#fff!important;opacity:1!important;max-height:92dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px 16px calc(22px + env(safe-area-inset-bottom))!important;border:0!important;box-shadow:0 -16px 48px rgba(13,66,42,.22)!important}
+.finance-notifications-sheet .sheet-heading{position:sticky;top:-12px;z-index:8;margin:-12px -16px 10px;padding:14px 16px 10px;background:#fff!important;border-bottom:1px solid #e8f0ea}
+.finance-notifications-sheet .sheet-heading h3{color:#17452f!important;font-weight:900}
+.finance-notifications-sheet .sheet-x{order:-1;background:#edf5ef!important;color:#285d42!important}
+.finance-notifications-sheet .sheet-handle{background:#c9dccf}
+.finance-notifications-sheet .finance-sheet-help-row{margin:0 0 8px}
+.finance-notifications-sheet .homa-notification-actions{display:flex;justify-content:flex-start;margin:0 0 8px}
+.finance-notifications-sheet .homa-notification-mark-all{border:0!important;background:transparent!important;color:#176b4d!important;border-radius:8px;padding:5px 2px!important;font:800 11px Vazirmatn,system-ui,sans-serif!important;box-shadow:none!important}
+.finance-notifications-sheet .homa-notification-list{gap:14px;padding:0 0 10px}
+.finance-notifications-sheet .homa-notification-day{gap:7px}
+.finance-notifications-sheet .homa-notification-day-title{top:0;background:#f3f8f4!important;border:0;border-radius:10px;padding:9px 11px;color:#245a3b;backdrop-filter:none}
+.finance-notifications-sheet .homa-notification-card{display:flex;direction:rtl;align-items:flex-start;gap:11px;width:100%;padding:12px 10px;border:0!important;border-radius:14px;background:#fff!important;box-shadow:none!important;text-align:right}
+.finance-notifications-sheet .homa-notification-card.is-unread{background:#f1f8f3!important}
+.finance-notifications-sheet .homa-notification-icon{flex:0 0 38px;width:38px;height:38px;margin-top:1px;border-radius:13px;font-size:18px}
+.finance-notifications-sheet .homa-notification-icon.is-overdue{background:#fff0d3;color:#94620c}
+.finance-notifications-sheet .homa-notification-main{align-items:stretch;gap:5px;min-width:0}
+.finance-notifications-sheet .homa-notification-meta{justify-content:flex-start}
+.finance-notifications-sheet .homa-notification-type{padding:3px 8px;background:#e6f3e9;color:#216b46}
+.finance-notifications-sheet .homa-notification-type.is-overdue{background:#fff0d3;color:#94620c}
+.finance-notifications-sheet .homa-notification-title{white-space:normal;line-height:1.65;overflow-wrap:anywhere}
+.finance-notifications-sheet .homa-notification-body{display:block;overflow:visible;line-height:1.85;overflow-wrap:anywhere}
+.finance-notifications-sheet .homa-notification-amount{display:inline-block;direction:ltr;unicode-bidi:isolate;white-space:nowrap;font-variant-numeric:tabular-nums;color:#234c35;font-weight:800}
+.finance-notifications-sheet .homa-notification-times{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:5px;color:#7a897e;font-size:9px;line-height:1.7;direction:rtl}
+.finance-notifications-sheet .homa-notification-times time{color:#456b53;font-weight:700}
+.finance-notifications-sheet .homa-notification-status{color:#849187}
+.finance-notifications-sheet .homa-notification-empty{padding:36px 12px}
+.finance-notifications-sheet .homa-notification-empty strong{color:#285d42}
+.finance-notifications-sheet .homa-notification-empty p{display:none}
+.finance-notifications-sheet .homa-notification-unread-dot{inset-inline-start:5px;top:8px}
+body:has(.finance-notifications-sheet){overflow:hidden!important;overscroll-behavior:none!important}
+.finance-notifications-sheet{touch-action:pan-y}
