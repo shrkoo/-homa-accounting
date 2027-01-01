@@ -60,6 +60,7 @@ export async function onRequest({request,env}){
  if(!env?.DB)return json({error:"Database binding unavailable",error_code:"DB_BINDING_UNAVAILABLE"},503);
  const url=new URL(request.url),requested=url.searchParams.get("section")||"all",refresh=url.searchParams.get("refresh")==="1";
  if(!["all","overview","tables","recent"].includes(requested))return json({error:"Unknown database section"},400);
+ try{await env.DB.prepare("INSERT INTO admin_audit_log(id,admin_user_id,target_user_id,action,details,created_at) VALUES(?,?,?,?,?,?)").bind(crypto.randomUUID(),auth.user.id,auth.user.id,"view_database",JSON.stringify({resource:"database",section:requested}),Date.now()).run()}catch(error){console.warn("[admin/database] view audit unavailable",String(error?.message||error).slice(0,120))}
  const names=requested==="all"?["overview","tables","recent"]:[requested],pairs=await Promise.all(names.map(async name=>[name,await runCached(name,refresh,()=>name==="overview"?readOverview(env):name==="tables"?readTables(env):readRecent(env))]));
  return json({updated_at:Date.now(),sections:Object.fromEntries(pairs)});
 }
