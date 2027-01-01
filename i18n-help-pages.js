@@ -169,5 +169,5 @@ const entries={
 "helpPages.adminUsersLive":{fa:"تعداد کل کاربران",en:"Total users",ckb:"کۆی بەکارهێنەران",ar:"إجمالي المستخدمين",tr:"Toplam kullanıcı",es:"Total de usuarios",fr:"Nombre total d’utilisateurs",de:"Benutzer insgesamt"},
 "helpPages.adminNewsLive":{fa:"خبرهای منتشرشده",en:"Published news",ckb:"هەواڵە بڵاوکراوەکان",ar:"الأخبار المنشورة",tr:"Yayımlanan haberler",es:"Noticias publicadas",fr:"Actualités publiées",de:"Veröffentlichte Nachrichten"}
 };
-if(window.HomaI18n){if(typeof window.HomaI18n.add!=="function")window.HomaI18n.add=function(map){try{window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...(map||{})};window.HomaI18nApply?.setCatalog?.(window.HomaUiI18nKeys);return true}catch{return false}};window.HomaI18n.add(entries)}
+if(window.HomaI18n){window.HomaUiI18nKeys={...(window.HomaUiI18nKeys||{}),...entries};try{window.HomaI18nApply?.setCatalog?.(entries)}catch{}try{window.HomaI18n.add?.(entries)}catch{}}
 }catch(error){try{console.warn("[Homa help pages] dictionary fallback",error)}catch{}}})();
