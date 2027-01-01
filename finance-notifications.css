@@ -46,7 +46,7 @@
 .finance-notifications-sheet .homa-notification-mark-all{border:0!important;background:transparent!important;color:#176b4d!important;border-radius:8px;padding:5px 2px!important;font:800 11px Vazirmatn,system-ui,sans-serif!important;box-shadow:none!important}
 .finance-notifications-sheet .homa-notification-list{gap:14px;padding:0 0 10px}
 .finance-notifications-sheet .homa-notification-day{gap:7px}
-.finance-notifications-sheet .homa-notification-day-title{top:0;background:#f3f8f4!important;border:0;border-radius:10px;padding:9px 11px;color:#245a3b;backdrop-filter:none}
+.finance-notifications-sheet .homa-notification-day-title{top:58px;background:#f3f8f4!important;border:0;border-radius:10px;padding:9px 11px;color:#245a3b;backdrop-filter:none}
 .finance-notifications-sheet .homa-notification-card{display:flex;direction:rtl;align-items:flex-start;gap:11px;width:100%;padding:12px 10px;border:0!important;border-radius:14px;background:#fff!important;box-shadow:none!important;text-align:right}
 .finance-notifications-sheet .homa-notification-card.is-unread{background:#f1f8f3!important}
 .finance-notifications-sheet .homa-notification-icon{flex:0 0 38px;width:38px;height:38px;margin-top:1px;border-radius:13px;font-size:18px}
@@ -67,5 +67,7 @@
 .finance-notifications-sheet .homa-notification-unread-dot{inset-inline-start:5px;top:8px}
 body:has(.finance-notifications-sheet){overflow:hidden!important;overscroll-behavior:none!important}
 .finance-notifications-sheet{touch-action:pan-y}
+
+.finance-notifications-sheet .sheet-x{order:0!important}
 
 .finance-notifications-sheet .sheet-x{order:0!important}
