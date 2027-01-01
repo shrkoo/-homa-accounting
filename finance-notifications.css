@@ -39,7 +39,7 @@
 .finance-notifications-sheet{background:#fff!important;opacity:1!important;max-height:92dvh!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px 16px calc(22px + env(safe-area-inset-bottom))!important;border:0!important;box-shadow:0 -16px 48px rgba(13,66,42,.22)!important}
 .finance-notifications-sheet .sheet-heading{position:sticky;top:-12px;z-index:8;margin:-12px -16px 10px;padding:14px 16px 10px;background:#fff!important;border-bottom:1px solid #e8f0ea}
 .finance-notifications-sheet .sheet-heading h3{color:#17452f!important;font-weight:900}
-.finance-notifications-sheet .sheet-x{order:-1;background:#edf5ef!important;color:#285d42!important}
+.finance-notifications-sheet .sheet-x{background:#edf5ef!important;color:#285d42!important}
 .finance-notifications-sheet .sheet-handle{background:#c9dccf}
 .finance-notifications-sheet .finance-sheet-help-row{margin:0 0 8px}
 .finance-notifications-sheet .homa-notification-actions{display:flex;justify-content:flex-start;margin:0 0 8px}
@@ -67,3 +67,5 @@
 .finance-notifications-sheet .homa-notification-unread-dot{inset-inline-start:5px;top:8px}
 body:has(.finance-notifications-sheet){overflow:hidden!important;overscroll-behavior:none!important}
 .finance-notifications-sheet{touch-action:pan-y}
+
+.finance-notifications-sheet .sheet-x{order:0!important}
