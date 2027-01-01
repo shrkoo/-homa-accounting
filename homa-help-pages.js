@@ -141,6 +141,43 @@ try{
  ["helpPages.adminAccessDenied",["دسترسی ندارید","Access denied","دەستگەیشتنت نییە","تم رفض الوصول","Erişim reddedildi","Acceso denegado","Accès refusé","Zugriff verweigert"]],
  ["helpPages.adminServerError",["خطای سرور","Server error","هەڵەی ڕاژەکار","خطأ في الخادم","Sunucu hatası","Error del servidor","Erreur du serveur","Serverfehler"]],
  ["helpPages.adminNetworkError",["خطای اتصال","Connection error","هەڵەی پەیوەندی","خطأ في الاتصال","Bağlantı hatası","Error de conexión","Erreur de connexion","Verbindungsfehler"]]
+
+ ["helpPages.verified",["تأیید شده","Verified","پشتڕاستکراو","تم التحقق","Doğrulandı","Verificado","Vérifié","Verifiziert"]],
+ ["helpPages.blocked",["مسدود","Blocked","بلۆککراو","محظور","Engellendi","Bloqueado","Bloqué","Gesperrt"]],
+ ["helpPages.adminKpiNowCaption",["۵ دقیقه اخیر","Last 5 minutes","٥ خولەکی ڕابردوو","آخر ٥ دقائق","Son 5 dakika","Últimos 5 minutos","5 dernières minutes","Letzte 5 Minuten"]],
+ ["helpPages.adminKpiActiveCaption",["آخرین ۲۴ ساعت","Last 24 hours","٢٤ کاتژمێری ڕابردوو","آخر ٢٤ ساعة","Son 24 saat","Últimas 24 horas","24 dernières heures","Letzte 24 Stunden"]],
+ ["helpPages.systemAuditTable",["گزارش فعالیت مدیران","Admin audit log","تۆماری چالاکی بەڕێوەبەران","سجل نشاط المشرفين","Yönetici etkinlik kaydı","Registro de actividad admin","Journal d’audit admin","Admin-Auditprotokoll"]],
+ ["helpPages.systemSettings",["تنظیمات مالی","Financial settings","ڕێکخستنە داراییەکان","الإعدادات المالية","Finansal ayarlar","Configuración financiera","Paramètres financiers","Finanzeinstellungen"]],
+ ["helpPages.systemDatabaseDetail",["پایگاه داده در دسترس است","Database is reachable","بنکەدراوە بەردەستە","قاعدة البيانات متاحة","Veritabanına erişilebiliyor","La base de datos está disponible","Base de données accessible","Datenbank ist erreichbar"]],
+ ["helpPages.planOther",["سایر","Other","هی تر","أخرى","Diğer","Otro","Autre","Sonstige"]],
+ ["helpPages.adminRole",["نقش","Role","ڕۆڵ","الدور","Rol","Rol","Rôle","Rolle"]],
+ ["helpPages.activeStatus",["فعال","Active","چالاک","نشط","Etkin","Activo","Actif","Aktiv"]],
+ ["helpPages.adminGuide",["راهنما","Help","ڕێنما","المساعدة","Yardım","Ayuda","Aide","Hilfe"]],
+ ["helpPages.adminExport",["خروجی CSV","Export CSV","هەناردەی CSV","تصدير CSV","CSV dışa aktar","Exportar CSV","Exporter CSV","CSV exportieren"]],
+ ["helpPages.allTime",["همه زمان‌ها","All time","هەموو کاتەکان","كل الأوقات","Tüm zamanlar","Todo el tiempo","Tout le temps","Gesamter Zeitraum"]],
+ ["helpPages.last30days",["۳۰ روز اخیر","Last 30 days","٣٠ ڕۆژی ڕابردوو","آخر ٣٠ يومًا","Son 30 gün","Últimos 30 días","30 derniers jours","Letzte 30 Tage"]],
+ ["helpPages.adminSort",["مرتب‌سازی","Sort","ڕیزکردن","ترتيب","Sırala","Ordenar","Trier","Sortieren"]],
+ ["helpPages.adminCountsUnavailable",["برخی شمارنده‌ها در دسترس نیستند","Some counts are unavailable","هەندێک ژمێرەر بەردەست نین","بعض العدادات غير متاحة","Bazı sayaçlar kullanılamıyor","Algunos contadores no están disponibles","Certains compteurs sont indisponibles","Einige Zähler sind nicht verfügbar"]],
+ ["helpPages.planStart",["شروع طرح","Plan start","دەستپێکی پلان","بداية الخطة","Plan başlangıcı","Inicio del plan","Début du forfait","Tarifbeginn"]],
+ ["helpPages.changePlan",["تغییر اشتراک","Change plan","گۆڕینی پلان","تغيير الخطة","Planı değiştir","Cambiar plan","Modifier le forfait","Tarif ändern"]],
+ ["helpPages.changeRole",["تغییر نقش","Change role","گۆڕینی ڕۆڵ","تغيير الدور","Rolü değiştir","Cambiar rol","Modifier le rôle","Rolle ändern"]],
+ ["helpPages.unblock",["رفع مسدودی","Unblock","لابردنی بلۆک","إلغاء الحظر","Engeli kaldır","Desbloquear","Débloquer","Entsperren"]],
+ ["helpPages.resendVerification",["ارسال مجدد تأیید","Resend verification","دووبارە ناردنی پشتڕاستکردنەوە","إعادة إرسال التحقق","Doğrulamayı yeniden gönder","Reenviar verificación","Renvoyer la vérification","Bestätigung erneut senden"]],
+ ["helpPages.deleteAccount",["حذف حساب","Delete account","سڕینەوەی هەژمار","حذف الحساب","Hesabı sil","Eliminar cuenta","Supprimer le compte","Konto löschen"]],
+ ["helpPages.confirmUnblock",["حساب دوباره فعال شود؟","Unblock this account?","ئەم هەژمارە دووبارە چالاک بکرێتەوە؟","هل تريد إلغاء حظر هذا الحساب؟","Bu hesabın engeli kaldırılsın mı?","¿Desbloquear esta cuenta?","Débloquer ce compte ?","Dieses Konto entsperren?"]],
+ ["helpPages.confirmBlock",["این حساب مسدود شود و نشست‌های فعال آن دیگر معتبر نباشند؟","Block this account and invalidate its active sessions?","ئەم هەژمارە بلۆک بکرێت و دانیشتنە چالاکەکانی هەڵبوەشێنرێنەوە؟","حظر هذا الحساب وإبطال جلساته النشطة؟","Bu hesap engellensin ve etkin oturumları geçersiz kılınsın mı?","¿Bloquear esta cuenta e invalidar sus sesiones activas?","Bloquer ce compte et invalider ses sessions actives ?","Dieses Konto sperren und aktive Sitzungen ungültig machen?"]],
+ ["helpPages.changeStatus",["تغییر وضعیت","Change status","گۆڕینی دۆخ","تغيير الحالة","Durumu değiştir","Cambiar estado","Modifier le statut","Status ändern"]],
+ ["helpPages.confirm",["تأیید","Confirm","پشتڕاستکردنەوە","تأكيد","Onayla","Confirmar","Confirmer","Bestätigen"]],
+ ["helpPages.adminSaved",["تغییرات ذخیره شد","Changes saved","گۆڕانکارییەکان پاشەکەوت کران","تم حفظ التغييرات","Değişiklikler kaydedildi","Cambios guardados","Modifications enregistrées","Änderungen gespeichert"]],
+ ["helpPages.system_database",["اتصال پایگاه داده","Database connection","پەیوەندی بنکەدراوە","اتصال قاعدة البيانات","Veritabanı bağlantısı","Conexión de base de datos","Connexion à la base de données","Datenbankverbindung"]],
+ ["helpPages.system_user_columns",["ستون‌های کاربران","User columns","ستوونەکانی بەکارهێنەران","أعمدة المستخدمين","Kullanıcı sütunları","Columnas de usuarios","Colonnes des utilisateurs","Benutzerspalten"]],
+ ["helpPages.system_tables",["جدول‌های موردنیاز","Required tables","خشتە پێویستەکان","الجداول المطلوبة","Gerekli tablolar","Tablas necesarias","Tables requises","Erforderliche Tabellen"]],
+ ["helpPages.system_count_users",["تعداد کاربران","User count","ژمارەی بەکارهێنەران","عدد المستخدمين","Kullanıcı sayısı","Número de usuarios","Nombre d’utilisateurs","Benutzeranzahl"]],
+ ["helpPages.system_count_news",["تعداد خبرها","News count","ژمارەی هەواڵەکان","عدد الأخبار","Haber sayısı","Número de noticias","Nombre d’actualités","Nachrichtenanzahl"]],
+ ["helpPages.system_count_transactions",["تعداد تراکنش‌ها","Transaction count","ژمارەی مامەڵەکان","عدد المعاملات","İşlem sayısı","Número de transacciones","Nombre de transactions","Transaktionsanzahl"]],
+ ["helpPages.system_count_goals",["تعداد هدف‌ها","Goals count","ژمارەی ئامانجەکان","عدد الأهداف","Hedef sayısı","Número de objetivos","Nombre d’objectifs","Zielanzahl"]],
+ ["helpPages.system_count_reminders",["تعداد یادآوری‌ها","Reminder count","ژمارەی بیرخستنەوەکان","عدد التذكيرات","Hatırlatma sayısı","Número de recordatorios","Nombre de rappels","Erinnerungsanzahl"]]
+
  ].map(([key,values])=>[key,Object.fromEntries(["fa","en","ckb","ar","tr","es","fr","de"].map((locale,index)=>[locale,values[index]]))]));
  function installAdminFallbackTranslations(){try{const locales=["fa","en","ckb","ar","tr","es","fr","de"],existing=window.HomaUiI18nKeys||{},map={};for(const [key,fallback] of Object.entries(adminFallbackCatalog)){const current=existing[key]||{},alias=adminFallbackAliases[key],manual=adminManualTranslations[key]||{},values={};for(const locale of locales){let value=current[locale];if(!(typeof value==="string"&&value.trim()))value=manual[locale];if(!(typeof value==="string"&&value.trim())&&alias)value=window.HomaAdminDictionary?.[locale]?.[alias]||window.HomaI18nAdmin?.[locale]?.[alias];if(!(typeof value==="string"&&value.trim()))value=locale==="fa"?fallback.fa:locale==="en"?fallback.en:window.HomaI18nApply?.translate?.(fallback.en,locale);if(!(typeof value==="string"&&value.trim()))value=locale==="fa"?fallback.fa:fallback.en;values[locale]=value}map[key]=values}window.HomaUiI18nKeys={...existing,...map};try{window.HomaI18nApply?.setCatalog?.(map)}catch{}try{window.HomaI18n?.add?.(map)}catch{}}catch(error){console.warn("[Homa admin] fallback translations unavailable",error)}}installAdminFallbackTranslations();
  
